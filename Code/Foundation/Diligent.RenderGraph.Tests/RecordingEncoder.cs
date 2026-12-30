@@ -14,6 +14,9 @@ internal sealed class RecordingEncoder : ICommandEncoder
 
     public List<BufferBarrier> BufferBarriers { get; } = [];
 
+    /// Each render pass begun, as it was described: the attachments' views.
+    public List<RenderPassDesc> RenderPasses { get; } = [];
+
     /// How many separate groups were flushed, which is how many pipeline stalls there are.
     public int GroupCount { get; set; }
 
@@ -28,6 +31,7 @@ internal sealed class RecordingEncoder : ICommandEncoder
     public void Clear()
     {
         TextureBarriers.Clear();
+        RenderPasses.Clear();
         BufferBarriers.Clear();
         GroupCount = 0;
     }
@@ -55,10 +59,13 @@ internal sealed class RecordingEncoder : ICommandEncoder
 
     /// The Beef answered null without an Inner; the interface here says a pass, so a call with
     /// nothing behind it is the mistake it sounds like rather than a null to trip over later.
-    public IRenderPassEncoder BeginRenderPass(RenderPassDesc desc) =>
-        (Inner != null)
+    public IRenderPassEncoder BeginRenderPass(RenderPassDesc desc)
+    {
+        RenderPasses.Add(desc);
+        return (Inner != null)
             ? Inner.BeginRenderPass(desc)
             : throw new InvalidOperationException("RecordingEncoder has no Inner encoder");
+    }
 
     public IComputePassEncoder BeginComputePass(string? label = null) =>
         (Inner != null)

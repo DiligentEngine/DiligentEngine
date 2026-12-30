@@ -75,12 +75,17 @@ public sealed class PassBuilder
     /// clearValue is NULLABLE where the Beef defaulted it to `.Black`. A C# default argument has
     /// to be a constant, and `default(ClearColor)` is not Black: the struct's A initialises to 1,
     /// which only `new` runs, so a zeroed one would clear to transparent instead of opaque black.
+    ///
+    /// <paramref name="alternateView"/> draws through the texture's sRGB or UNORM twin view
+    /// (RenderGraph.HasAlternateView says whether it has one): the same bytes, encoded or not on
+    /// the way in, so a pass can blend the values a target stores rather than linear ones.
     public PassBuilder SetColorTarget(int slot, RGHandle handle, LoadOp loadOp = LoadOp.Clear,
         StoreOp storeOp = StoreOp.Store, ClearColor? clearValue = null,
-        RGSubresourceRange subresource = default)
+        RGSubresourceRange subresource = default, bool alternateView = false)
     {
         RGColorTarget target = new RGColorTarget();
         target.Handle = handle;
+        target.AlternateView = alternateView;
         target.LoadOp = loadOp;
         target.StoreOp = storeOp;
         target.ClearValue = clearValue ?? ClearColor.Black;

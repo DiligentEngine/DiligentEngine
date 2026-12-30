@@ -483,6 +483,31 @@ public sealed class RenderGraph : IDisposable
         return handle;
     }
 
+    /// Gives an imported target the view of it in its sRGB or UNORM twin format, which only its
+    /// owner can make (a swap chain's image, a viewport's colour), so a pass can draw through it
+    /// (PassBuilder.SetColorTarget's alternateView).
+    public void SetAlternateView(RGHandle handle, TextureViewHandle view)
+    {
+        if (Resolve(handle).TryGetValue(out RenderGraphResource? resource))
+        {
+            resource.AlternateView = view;
+        }
+    }
+
+    /// Whether a pass can draw into this texture through its sRGB or UNORM twin view: an
+    /// imported target given one, or a transient made with an AlternateViewFormat.
+    public bool HasAlternateView(RGHandle handle)
+    {
+        if (!Resolve(handle).TryGetValue(out RenderGraphResource? resource))
+        {
+            return false;
+        }
+
+        return resource.AlternateView.IsValid
+            || ((resource.Lifetime == RGResourceLifetime.Transient)
+                && (resource.TextureDesc.AlternateViewFormat != TextureFormat.Undefined));
+    }
+
     public RGHandle ImportBuffer(string name, BufferHandle buffer)
     {
         RenderGraphResource resource = NewResource(name, RGResourceType.Buffer,
@@ -536,6 +561,39 @@ public sealed class RenderGraph : IDisposable
         return (resource.PersistentData != null)
             ? resource.PersistentData.CurrentView : resource.TextureView;
     }
+
+    /// The texture viewed in its sRGB or UNORM twin, or an invalid view when it has none. A
+    /// transient's is made the first time it is asked for in a frame and lives for the frame.
+    public TextureViewHandle GetAlternateView(RGHandle handle)
+    {
+        if (!ResolveChecked(handle).TryGetValue(out RenderGraphResource? resource))
+        {
+            return TextureViewHandle.Invalid;
+        }
+
+        if (resource.AlternateView.IsValid || (m_device == null)
+            || (resource.Lifetime != RGResourceLifetime.Transient)
+            || (resource.TextureDesc.AlternateViewFormat == TextureFormat.Undefined)
+            || !resource.Texture.IsValid)
+        {
+            return resource.AlternateView;
+        }
+
+        TextureViewDesc desc = new TextureViewDesc();
+        desc.Format = resource.TextureDesc.AlternateViewFormat;
+        desc.Label = "RGAlternateView";
+        if (m_device.CreateTextureView(resource.Texture, desc).TryGetValue(out TextureViewHandle view))
+        {
+            m_subresourceViews.Add(view);
+            resource.AlternateView = view;
+        }
+
+        return resource.AlternateView;
+    }
+
+    /// The view a colour target draws through: the texture's own, or its twin.
+    private TextureViewHandle TargetView(RGColorTarget target) =>
+        target.AlternateView ? GetAlternateView(target.Handle) : GetTextureView(target.Handle);
 
     /// The identity of whatever physically backs this handle now.
     ///
@@ -1505,7 +1563,7 @@ public sealed class RenderGraph : IDisposable
         // beats corrupting every frame after it.
         foreach (RGColorTarget target in pass.ColorTargets)
         {
-            if (!GetTextureView(target.Handle).IsValid)
+            if (!TargetView(target).IsValid)
             {
                 return;
             }
@@ -1535,7 +1593,7 @@ public sealed class RenderGraph : IDisposable
 
         foreach (RGColorTarget target in pass.ColorTargets)
         {
-            TextureViewHandle view = GetTextureView(target.Handle);
+            TextureViewHandle view = TargetView(target);
             if (!view.IsValid)
             {
                 continue;

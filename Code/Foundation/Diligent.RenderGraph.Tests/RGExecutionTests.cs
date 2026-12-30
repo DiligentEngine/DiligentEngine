@@ -108,6 +108,66 @@ public class RGExecutionTests
         outView = view;
     }
 
+    /// A colour target drawn through its sRGB or UNORM twin: an imported one through the view its
+    /// owner gave, a transient made with an alternate format through a view made for the frame,
+    /// and neither has one unless it was given or made so.
+    [Fact]
+    public void APassDrawsThroughATargetsTwinView()
+    {
+        using Harness harness = new Harness();
+        using RenderGraph graph = new RenderGraph(harness.Device);
+        TextureViewDesc twinDesc = new TextureViewDesc();
+        twinDesc.Format = TextureFormat.RGBA8UnormSrgb;
+        TextureViewHandle twin = harness.Device.CreateTextureView(harness.Backbuffer, twinDesc).Value;
+
+        graph.SetOutputSize(64, 64);
+        graph.BeginFrame(0);
+        RGHandle backbuffer = graph.ImportTarget("Backbuffer", harness.Backbuffer,
+            harness.BackbufferView, ResourceState.Present);
+        Assert.False(graph.HasAlternateView(backbuffer));
+        graph.SetAlternateView(backbuffer, twin);
+        Assert.True(graph.HasAlternateView(backbuffer));
+
+        RGHandle plain = graph.CreateTransient("Plain",
+            new RGTextureDesc(TextureFormat.RGBA8UnormSrgb, 64, 64));
+        RGTextureDesc twinned = new RGTextureDesc(TextureFormat.RGBA8UnormSrgb, 64, 64);
+        twinned.AlternateViewFormat = TextureFormat.RGBA8Unorm;
+        RGHandle scene = graph.CreateTransient("Scene", twinned);
+        Assert.False(graph.HasAlternateView(plain));
+        Assert.True(graph.HasAlternateView(scene));
+
+        TextureViewHandle sceneOwn = TextureViewHandle.Invalid;
+        TextureViewHandle sceneTwin = TextureViewHandle.Invalid;
+        _ = graph.AddRenderPass("Scene", builder =>
+        {
+            _ = builder.SetColorTarget(0, scene, LoadOp.Clear, StoreOp.Store, alternateView: true);
+            _ = builder.SetExecute(encoder =>
+            {
+                sceneOwn = graph.GetTextureView(scene);
+                sceneTwin = graph.GetAlternateView(scene);
+            });
+        });
+        _ = graph.AddRenderPass("Present", builder =>
+        {
+            _ = builder.ReadTexture(scene);
+            _ = builder.SetColorTarget(0, backbuffer, LoadOp.Load, StoreOp.Store, alternateView: true);
+            _ = builder.NeverCull();
+            _ = builder.SetExecute(encoder => { });
+        });
+
+        RecordingEncoder recording = new RecordingEncoder { Inner = harness.Encoder };
+        Assert.True(graph.Execute(recording).IsOk);
+        graph.EndFrame();
+
+        Assert.Equal(2, recording.RenderPasses.Count);
+        Assert.True(sceneTwin.IsValid);
+        Assert.NotEqual(sceneOwn, sceneTwin);
+        Assert.Equal(sceneTwin, recording.RenderPasses[0].ColorAttachments[0].View);
+        Assert.Equal(twin, recording.RenderPasses[1].ColorAttachments[0].View);
+
+        harness.Device.DestroyTextureView(ref twin);
+    }
+
     /// A pooled texture keeps its identity, which is what lets a bind group cache over the view
     /// stay valid rather than being rebuilt every frame.
     [Fact]

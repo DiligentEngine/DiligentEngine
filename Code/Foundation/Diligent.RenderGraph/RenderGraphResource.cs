@@ -30,6 +30,7 @@ public sealed class RenderGraphResource
         Texture = TextureHandle.Invalid;
         TextureView = TextureViewHandle.Invalid;
         DepthOnlyView = TextureViewHandle.Invalid;
+        AlternateView = TextureViewHandle.Invalid;
         TextureGeneration = 0;
         TextureMipCount = 1;
         TextureLayerCount = 1;
@@ -77,6 +78,11 @@ public sealed class RenderGraphResource
     /// The depth ONLY view of a combined depth stencil format, which is what a sampler binds: a
     /// view spanning both aspects cannot be sampled.
     public TextureViewHandle DepthOnlyView { get; set; } = TextureViewHandle.Invalid;
+
+    /// The texture viewed in its sRGB or UNORM twin: an imported target's, from its owner
+    /// (RenderGraph.SetAlternateView), or a transient's, made for the frame the first time a pass
+    /// asks.
+    public TextureViewHandle AlternateView { get; set; } = TextureViewHandle.Invalid;
 
     /// The identity of whatever physically backs this now. It changes when a transient is
     /// allocated a DIFFERENT texture, on a resize say, so a consumer caching a bind group over the

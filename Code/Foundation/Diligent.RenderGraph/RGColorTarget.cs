@@ -18,6 +18,9 @@ public struct RGColorTarget
     /// since its samples are not wanted afterwards. Invalid is the single sampled path.
     public RGHandle ResolveHandle = RGHandle.Invalid;
 
+    /// Drawn through the texture's alternate view (its sRGB or UNORM twin) rather than its own.
+    public bool AlternateView;
+
     public RGColorTarget()
     {
     }
