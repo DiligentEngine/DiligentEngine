@@ -246,6 +246,75 @@ public sealed class GuiSubsystemTests
         engine.Scenes.DestroyScene(level);
     }
 
+    /// A faded group in a scene's GUI: the prepare step draws its layer before the view's pass,
+    /// as the screen's does, and the pass then only composites it. What was prepared is drawn once;
+    /// the view drawn again records in place.
+    [Fact]
+    public void TheSceneTierDrawsItsLayersBeforeTheViewsPass()
+    {
+        using NullDevice device = new NullDevice();
+        using GuiTestEngine engine = new GuiTestEngine();
+        engine.Gui.EnsureRenderReady(device, 2);
+        Assert.True(engine.Gui.IsRenderReady);
+
+        Scene level = engine.Scenes.CreateScene("level");
+        Panel group = new Panel
+        {
+            Size = new Float2(30.0f, 30.0f),
+            Alpha = 0.5f,
+        };
+        group.SetBox(new NodeBox { BackgroundColor = new Color(0.0f, 1.0f, 0.0f, 1.0f) });
+        Panel mark = new Panel
+        {
+            Size = new Float2(10.0f, 10.0f),
+        };
+        mark.SetBox(new NodeBox { BackgroundColor = new Color(1.0f, 1.0f, 1.0f, 1.0f) });
+        _ = group.AddChild(mark);
+        GuiCanvasComponentManager canvases = level.GetSystem<GuiCanvasComponentManager>()!;
+        EntityHandle hudEntity = level.CreateEntity("hud");
+        canvases.Add(hudEntity).Document.SetDirect(GuiTestEngine.MakeDocument("<Panel/>"));
+        engine.Frame();
+        _ = canvases.Edit(hudEntity).Root!.AddChild(group);
+
+        Assert.True(device.CreateCommandPool(QueueType.Graphics)
+            .TryGetValue(out ICommandPool? pool));
+        try
+        {
+            Assert.True(pool!.CreateEncoder().TryGetValue(out ICommandEncoder? encoder));
+            SceneOverlayView sceneView = new SceneOverlayView
+            {
+                SceneKey = level.Key,
+                ViewportWidth = 160,
+                ViewportHeight = 180,
+                TargetWidth = 160,
+                TargetHeight = 180,
+                TargetFormat = TextureFormat.RGBA8Unorm,
+            };
+            ulong passesBefore = device.Counters().RenderPasses;
+            engine.Gui.PrepareOverlay(encoder!, sceneView);
+            Assert.True(device.Counters().RenderPasses - passesBefore == 1, "the group's layer");
+
+            IRenderPassEncoder? pass = encoder!.BeginRenderPass(new RenderPassDesc());
+            Assert.NotNull(pass);
+            ulong drawsPrepared = device.Counters().Draws;
+            engine.Gui.Render(pass, sceneView);
+            Assert.True(device.Counters().Draws > drawsPrepared);
+            Assert.True(device.Counters().RenderPasses - passesBefore == 2, "Render opened none");
+
+            ulong drawsAgain = device.Counters().Draws;
+            engine.Gui.Render(pass, sceneView);
+            Assert.True(device.Counters().Draws > drawsAgain);
+            pass.End();
+            pool!.DestroyEncoder(ref encoder);
+        }
+        finally
+        {
+            device.DestroyCommandPool(ref pool);
+        }
+
+        engine.Scenes.DestroyScene(level);
+    }
+
     /// The built-in font is the GUI's own, not a data file: with no data mount (an exported
     /// player's data folder has none) it still serves, so a project naming no default font draws
     /// text.

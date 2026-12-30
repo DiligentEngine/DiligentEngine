@@ -71,7 +71,34 @@ public sealed partial class GuiSubsystem : ISceneOverlay, IScreenOverlay
         });
     }
 
-    /// The scene tier: the view's scene root, laid out at the view's viewport and drawn there.
+    /// The scene tier, before the view's pass: the view's scene root laid out at its viewport and
+    /// recorded, its offscreen layers on the frame's encoder.
+    public void PrepareOverlay(ICommandEncoder encoder, SceneOverlayView view)
+    {
+        if (!IsRenderReady)
+        {
+            return;
+        }
+
+        // A view prepared in an earlier frame and never drawn is dropped, as is this view's own.
+        List<(SceneOverlayView View, GuiPassRenderer.Prepared Prepared)> scenes = m_renderState!.Scenes;
+        _ = scenes.RemoveAll(entry => (entry.View.FrameIndex != view.FrameIndex) || SameView(entry.View, view));
+        if ((view.ViewportWidth == 0) || (view.ViewportHeight == 0))
+        {
+            return;
+        }
+
+        // The bakes before any pass samples them, once a frame.
+        _ = m_renderState.Renderer!.RecordBakes(encoder, view.FrameIndex);
+        SceneRoot? root = LayOutSceneTier(view);
+        if (root != null)
+        {
+            scenes.Add((view, m_renderState.Renderer.Prepare(root, ScenePass(view), encoder)));
+        }
+    }
+
+    /// The scene tier: what PrepareOverlay recorded for this view, else the view's scene root laid
+    /// out at the view's viewport and drawn there now, its layers in place.
     public void Render(IRenderPassEncoder encoder, SceneOverlayView view)
     {
         if (!IsRenderReady || (view.ViewportWidth == 0) || (view.ViewportHeight == 0))
@@ -79,6 +106,28 @@ public sealed partial class GuiSubsystem : ISceneOverlay, IScreenOverlay
             return;
         }
 
+        List<(SceneOverlayView View, GuiPassRenderer.Prepared Prepared)> scenes = m_renderState!.Scenes;
+        for (int i = 0; i < scenes.Count; i++)
+        {
+            if (SameView(scenes[i].View, view))
+            {
+                m_renderState.Renderer!.Draw(encoder, scenes[i].Prepared);
+                scenes.RemoveAt(i);
+                return;
+            }
+        }
+
+        SceneRoot? root = LayOutSceneTier(view);
+        if (root != null)
+        {
+            m_renderState.Renderer!.DrawInPass(root, encoder, ScenePass(view));
+        }
+    }
+
+    /// The view's scene root with its billboards placed through the view's camera and laid out at
+    /// its viewport, or null when the view's scene shows nothing of the GUI's.
+    private SceneRoot? LayOutSceneTier(SceneOverlayView view)
+    {
         GuiSceneTier? tier = null;
         foreach (GuiSceneTier known in m_sceneTiers)
         {
@@ -90,27 +139,34 @@ public sealed partial class GuiSubsystem : ISceneOverlay, IScreenOverlay
 
         // A scene's GUI draws while it shows a canvas or a billboard; its billboards placed
         // through this view's camera before the layout.
-        if ((tier == null) || !HasContent(tier))
+        if ((tier == null) || (tier.Root == null) || !HasContent(tier))
         {
-            return;
+            return null;
         }
 
         PlaceBillboards(tier, view);
 
         // Laid out at the viewport's size (a split screen's half lays out its own) and drawn there.
-        StyleAndLayOut(tier.Root!, new Float2(view.ViewportWidth, view.ViewportHeight));
-        GuiPassView pass = new GuiPassView
-        {
-            X = view.ViewportX,
-            Y = view.ViewportY,
-            Width = view.ViewportWidth,
-            Height = view.ViewportHeight,
-            Format = view.TargetFormat,
-            DepthStencilFormat = view.DepthStencilFormat,
-            FrameIndex = view.FrameIndex,
-        };
-        m_renderState!.Renderer!.DrawInPass(tier.Root!, encoder, pass);
+        StyleAndLayOut(tier.Root, new Float2(view.ViewportWidth, view.ViewportHeight));
+        return tier.Root;
     }
+
+    private static GuiPassView ScenePass(SceneOverlayView view) => new GuiPassView
+    {
+        X = view.ViewportX,
+        Y = view.ViewportY,
+        Width = view.ViewportWidth,
+        Height = view.ViewportHeight,
+        Format = view.TargetFormat,
+        DepthStencilFormat = view.DepthStencilFormat,
+        FrameIndex = view.FrameIndex,
+    };
+
+    private static bool SameView(SceneOverlayView a, SceneOverlayView b) =>
+        (a.SceneKey == b.SceneKey) && (a.ViewportX == b.ViewportX) && (a.ViewportY == b.ViewportY)
+        && (a.ViewportWidth == b.ViewportWidth) && (a.ViewportHeight == b.ViewportHeight)
+        && (a.TargetFormat == b.TargetFormat) && (a.DepthStencilFormat == b.DepthStencilFormat)
+        && (a.FrameIndex == b.FrameIndex);
 
     /// The screen tier, before the pass: the frame's bakes, then the drawn run's tier and the
     /// shared one recorded, their offscreen layers on the host's encoder.

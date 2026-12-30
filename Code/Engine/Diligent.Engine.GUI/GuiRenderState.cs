@@ -42,6 +42,9 @@ public sealed class GuiRenderState : IDisposable
 
     public bool ScreenPrepared;
 
+    /// What PrepareOverlay recorded for each scene view this frame, until its Render draws it.
+    public List<(SceneOverlayView View, GuiPassRenderer.Prepared Prepared)> Scenes { get; } = [];
+
     /// The textures canvases and world panels draw into, one per texture root.
     public List<GuiTextureTarget> Targets { get; } = [];
 
