@@ -70,6 +70,55 @@ public sealed class RenderFrameTests
         Assert.Equal(afterFirst, fixture.PsoCache!.Size);
     }
 
+    /// A scene overlay's prepare step runs for each view, before that view's overlay pass:
+    /// offscreen layers (the GUI's filters) are recorded there, since passes do not nest.
+    [Fact]
+    public void EachViewsSceneOverlaysArePreparedBeforeItsOverlayPass()
+    {
+        using RenderFrameFixture fixture = new RenderFrameFixture(256, 256);
+        if (!fixture.Ready)
+        {
+            return;
+        }
+
+        RendererRegistry registry = new RendererRegistry();
+        using RenderFrame frame = new RenderFrame(fixture.Device!, registry, 2);
+        RecordingSceneOverlay overlay = new RecordingSceneOverlay();
+        frame.SetSceneOverlays([overlay]);
+
+        using ExtractedScene scene = new ExtractedScene();
+        ViewCamera camera = RenderFrameFixture.LookingAtTheOrigin();
+        ViewSettings settings = new ViewSettings();
+        settings.Post.TaaEnabled = false;
+
+        frame.Begin(fixture.Encoder, 0);
+        _ = frame.AddView(scene, camera, settings, fixture.ColorView, TextureFormat.BGRA8Unorm, 256, 256);
+        _ = frame.AddView(scene, camera, settings, fixture.ColorView, TextureFormat.BGRA8Unorm, 128, 128);
+        frame.End();
+
+        Assert.Equal(2, overlay.Renders);
+        Assert.Equal(2, overlay.Prepared.Count);
+        Assert.True(overlay.EveryRenderPrepared);
+    }
+
+    /// Notes each view its prepare step had, and whether every view its pass drew had been
+    /// prepared first.
+    private sealed class RecordingSceneOverlay : ISceneOverlay
+    {
+        public List<uint> Prepared { get; } = [];
+        public int Renders { get; private set; }
+        public bool EveryRenderPrepared { get; private set; } = true;
+
+        public void PrepareOverlay(ICommandEncoder encoder, SceneOverlayView view) =>
+            Prepared.Add(view.ViewportWidth);
+
+        public void Render(IRenderPassEncoder encoder, SceneOverlayView view)
+        {
+            Renders++;
+            EveryRenderPrepared = EveryRenderPrepared && Prepared.Contains(view.ViewportWidth);
+        }
+    }
+
     /// Eight cubes sharing a mesh and a material collapse into ONE instanced draw, so the
     /// pipeline count does not grow with the crowd.
     [Fact]

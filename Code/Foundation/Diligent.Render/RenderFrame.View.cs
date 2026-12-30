@@ -739,8 +739,23 @@ public sealed partial class RenderFrame
 
         IReadOnlyList<ISceneOverlay> overlays = m_sceneOverlays;
 
+        // The step before the pass, on the frame's encoder: a source's offscreen layers (the GUI's
+        // filters and blurs) are drawn there, since passes do not nest.
+        PassHandle prepare = m_graph.AddCopyPass("scene.overlay.prepare", builder =>
+        {
+            _ = builder.NeverCull();
+            _ = builder.SetCopyExecute(encoder =>
+            {
+                foreach (ISceneOverlay overlay in overlays)
+                {
+                    overlay.PrepareOverlay(encoder, overlayView);
+                }
+            });
+        });
+
         _ = m_graph.AddRenderPass("scene.overlay", builder =>
         {
+            _ = builder.DependsOn(prepare);
             _ = builder.SetColorTarget(0, colorHandle, LoadOp.Load, StoreOp.Store,
                 ClearColor.Black);
             if (depthStencil.IsValid)
