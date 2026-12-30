@@ -163,6 +163,11 @@ public static class Program
             _ = SceneExportSupport.ScanSceneReferences(instance, db, outReferences.Resources,
                 outReferences.Prefabs);
 
+        // Each step as it starts, so a long one is seen as that step rather than as silence.
+        static void Step(string step, float fraction) =>
+            Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                $"export: {step} ({fraction * 100:0}%)"));
+
         ExportPresetSet presets = new ExportPresetSet();
         if (!ExportPresetsFile.Load(new NativeFileSystem(project.Directory), presets).IsOk)
         {
@@ -176,7 +181,7 @@ public static class Program
         if (all)
         {
             if (!ExportDriver.ExportAll(project, presets.Presets, builders, outRoot,
-                dataRoot, rebuild, null, true, sceneStreams, Scanner, null, plugins.ExportHooks,
+                dataRoot, rebuild, Step, true, sceneStreams, Scanner, null, plugins.ExportHooks,
                 plugins.Host, publisher: new PublishedPlayer()).IsOk)
             {
                 Console.Error.WriteLine(
@@ -208,7 +213,7 @@ public static class Program
 
         ExportResult result = new ExportResult();
         if (!ExportDriver.ExportOne(project, preset, builders, outRoot, dataRoot,
-            rebuild, result, null, true, sceneStreams, Scanner, null, plugins.ExportHooks,
+            rebuild, result, Step, true, sceneStreams, Scanner, null, plugins.ExportHooks,
             plugins.Host, contentOnly, publisher: new PublishedPlayer()).IsOk)
         {
             if (result.Refusal.Length != 0)
