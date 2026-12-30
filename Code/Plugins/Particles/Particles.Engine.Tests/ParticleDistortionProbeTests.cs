@@ -79,7 +79,9 @@ public sealed class ParticleDistortionProbeTests
 
         // A unit over the ground with a fade band of four, it lets most of the green through.
         byte[] soft = Probe(fixture, Draw.Colours, EastProbeX, 4.0f);
-        Assert.True((soft[0] < after[0] - 40) && (soft[1] > 60), $"soft ({soft[0]}, {soft[1]})");
+        // Faded part way, by the ground's depth: with none it fades out.
+        Assert.True((soft[0] < after[0] - 40) && (soft[0] > 50) && (soft[1] > 60),
+            $"soft ({soft[0]}, {soft[1]})");
     }
 
     [Fact]

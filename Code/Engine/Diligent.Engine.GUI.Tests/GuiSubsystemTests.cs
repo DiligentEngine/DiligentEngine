@@ -294,16 +294,23 @@ public sealed class GuiSubsystemTests
             engine.Gui.PrepareOverlay(encoder!, sceneView);
             Assert.True(device.Counters().RenderPasses - passesBefore == 1, "the group's layer");
 
+            // Changed after the prepare step: the prepared draw lays nothing out, so the mark stays
+            // waiting for layout; a draw that recorded in place instead would lay it out.
+            mark.Size = new Float2(12.0f, 12.0f);
+            Assert.True(mark.IsLayoutDirty);
+
             IRenderPassEncoder? pass = encoder!.BeginRenderPass(new RenderPassDesc());
             Assert.NotNull(pass);
             ulong drawsPrepared = device.Counters().Draws;
             engine.Gui.Render(pass, sceneView);
             Assert.True(device.Counters().Draws > drawsPrepared);
             Assert.True(device.Counters().RenderPasses - passesBefore == 2, "Render opened none");
+            Assert.True(mark.IsLayoutDirty, "drawn from what was prepared");
 
             ulong drawsAgain = device.Counters().Draws;
             engine.Gui.Render(pass, sceneView);
             Assert.True(device.Counters().Draws > drawsAgain);
+            Assert.False(mark.IsLayoutDirty, "laid out where it records");
             pass.End();
             pool!.DestroyEncoder(ref encoder);
         }
