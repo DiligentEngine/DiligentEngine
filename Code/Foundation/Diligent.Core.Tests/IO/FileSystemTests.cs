@@ -106,6 +106,35 @@ public class FileSystemTests
         Assert.True(RemoveDirectoryRecursive(Folder));
     }
 
+    /// The streamed form: what the writer puts in, a patch at the start included, is the file; a
+    /// writer that answers false leaves the file as it was and no temporary beside it.
+    [Fact]
+    public void AStreamedAtomicWriteIsTheFileWholeOrNothing()
+    {
+        const string Folder = "scratch_filesystem_streamed";
+        _ = RemoveDirectoryRecursive(Folder);
+        Assert.True(CreateDirectory(Folder));
+        string path = Path.Join(Folder, "pack.bin");
+
+        Assert.True(WriteFileAtomic(path, file =>
+            (file.Write([0, 0, 3, 4]) == 4)
+            && (file.Seek(0, System.IO.SeekOrigin.Begin) == 0)
+            && (file.Write([1, 2]) == 2)).IsOk);
+        List<byte> readBack = [];
+        Assert.True(ReadFile(path, readBack).IsOk);
+        Assert.Equal([1, 2, 3, 4], readBack);
+
+        Assert.True(WriteFileAtomic(path, file => (file.Write([9]) == 1) && false).IsError);
+        readBack.Clear();
+        Assert.True(ReadFile(path, readBack).IsOk);
+        Assert.Equal([1, 2, 3, 4], readBack);
+        int entries = 0;
+        Assert.True(ListDirectory(Folder, (name, isDirectory) => entries++));
+        Assert.Equal(1, entries);
+
+        Assert.True(RemoveDirectoryRecursive(Folder));
+    }
+
     /// A save over a file a reader holds open replaces it, and the reader keeps the file it
     /// opened. On Windows a rename refused to replace a file another handle had open, so every
     /// save over a file a reader held failed.

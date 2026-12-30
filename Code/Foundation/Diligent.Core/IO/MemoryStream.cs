@@ -47,29 +47,48 @@ public sealed class MemoryStream : IStream
             return 0;
         }
 
-        int end = (int)m_position + bytes;
+        long end = m_position + bytes;
         if (end > m_length)
         {
-            // Grow the capacity geometrically, so a run of small writes stays amortised constant.
-            // Resizing to the exact end on every write would make a byte at a time serialization
-            // of a large blob quadratic.
             if (end > m_data.Length)
             {
-                int capacity = m_data.Length == 0 ? 64 : m_data.Length;
-                while (capacity < end)
+                int capacity = GrownCapacity(m_data.Length, end);
+                if (capacity < 0)
                 {
-                    capacity *= 2;
+                    // Past what one array holds: a short write, which the caller reads as failure.
+                    return 0;
                 }
 
                 Array.Resize(ref m_data, capacity);
             }
 
-            m_length = end;
+            m_length = (int)end;
         }
 
         source.CopyTo(m_data.AsSpan((int)m_position));
         m_position += bytes;
         return bytes;
+    }
+
+    /// The capacity a buffer of `current` bytes grows to so that `end` bytes fit, -1 when no array
+    /// holds that many. Geometric, so a run of small writes stays amortised constant: resizing to
+    /// the exact end on every write would make a byte at a time serialization of a large blob
+    /// quadratic. Counted in `long`, since doubling an `int` past 1 GiB wraps to a negative and
+    /// then to zero, which never reaches the end.
+    internal static int GrownCapacity(int current, long end)
+    {
+        if (end > Array.MaxLength)
+        {
+            return -1;
+        }
+
+        long capacity = current == 0 ? 64 : current;
+        while (capacity < end)
+        {
+            capacity *= 2;
+        }
+
+        return (int)System.Math.Min(capacity, Array.MaxLength);
     }
 
     public long Seek(long offset, SeekOrigin origin)

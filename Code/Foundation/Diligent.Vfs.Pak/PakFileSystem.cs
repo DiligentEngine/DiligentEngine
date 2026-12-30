@@ -327,16 +327,21 @@ public sealed class PakBuilder
     public void Add(string locator, ReadOnlySpan<byte> data) =>
         m_entries.Add(new PendingEntry(locator, data.ToArray()));
 
-    public Result Write(string path)
+    /// The archive, written to `path` as it is laid out: an archive is a whole game's content,
+    /// larger than one array holds.
+    public Result Write(string path) =>
+        FileSystem.WriteFileAtomic(path, file =>
+        {
+            using BufferedStream buffered = new BufferedStream(file, 1024 * 1024);
+            return WriteTo(buffered) && buffered.Flush();
+        });
+
+    private bool WriteTo(BufferedStream output)
     {
-        Core.IO.MemoryStream output = new Core.IO.MemoryStream();
         BinaryWriter writer = new BinaryWriter(output);
 
-        ulong tocOffset = 0;
-        ulong tocSize = 0;
-
         // A placeholder, patched once the offsets are known.
-        WriteHeader(writer, (ulong)m_entries.Count, tocOffset, tocSize);
+        WriteHeader(writer, (ulong)m_entries.Count, 0, 0);
 
         List<ulong> offsets = [];
         foreach (PendingEntry entry in m_entries)
@@ -348,7 +353,7 @@ public sealed class PakBuilder
             }
         }
 
-        tocOffset = (ulong)output.Tell();
+        ulong tocOffset = (ulong)output.Tell();
         for (int i = 0; i < m_entries.Count; i++)
         {
             byte[] locator = System.Text.Encoding.UTF8.GetBytes(m_entries[i].Locator);
@@ -368,22 +373,16 @@ public sealed class PakBuilder
             _ = writer.Write(PakFormat.CompressionNone);
         }
 
-        tocSize = (ulong)output.Tell() - tocOffset;
+        ulong tocSize = (ulong)output.Tell() - tocOffset;
 
         // Patch the header now that the table is placed.
         if (output.Seek(0, System.IO.SeekOrigin.Begin) != 0)
         {
-            return Result.Fail(ErrorCode.Internal);
+            return false;
         }
 
         WriteHeader(writer, (ulong)m_entries.Count, tocOffset, tocSize);
-
-        if (!writer.IsOk)
-        {
-            return Result.Fail(ErrorCode.Internal);
-        }
-
-        return FileSystem.WriteFile(path, output.Bytes);
+        return writer.IsOk;
     }
 
     private static void WriteHeader(BinaryWriter writer, ulong entryCount, ulong tocOffset,

@@ -76,7 +76,8 @@ public static partial class FileSystem
     }
 
     /// Writes a buffer to a file, replacing its contents whole or not at all
-    /// (<see cref="WriteFileAtomic"/>): never a file cut short by a crash or a full disk.
+    /// (<see cref="WriteFileAtomic(string, ReadOnlySpan{byte}, FileAccessRule)"/>): never a file
+    /// cut short by a crash or a full disk.
     public static Result WriteFile(string path, ReadOnlySpan<byte> data) =>
         WriteFileAtomic(path, data);
 
@@ -113,13 +114,30 @@ public static partial class FileSystem
                 && file.Sync();
         }
 
-        if (!written)
+        return Commit(temporary, path, written);
+    }
+
+    /// <see cref="WriteFileAtomic(string, ReadOnlySpan{byte}, FileAccessRule)"/> for contents
+    /// written as they are made, too large to hold in memory whole: `write` fills the temporary
+    /// through the stream it is given (which seeks, to patch what it wrote) and answers whether
+    /// every byte went in. False leaves the target as it was.
+    public static Result WriteFileAtomic(string path, Func<IStream, bool> write)
+    {
+        ArgumentNullException.ThrowIfNull(write);
+        string temporary = TemporaryPathFor(path);
+        bool written;
         {
-            _ = DeleteFile(temporary);
-            return ErrorCode.Internal;
+            using FileStream file = new FileStream(temporary, FileMode.Write);
+            written = file.IsValid && write(file) && file.Sync();
         }
 
-        if (!MoveReplacing(temporary, path))
+        return Commit(temporary, path, written);
+    }
+
+    /// The temporary moved over the target when it was written, else removed.
+    private static Result Commit(string temporary, string path, bool written)
+    {
+        if (!written || !MoveReplacing(temporary, path))
         {
             _ = DeleteFile(temporary);
             return ErrorCode.Internal;

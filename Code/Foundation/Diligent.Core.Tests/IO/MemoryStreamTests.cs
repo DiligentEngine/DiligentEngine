@@ -169,4 +169,18 @@ public class MemoryStreamTests
         Assert.Equal(0, stream.Read(Span<byte>.Empty));
         Assert.Equal(0, stream.Size());
     }
+
+    /// Past 1 GiB the doubling is counted in `long`: in `int` it wrapped to a negative and then to
+    /// zero, and a write that grew the buffer past that spun forever.
+    [Fact]
+    public void GrowthPastOneGibibyteReachesTheEndOrRefuses()
+    {
+        const int oneGibibyte = 1 << 30;
+        Assert.Equal(128, MemoryStream.GrownCapacity(64, 65));
+        Assert.Equal(64, MemoryStream.GrownCapacity(0, 1));
+        Assert.Equal(Array.MaxLength, MemoryStream.GrownCapacity(oneGibibyte, oneGibibyte + 1L));
+        Assert.Equal(Array.MaxLength, MemoryStream.GrownCapacity(oneGibibyte, Array.MaxLength));
+        Assert.Equal(-1, MemoryStream.GrownCapacity(oneGibibyte, Array.MaxLength + 1L));
+        Assert.Equal(-1, MemoryStream.GrownCapacity(Array.MaxLength, int.MaxValue + 10L));
+    }
 }
