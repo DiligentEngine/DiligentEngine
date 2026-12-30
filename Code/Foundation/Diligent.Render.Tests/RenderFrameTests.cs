@@ -101,6 +101,97 @@ public sealed class RenderFrameTests
         Assert.True(overlay.EveryRenderPrepared);
     }
 
+    /// A camera that blends encoded has its post tonemap pass and its scene overlays drawn
+    /// through the target's UNORM twin, the renderers told to write encoded colour. Without a
+    /// twin, or without the request, both blend linear; a plain UNORM target stores encoded
+    /// values already, so its post tonemap draws write encoded colour through its own view.
+    [Theory]
+    [InlineData(TextureFormat.BGRA8UnormSrgb, true, true, TextureFormat.BGRA8Unorm, true, true)]
+    [InlineData(TextureFormat.BGRA8UnormSrgb, true, false, TextureFormat.BGRA8UnormSrgb, false,
+        false)]
+    [InlineData(TextureFormat.BGRA8UnormSrgb, false, true, TextureFormat.BGRA8UnormSrgb, false,
+        false)]
+    [InlineData(TextureFormat.BGRA8Unorm, true, true, TextureFormat.BGRA8Unorm, true, false)]
+    public void ACameraThatBlendsEncodedDrawsAfterTheToneMapThroughTheTwinView(
+        TextureFormat targetFormat, bool encodedBlending, bool giveTwin,
+        TextureFormat expectedFormat, bool expectedEncodedOutput, bool expectedEncodedOverlay)
+    {
+        using RenderFrameFixture fixture = new RenderFrameFixture(64, 64);
+        if (!fixture.Ready)
+        {
+            return;
+        }
+
+        IDevice device = fixture.Device!;
+        TextureDesc desc = TextureDesc.RenderTarget(targetFormat, 64, 64, 1, "test.encoded");
+        desc.AlternateViewFormat = TextureFormats.SrgbTwin(targetFormat);
+        TextureHandle texture = device.CreateTexture(desc).Value;
+        TextureViewHandle view = device.CreateTextureView(texture,
+            new TextureViewDesc { Format = targetFormat }).Value;
+        TextureViewHandle twin = device.CreateTextureView(texture,
+            new TextureViewDesc { Format = TextureFormats.SrgbTwin(targetFormat) }).Value;
+
+        PostTonemapCapture capture = new PostTonemapCapture();
+        RendererRegistry registry = new RendererRegistry();
+        registry.Register(capture);
+        RecordingSceneOverlay overlay = new RecordingSceneOverlay();
+        using (RenderFrame frame = new RenderFrame(device, registry, 2))
+        {
+            frame.SetSceneOverlays([overlay]);
+
+            using ExtractedScene scene = new ExtractedScene();
+            JunkRenderData panel = scene.Add<JunkRenderData>();
+            panel.Category = RenderCategories.WorldUI;
+            panel.RendererId = capture.RendererId;
+            panel.WorldCenter = new Float3(0.0f, 0.0f, 0.0f);
+            panel.WorldRadius = 1.0f;
+
+            ViewSettings settings = new ViewSettings
+            {
+                EncodedBlending = encodedBlending,
+                TargetAlternateView = giveTwin ? twin : TextureViewHandle.Invalid,
+            };
+            settings.Post.TaaEnabled = false;
+
+            frame.Begin(fixture.Encoder, 0);
+            _ = frame.AddView(scene, RenderFrameFixture.LookingAtTheOrigin(), settings, view,
+                targetFormat, 64, 64);
+            frame.End();
+        }
+
+        Assert.True(capture.Saw);
+        Assert.Equal(expectedFormat, capture.ColorFormat);
+        Assert.Equal(expectedEncodedOutput, capture.EncodedTarget);
+        Assert.Equal(1, overlay.Renders);
+        Assert.Equal(expectedEncodedOverlay, overlay.LastView.EncodedTarget);
+        Assert.Equal(expectedEncodedOverlay ? TextureFormats.SrgbTwin(targetFormat) : targetFormat,
+            overlay.LastView.TargetFormat);
+
+        device.DestroyTextureView(ref twin);
+        device.DestroyTextureView(ref view);
+        device.DestroyTexture(ref texture);
+    }
+
+    /// Notes what the post tonemap pass told it about the target it draws into.
+    private sealed class PostTonemapCapture : Renderer
+    {
+        private static readonly ushort[] Categories = [RenderCategories.WorldUI];
+
+        public bool Saw { get; private set; }
+        public TextureFormat ColorFormat { get; private set; }
+        public bool EncodedTarget { get; private set; }
+
+        public override ReadOnlySpan<ushort> SupportedCategories => Categories;
+
+        public override void Resolve(RenderRecordContext context, ReadOnlySpan<DrawItem> items,
+            List<ResolvedDraw> outDraws)
+        {
+            Saw = true;
+            ColorFormat = context.ColorFormat;
+            EncodedTarget = context.EncodedTarget;
+        }
+    }
+
     /// Notes each view its prepare step had, and whether every view its pass drew had been
     /// prepared first.
     private sealed class RecordingSceneOverlay : ISceneOverlay
@@ -112,8 +203,11 @@ public sealed class RenderFrameTests
         public void PrepareOverlay(ICommandEncoder encoder, SceneOverlayView view) =>
             Prepared.Add(view.ViewportWidth);
 
+        public SceneOverlayView LastView { get; private set; }
+
         public void Render(IRenderPassEncoder encoder, SceneOverlayView view)
         {
+            LastView = view;
             Renders++;
             EveryRenderPrepared = EveryRenderPrepared && Prepared.Contains(view.ViewportWidth);
         }

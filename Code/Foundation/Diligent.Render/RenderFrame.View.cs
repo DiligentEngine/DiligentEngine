@@ -64,6 +64,10 @@ public sealed partial class RenderFrame
             ViewSettings settings = view.Settings;
             colorHandle = m_graph.ImportTarget("forward.color", settings.TargetTexture, target,
                 settings.TargetFinalState, settings.TargetCurrentState);
+            if (settings.TargetAlternateView.IsValid)
+            {
+                m_graph.SetAlternateView(colorHandle, settings.TargetAlternateView);
+            }
             m_imported.Add(new TargetImport
             {
                 Target = target,
@@ -81,10 +85,14 @@ public sealed partial class RenderFrame
         RGHandle targetHandle = colorHandle;
         bool clearTarget = !found;
         bool scaled = view.IsScaled && (m_tonemap != null);
+        // A camera that blends encoded draws its post tonemap pass through the target's UNORM
+        // twin; an intermediate standing in for the target is made with one.
+        bool encodedBlending = view.Settings.EncodedBlending
+            && TextureFormats.IsSrgb(view.TargetFormat);
         if (scaled)
         {
             colorHandle = m_graph.CreateTransient("view.scene",
-                new RGTextureDesc(view.TargetFormat, view.Width, view.Height));
+                IntermediateDesc(view, encodedBlending));
         }
 
         bool clearColor = scaled || clearTarget;
@@ -496,8 +504,7 @@ public sealed partial class RenderFrame
             // NEVER stacked with the temporal one, which already resolves the aliasing.
             bool fxaa = (m_fxaa != null) && post.FxaaEnabled && !post.TaaEnabled;
             RGHandle tonemapOut = fxaa
-                ? m_graph.CreateTransient("post.ldr",
-                    new RGTextureDesc(view.TargetFormat, view.Width, view.Height))
+                ? m_graph.CreateTransient("post.ldr", IntermediateDesc(view, encodedBlending))
                 : colorHandle;
 
             // The eye adaptation measures and adapts the pre tone map image into this view's
@@ -537,9 +544,10 @@ public sealed partial class RenderFrame
             // antialiasing: its authored colours survive, the antialiasing not grading, and its
             // silhouettes are smoothed. It renders single sampled, so it tests the RESOLVED
             // depth; the multisampled one would not match its target.
+            RGHandle uiTarget = fxaa ? tonemapOut : colorHandle;
             m_pass.DeclarePostTonemapUI(view, m_registry, m_graph, m_frameIndex, viewIndex,
-                fxaa ? tonemapOut : colorHandle, postDepth, view.TargetFormat,
-                unjitteredViewProj, prevViewProj);
+                uiTarget, postDepth, view.TargetFormat, unjitteredViewProj, prevViewProj,
+                encodedBlending && m_graph.HasAlternateView(uiTarget));
 
             if (fxaa)
             {
@@ -568,7 +576,8 @@ public sealed partial class RenderFrame
                 prevJitter, cluster, shadow, ibl, probeRange.Base, probeRange.Count);
 
             m_pass.DeclarePostTonemapUI(view, m_registry, m_graph, m_frameIndex, viewIndex,
-                colorHandle, depth, view.TargetFormat, unjitteredViewProj, prevViewProj);
+                colorHandle, depth, view.TargetFormat, unjitteredViewProj, prevViewProj,
+                encodedBlending && m_graph.HasAlternateView(colorHandle));
         }
 
         DeclareDebugBlit(view, viewIndex, colorHandle, debugSemanticSource, viewResourceBase,
@@ -599,6 +608,20 @@ public sealed partial class RenderFrame
 
     /// The editor's debug view: overwrites this view's sub rectangle with the chosen resource.
     /// Declared BEFORE the overlays, so the gizmos and the text stay above the visualisation.
+    /// An image of the target's format at the view's size, standing in for the target until a
+    /// later pass copies it there; with the format's twin as an alternate view when the view's
+    /// post tonemap pass draws through it.
+    private static RGTextureDesc IntermediateDesc(RenderView view, bool encodedBlending)
+    {
+        RGTextureDesc desc = new RGTextureDesc(view.TargetFormat, view.Width, view.Height);
+        if (encodedBlending)
+        {
+            desc.AlternateViewFormat = TextureFormats.SrgbTwin(view.TargetFormat);
+        }
+
+        return desc;
+    }
+
     private void DeclareDebugBlit(RenderView view, uint viewIndex, RGHandle colorHandle,
         RGHandle debugSemanticSource, int viewResourceBase, int frameGlobalResourceEnd)
     {
@@ -714,6 +737,10 @@ public sealed partial class RenderFrame
             m_overlayStencilProbed = true;
         }
 
+        // A camera that blends encoded has its overlays drawn through the target's UNORM twin,
+        // as its post tonemap pass is.
+        bool encoded = view.Settings.EncodedBlending && TextureFormats.IsSrgb(view.TargetFormat)
+            && m_graph.HasAlternateView(colorHandle);
         SceneOverlayView overlayView = new SceneOverlayView
         {
             SceneKey = view.SceneKey,
@@ -725,7 +752,8 @@ public sealed partial class RenderFrame
             ViewportHeight = view.ViewportHeight,
             TargetWidth = view.Width,
             TargetHeight = view.Height,
-            TargetFormat = view.TargetFormat,
+            TargetFormat = encoded ? TextureFormats.SrgbTwin(view.TargetFormat) : view.TargetFormat,
+            EncodedTarget = encoded,
             DepthStencilFormat = m_overlayStencilFormat,
             FrameIndex = m_frameIndex,
         };
@@ -757,7 +785,7 @@ public sealed partial class RenderFrame
         {
             _ = builder.DependsOn(prepare);
             _ = builder.SetColorTarget(0, colorHandle, LoadOp.Load, StoreOp.Store,
-                ClearColor.Black);
+                ClearColor.Black, alternateView: encoded);
             if (depthStencil.IsValid)
             {
                 // The depth goes unused; the stencil clears to nought for the fills.

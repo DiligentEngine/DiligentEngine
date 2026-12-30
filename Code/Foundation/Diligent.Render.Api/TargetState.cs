@@ -15,6 +15,10 @@ public struct TargetState
     public ResourceState CurrentState = ResourceState.RenderTarget;
     public ResourceState FinalState = ResourceState.RenderTarget;
 
+    /// The target viewed in its sRGB or UNORM twin format, when its owner made one: what a camera
+    /// that blends encoded draws its post tonemap pass and scene overlays through.
+    public TextureViewHandle AlternateView = TextureViewHandle.Invalid;
+
     public TargetState()
     {
     }

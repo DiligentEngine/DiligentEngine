@@ -820,6 +820,34 @@ public static class RenderExtract
         return true;
     }
 
+    /// Whether the view's camera blends what it draws after the tone map on encoded values. A
+    /// host's own camera (an editor page's) takes the scene's primary camera's choice, so the page
+    /// shows the blending the game does.
+    public static bool BlendsEncoded(Scene scene, EntityHandle camera, bool hostCamera)
+    {
+        ArgumentNullException.ThrowIfNull(scene);
+        CameraComponentManager? cameras = scene.GetSystem<CameraComponentManager>();
+        if (cameras == null)
+        {
+            return false;
+        }
+
+        if (!camera.IsAssigned && hostCamera)
+        {
+            ViewCamera ignored = new ViewCamera();
+            _ = RenderExtract.ExtractPrimaryCamera(scene, ref ignored, out _, out camera);
+        }
+
+        if (!camera.IsAssigned)
+        {
+            return false;
+        }
+
+        ref readonly CameraComponent component = ref cameras.Get(camera);
+        return !Unsafe.IsNullRef(in component)
+            && (component.PostTonemapBlending == PostTonemapBlending.Encoded);
+    }
+
     /// A light component at `world` as the renderer lights with it: position, forward, linear
     /// colour, cone cosines. The shadow fields stay unset; extraction assigns those. LightAt
     /// builds its lights the same way, so the two cannot drift.

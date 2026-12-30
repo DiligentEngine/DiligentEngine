@@ -12,6 +12,9 @@ public struct ParticlePipelineEntry
     public RenderPipelineHandle Pso = RenderPipelineHandle.Invalid;
     public TextureFormat Format = TextureFormat.Undefined;
     public ParticleBlendMode Mode = ParticleBlendMode.Alpha;
+
+    /// Writes encoded colour, for a pass that blends encoded.
+    public bool Encoded;
     public ulong ShaderVersion;
 
     public ParticlePipelineEntry()

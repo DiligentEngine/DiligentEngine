@@ -1058,6 +1058,19 @@ public class ShaderBlockLayoutTests
         Assert.True(pack.Find("particletrail_multiply", ShaderStage.Fragment, ShaderFlags.None,
             CookedShaderFormat.SpirV).IsOk, "the multiply trail's pixel shader cooks");
 
+        // The premultiplied pixel shaders, and every colour pixel shader drawn after the tone map
+        // in its encoded variant, for a camera that blends encoded.
+        Check("particle_premultiplied", ShaderStage.Fragment, ShaderFlags.None,
+            "type.ParticleView", particleView);
+        Check("particle", ShaderStage.Fragment, ShaderFlags.EncodedOutput, "type.ParticleView",
+            particleView);
+        foreach (string encoded in new[] { "sprite", "particle_multiply", "particle_premultiplied",
+            "particletrail", "particletrail_multiply", "particletrail_premultiplied" })
+        {
+            Assert.True(pack.Find(encoded, ShaderStage.Fragment, ShaderFlags.EncodedOutput,
+                CookedShaderFormat.SpirV).IsOk, $"{encoded} cooks its encoded variant");
+        }
+
         // The distorting billboard and ribbon, which read the view through their own stages.
         Check("particle_distortion", ShaderStage.Vertex, ShaderFlags.None, "type.ParticleView",
             particleView);

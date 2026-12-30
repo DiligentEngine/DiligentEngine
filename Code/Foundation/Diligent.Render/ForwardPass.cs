@@ -263,9 +263,15 @@ public sealed class ForwardPass : IDisposable
     /// World space interface, drawn AFTER the tone map into the final image and depth tested
     /// against the opaque depth: a panel keeps its authored colours, exactly as the screen
     /// tier's do, yet is still occluded by the scene in front of it. Unlit by design.
+    ///
+    /// <paramref name="encoded"/> draws through the colour target's UNORM twin view, so the pass
+    /// blends the values the target stores (ViewSettings.EncodedBlending); the renderers then
+    /// write encoded colour. A plain UNORM target stores encoded values already, so its draws
+    /// write encoded colour too.
     public void DeclarePostTonemapUI(RenderView view, RendererRegistry registry,
         Diligent.RenderGraph.RenderGraph graph, uint frameIndex, uint viewIndex, RGHandle color,
-        RGHandle depth, TextureFormat colorFormat, Float4x4 drawViewProj, Float4x4 prevViewProj)
+        RGHandle depth, TextureFormat colorFormat, Float4x4 drawViewProj, Float4x4 prevViewProj,
+        bool encoded = false)
     {
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(registry);
@@ -292,10 +298,14 @@ public sealed class ForwardPass : IDisposable
             return;
         }
 
+        encoded = encoded && (TextureFormats.SrgbTwin(colorFormat) != TextureFormat.Undefined);
+        TextureFormat drawFormat = encoded ? TextureFormats.SrgbTwin(colorFormat) : colorFormat;
+        bool encodedOutput = encoded
+            || (!TextureFormats.IsSrgb(colorFormat) && !TextureFormats.IsFloat(colorFormat));
         _ = graph.AddRenderPass("worldui", builder =>
         {
             _ = builder.SetColorTarget(0, color, LoadOp.Load, StoreOp.Store,
-                view.Settings.Clear);
+                view.Settings.Clear, alternateView: encoded);
             _ = builder.SetReadOnlyDepthTarget(depth);
             _ = builder.SetViewport(view.ViewportX, view.ViewportY, view.ViewportWidth,
                 view.ViewportHeight);
@@ -304,10 +314,11 @@ public sealed class ForwardPass : IDisposable
             // The depth is a read only target here, as in the transparent pass: its view softens
             // the particles drawn after tonemap.
             _ = builder.SetBundleExecute((encoder, bundles) =>
-                ResolveAndEmit(view, registry, encoder, frameIndex, viewIndex, colorFormat,
+                ResolveAndEmit(view, registry, encoder, frameIndex, viewIndex, drawFormat,
                     drawViewProj, prevViewProj, new Float2(0, 0), new Float2(0, 0),
                     PassAffinity.PostTonemap, new ClusterBinding(), new ShadowBinding(),
-                    new IblBinding(), bundles, graph.GetTextureView(depth), false, 0, 0));
+                    new IblBinding(), bundles, graph.GetTextureView(depth), false, 0, 0,
+                    encodedOutput));
         });
     }
 
@@ -392,7 +403,7 @@ public sealed class ForwardPass : IDisposable
         Float4x4 drawViewProj, Float4x4 prevViewProj, Float2 jitter, Float2 prevJitter,
         PassAffinity passAffinity, ClusterBinding cluster, ShadowBinding shadow,
         IblBinding ibl, List<IRenderBundle> outBundles, TextureViewHandle sceneDepthView,
-        bool probesEnabled, uint probeBase, uint probeCount)
+        bool probesEnabled, uint probeBase, uint probeCount, bool encodedTarget = false)
     {
         RenderRecordContext context = RenderRecordContext.ForCamera(view, m_timeSeconds,
             m_prevTimeSeconds);
@@ -420,6 +431,7 @@ public sealed class ForwardPass : IDisposable
         context.FrameIndex = frameIndex;
         context.ViewIndex = viewIndex;
         context.ColorFormat = colorFormat;
+        context.EncodedTarget = encodedTarget;
         context.DepthFormat = m_depthFormat;
 
         // ONLY the opaque pass renders into the multisampled target, so it and the renderers

@@ -1067,6 +1067,9 @@ public sealed class RenderSubsystem : Subsystem, ISceneObserver, ISceneRenderer,
         // view, so what samples a target this frame sees this frame's image.
         RenderTargetCameras(scene);
 
+        bool encodedBlending = RenderExtract.BlendsEncoded(scene, cameraEntity,
+            (cameraOverride != null) && !m_renderingTargets);
+
         ViewSettings settings = new ViewSettings
         {
             Clear = new ClearColor(clearColor.R, clearColor.G, clearColor.B, clearColor.A),
@@ -1097,6 +1100,8 @@ public sealed class RenderSubsystem : Subsystem, ISceneObserver, ISceneRenderer,
             TargetTexture = state.Texture,
             TargetCurrentState = state.CurrentState,
             TargetFinalState = state.FinalState,
+            TargetAlternateView = state.AlternateView,
+            EncodedBlending = encodedBlending,
         };
 
         // This view's post processing: a sample's debug panel override once touched, else the

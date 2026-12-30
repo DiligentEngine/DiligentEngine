@@ -186,6 +186,83 @@ public sealed class CameraProjectionTests
         Assert.Equal(77u, trailing);
     }
 
+    /// The post tonemap blending round trips at the current version, and a version 3 record,
+    /// which ends at the target interval, reads as linear blending and leaves what follows it.
+    [Fact]
+    public void ThePostTonemapBlendingRoundTripsAndAVersionThreeRecordBlendsLinear()
+    {
+        Core.IO.MemoryStream stream = new Core.IO.MemoryStream();
+        {
+            BinarySerializer writer = new BinarySerializer(stream, SerializeMode.Write);
+            CameraComponent camera = new CameraComponent
+            {
+                PostTonemapBlending = PostTonemapBlending.Encoded,
+            };
+            writer.PushVersionScope([new SerializedDataVersion(TypeId.Of("camera"), 4)]);
+            camera.Serialize(writer);
+            writer.PopVersionScope();
+
+            // The version 3 shape: everything up to the target interval.
+            writer.PushVersionScope([new SerializedDataVersion(TypeId.Of("camera"), 3)]);
+            CameraComponent old = new CameraComponent { TargetInterval = 5 };
+            float fov = old.FovYRadians;
+            SerializeValue(writer, "fovYRadians", ref fov);
+            SerializeValue(writer, "aspect", ref old.Aspect);
+            SerializeValue(writer, "nearZ", ref old.NearZ);
+            SerializeValue(writer, "farZ", ref old.FarZ);
+            writer.Key("clearColor");
+            Serialize(writer, ref old.ClearColor);
+            SerializeValue(writer, "primary", ref old.Primary);
+            writer.Key("projection");
+            SerializeEnum(writer, ref old.Projection);
+            SerializeValue(writer, "orthoHeight", ref old.OrthoHeight);
+            SerializeValue(writer, "target", ref old.Target.Id);
+            SerializeValue(writer, "targetInterval", ref old.TargetInterval);
+            writer.PopVersionScope();
+            uint written = 77;
+            SerializeValue(writer, "trailing", ref written);
+            Assert.True(writer.IsOk);
+        }
+
+        _ = stream.Seek(0, System.IO.SeekOrigin.Begin);
+        BinarySerializer reader = new BinarySerializer(stream, SerializeMode.Read);
+        reader.PushVersionScope([new SerializedDataVersion(TypeId.Of("camera"), 4)]);
+        CameraComponent current = new CameraComponent();
+        current.Serialize(reader);
+        reader.PopVersionScope();
+        Assert.Equal(PostTonemapBlending.Encoded, current.PostTonemapBlending);
+
+        reader.PushVersionScope([new SerializedDataVersion(TypeId.Of("camera"), 3)]);
+        CameraComponent read = new CameraComponent();
+        read.Serialize(reader);
+        reader.PopVersionScope();
+        Assert.True(reader.IsOk);
+        Assert.Equal(5u, read.TargetInterval);
+        Assert.Equal(PostTonemapBlending.Linear, read.PostTonemapBlending);
+        uint trailing = 0;
+        SerializeValue(reader, "trailing", ref trailing);
+        Assert.Equal(77u, trailing);
+    }
+
+    /// A view's camera blends encoded when it says so; a host's own camera (an editor page's)
+    /// follows the scene's primary camera, and a scene with no camera blends linear.
+    [Fact]
+    public void AViewBlendsEncodedWhenItsCameraOrTheScenesPrimaryCameraSays()
+    {
+        using Scene scene = new Scene("blending");
+        CameraComponentManager cameras = scene.AddSystem<CameraComponentManager>();
+        Assert.False(RenderExtract.BlendsEncoded(scene, EntityHandle.Invalid, true));
+
+        EntityHandle eye = scene.CreateEntity("eye");
+        cameras.Add(eye).PostTonemapBlending = PostTonemapBlending.Encoded;
+        Assert.True(RenderExtract.BlendsEncoded(scene, eye, false));
+        Assert.True(RenderExtract.BlendsEncoded(scene, EntityHandle.Invalid, true));
+        Assert.False(RenderExtract.BlendsEncoded(scene, EntityHandle.Invalid, false));
+
+        cameras.Edit(eye).PostTonemapBlending = PostTonemapBlending.Linear;
+        Assert.False(RenderExtract.BlendsEncoded(scene, eye, false));
+    }
+
     /// Authored values that cannot be drawn are clamped: NearZ 0, FarZ below NearZ, a field of
     /// view of 0 or a zero aspect each made the projection divide by zero, and every pixel of
     /// the view NaN.

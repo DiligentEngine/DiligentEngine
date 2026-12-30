@@ -434,7 +434,10 @@ public sealed partial class GameEditorPage : UIEditorPage, IPieInstancePage, IGa
         m_app?.Gui?.RenderTextures(frame.Encoder!, (uint)frame.FrameIndex);
 
         TargetState targetState = new TargetState(m_viewport.ColorTexture, m_viewport.ColorState,
-            Diligent.RHI.ResourceState.ShaderRead);
+            Diligent.RHI.ResourceState.ShaderRead)
+        {
+            AlternateView = m_viewport.ColorAlternateView,
+        };
         m_captureX = 0;
         m_captureY = 0;
         m_captureWidth = w;

@@ -31,6 +31,17 @@ public struct ViewSettings
     public ResourceState TargetCurrentState = ResourceState.RenderTarget;
     public ResourceState TargetFinalState = ResourceState.RenderTarget;
 
+    /// The target viewed in its sRGB or UNORM twin format, when its owner made one (a swap
+    /// chain's or a viewport's alternate view): what a pass that blends encoded draws through.
+    public TextureViewHandle TargetAlternateView = TextureViewHandle.Invalid;
+
+    /// The post tonemap pass (world space sprites, interface and particles drawn after the tone
+    /// map) blends the values the target stores, as a browser composites a page, rather than
+    /// linear ones: a half transparent white over black is 50% grey on screen, not 73%. The
+    /// camera's choice. Needs an sRGB target with an alternate view (TargetAlternateView, or the
+    /// frame's own intermediate); blends linear without one.
+    public bool EncodedBlending;
+
     /// The RESOLVED post processing for this view, which the subsystem fills in from the scene's
     /// authored settings and the compose passes read back per view.
     public ViewPostConfig Post = new ViewPostConfig();

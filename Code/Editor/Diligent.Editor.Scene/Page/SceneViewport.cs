@@ -376,6 +376,7 @@ public sealed class SceneViewport
             Texture = m_view.ColorTexture,
             CurrentState = m_view.ColorState,
             FinalState = ResourceState.ShaderRead,
+            AlternateView = m_view.ColorAlternateView,
         };
 
         render.RenderScene(scene, m_view.ColorView, m_view.ColorFormat, w, h,

@@ -31,6 +31,7 @@ public static class ShaderFlagNames
         new ShaderFlagName(ShaderFlags.DepthStream, "DEPTH_STREAM"),
         new ShaderFlagName(ShaderFlags.NoMotion, "NO_MOTION"),
         new ShaderFlagName(ShaderFlags.MaterialTable, "MATERIAL_TABLE"),
+        new ShaderFlagName(ShaderFlags.EncodedOutput, "ENCODED_OUTPUT"),
     ];
 
     public static ReadOnlySpan<ShaderFlagName> Table => TableStorage;

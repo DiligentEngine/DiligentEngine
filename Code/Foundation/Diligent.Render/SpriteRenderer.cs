@@ -261,7 +261,7 @@ public sealed class SpriteRenderer : Renderer, IDisposable
 
                 bool distorts = head.Category == RenderCategories.Distortion;
                 RenderPipelineHandle pipeline = EnsurePipeline(context.ColorFormat,
-                    head.Additive, distorts);
+                    head.Additive, distorts, context.EncodedTarget && !distorts);
                 TextureViewHandle texture = head.Texture.IsValid ? head.Texture : m_whiteView;
                 BindGroupHandle texBindGroup = EnsureTextureBindGroup(texture, head.Sampler);
                 if (pipeline.IsValid && texBindGroup.IsValid)
@@ -374,7 +374,7 @@ public sealed class SpriteRenderer : Renderer, IDisposable
     }
 
     private RenderPipelineHandle EnsurePipeline(TextureFormat colorFormat, bool additive,
-        bool distorts)
+        bool distorts, bool encoded)
     {
         // A distorting sprite has its own pixel shader, which writes an offset rather than a
         // colour, and its own vertex stage, which hands that shader what it needs.
@@ -386,7 +386,7 @@ public sealed class SpriteRenderer : Renderer, IDisposable
         for (int i = 0; i < cached.Length; i++)
         {
             if ((cached[i].Format == colorFormat) && (cached[i].Additive == additive)
-                && (cached[i].Distorts == distorts))
+                && (cached[i].Distorts == distorts) && (cached[i].Encoded == encoded))
             {
                 index = i;
                 break;
@@ -400,6 +400,7 @@ public sealed class SpriteRenderer : Renderer, IDisposable
                 Format = colorFormat,
                 Additive = additive,
                 Distorts = distorts,
+                Encoded = encoded,
             });
 
             index = m_pipelines.Count - 1;
@@ -421,7 +422,7 @@ public sealed class SpriteRenderer : Renderer, IDisposable
         ShaderModuleHandle vertex = m_shaders.GetVariant(shaderName, Shaders.ShaderStage.Vertex,
             ShaderFlags.None);
         ShaderModuleHandle fragment = m_shaders.GetVariant(shaderName,
-            Shaders.ShaderStage.Fragment, ShaderFlags.None);
+            Shaders.ShaderStage.Fragment, encoded ? ShaderFlags.EncodedOutput : ShaderFlags.None);
         if (!vertex.IsValid || !fragment.IsValid)
         {
             return RenderPipelineHandle.Invalid;

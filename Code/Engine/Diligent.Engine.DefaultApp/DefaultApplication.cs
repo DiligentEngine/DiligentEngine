@@ -1063,6 +1063,7 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
         // Every NON headless instance's scenes: a headless dedicated server simulates but is never
         // drawn. The clear comes from the scene's own camera.
         TextureViewHandle target = frame.BackbufferView;
+        TextureViewHandle alternate = frame.BackbufferAlternateView;
         uint width = frame.Width;
         uint height = frame.Height;
         ForEachInstance(instance =>
@@ -1074,8 +1075,8 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
 
             foreach (Scene scene in instance.Scenes.ActiveScenes)
             {
-                RenderInstanceScene(render, scene, target, width, height, colorFormat, safe,
-                    window, preRotation);
+                RenderInstanceScene(render, scene, target, alternate, width, height,
+                    colorFormat, safe, window, preRotation);
             }
         });
 
@@ -1293,9 +1294,12 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
     /// the window as it resizes and turns. All of it is in the `window`'s space; a frame drawn
     /// pre-rotated (`preRotation`) takes it turned onto the backbuffer, `width` x `height`.
     private void RenderInstanceScene(RenderSubsystem render, Scene scene,
-        TextureViewHandle target, uint width, uint height, TextureFormat colorFormat,
-        Rectangle safe, Float2 window, ContentRotation preRotation)
+        TextureViewHandle target, TextureViewHandle alternate, uint width, uint height,
+        TextureFormat colorFormat, Rectangle safe, Float2 window, ContentRotation preRotation)
     {
+        // The backbuffer is the host's to transition; its UNORM view is what a camera that
+        // blends encoded draws through.
+        TargetState state = new TargetState { AlternateView = alternate };
         ContentRotation turn = ContentFit.TurnFor(m_orientation, safe.Width, safe.Height);
         bool turned = turn != ContentRotation.None;
         Float2 content = HasRenderResolution
@@ -1310,7 +1314,7 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
 
         if (!HasRenderResolution && !turned && !m_inset && (preRotation == ContentRotation.None))
         {
-            render.RenderScene(scene, target, colorFormat, width, height);
+            render.RenderScene(scene, target, colorFormat, width, height, default, null, state);
             return;
         }
 
@@ -1323,7 +1327,7 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
         ViewportRect viewport = new ViewportRect((int)dst.X, (int)dst.Y,
             (uint)Math.Max(dst.Width, 1.0f), (uint)Math.Max(dst.Height, 1.0f));
         render.RenderScene(scene, target, colorFormat, width, height, viewport, null,
-            default, null, null, null, SceneSize.FromFit(drawn));
+            state, null, null, null, SceneSize.FromFit(drawn));
     }
 
     /// Reads the manager WHEN INVOKED, not when wired: it is made or handed over after
