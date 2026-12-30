@@ -12,6 +12,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.CrashReport\Diligent.CrashReport.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Graphics.Gpu\Diligent.Graphics.Gpu.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Desktop\Diligent.Runtime.Desktop.csproj" />

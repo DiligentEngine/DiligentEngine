@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <!-- The export driver, the templates and the project it opens. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.CrashReport\Diligent.CrashReport.csproj" />
     <ProjectReference Include="..\..\Editor\Diligent.Editor.Project\Diligent.Editor.Project.csproj" />
     <!-- The composition root: every builder the export's cook runs. -->
     <ProjectReference Include="..\..\Pipeline\Diligent.Pipeline.Registration\Diligent.Pipeline.Registration.csproj" />

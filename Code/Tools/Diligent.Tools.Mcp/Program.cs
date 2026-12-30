@@ -32,7 +32,7 @@ namespace Diligent.Tools.Mcp;
 /// the script language here, so there is no such surface and those tools do not exist.
 public static class Program
 {
-    public static int Main(string[] args) => Diligent.Core.CrashWatch.Run(args, Start);
+    public static int Main(string[] args) => Diligent.CrashReport.CrashSender.Run(args, Start);
 
     // The entry point's body cannot carry [RequiresUnreferencedCode], which the pipeline's own surface
     // asks of its callers, so the suppression is here: this host is never trimmed (see open

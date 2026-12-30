@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <!-- The project it opens, and the plugins that project enables. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.CrashReport\Diligent.CrashReport.csproj" />
     <ProjectReference Include="..\..\Editor\Diligent.Editor.Project\Diligent.Editor.Project.csproj" />
     <!-- The composition root: every type, backend and builder a cook needs. -->
     <ProjectReference Include="..\..\Pipeline\Diligent.Pipeline.Registration\Diligent.Pipeline.Registration.csproj" />

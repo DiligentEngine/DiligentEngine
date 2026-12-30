@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The crash collector: keeps the crash reports the engine's programs on the local network
+       send, and shows them in a browser. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Tools.CrashServer</RootNamespace>
+    <AssemblyName>Diligent.Tools.CrashServer</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.CrashReport\Diligent.CrashReport.csproj" />
+  </ItemGroup>
+
+</Project>

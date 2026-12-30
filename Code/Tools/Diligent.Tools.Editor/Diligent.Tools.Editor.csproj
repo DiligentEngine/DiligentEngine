@@ -12,6 +12,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.CrashReport\Diligent.CrashReport.csproj" />
     <ProjectReference Include="..\..\Editor\Diligent.Editor.Main\Diligent.Editor.Main.csproj" />
   </ItemGroup>
 

@@ -30,7 +30,7 @@ namespace Diligent.Tools.Export;
 /// --platform, Android64 for an Android app's assets.
 public static class Program
 {
-    public static int Main(string[] args) => Diligent.Core.CrashWatch.Run(args, Start);
+    public static int Main(string[] args) => Diligent.CrashReport.CrashSender.Run(args, Start);
 
     // The entry point's body cannot carry [RequiresUnreferencedCode], which is what the export's own
     // surface asks of its callers, so the suppression is here: this tool is never trimmed (see

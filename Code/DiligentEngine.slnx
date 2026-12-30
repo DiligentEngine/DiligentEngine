@@ -152,6 +152,8 @@
     <Project Path="Foundation/Diligent.Net.Tests/Diligent.Net.Tests.csproj" />
     <Project Path="Foundation/Diligent.Http/Diligent.Http.csproj" />
     <Project Path="Foundation/Diligent.Http.Tests/Diligent.Http.Tests.csproj" />
+    <Project Path="Foundation/Diligent.CrashReport/Diligent.CrashReport.csproj" />
+    <Project Path="Foundation/Diligent.CrashReport.Tests/Diligent.CrashReport.Tests.csproj" />
     <Project Path="Foundation/Diligent.Animation/Diligent.Animation.csproj" />
     <Project Path="Foundation/Diligent.Scenes/Diligent.Scenes.csproj" />
     <Project Path="Foundation/Diligent.Animation.Resource/Diligent.Animation.Resource.csproj" />
@@ -553,6 +555,7 @@
     <Project Path="Tools/Diligent.Tools.Mcp/Diligent.Tools.Mcp.csproj" />
     <Project Path="Tools/Diligent.Tools.Editor/Diligent.Tools.Editor.csproj" />
     <Project Path="Tools/Diligent.Tools.Launcher/Diligent.Tools.Launcher.csproj" />
+    <Project Path="Tools/Diligent.Tools.CrashServer/Diligent.Tools.CrashServer.csproj" />
   </Folder>
 
 </Solution>

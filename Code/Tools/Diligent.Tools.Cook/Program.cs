@@ -32,7 +32,7 @@ namespace Diligent.Tools.Cook;
 /// The exit code is 1 when any cook failed (the count is printed), 0 on success.
 public static class Program
 {
-    public static int Main(string[] args) => Diligent.Core.CrashWatch.Run(args, Start);
+    public static int Main(string[] args) => Diligent.CrashReport.CrashSender.Run(args, Start);
 
     // The entry point's body cannot carry [RequiresUnreferencedCode], which is what the cook's own
     // surface asks of its callers, so the attribute sits on the body it calls and the suppression

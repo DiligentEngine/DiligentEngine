@@ -32,7 +32,7 @@ public static class Program
     /// Where the WGSL translator puts its intermediates. Must exist before the cook.
     private const string ScratchDirectory = ".shaderpackcook-scratch";
 
-    public static int Main(string[] args) => Diligent.Core.CrashWatch.Run(args, Start);
+    public static int Main(string[] args) => Diligent.CrashReport.CrashSender.Run(args, Start);
 
     private static int Start(string[] args)
     {
