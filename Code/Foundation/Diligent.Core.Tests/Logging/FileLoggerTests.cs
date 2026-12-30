@@ -51,6 +51,25 @@ public class FileLoggerTests
         Assert.True(RemoveDirectoryRecursive(Scratch));
     }
 
+    /// A logger that flushes each line has it in the file while it is still open, which is what
+    /// a process that is about to die needs of its log.
+    [Fact]
+    public void AFlushingLoggerHasEachLineInTheFileAsItIsWritten()
+    {
+        _ = RemoveDirectoryRecursive(Scratch);
+        Assert.True(CreateDirectory(Scratch));
+        string path = Path.Join(Scratch, "run.log");
+
+        using (FileLogger logger = new FileLogger(path, LogLevel.Trace, "T", flushEachLine: true))
+        {
+            logger.Formatter = new DefaultLogFormatter("[message]");
+            ((ILogger)logger).LogInformation($"before the crash");
+            Assert.Equal("before the crash\n", ReadText(path));
+        }
+
+        Assert.True(RemoveDirectoryRecursive(Scratch));
+    }
+
     /// A line past the stack buffer goes through a rented one, and text past the ASCII range
     /// comes back as the characters that went in rather than as the bytes they encode to.
     [Fact]

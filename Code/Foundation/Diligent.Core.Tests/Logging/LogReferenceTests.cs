@@ -99,6 +99,52 @@ public class LogReferenceTests
         }
     }
 
+    /// The run log hears every global line its level wants, beside whatever is installed or with
+    /// nothing installed, and Init, Shutdown and Detach leave it in place.
+    [Fact]
+    public void TheRunLogHearsEveryGlobalLineWhateverIsInstalled()
+    {
+        CapturingLogger run = new CapturingLogger(LogLevel.Information, "Run");
+        CapturingLogger installed = new CapturingLogger(LogLevel.Trace, "Installed");
+        ILogger? previous = GlobalLogger.Detach();
+        ILogger? previousRun = GlobalLogger.RunLog;
+        GlobalLogger.RunLog = run;
+        try
+        {
+            GlobalLogger.Log(LogLevel.Warning, $"alone {1}");
+            GlobalLogger.Log(LogLevel.Debug, $"below the run log's level");
+
+            GlobalLogger.Init(installed);
+            GlobalLogger.Log(LogLevel.Information, $"both {2}");
+            GlobalLogger.LogAt(LogLevel.Error, LogReference.ForSource("a.cs", 3), $"at a line");
+            LogReference[] referenced = [LogReference.ForSource("b.cs")];
+            GlobalLogger.LogReferenced(LogLevel.Error, referenced, $"referenced");
+            GlobalLogger.Log(LogLevel.Debug, $"installed only");
+            GlobalLogger.Shutdown();
+
+            Assert.Same(run, GlobalLogger.RunLog);
+            GlobalLogger.Log(LogLevel.Error, $"after shutdown");
+        }
+        finally
+        {
+            GlobalLogger.RunLog = previousRun;
+            _ = GlobalLogger.Detach();
+            if (previous is not null)
+            {
+                GlobalLogger.Init(previous);
+            }
+        }
+
+        Assert.Equal(5, run.Count);
+        Assert.Contains("alone 1", run.Lines[0], StringComparison.Ordinal);
+        Assert.Contains("both 2", run.Lines[1], StringComparison.Ordinal);
+        Assert.Contains("at a line", run.Lines[2], StringComparison.Ordinal);
+        Assert.Contains("referenced", run.Lines[3], StringComparison.Ordinal);
+        Assert.Contains("after shutdown", run.Lines[4], StringComparison.Ordinal);
+        Assert.Equal(4, installed.Count);
+        Assert.Contains("installed only", installed.LastLine, StringComparison.Ordinal);
+    }
+
     /// Keeps the references it is handed, and counts the lines that came without any.
     private sealed class Keeper : ILogger
     {

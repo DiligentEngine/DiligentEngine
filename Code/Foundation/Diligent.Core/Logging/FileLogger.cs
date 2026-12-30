@@ -21,14 +21,24 @@ public sealed class FileLogger : BaseLogger, IDisposable
 
     private readonly FileStream m_file;
 
+    /// Lines come from any thread, and two writes into one file stream at once interleave.
+    private readonly System.Threading.Lock m_lock = new System.Threading.Lock();
+
+    private readonly bool m_flushEachLine;
+
+    /// <paramref name="flushEachLine"/> hands every line to the system as it is written, so a
+    /// process that dies next loses none of it: the crash watcher's run log, whose last lines are
+    /// what a crash report shows.
     public FileLogger(
         string path,
         LogLevel minimumLogLevel,
         string name,
-        ILogFormatter? formatter = null)
+        ILogFormatter? formatter = null,
+        bool flushEachLine = false)
         : base(minimumLogLevel, name, formatter)
     {
         m_file = new FileStream(path, FileMode.Append);
+        m_flushEachLine = flushEachLine;
     }
 
     /// False when the path could not be opened. The logger then discards quietly rather than
@@ -61,7 +71,14 @@ public sealed class FileLogger : BaseLogger, IDisposable
                 Span<byte> bytes = rentedBytes is null ? stackalloc byte[StackChars] : rentedBytes;
                 int written = Encoding.UTF8.GetBytes(text, bytes);
                 bytes[written++] = (byte)'\n';
-                _ = m_file.Write(bytes[..written]);
+                lock (m_lock)
+                {
+                    _ = m_file.Write(bytes[..written]);
+                    if (m_flushEachLine)
+                    {
+                        m_file.Flush();
+                    }
+                }
             }
             finally
             {

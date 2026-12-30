@@ -29,6 +29,15 @@ public static class GlobalLogger
 
     public static bool HasLogger => Current is not null;
 
+    /// A second logger every global line goes to as well, whatever is installed: the crash
+    /// watcher's run log, set in a watched child before its Main runs. Init, Shutdown and Detach
+    /// leave it alone, since the application's logger comes and goes around it.
+    public static ILogger? RunLog { get; set; }
+
+    /// Whether a line at <paramref name="logLevel"/> is wanted by either logger.
+    public static bool IsEnabled(LogLevel logLevel) =>
+        (Current?.IsEnabled(logLevel) ?? false) || (RunLog?.IsEnabled(logLevel) ?? false);
+
     /// Installs the global logger, replacing and disposing any previous one.
     public static void Init(ILogger logger)
     {
@@ -67,6 +76,7 @@ public static class GlobalLogger
             if (message.Enabled)
             {
                 Current?.Write(logLevel, message.Written);
+                RunLog?.Write(logLevel, message.Written);
             }
         }
         finally
@@ -89,6 +99,7 @@ public static class GlobalLogger
                 return;
             }
 
+            RunLog?.Write(logLevel, message.Written);
             ILogger? logger = Current;
             if (logger is null)
             {
@@ -125,6 +136,7 @@ public static class GlobalLogger
 
             ReadOnlySpan<LogReference> one = new ReadOnlySpan<LogReference>(in reference);
             Current?.WriteReferenced(logLevel, one, message.Written);
+            RunLog?.Write(logLevel, message.Written);
         }
         finally
         {

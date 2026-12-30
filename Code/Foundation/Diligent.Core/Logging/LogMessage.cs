@@ -205,8 +205,7 @@ public ref struct LogMessage
     public LogMessage(
         int literalLength, int formattedCount, LogLevel logLevel, out bool shouldAppend)
     {
-        ILogger? logger = GlobalLogger.Current;
-        shouldAppend = logger is not null && logger.IsEnabled(logLevel);
+        shouldAppend = GlobalLogger.IsEnabled(logLevel);
         m_text = new LogText(literalLength, formattedCount, shouldAppend);
     }
 

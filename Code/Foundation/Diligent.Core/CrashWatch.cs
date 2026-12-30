@@ -24,9 +24,11 @@ namespace Diligent.Core;
 /// variables read as the runtime starts, so the program starts itself again with them set, waits,
 /// and reads what was left.
 ///
-/// Each executable's Main is `CrashWatch.Run(args, TheRealMain)`. The watcher writes nothing on a
-/// clean exit and returns the child's exit code, so a caller cannot tell it is there; standard
-/// input, output and error are the child's own, inherited, so a tool speaking over stdio works.
+/// Each executable's Main is `CrashWatch.Run(args, TheRealMain)`, or CrashSender.Run (in
+/// Diligent.CrashReport) for a tool whose crashes go to a collector. The watcher writes nothing
+/// but the child's run log on a clean exit and returns the child's exit code, so a caller cannot
+/// tell it is there; standard input, output and error are the child's own, inherited, so a tool
+/// speaking over stdio works.
 ///
 /// Not watched: with <see cref="WatchVariable"/> set to "off", when the runtime's dump is already
 /// switched on in the environment (the user's own settings win), under a debugger (it would
@@ -40,6 +42,11 @@ public static partial class CrashWatch
     public const string WatchVariable = "DILIGENT_CRASH_WATCH";
 
     public const string WatchOff = "off";
+
+    /// Whether this process was started by a watcher, read before <see cref="Run"/> takes the
+    /// marker out of the environment: what only the watcher should do (send crash reports) asks.
+    public static bool IsWatchedChild =>
+        ChildMarker.TryParse(Environment.GetEnvironmentVariable(WatchVariable), out _);
 
     /// Dumps kept in the folder, the newest first: an editor's heap dump is hundreds of
     /// megabytes, so a crash loop must not fill the disk.
@@ -60,6 +67,13 @@ public static partial class CrashWatch
 
     /// The crash report createdump writes beside the dump (Linux and macOS only).
     public const string CrashReportSuffix = ".crashreport.json";
+
+    /// Set in the child to its run log's path, `%p` standing for its process id: every line the
+    /// program logs goes there as well, so the lines before a crash outlive it.
+    public const string LogVariable = "DILIGENT_CRASH_LOG";
+
+    /// Run logs kept in the log folder, the newest first.
+    public const int KeptLogs = 20;
 
     private const int SigHup = 1;
     private const int SigTerm = 15;
@@ -98,15 +112,16 @@ public static partial class CrashWatch
 
         string name = ProgramName(Environment.GetCommandLineArgs()[0]);
         string folder = DumpFolder();
+        string logFolder = LogFolder();
         System.Diagnostics.Process? child = StartChild(executable, arguments, name, folder,
-            Environment.GetEnvironmentVariable(DumpTypeVariable));
+            Environment.GetEnvironmentVariable(DumpTypeVariable), logFolder);
         if (child == null)
         {
             // Not being able to watch is no reason not to run.
             return main(args);
         }
 
-        return Watch(child, name, folder, Console.Error);
+        return Watch(child, name, folder, Console.Error, logFolder, AfterCrash);
     }
 
     /// Whether a program not already the child is watched, from what its environment holds.
@@ -151,7 +166,7 @@ public static partial class CrashWatch
     /// user set one; everything else the watcher only sets when the dump is off, which is the
     /// only time it watches.
     public static List<KeyValuePair<string, string>> ChildEnvironment(string folder, string name,
-        string? userDumpType)
+        string? userDumpType, string? logFolder = null)
     {
         List<KeyValuePair<string, string>> added =
         [
@@ -164,8 +179,21 @@ public static partial class CrashWatch
             added.Add(new(DumpTypeVariable, HeapDump));
         }
 
+        if (logFolder != null)
+        {
+            added.Add(new(LogVariable, Path.Join(logFolder, name + "-%p.log")));
+        }
+
         return added;
     }
+
+    /// Where run logs go: the user data folder's Logs.
+    public static string LogFolder() =>
+        Path.Join(SystemPaths.GetUserDataDirectory(), "Logs");
+
+    /// The run log of the child <paramref name="processId"/>.
+    public static string RunLogPath(string logFolder, string name, int processId) =>
+        Path.Join(logFolder, $"{name}-{processId.ToString(CultureInfo.InvariantCulture)}.log");
 
     /// Keeps the newest <paramref name="keep"/> dumps in <paramref name="folder"/>, each with its
     /// crash report, and deletes the rest. A file that will not go is left.
@@ -188,8 +216,14 @@ public static partial class CrashWatch
         for (int index = Math.Max(keep, 0); index < dumps.Count; ++index)
         {
             // One that will not go is tried again on the next start.
-            _ = FileSystem.DeleteFile(dumps[index].Path);
-            _ = FileSystem.DeleteFile(dumps[index].Path + CrashReportSuffix);
+            string dump = dumps[index].Path;
+            _ = FileSystem.DeleteFile(dump);
+            _ = FileSystem.DeleteFile(dump + CrashReportSuffix);
+            string stem = dump[..^".dmp".Length];
+            foreach (string suffix in CrashFileSuffixes)
+            {
+                _ = FileSystem.DeleteFile(stem + suffix);
+            }
         }
     }
 
@@ -353,11 +387,13 @@ public static partial class CrashWatch
 
     /// Starts the child with the runtime's dump on, or null when it will not start.
     public static System.Diagnostics.Process? StartChild(string executable,
-        IReadOnlyList<string> arguments, string name, string folder, string? userDumpType)
+        IReadOnlyList<string> arguments, string name, string folder, string? userDumpType,
+        string? logFolder = null)
     {
         ArgumentNullException.ThrowIfNull(arguments);
 
-        List<KeyValuePair<string, string>> added = ChildEnvironment(folder, name, userDumpType);
+        List<KeyValuePair<string, string>> added = ChildEnvironment(folder, name, userDumpType,
+            logFolder);
         ProcessStartInfo start = new ProcessStartInfo(executable) { UseShellExecute = false };
         foreach (string argument in arguments)
         {
@@ -379,6 +415,11 @@ public static partial class CrashWatch
 
             // One less than kept, so with this run's the folder holds KeptDumps.
             PruneDumps(folder, KeptDumps - 1);
+            if (logFolder != null)
+            {
+                _ = FileSystem.CreateDirectory(logFolder);
+                PruneLogs(logFolder, KeptLogs - 1);
+            }
             return System.Diagnostics.Process.Start(start);
         }
         catch (Exception exception) when ((exception is System.ComponentModel.Win32Exception)
@@ -389,9 +430,12 @@ public static partial class CrashWatch
         }
     }
 
-    /// Waits for the child, reports a crash it left a dump for, and returns its exit code.
+    /// Waits for the child, reports a crash it left a dump for, and returns its exit code. The
+    /// report is printed and written beside the dump, its log's first and last lines in it when
+    /// <paramref name="logFolder"/> holds the child's run log, and <paramref name="afterCrash"/>
+    /// is handed the report's path.
     public static int Watch(System.Diagnostics.Process child, string name, string folder,
-        TextWriter report)
+        TextWriter report, string? logFolder = null, Action<string>? afterCrash = null)
     {
         ArgumentNullException.ThrowIfNull(child);
 
@@ -403,9 +447,18 @@ public static partial class CrashWatch
             int exitCode = child.ExitCode;
             bool windows = OperatingSystem.IsWindows();
             string dump = DumpPath(folder, name, child.Id);
-            if (FileSystem.FileExists(dump))
+            if (FileSystem.FileExists(dump)
+                || FileSystem.FileExists(CrashStem(folder, name, child.Id) + ExceptionSuffix))
             {
                 WriteReport(report, name, exitCode, dump, windows);
+                string? written = WriteCrashReport(folder, name, child.Id, exitCode, windows,
+                    logFolder, DateTime.UtcNow);
+                if (written != null)
+                {
+                    report.Write($"  report: {written}\n");
+                    report.Flush();
+                    afterCrash?.Invoke(written);
+                }
             }
             else if (!windows && (exitCode == 128 + 9))
             {
@@ -424,12 +477,28 @@ public static partial class CrashWatch
     /// when its watcher does, killed or not.
     private static void EnterChild(ChildMarker marker)
     {
+        // Read before they are taken out: where this run's crash files and log go.
+        string id = Environment.ProcessId.ToString(CultureInfo.InvariantCulture);
+        string? dumpName = Environment.GetEnvironmentVariable(DumpNameVariable);
+        string? logName = Environment.GetEnvironmentVariable(LogVariable);
+
         foreach (string variable in marker.Added)
         {
             Environment.SetEnvironmentVariable(variable, null);
         }
 
         Environment.SetEnvironmentVariable(WatchVariable, null);
+
+        if ((dumpName != null) && dumpName.EndsWith(".dmp", StringComparison.Ordinal))
+        {
+            s_crashStem = dumpName.Replace("%p", id, StringComparison.Ordinal)[..^".dmp".Length];
+            AppDomain.CurrentDomain.UnhandledException += OnChildUnhandledException;
+        }
+
+        if (logName != null)
+        {
+            OpenRunLog(logName.Replace("%p", id, StringComparison.Ordinal));
+        }
 
         if (RunningSystem.IsLinux)
         {
