@@ -108,6 +108,9 @@ public sealed partial class GuiSubsystem : Subsystem, ISceneObserver, IRunListen
     /// when it returns.
     private bool m_pumpingInput;
 
+    // The size screens are written for (SetScreenReference); zero: none.
+    private Float2 m_screenReference = Float2.Zero;
+
     private bool m_runScreens;
 
     /// The run whose tier the next screen overlay draws under the shared one's, by id; nought for
@@ -459,6 +462,19 @@ public sealed partial class GuiSubsystem : Subsystem, ISceneObserver, IRunListen
     /// crisp at the target's resolution; nought on either axis: the target's own size.
     public void SetScreenResolution(uint width, uint height, FitMode fit) =>
         ApplyResolution(m_screen, width, height, fit);
+
+    /// The size the screen tier's screens are written for, every tier's (nought on either axis:
+    /// none). A tier is scaled uniformly by how many times the reference fits its frame (the target,
+    /// or the render resolution where the game has one), so a screen written in px follows the
+    /// window as a reference-resolution canvas does; the frame's extra on its longer side widens
+    /// the layout rather than leaving bars, since nothing lies behind a screen. Its text and
+    /// drawables are drawn at the scale, crisp at the target's pixels.
+    public void SetScreenReference(uint width, uint height) =>
+        m_screenReference = ((width > 0) && (height > 0))
+            ? new Float2(width, height)
+            : Float2.Zero;
+
+    public Float2 ScreenReference => m_screenReference;
 
     /// The game's orientation: on a target of the other shape the screen tier lays out at the
     /// game's shape and draws turned a quarter. Any: never turned.

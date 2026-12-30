@@ -746,6 +746,7 @@ public class PlayerApplication : DefaultApplication
             System.Runtime.InteropServices.CollectionsMarshal.AsSpan(owners));
         Gui.SetStyleSheets(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(
             m_settings.GuiStyleSheetIds));
+        Gui.SetScreenReference(m_settings.GuiReferenceWidth, m_settings.GuiReferenceHeight);
     }
 
     /// Pushes the splash, then loads the scene BEHIND it, with the update driving both.

@@ -357,6 +357,20 @@ public sealed partial class GuiSubsystem : ISceneOverlay, IScreenOverlay
         && (a.SafeArea.Width == b.SafeArea.Width) && (a.SafeArea.Height == b.SafeArea.Height)
         && (a.PreRotation == b.PreRotation);
 
+    /// How many times the screen reference fits a frame of `size` target pixels at `scale` of them
+    /// per unit: the smaller of the two axes, so the reference stays whole on both. One when no
+    /// reference is set.
+    private float ReferenceScale(Float2 size, float scale)
+    {
+        if ((m_screenReference.X <= 0.0f) || (m_screenReference.Y <= 0.0f) || (scale <= 0.0f)
+            || (size.X <= 0.0f) || (size.Y <= 0.0f))
+        {
+            return 1.0f;
+        }
+
+        return Math.Min(size.X / scale / m_screenReference.X, size.Y / scale / m_screenReference.Y);
+    }
+
     /// A screen tier placed on `view`'s target and recorded (its layers on `encoder` when given,
     /// else drawn in place): laid out at the game's resolution over its scale and drawn into the
     /// fitted rectangle, turned with the game's image, or at the target's own size over all of it.
@@ -386,6 +400,7 @@ public sealed partial class GuiSubsystem : ISceneOverlay, IScreenOverlay
             scale = place.DpiScale;
         }
 
+        scale *= ReferenceScale(size, scale);
         if (tier.Root!.DisplayScale != scale)
         {
             tier.Root.DisplayScale = scale;

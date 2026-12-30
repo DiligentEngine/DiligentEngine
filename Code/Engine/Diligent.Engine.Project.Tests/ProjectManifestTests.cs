@@ -611,6 +611,41 @@ public sealed class ProjectManifestTests
         }
     }
 
+    /// The screen GUI's reference resolution round trips, and a manifest saved before it reads as
+    /// none: screens in the window's own pixels.
+    [Fact]
+    public void TheScreenReferenceRoundTripsAndAnOlderManifestReadsNone()
+    {
+        using ProjectScratch scratch = new ProjectScratch(Scratch);
+        NativeFileSystem fs = new NativeFileSystem(Scratch);
+
+        ProjectSettings written = new ProjectSettings
+        {
+            Name = "Reference",
+            GuiReferenceWidth = 1920,
+            GuiReferenceHeight = 1080,
+        };
+        Assert.True(ProjectManifest.Save(fs, written).IsOk);
+        {
+            ProjectSettings read = new ProjectSettings();
+            Assert.True(ProjectManifest.Load(fs, read).IsOk);
+            Assert.Equal(1920u, read.GuiReferenceWidth);
+            Assert.Equal(1080u, read.GuiReferenceHeight);
+        }
+
+        string path = scratch.PathOf(ProjectLayout.ManifestFile);
+        string text = System.IO.File.ReadAllText(path);
+        text = Cut(text, "<u32 name=\"guiReferenceWidth\"", "</u32>");
+        text = Cut(text, "<u32 name=\"guiReferenceHeight\"", "</u32>");
+        System.IO.File.WriteAllText(path, text);
+        {
+            ProjectSettings read = new ProjectSettings();
+            Assert.True(ProjectManifest.Load(fs, read).IsOk, "an older manifest loads");
+            Assert.True((read.Name == "Reference") && (read.GuiReferenceWidth == 0)
+                && (read.GuiReferenceHeight == 0));
+        }
+    }
+
     /// The quality levels and the default among them are appended: a manifest saved before them
     /// reads none (the engine's own level). Once set they keep their order, the dist copy carries
     /// them, and only a listed level is one the game may start at.

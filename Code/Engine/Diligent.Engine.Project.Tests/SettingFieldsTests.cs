@@ -118,7 +118,7 @@ public sealed class SettingFieldsTests
             "name,defaultSceneId,defaultInputMapId,runBehaviorClass,"
             + "defaultUiFontId,uiFontIds,renderWidth,renderHeight,renderFit,windowWidth,"
             + "windowHeight,windowMode,windowResizable,presentMode,orientation,guiStyleSheetIds,"
-            + "guiLoadingDocumentId,qualityLevelIds,defaultQualityId,mcpFolders",
+            + "guiReferenceWidth,guiReferenceHeight,guiLoadingDocumentId,qualityLevelIds,defaultQualityId,mcpFolders",
             string.Join(',', keys));
 
         Assert.Equal(SettingKind.Text, KindOf(fields, "Name"));

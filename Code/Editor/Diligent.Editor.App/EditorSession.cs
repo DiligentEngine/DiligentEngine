@@ -573,6 +573,8 @@ public sealed class EditorSession : IDisposable
                     .AsSpan(extras), System.Runtime.InteropServices.CollectionsMarshal
                     .AsSpan(owners));
                 app.Gui.SetStyleSheets([.. m_project.Settings.GuiStyleSheetIds]);
+                app.Gui.SetScreenReference(m_project.Settings.GuiReferenceWidth,
+                    m_project.Settings.GuiReferenceHeight);
             }
         }
         finally

@@ -641,6 +641,85 @@ public sealed class GuiSubsystemTests
         }
     }
 
+    /// With a screen reference the tier lays out as if at it, scaled by how many times it fits the
+    /// target on its tighter axis, the rest of the longer axis widening the layout; a click in the
+    /// window's pixels lands on what was written at the reference. Under a render resolution the
+    /// reference scales against the render resolution instead.
+    [Fact]
+    public void AScreenReferenceScalesTheScreenTierWithTheWindowAndTheClickFollows()
+    {
+        using NullDevice device = new NullDevice();
+        using GuiTestEngine engine = new GuiTestEngine();
+        engine.Gui.EnsureRenderReady(device, 2);
+        engine.Gui.SetScreenReference(400, 300);
+        UIWidget menu = new UIWidget();
+        Button play = GuiTestEngine.MakeButton("play", new Float2(20.0f, 20.0f));
+        _ = menu.AddChild(play);
+        Assert.NotNull(engine.Gui.Screens!.Push(menu));
+        int clicks = 0;
+        play.SetOnClick(() => clicks++);
+
+        ScreenOverlayView view = new ScreenOverlayView
+        {
+            Width = 800,
+            Height = 600,
+            TargetFormat = TextureFormat.RGBA8UnormSrgb,
+        };
+        Assert.True(device.CreateCommandPool(QueueType.Graphics)
+            .TryGetValue(out ICommandPool? pool));
+        try
+        {
+            Assert.True(pool!.CreateEncoder().TryGetValue(out ICommandEncoder? encoder));
+            engine.Gui.PrepareOverlay(encoder!, view);
+            SceneRoot root = engine.Gui.ScreenRoot!;
+            Assert.True(Near(root.DisplayScale, 2.0f), "twice the reference fits");
+            Assert.True(Near(root.Size.X, 400.0f));
+            Assert.True(Near(root.Size.Y, 300.0f));
+
+            // Play at (40, 25) as written is at (80, 50) in the window.
+            engine.Frame();
+            GuiFakeMouse mouse = engine.Devices.FakeMouse;
+            mouse.X = 80.0f;
+            mouse.Y = 50.0f;
+            mouse.Written.Add(new Diligent.Shell.MouseStep(Diligent.Shell.MouseStepKind.Down,
+                Diligent.Shell.MouseButton.Left, new Float2(80.0f, 50.0f)));
+            mouse.Written.Add(new Diligent.Shell.MouseStep(Diligent.Shell.MouseStepKind.Up,
+                Diligent.Shell.MouseButton.Left, new Float2(80.0f, 50.0f)));
+            engine.Frame();
+            Assert.Equal(1, clicks);
+
+            // A wider window: the height decides, and the width left over widens the layout.
+            view.Width = 1000;
+            engine.Gui.PrepareOverlay(encoder!, view);
+            Assert.True(Near(root.DisplayScale, 2.0f));
+            Assert.True(Near(root.Size.X, 500.0f));
+            Assert.True(Near(root.Size.Y, 300.0f));
+
+            // Under a render resolution of 400 x 300 drawn twice over, a 200 x 150 reference fits
+            // it twice: four target pixels to a unit.
+            view.Width = 800;
+            engine.Gui.SetScreenResolution(400, 300, FitMode.Letterbox);
+            engine.Gui.SetScreenReference(200, 150);
+            engine.Gui.PrepareOverlay(encoder!, view);
+            Assert.True(Near(root.DisplayScale, 4.0f));
+            Assert.True(Near(root.Size.X, 200.0f));
+            Assert.True(Near(root.Size.Y, 150.0f));
+
+            // None: the target's own pixels again.
+            engine.Gui.SetScreenResolution(0, 0, FitMode.Letterbox);
+            engine.Gui.SetScreenReference(0, 0);
+            Assert.Equal(Float2.Zero, engine.Gui.ScreenReference);
+            engine.Gui.PrepareOverlay(encoder!, view);
+            Assert.True(Near(root.DisplayScale, 1.0f));
+            Assert.True(Near(root.Size.X, 800.0f));
+            pool!.DestroyEncoder(ref encoder);
+        }
+        finally
+        {
+            device.DestroyCommandPool(ref pool);
+        }
+    }
+
     /// A slow frame on a screen drawn at its own resolution: the press and release were over Play,
     /// and the pointer had moved off it by the frame's end. Each is mapped into the tier's pixels
     /// from where it happened, so the click lands on Play.
