@@ -53,10 +53,10 @@ public sealed class FontAssetBuilder : IAssetBuilder
     /// map to (eight baked the ligatures and dropped them). Ten: a distance field atlas carries the
     /// true signed distance in alpha (MTSDF), what outlines, glows and soft shadows read. Eleven: a
     /// distance field bake takes the outline's nonzero fill for its signs, so a glyph whose contour
-    /// crosses itself has no specks. A product
-    /// schema change bumps this in the SAME commit, because the bump IS the migration: it forces
+    /// crosses itself has no specks. Twelve: a font's size is its em square, as CSS's font-size is,
+    /// not its ascent to descent, so every glyph bakes smaller. A product schema change bumps this in the SAME commit, because the bump IS the migration: it forces
     /// every stale cooked font to re-cook.
-    public int Version => 11;
+    public int Version => 12;
 
     public Result Build(Asset asset, AssetBuildContext context)
     {
