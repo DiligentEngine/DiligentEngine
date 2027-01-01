@@ -26,7 +26,8 @@ internal static unsafe class TrueTypeGlyphPacker
             return true;
         }
 
-        float scale = stbtt_ScaleForPixelHeight(info, pixelHeight);
+        // The em scale, the same as the font's, so packed glyphs match its metrics.
+        float scale = stbtt_ScaleForMappingEmToPixels(info, pixelHeight);
         int hOver = (int)context->h_oversample;
         int vOver = (int)context->v_oversample;
         float scaleX = scale * hOver;

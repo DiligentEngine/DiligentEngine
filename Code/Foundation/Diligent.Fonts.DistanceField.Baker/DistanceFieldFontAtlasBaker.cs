@@ -66,7 +66,8 @@ public sealed unsafe class DistanceFieldFontAtlasBaker : IFontAtlasBaker
             return Result<IFontAtlas, FontLoadResult>.Fail(FontLoadResult.InvalidFormat);
         }
 
-        float scale = stbtt_ScaleForPixelHeight(&info, options.PixelHeight);
+        // The em scale, the same as the font's: the atlas's metrics are read back against it.
+        float scale = stbtt_ScaleForMappingEmToPixels(&info, options.PixelHeight);
         double pixelRange = (options.DistanceFieldRange > 0.0f)
             ? options.DistanceFieldRange
             : DefaultPixelRange;

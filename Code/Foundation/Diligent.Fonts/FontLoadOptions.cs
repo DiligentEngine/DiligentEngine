@@ -10,6 +10,7 @@ namespace Diligent.Fonts;
 [NoAlloc]
 public struct FontLoadOptions
 {
+    /// The em square's size in pixels, as CSS's font-size.
     public float PixelHeight;
 
     /// Space.

@@ -25,6 +25,8 @@ public interface IFont
 
     FontMetrics Metrics { get; }
 
+    /// The size of the font's em square in pixels, which is what CSS's font-size sizes; a line
+    /// is taller, by the font's ascent, descent and line gap.
     float PixelHeight { get; }
 
     /// The glyph for a codepoint the font does not have is the MISSING glyph, not a failure: text

@@ -79,7 +79,9 @@ public sealed unsafe class TrueTypeFont : IFont, IDisposable
             return FontLoadResult.CorruptedData;
         }
 
-        m_scale = stbtt_ScaleForPixelHeight(m_fontInfo, pixelHeight);
+        // The size is the em square, as CSS's font-size is: ascent plus descent is the font's own
+        // business and runs past the em in most fonts, so scaling that to the size drew text small.
+        m_scale = stbtt_ScaleForMappingEmToPixels(m_fontInfo, pixelHeight);
 
         int ascent = 0;
         int descent = 0;
