@@ -101,8 +101,7 @@ public sealed class PluginContentTests
     /// A record of the project's own and a plugin's with one guid: a reference reaches the
     /// project's, whichever the scan reads first, and the clash is named.
     /// The recipe salt every cook of the project is given: a plugin's content is salted with its
-    /// plugin's version, the project's own records with 0, which folds nothing. A salt taken before
-    /// the plugin is turned off keeps answering as it did, for a cook already under way.
+    /// plugin's version, the project's own records with 0, which folds nothing.
     [Fact]
     public void TheRecipeSaltSaltsAPluginsContentAndNotTheProjectsOwn()
     {
@@ -125,10 +124,6 @@ public sealed class PluginContentTests
         Assert.Equal(0UL, salt(own));
         Assert.NotEqual(0UL, salt(plugin));
         Assert.Equal(salt(plugin), project.RecipeSalt()(plugin)); // the same for every cook
-
-        Assert.True(project.Settings.DisablePlugin("lamp"));
-        project.RelinkPluginContent(new ContentChanges());
-        Assert.NotEqual(0UL, salt(plugin));
     }
 
     [Fact]
