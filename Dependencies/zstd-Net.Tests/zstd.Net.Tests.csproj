@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The zstd binding against the real zstd-c: the ABI the declarations claim, checked rather
+       than assumed, and one block round-tripped through it. -->
+
+  <PropertyGroup>
+    <RootNamespace>Zstd.Tests</RootNamespace>
+    <AssemblyName>zstd.Net.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-off" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\zstd-Net\zstd.Net.csproj" />
+  </ItemGroup>
+
+</Project>

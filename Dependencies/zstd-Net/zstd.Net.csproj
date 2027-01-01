@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The zstd binding: block compression and decompression over the zstd-c the dependency builds.
+       See PROVENANCE.md for what is bound and what is not. -->
+
+  <PropertyGroup>
+    <RootNamespace>Zstd</RootNamespace>
+    <AssemblyName>zstd.Net</AssemblyName>
+    <Description>zstd bindings: one-shot compression and decompression with reusable contexts.</Description>
+
+    <!-- Every name in here is zstd's own, from ZSTD_compressCCtx to ZSTD_CLEVEL_DEFAULT, and the point of a
+         binding is that they match the header a reader has open beside it. CA1707 and the naming
+         rules would ask for all of them to be renamed, so the analysers are off and the warnings
+         that are not about names are still errors. -->
+    <AnalysisLevel>latest-none</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="src\**" />
+    <Compile Include="src\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The zstd-c the dependency's own build-shared script produced, beside whatever loads this.
+         -->
+    <NativeRuntimeLibrary Include="dist\Release-Win64\zstd-c.dll" RuntimeIdentifier="win-x64" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The same library from build-shared.sh on Linux, named as the loader looks for it. -->
+    <NativeRuntimeLibrary Include="dist\Release-Linux64\libzstd-c.so" RuntimeIdentifier="linux-x64" />
+  </ItemGroup>
+
+</Project>

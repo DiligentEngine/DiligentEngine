@@ -45,6 +45,7 @@ $bindings = @(
     @{ Dependency = "stb_truetype-Net";     Source = ".";                  Target = "stb_truetype_static";  Output = "stb_truetype" }
     @{ Dependency = "ufbx-Net";             Source = ".";                  Target = "ufbx_static";          Output = "ufbx" }
     @{ Dependency = "zlib-Net";             Source = "zlib-c";             Target = "zlib-c";               Output = "zlib-c" }
+    @{ Dependency = "zstd-Net";             Source = "zstd-c";             Target = "zstd-c";               Output = "zstd-c" }
 )
 
 $configs = @("Release")

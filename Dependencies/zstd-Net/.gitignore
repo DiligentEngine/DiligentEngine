@@ -1,0 +1,7 @@
+build/
+recovery/
+build-linux-release/
+build-linux-debug/
+build-shared-release/
+build-wasm/
+build-android/

@@ -46,6 +46,7 @@ BINDINGS=(
   "stb_truetype-Net|.|stb_truetype_static|stb_truetype|"
   "ufbx-Net|.|ufbx_static|ufbx|"
   "zlib-Net|zlib-c|zlib-c|zlib-c|"
+  "zstd-Net|zstd-c|zstd-c|zstd-c|"
 )
 
 only=""
