@@ -244,6 +244,7 @@ public static class ExportDriver
         using JobSystem jobs = new JobSystem();
         CookDriver driver = new CookDriver(project.SourceDb, project.CookedDb, builders,
             sourcesMount, cacheMount, jobs);
+        driver.SetRecipeSalt(project.RecipeSalt());
         CookPlan plan = new CookPlan();
         driver.PlanFor(planRoots, plan, rebuild);
         outReachable.AddRange(plan.Reachable);
@@ -356,7 +357,7 @@ public static class ExportDriver
             CookStats stats = new CookStats();
             CookDriver.CookForTarget(project.SourceDb, targetDb, project.CookedDb, hostRecords,
                 builders, sourcesMount, targetCacheMount, CookTarget.For(targetId), stats, jobs,
-                rebuild);
+                rebuild, recipeSalt: project.RecipeSalt());
             failed += stats.Failed;
             GlobalLogger.Log(LogLevel.Information,
                 $"Export: variant '{variant.Key}' cooked {stats.Cooked}, copied forward {stats.CopiedForward}, failed {stats.Failed}");
@@ -417,6 +418,7 @@ public static class ExportDriver
                 using JobSystem jobs = new JobSystem();
                 CookDriver driver = new CookDriver(project.SourceDb, project.CookedDb, builders,
                     sourcesMount, cacheMount, jobs);
+                driver.SetRecipeSalt(project.RecipeSalt());
                 CookPlan plan = new CookPlan();
                 driver.Plan(plan, rebuild);
                 CookProgress progress = new CookProgress

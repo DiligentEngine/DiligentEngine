@@ -100,6 +100,37 @@ public sealed class PluginContentTests
 
     /// A record of the project's own and a plugin's with one guid: a reference reaches the
     /// project's, whichever the scan reads first, and the clash is named.
+    /// The recipe salt every cook of the project is given: a plugin's content is salted with its
+    /// plugin's version, the project's own records with 0, which folds nothing. A salt taken before
+    /// the plugin is turned off keeps answering as it did, for a cook already under way.
+    [Fact]
+    public void TheRecipeSaltSaltsAPluginsContentAndNotTheProjectsOwn()
+    {
+        EditorProjectTestSerializables.RegisterAll();
+        using Scratch scratch = new Scratch("scratch_editor_plugin_salt");
+        string dir = scratch.Path;
+        Assert.True(EditorProject.Create(dir, "P").IsOk);
+        Guid shade = WritePackageRecord(IoPath.Join(dir, "Plugins/Lamp"), "Shade", 3);
+        using EditorProject? project = EditorProject.Open(dir);
+        Assert.NotNull(project);
+        project.Settings.EnablePlugin("lamp").Path = "Plugins/Lamp";
+        project.RelinkPluginContent(new ContentChanges());
+        Instance? own = project.SourceDb.RootGroup.CreateInstance("Own",
+            typeof(TestMaterial).FullName!);
+        Assert.NotNull(own);
+        Instance? plugin = project.SourceDb.GetInstance(shade);
+        Assert.NotNull(plugin);
+
+        Func<Instance, ulong> salt = project.RecipeSalt();
+        Assert.Equal(0UL, salt(own));
+        Assert.NotEqual(0UL, salt(plugin));
+        Assert.Equal(salt(plugin), project.RecipeSalt()(plugin)); // the same for every cook
+
+        Assert.True(project.Settings.DisablePlugin("lamp"));
+        project.RelinkPluginContent(new ContentChanges());
+        Assert.NotEqual(0UL, salt(plugin));
+    }
+
     [Fact]
     public void TheProjectsOwnRecordAnswersAGuidAPluginsRecordHoldsToo()
     {

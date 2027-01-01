@@ -232,6 +232,41 @@ public sealed class CookPlanTests
         return false;
     }
 
+    /// A salt of 0 folds nothing: the editor's cook, whose salt answers 0 for the project's own
+    /// records, and a tool's, given no salt, compute one recipe, so neither cooks the project
+    /// again after the other.
+    [Fact]
+    public void ASaltOfZeroFoldsNothingSoACookWithASaltAndOneWithoutAgree()
+    {
+        using CookFixture fixture = new CookFixture("scratch_cook_zero_salt");
+        Guid lamp = fixture.AddWidget("lamp", 1);
+
+        CookDriver editor = fixture.MakeDriver();
+        editor.SetRecipeSalt(_ => 0);
+        CookPlan first = new CookPlan();
+        editor.Plan(first);
+        Assert.True(Planned(first, lamp));
+        editor.Execute(first, new CookStats());
+
+        CookDriver tool = fixture.MakeDriver();
+        CookPlan after = new CookPlan();
+        tool.Plan(after);
+        Assert.Empty(after.Dirty);
+
+        CookDriver editorAgain = fixture.MakeDriver();
+        editorAgain.SetRecipeSalt(_ => 0);
+        CookPlan again = new CookPlan();
+        editorAgain.Plan(again);
+        Assert.Empty(again.Dirty);
+
+        // A salt that is not 0 still cooks again.
+        CookDriver salted = fixture.MakeDriver();
+        salted.SetRecipeSalt(_ => 7);
+        CookPlan resalted = new CookPlan();
+        salted.Plan(resalted);
+        Assert.True(Planned(resalted, lamp));
+    }
+
     /// A plugin's content in the editor's cook: held back until what is planned reaches it, cooked
     /// when shown (a scoped plan asks for it) and kept fresh after, cooked again when its salt (its
     /// plugin's version) changes, and swept when it goes (the plugin turned off).

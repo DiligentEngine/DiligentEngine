@@ -167,6 +167,7 @@ public static class Program
         // any target.
         CookDriver host = new CookDriver(project.SourceDb, project.CookedDb, builders,
             sourcesMount, cacheMount, jobs);
+        host.SetRecipeSalt(project.RecipeSalt());
         CookPlan hostPlan = new CookPlan();
         host.Plan(hostPlan, rebuild);
         Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
@@ -213,7 +214,7 @@ public static class Program
             CookStats targetStats = new CookStats();
             CookDriver.CookForTarget(project.SourceDb, targetDb, project.CookedDb, host.Db,
                 builders, sourcesMount, targetCacheMount, CookTarget.For(targetId), targetStats,
-                jobs, rebuild, progress);
+                jobs, rebuild, progress, project.RecipeSalt());
             Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
                 $"target '{targetId}' cooked {targetStats.Cooked}, copied forward "
                 + $"{targetStats.CopiedForward}, failed {targetStats.Failed}"));

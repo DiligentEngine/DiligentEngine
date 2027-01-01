@@ -61,10 +61,13 @@ public sealed partial class CookDriver
         // embedded streams.
         h = RecipeHash.Fold(h, 'E', scan.EnvelopeHash);
 
-        // What the owner folds in for it (a plugin's version, for its content).
-        if (m_recipeSalt != null)
+        // What the owner folds in for it (a plugin's version, for its content). A salt of 0 folds
+        // nothing, so a driver given a salt and one given none agree on everything it does not
+        // salt.
+        ulong salt = m_recipeSalt?.Invoke(instance) ?? 0;
+        if (salt != 0)
         {
-            h = RecipeHash.Fold(h, 'P', m_recipeSalt(instance));
+            h = RecipeHash.Fold(h, 'P', salt);
         }
 
         // The source files: the implicit one, then the declared extras in declaration order.

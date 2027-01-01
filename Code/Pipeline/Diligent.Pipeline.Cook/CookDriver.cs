@@ -54,7 +54,7 @@ public sealed partial class CookDriver
     /// SetHeldBackRoots.
     private readonly List<Guid> m_heldBackRoots = [];
 
-    /// SetRecipeSalt; null: nothing folded.
+    /// SetRecipeSalt; null, or a salt of 0: nothing folded.
     private Func<Instance, ulong>? m_recipeSalt;
 
     private ContentDatabase? m_hostCookedDb;
@@ -115,13 +115,15 @@ public sealed partial class CookDriver
     public static void CookForTarget(ContentDatabase sourceDb, ContentDatabase targetCookedDb,
         ContentDatabase hostCookedDb, CookDb hostRecords, BuilderRegistry builders,
         IFileSystem? sources, IFileSystem? targetCache, CookTarget target, CookStats outStats,
-        JobSystem? jobs = null, bool force = false, CookProgress? progress = null)
+        JobSystem? jobs = null, bool force = false, CookProgress? progress = null,
+        Func<Instance, ulong>? recipeSalt = null)
     {
         CookDriver driver = new CookDriver(sourceDb, targetCookedDb, builders, sources,
             targetCache, jobs)
         {
             Target = target,
         };
+        driver.SetRecipeSalt(recipeSalt);
         driver.SetCopyForwardSource(hostCookedDb, hostRecords);
         CookPlan plan = new CookPlan();
         driver.Plan(plan, force);

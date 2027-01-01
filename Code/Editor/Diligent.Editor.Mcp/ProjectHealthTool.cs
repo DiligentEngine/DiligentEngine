@@ -88,6 +88,7 @@ public static class ProjectHealthTool
         NativeFileSystem cacheMount = new NativeFileSystem(project.CacheRoot());
         CookDriver driver = new CookDriver(db, project.CookedDb, builders, sourcesMount,
             cacheMount);
+        driver.SetRecipeSalt(project.RecipeSalt());
         CookPlan plan = new CookPlan();
         driver.Plan(plan);
         int failedCooks = 0;

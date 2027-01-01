@@ -91,6 +91,7 @@ public sealed class InlineProjectOperations : IProjectOperations
         using JobSystem jobs = new JobSystem();
         CookDriver driver = new CookDriver(project.SourceDb, project.CookedDb, m_builders,
             sourcesMount, cacheMount, jobs);
+        driver.SetRecipeSalt(project.RecipeSalt());
         CookPlan plan = new CookPlan();
         driver.Plan(plan, force);
         CookStats stats = new CookStats();

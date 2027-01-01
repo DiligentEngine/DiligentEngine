@@ -427,6 +427,47 @@ public sealed partial class EditorProject : IDisposable
     /// the cook's keys) takes them again when it moves.
     public ulong PluginLinksRevision => m_pluginLinksRevision;
 
+    /// The recipe salt for the plugin content linked now, for CookDriver.SetRecipeSalt: a linked
+    /// plugin's version (with the engine's, for an official one) for a record of its content, 0
+    /// for the project's own. Every cook of the project is given it, the editor's and the tools',
+    /// so each computes the recipe the others do and none cooks again after another. It reads a
+    /// copy taken here, so a cook on another thread may call it while the links change.
+    public Func<Instance, ulong> RecipeSalt()
+    {
+        Dictionary<string, ulong> salts = [];
+        foreach (PluginContentLink link in m_pluginLinks)
+        {
+            string key = link.Official ? $"{link.Version}|{EngineVersion.Version}" : link.Version;
+            salts[link.Id] = Hashing.HashText(key);
+        }
+
+        return instance => PluginOfContent(instance.GetPath(), out string plugin)
+            && salts.TryGetValue(plugin, out ulong salt)
+            ? salt
+            : 0;
+    }
+
+    /// The plugin whose linked content holds the record at `path` (Plugins/&lt;id&gt;/...), into
+    /// `outPlugin`; false for one of the project's own.
+    public static bool PluginOfContent(string path, out string outPlugin)
+    {
+        outPlugin = string.Empty;
+        if (!SourcePath.AfterFolder(path, ProjectLayout.PluginContentGroup,
+            out ReadOnlySpan<char> rest))
+        {
+            return false;
+        }
+
+        int slash = rest.IndexOf('/');
+        if (slash < 0)
+        {
+            return false;
+        }
+
+        outPlugin = rest[..slash].ToString();
+        return true;
+    }
+
     /// Brings the plugin content links in line with the plugins the manifest enables now (one
     /// turned on links its content, one turned off unlinks it), and the source database with them:
     /// the records that came and went, into `outChanges`.
