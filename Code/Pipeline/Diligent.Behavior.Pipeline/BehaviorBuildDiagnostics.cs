@@ -140,9 +140,59 @@ public static class BehaviorBuildDiagnostics
             }
         }
 
+        // MSBuild's canonical form allows a subcategory before the severity, which the trimmer and
+        // the AOT compiler use: "Cards.cs(12,5): Trim analysis warning IL2075: ...". Words after
+        // the place's colon, then the severity word, then a code: the subcategory goes with the
+        // word, and the place stays.
+        foreach ((string word, BehaviorBuildSeverity kind) in Words)
+        {
+            int from = 0;
+            int at;
+            while ((at = text.IndexOf(" " + word + " ", from, StringComparison.Ordinal)) > 0)
+            {
+                from = at + 1;
+                int colon = text.LastIndexOf(": ", at, StringComparison.Ordinal);
+                if ((colon < 0) || !IsSubcategory(text.AsSpan(colon + 2, at - colon - 2)))
+                {
+                    continue;
+                }
+
+                int codeStart = at + word.Length + 2;
+                int codeEnd = text.IndexOf(':', codeStart);
+                if ((codeEnd < 0) || !IsDiagnosticCode(text[codeStart..codeEnd].Trim()))
+                {
+                    continue;
+                }
+
+                severity = kind;
+                length = (at + 1 + word.Length) - (colon + 2);
+                return colon + 2;
+            }
+        }
+
         severity = BehaviorBuildSeverity.Error;
         length = 0;
         return -1;
+    }
+
+    /// "Trim analysis", "AOT analysis": a few words of letters, the subcategory MSBuild's canonical
+    /// form allows between the place and the severity.
+    private static bool IsSubcategory(ReadOnlySpan<char> words)
+    {
+        if (words.IsEmpty || (words.Length > 40))
+        {
+            return false;
+        }
+
+        foreach (char c in words)
+        {
+            if (!char.IsAsciiLetter(c) && (c != ' ') && (c != '-'))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static readonly (string Word, BehaviorBuildSeverity Kind)[] Words =

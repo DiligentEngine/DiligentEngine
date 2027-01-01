@@ -1,3 +1,4 @@
+using System;
 using Xunit;
 
 namespace Diligent.Behavior.Pipeline.Tests;
@@ -22,6 +23,31 @@ public class BuildDiagnosticsTests
         Assert.Equal(9, d.Column);
         Assert.Equal("CS0103", d.Code);
         Assert.Equal("The name 'spin' does not exist in the current context", d.Message);
+    }
+
+    /// The trimmer and the AOT compiler put a subcategory before the severity, as MSBuild's
+    /// canonical form allows: a NativeAOT publish's warnings, which name what the player would
+    /// lose, are read like any other.
+    [Fact]
+    public void ATrimAnalysisWarningIsAWarningWithItsPlaceAndCode()
+    {
+        BehaviorBuildDiagnostic? d = BehaviorBuildDiagnostics.ParseLine(
+            "/work/Game/Code/Core/C.cs(4): Trim analysis warning IL2057: X.C.Count(String): Unrecognized value passed to the parameter 'typeName' of method 'System.Type.GetType(String)'. It's not possible to guarantee the availability of the target type. [/work/Game/Code/Player/Player.csproj]");
+
+        Assert.NotNull(d);
+        Assert.Equal(BehaviorBuildSeverity.Warning, d!.Severity);
+        Assert.Equal("/work/Game/Code/Core/C.cs", d.File);
+        Assert.Equal(4, d.Line);
+        Assert.Equal("IL2057", d.Code);
+        Assert.StartsWith("X.C.Count(String): Unrecognized value", d.Message, StringComparison.Ordinal);
+    }
+
+    /// Words before "warning" that no code follows are prose, a subcategory or not.
+    [Fact]
+    public void WordsBeforeASeverityWithNoCodeAreNotADiagnostic()
+    {
+        Assert.Null(BehaviorBuildDiagnostics.ParseLine(
+            "  Restored: the cache warning was cleared for the project."));
     }
 
     [Fact]

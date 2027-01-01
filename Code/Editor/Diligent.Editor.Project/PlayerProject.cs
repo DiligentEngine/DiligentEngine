@@ -325,7 +325,9 @@ public static class PlayerProject
     }
 
     /// The startup and the official plugins' parts by package at the project's engine version, the
-    /// project's own parts by path, and every part a trimming root.
+    /// project's own parts by path, and every part a trimming root: with every project they
+    /// reference, however deep, since a game's own library read by reflection (its cards' properties,
+    /// say) is trimmed to nothing otherwise, and without a word under NativeAOT.
     private static void AppendReferences(StringBuilder text, string startupPackage,
         IReadOnlyList<string> enginePackages, IReadOnlyList<string> gameParts)
     {
@@ -361,7 +363,23 @@ public static class PlayerProject
         }
 
         _ = text.Append("  </ItemGroup>\n\n");
+        _ = text.Append(RootProjectReferencesTarget);
     }
+
+    /// Roots each assembly a project reference resolved to, the parts' own references included,
+    /// once references are resolved and before the trimmer or the AOT compiler reads the roots. An
+    /// engine project is not among them: built from a checkout, the engine's packages are project
+    /// references under DiligentRoot, and the engine trims as it does from packages.
+    public const string RootProjectReferencesTarget =
+        "  <Target Name=\"RootProjectReferences\" AfterTargets=\"ResolveReferences\">\n"
+        + "    <ItemGroup>\n"
+        + "      <_GameProjectReference Include=\"@(ReferencePath)\" "
+        + "Condition=\"'%(ReferencePath.ReferenceSourceTarget)' == 'ProjectReference'\" />\n"
+        + "      <_GameProjectReference Remove=\"@(_GameProjectReference)\" "
+        + "Condition=\"'$(DiligentRoot)' != '' and $([System.IO.Path]::GetFullPath('%(_GameProjectReference.MSBuildSourceProjectFile)').StartsWith($([System.IO.Path]::GetFullPath('$(DiligentRoot)/Code/'))))\" />\n"
+        + "      <TrimmerRootAssembly Include=\"@(_GameProjectReference->'%(Filename)')\" />\n"
+        + "    </ItemGroup>\n"
+        + "  </Target>\n\n";
 
     /// The player's Main, in the global namespace, where a game's own classes are: a namespace
     /// named after the game would collide with a class of that name. `loadPartsAlways` for a

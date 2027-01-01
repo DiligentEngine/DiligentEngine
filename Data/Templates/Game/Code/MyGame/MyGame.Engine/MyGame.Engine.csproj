@@ -8,6 +8,12 @@
        beside Diligent.Game (Physics.Engine, Particles.Engine, ...), third-party code by its
        package. -->
 
+  <!-- The player runs this part compiled ahead of time, where reflection sees only what was kept:
+       these analyzers name, while it is written, each place that would lose data or throw there. -->
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
   <ItemGroup>
     <!-- The package's manifest, read from the binary. -->
     <EmbeddedResource Include="../Plugin.xml" LogicalName="MyGame.Engine.Plugin.xml" />

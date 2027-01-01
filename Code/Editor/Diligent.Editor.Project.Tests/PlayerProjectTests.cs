@@ -1,5 +1,9 @@
 using System;
+using Diligent.Behavior.Pipeline;
 using Xunit;
+
+using FileSystem = Diligent.Core.IO.FileSystem;
+using IoPath = System.IO.Path;
 
 namespace Diligent.Editor.Project.Tests;
 
@@ -8,6 +12,79 @@ namespace Diligent.Editor.Project.Tests;
 /// only where a module does not initialize itself.
 public sealed class PlayerProjectTests
 {
+    /// A library a part references, however deep, is a trimming root as the part is: a game's own
+    /// code read by reflection would otherwise lose its members in a NativeAOT player without a
+    /// word. An engine project, as a checkout's build references it, trims as a package would.
+    /// Built for real, the roots reported back by a warning the build prints.
+    [Fact]
+    public void EveryProjectAPartReferencesIsARootButTheEnginesOwn()
+    {
+        string root = IoPath.Join(FileSystem.CurrentDirectory, "scratch_player_roots");
+        _ = FileSystem.RemoveDirectoryRecursive(root);
+        try
+        {
+            // Nothing of the checkout's own build settings above the scratch folder.
+            Write(root, "Directory.Build.props", "<Project />");
+            Write(root, "Directory.Build.targets", "<Project />");
+            Library(root, "engine/Code/Eng", "Eng", string.Empty);
+            Library(root, "game/Core", "Core", "../../engine/Code/Eng/Eng.csproj");
+            Library(root, "game/Part", "Part", "../Core/Core.csproj");
+            Write(root, "game/Player/P.cs", "class P { static void Main() { } }\n");
+            Write(root, "game/Player/Player.csproj",
+                "<Project Sdk=\"Microsoft.NET.Sdk\">\n"
+                + "  <PropertyGroup>\n"
+                + "    <TargetFramework>net11.0</TargetFramework>\n"
+                + "    <OutputType>Exe</OutputType>\n"
+                + "    <DiligentRoot>../../engine</DiligentRoot>\n"
+                + "  </PropertyGroup>\n"
+                + "  <ItemGroup><ProjectReference Include=\"../Part/Part.csproj\" /></ItemGroup>\n"
+                + PlayerProject.RootProjectReferencesTarget
+                + "  <Target Name=\"SayRoots\" AfterTargets=\"RootProjectReferences\">\n"
+                + "    <Warning Code=\"ROOTS1\" Text=\"@(TrimmerRootAssembly)\" />\n"
+                + "  </Target>\n"
+                + "</Project>\n");
+
+            BehaviorBuildResult built = BehaviorProjectBuilder.Build(
+                IoPath.Join(root, "game/Player/Player.csproj"),
+                cancel: TestContext.Current.CancellationToken);
+            Assert.True(built.Succeeded, built.Output);
+            BehaviorBuildDiagnostic? said = null;
+            foreach (BehaviorBuildDiagnostic diagnostic in built.Diagnostics)
+            {
+                said = (diagnostic.Code == "ROOTS1") ? diagnostic : said;
+            }
+
+            Assert.NotNull(said);
+            string[] roots = said.Message.Split(';');
+            Assert.Contains("Part", roots);
+            Assert.Contains("Core", roots);
+            Assert.DoesNotContain("Eng", roots);
+        }
+        finally
+        {
+            _ = FileSystem.RemoveDirectoryRecursive(root);
+        }
+    }
+
+    private static void Library(string root, string folder, string name, string reference)
+    {
+        Write(root, $"{folder}/{name}.cs", $"namespace {name}; public class Kind {{ }}\n");
+        Write(root, $"{folder}/{name}.csproj",
+            "<Project Sdk=\"Microsoft.NET.Sdk\">\n"
+            + "  <PropertyGroup><TargetFramework>net11.0</TargetFramework></PropertyGroup>\n"
+            + (reference.Length == 0
+                ? string.Empty
+                : $"  <ItemGroup><ProjectReference Include=\"{reference}\" /></ItemGroup>\n")
+            + "</Project>\n");
+    }
+
+    private static void Write(string root, string path, string text)
+    {
+        string full = IoPath.Join(root, path);
+        _ = FileSystem.CreateDirectory(IoPath.GetDirectoryName(full)!);
+        System.IO.File.WriteAllText(full, text);
+    }
+
     [Fact]
     public void TheProjectNamesTheEngineByPackageAndTheGameByPathAndKeepsThePartsThroughTrimming()
     {
