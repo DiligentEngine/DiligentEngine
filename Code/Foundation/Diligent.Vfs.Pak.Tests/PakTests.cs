@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core.IO;
@@ -19,7 +20,7 @@ public class PakTests
         string path = PakPath();
 
         {
-            PakBuilder builder = new PakBuilder();
+            using PakBuilder builder = new PakBuilder();
             Add(builder, "root.txt", "at the root");
             Add(builder, "Assets/a.txt", "asset a");
             Add(builder, "Assets/b.txt", "asset b");
@@ -51,7 +52,7 @@ public class PakTests
         FreshScratch();
         string path = PakPath();
         {
-            PakBuilder builder = new PakBuilder();
+            using PakBuilder builder = new PakBuilder();
             Add(builder, "root.txt", "x");
             Add(builder, "Assets/a.txt", "x");
             Add(builder, "Assets/b.txt", "x");
@@ -109,7 +110,7 @@ public class PakTests
         FreshScratch();
         string path = PakPath();
         {
-            PakBuilder builder = new PakBuilder();
+            using PakBuilder builder = new PakBuilder();
             Add(builder, "a.txt", "x");
             Assert.True(builder.Write(path).IsOk);
         }
@@ -139,7 +140,7 @@ public class PakTests
 
         string emptyPak = System.IO.Path.Combine(Scratch, "empty.pak");
         {
-            PakBuilder builder = new PakBuilder();
+            using PakBuilder builder = new PakBuilder();
             Assert.True(builder.Write(emptyPak).IsOk);
         }
 
@@ -155,7 +156,7 @@ public class PakTests
         // A zero byte entry is a file, not an absence.
         string withEmpty = System.IO.Path.Combine(Scratch, "withempty.pak");
         {
-            PakBuilder builder = new PakBuilder();
+            using PakBuilder builder = new PakBuilder();
             builder.Add("zero.bin", default);
             Add(builder, "one.txt", "x");
             Assert.True(builder.Write(withEmpty).IsOk);
@@ -209,7 +210,7 @@ public class PakTests
         FreshScratch();
         string path = PakPath();
         {
-            PakBuilder builder = new PakBuilder();
+            using PakBuilder builder = new PakBuilder();
             Add(builder, "Assets/shipped.txt", "from the archive");
             Assert.True(builder.Write(path).IsOk);
         }
@@ -236,7 +237,7 @@ public class PakTests
         FreshScratch();
         string pakPath = PakPath();
         {
-            PakBuilder builder = new PakBuilder();
+            using PakBuilder builder = new PakBuilder();
             Add(builder, "hello.txt", "hello world");
             Add(builder, "data/leaf.txt", "leaf");
             Assert.True(builder.Write(pakPath).IsOk);
@@ -348,7 +349,8 @@ public class PakTests
         FreshScratch();
         string path = PakPath();
         {
-            PakBuilder builder = new PakBuilder();
+            // Stored, as it is a stored entry that opens as a view.
+            using PakBuilder builder = new PakBuilder { CompressionLevel = 0 };
             for (int i = 0; i < Entries; i++)
             {
                 Add(builder, $"set/entry{i}.bin", $"payload-{i}-" + new string('x', 0)
@@ -387,6 +389,203 @@ public class PakTests
 
         Assert.True(RemoveDirectoryRecursive(Scratch));
     }
+
+    /// An entry that compresses is stored as zstd blocks, and reads back whole, across a block's
+    /// end after a seek, and at the short last block's tail.
+    [Fact]
+    public void AnEntryThatCompressesIsStoredAsBlocksAndReadsBackWholeAndBySeeking()
+    {
+        FreshScratch();
+        string path = PakPath();
+        byte[] big = Compressible((5 * PakFormat.BlockSize) + 1234);
+        {
+            using PakBuilder builder = new PakBuilder();
+            builder.Add("big.bin", big);
+            Assert.True(builder.Write(path).IsOk);
+        }
+
+        byte[] file = System.IO.File.ReadAllBytes(path);
+        Assert.True(file.Length < big.Length / 4, "it shrank");
+        Assert.Equal(PakFormat.CompressionZstdBlocks, EntryCompression(file, 0));
+
+        PakFileSystem pak = new PakFileSystem(path);
+        Assert.True(pak.IsValid);
+        using (PakBlockStream stream = Open(pak, "big.bin"))
+        {
+            Assert.Equal(big.Length, stream.Size());
+            byte[] whole = new byte[big.Length + 16];
+            Assert.Equal(big.Length, stream.Read(whole));
+            Assert.Equal(big, whole[..big.Length]);
+
+            long at = (3 * PakFormat.BlockSize) - 100;
+            Assert.Equal(at, stream.Seek(at, System.IO.SeekOrigin.Begin));
+            byte[] span = new byte[300];
+            Assert.Equal(300, stream.Read(span));
+            Assert.Equal(big.AsSpan((int)at, 300).ToArray(), span);
+            Assert.Equal(at + 300, stream.Tell());
+
+            Assert.True(stream.Seek(-10, System.IO.SeekOrigin.End) >= 0);
+            byte[] tail = new byte[10];
+            Assert.Equal(10, stream.Read(tail));
+            Assert.Equal(big.AsSpan(big.Length - 10).ToArray(), tail);
+            Assert.Equal(-1, stream.Seek(1, System.IO.SeekOrigin.End));
+        }
+
+        Assert.True(RemoveDirectoryRecursive(Scratch));
+    }
+
+    /// Bytes that do not shrink, and every entry added at level 0, are stored as they are.
+    [Fact]
+    public void AnEntryThatDoesNotShrinkAndEveryEntryAtLevelZeroIsStored()
+    {
+        FreshScratch();
+        string path = PakPath();
+        byte[] noise = new byte[3 * PakFormat.BlockSize];
+        new System.Random(7).NextBytes(noise);
+        byte[] text = Compressible(2 * PakFormat.BlockSize);
+        {
+            using PakBuilder builder = new PakBuilder();
+            builder.Add("noise.bin", noise);
+            builder.CompressionLevel = 0;
+            builder.Add("text.bin", text);
+            Assert.True(builder.Write(path).IsOk);
+        }
+
+        byte[] file = System.IO.File.ReadAllBytes(path);
+        Assert.Equal(PakFormat.CompressionNone, EntryCompression(file, 0));
+        Assert.Equal(PakFormat.CompressionNone, EntryCompression(file, 1));
+
+        PakFileSystem pak = new PakFileSystem(path);
+        using (FileRegionStream stream = Assert.IsType<FileRegionStream>(pak.Open("noise.bin", FileMode.Read)))
+        {
+            byte[] back = new byte[noise.Length];
+            Assert.Equal(noise.Length, stream.Read(back));
+            Assert.Equal(noise, back);
+        }
+
+        Assert.True(RemoveDirectoryRecursive(Scratch));
+    }
+
+    /// A version 1 pak still opens, and, as version 1 knew no compression, one of its entries that
+    /// claims one is refused.
+    [Fact]
+    public void AVersionOnePakStillOpens()
+    {
+        FreshScratch();
+        string path = PakPath();
+        {
+            using PakBuilder builder = new PakBuilder { CompressionLevel = 0 };
+            Add(builder, "a.txt", "alpha");
+            Assert.True(builder.Write(path).IsOk);
+        }
+
+        byte[] bytes = System.IO.File.ReadAllBytes(path);
+        bytes[4] = 1;
+        System.IO.File.WriteAllBytes(path, bytes);
+        PakFileSystem pak = new PakFileSystem(path);
+        Assert.True(pak.IsValid);
+        Assert.Equal("alpha", ReadEntry(pak, "a.txt"));
+
+        bytes[EntryFields(bytes, 0) + 24] = (byte)PakFormat.CompressionZstdBlocks;
+        System.IO.File.WriteAllBytes(path, bytes);
+        Assert.False(new PakFileSystem(path).IsValid);
+
+        Assert.True(RemoveDirectoryRecursive(Scratch));
+    }
+
+    /// The block table comes from the file, and everything is sized from it: a broken table or
+    /// frame is refused when its entry opens or reads, never followed.
+    [Theory]
+    [InlineData("count")]
+    [InlineData("size")]
+    [InlineData("block")]
+    [InlineData("frame")]
+    [InlineData("none")]
+    public void ACorruptBlockTableOrBlockIsRefused(string damage)
+    {
+        FreshScratch();
+        string path = PakPath();
+        byte[] big = Compressible(3 * PakFormat.BlockSize);
+        {
+            using PakBuilder builder = new PakBuilder();
+            builder.Add("big.bin", big);
+            Assert.True(builder.Write(path).IsOk);
+        }
+
+        byte[] bytes = System.IO.File.ReadAllBytes(path);
+        Assert.Equal(PakFormat.CompressionZstdBlocks, EntryCompression(bytes, 0));
+        int entry = (int)System.Buffers.Binary.BinaryPrimitives.ReadUInt64LittleEndian(
+            bytes.AsSpan(EntryFields(bytes, 0)));
+        switch (damage)
+        {
+            case "count":
+                bytes[entry + 4] = 0xFF;
+                bytes[entry + 7] = 0x7F;
+                break;
+            case "size":
+                bytes[entry] = 0x01;
+                break;
+            case "block":
+                bytes[entry + 8 + 3] = 0x40;
+                break;
+            case "frame":
+                bytes[entry + 8 + (4 * 3)] ^= 0xFF;
+                break;
+            default:
+                break;
+        }
+
+        System.IO.File.WriteAllBytes(path, bytes);
+        PakFileSystem pak = new PakFileSystem(path);
+        Assert.True(pak.IsValid, "the table of contents is sound; the entry is what is broken");
+        bool readsBack = false;
+        if (pak.Open("big.bin", FileMode.Read) is PakBlockStream stream)
+        {
+            using (stream)
+            {
+                byte[] whole = new byte[big.Length];
+                readsBack = (stream.Read(whole) == big.Length) && whole.AsSpan().SequenceEqual(big);
+            }
+        }
+
+        Assert.Equal(damage == "none", readsBack);
+        Assert.True(RemoveDirectoryRecursive(Scratch));
+    }
+
+    /// Bytes that compress: runs of text with a counter in them, so no two blocks are alike.
+    private static byte[] Compressible(int size)
+    {
+        const string Text = "the quick brown fox ";
+        byte[] bytes = new byte[size];
+        for (int i = 0; i < size; i++)
+        {
+            bytes[i] = (byte)(Text[i % 20] + ((i / 4096) % 7));
+        }
+
+        return bytes;
+    }
+
+    /// Where entry index's fixed fields start in the table of contents (its offset).
+    private static int EntryFields(byte[] bytes, int index)
+    {
+        int at = (int)System.Buffers.Binary.BinaryPrimitives.ReadUInt64LittleEndian(bytes.AsSpan(16));
+        for (int i = 0; ; i++)
+        {
+            int length = bytes[at] | (bytes[at + 1] << 8);
+            if (i == index)
+            {
+                return at + 2 + length;
+            }
+
+            at += 2 + length + 8 + 8 + 8 + 2;
+        }
+    }
+
+    private static ushort EntryCompression(byte[] bytes, int index) =>
+        System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(EntryFields(bytes, index) + 24));
+
+    private static PakBlockStream Open(PakFileSystem pak, string locator) =>
+        Assert.IsType<PakBlockStream>(pak.Open(locator, FileMode.Read));
 
     private static void FreshScratch()
     {

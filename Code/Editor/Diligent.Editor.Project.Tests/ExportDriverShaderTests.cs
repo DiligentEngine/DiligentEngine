@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Text;
 using Diligent.Content;
 using Diligent.Core.IO;
@@ -311,11 +310,45 @@ public sealed class ExportDriverShaderTests
     }
 
     /// Whether the dist's pak holds the shader's HLSL anywhere, in any entry: a reader finds the
-    /// stripped copy, but the original product must not ship beside it either.
+    /// stripped copy, but the original product must not ship beside it either. Each entry is read
+    /// through the pak, as an entry may be stored compressed.
     private static bool PakHasSource(string distDirectory)
     {
-        byte[] bytes = File.ReadAllBytes(
+        PakFileSystem pak = new PakFileSystem(
             IoPath.Join(distDirectory, ProjectLayout.DistContentPak));
-        return bytes.AsSpan().IndexOf(Encoding.UTF8.GetBytes("return Tint;")) >= 0;
+        Assert.True(pak.IsValid);
+        byte[] needle = Encoding.UTF8.GetBytes("return Tint;");
+        return AnyEntryHolds(pak, string.Empty, needle);
+    }
+
+    private static bool AnyEntryHolds(PakFileSystem pak, string folder, byte[] needle)
+    {
+        List<DirEntry> entries = [];
+        Assert.True(pak.Enumerate(folder, entries).IsOk);
+        foreach (DirEntry entry in entries)
+        {
+            string path = (folder.Length == 0) ? entry.Name : folder + "/" + entry.Name;
+            if (entry.IsDirectory)
+            {
+                if (AnyEntryHolds(pak, path, needle))
+                {
+                    return true;
+                }
+
+                continue;
+            }
+
+            IStream? stream = pak.Open(path, Core.IO.FileMode.Read);
+            Assert.NotNull(stream);
+            byte[] bytes = new byte[stream.Size()];
+            int read = stream.Read(bytes);
+            (stream as IDisposable)?.Dispose();
+            if (bytes.AsSpan(0, read).IndexOf(needle) >= 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

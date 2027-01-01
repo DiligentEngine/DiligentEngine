@@ -747,7 +747,7 @@ public static class ExportDriver
 
         foreach (ContentVariant variant in effective)
         {
-            PakBuilder pak = new PakBuilder();
+            using PakBuilder pak = new PakBuilder();
             NativeFileSystem cookedMount = new NativeFileSystem(variant.CookedDir);
             int packed = stats.FilesPacked;
             if (!ExportStaging.PackTree(cookedMount, string.Empty, pak, ref packed, reachablePaths,
