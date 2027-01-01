@@ -67,6 +67,63 @@ public sealed class AudioPathTests
         }
     }
 
+    /// A game's run audio reads a clip's length by its id, moves a playing voice's playhead, and
+    /// reads it back; a voice that is gone, and an id that names no clip, read as nought.
+    [Fact]
+    public void RunAudioReadsAClipsLengthAndSeeksAndReadsAVoicesPlayhead()
+    {
+        const string Root = "scratch_audio_seek";
+        _ = RemoveDirectoryRecursive(Root);
+        _ = CreateDirectory(Root);
+        try
+        {
+            SerializableRegistry serializables = new SerializableRegistry();
+            AudioResources.RegisterAll(serializables);
+            NativeFileSystem mount = new NativeFileSystem(Root);
+            SerializerFactory serializers =
+                (stream, mode) => new BinarySerializerContext(stream, mode);
+            ContentDatabase database =
+                new ContentDatabase(mount, serializers, "asset", serializables);
+            using ResourceManager manager = new ResourceManager(database, null);
+            AudioResources.AddFactories(manager, new AudioClipFactory(),
+                new AudioBusLayoutFactory(), new SoundCueFactory());
+            Guid jump = Clip(database, "jump");
+
+            using SubsystemManager context = new SubsystemManager();
+            AudioSubsystem audio = new AudioSubsystem(new AudioEngineSettings
+            {
+                Headless = true,
+                DedupeWindowSeconds = 0.0f,
+            });
+            _ = context.RegisterSubsystem<AudioSubsystem>(audio);
+            context.Startup();
+            RunAudio run = new RunAudio(audio, () => manager);
+
+            Assert.True(Abs(run.ClipDuration(jump) - 0.1f) < 0.001f);
+            Assert.Equal(0.0f, run.ClipDuration(Guid.NewGuid()));
+            Assert.Equal(0.0f, run.ClipDuration(Guid.Empty));
+
+            VoiceHandle voice = run.PlayOneShot(jump);
+            Assert.True(audio.Engine!.IsValidHandle(voice));
+            run.SetVoicePaused(voice, true);
+            run.SeekVoice(voice, 0.05f);
+            Assert.True(Abs(run.VoicePosition(voice) - 0.05f) < 0.002f, $"at {run.VoicePosition(voice)}");
+
+            run.StopVoice(voice);
+            for (int i = 0; i < 4; i++)
+            {
+                audio.Update(0.1f);
+            }
+
+            Assert.Equal(0.0f, run.VoicePosition(voice));
+            context.Shutdown();
+        }
+        finally
+        {
+            _ = RemoveDirectoryRecursive(Root);
+        }
+    }
+
     /// A tenth of a second of a tone, as cooked: the record, and the wav beside it.
     private static Guid Clip(ContentDatabase database, string name)
     {

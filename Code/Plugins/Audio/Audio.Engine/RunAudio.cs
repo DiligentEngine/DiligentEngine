@@ -145,6 +145,20 @@ public sealed class RunAudio
     public void SetVoicePaused(VoiceHandle voice, bool paused) =>
         Engine?.SetPaused(voice, paused);
 
+    /// Moves a voice's playhead to `seconds` into its clip (a cutscene keeping its sound on its
+    /// timeline, a track resumed where it was left).
+    public void SeekVoice(VoiceHandle voice, float seconds) =>
+        Engine?.SeekVoice(voice, seconds);
+
+    /// Where a voice's playhead is, in seconds into its clip; 0 for a voice that is gone.
+    public float VoicePosition(VoiceHandle voice) =>
+        ((Engine != null) && Engine.GetVoiceStatus(voice, out VoiceStatus status))
+            ? status.CursorSeconds
+            : 0.0f;
+
+    /// A clip's length in seconds; 0 when the id names no clip, or one not loaded yet.
+    public float ClipDuration(Guid clip) => Clip(clip).Get?.DurationSeconds ?? 0.0f;
+
     /// The volume at once, or eased there over `seconds`.
     public void SetVoiceVolume(VoiceHandle voice, float volume, float seconds = 0.0f) =>
         Engine?.SetVoiceVolume(voice, volume, seconds);
