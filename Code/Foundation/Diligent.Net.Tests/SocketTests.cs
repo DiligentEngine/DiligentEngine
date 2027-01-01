@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Net;
 using System.Threading;
 using Xunit;
@@ -149,6 +150,48 @@ public class SocketTests
 
         // And then nothing is waiting.
         Assert.False(b.Receive(out from, got));
+    }
+
+    [Fact]
+    public void AConnectToARefusingPortReturnsAtOnceAndThenFails()
+    {
+        // A port nobody listens on: bound, read back, and closed again.
+        ushort port;
+        using (TcpListener listener = new TcpListener(0))
+        {
+            port = listener.BoundPort;
+        }
+
+        Stopwatch clock = Stopwatch.StartNew();
+        using TcpSocket client = TcpSocket.Connect("127.0.0.1", port);
+        clock.Stop();
+
+        // A blocking connect waits out the refusal, seconds on Windows.
+        Assert.True(clock.ElapsedMilliseconds < 250, $"Connect took {clock.ElapsedMilliseconds} ms");
+
+        int status = client.ConnectStatus;
+        for (int i = 0; (i < PollAttempts) && (status == 0); i++)
+        {
+            Thread.Sleep(1);
+            status = client.ConnectStatus;
+        }
+
+        Assert.Equal(-1, status);
+    }
+
+    [Fact]
+    public void AConnectToAnAddressThatNeverAnswersReturnsAtOnce()
+    {
+        // TEST-NET-1, reserved for documentation: nothing answers it. A blocking connect waits
+        // for the operating system to give up, twenty seconds and more.
+        Stopwatch clock = Stopwatch.StartNew();
+        using TcpSocket client = TcpSocket.Connect("192.0.2.1", 9);
+        clock.Stop();
+
+        Assert.True(clock.ElapsedMilliseconds < 250, $"Connect took {clock.ElapsedMilliseconds} ms");
+
+        // Still connecting, or refused at once by a machine with no route; never connected.
+        Assert.NotEqual(1, client.ConnectStatus);
     }
 
     [Fact]

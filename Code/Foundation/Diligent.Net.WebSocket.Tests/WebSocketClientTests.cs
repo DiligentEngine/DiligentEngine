@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Xunit;
@@ -60,6 +61,41 @@ public class WebSocketClientTests
 
         Assert.False(client.IsOpen);
         Assert.Contains("in time", client.Failure, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void AClientForAHostThatNeverAnswersReturnsAtOnceAndTheTimeoutCountsTheConnect()
+    {
+        // TEST-NET-1, reserved for documentation: nothing answers it, so the connect never
+        // settles. The client is made on the game's thread and must not stand it still.
+        WebSocketClientConfig config = new WebSocketClientConfig
+        {
+            Host = "192.0.2.1",
+            Port = 9,
+            UpgradeTimeoutSeconds = 0.3f,
+        };
+
+        Stopwatch clock = Stopwatch.StartNew();
+        using WebSocketClientSocket client = new WebSocketClientSocket(config);
+        clock.Stop();
+        Assert.True(clock.ElapsedMilliseconds < 250,
+            $"the constructor took {clock.ElapsedMilliseconds} ms");
+
+        List<byte> datagram = [];
+        for (int i = 0; i < 3000; i++)
+        {
+            if (!client.IsOpen)
+            {
+                break;
+            }
+
+            _ = client.Receive(out _, datagram);
+            Thread.Sleep(1);
+        }
+
+        // Given up on: by the upgrade timeout, or at once by a machine with no route there.
+        Assert.False(client.IsOpen);
+        Assert.False(client.IsConnected);
     }
 
     [Fact]

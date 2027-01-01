@@ -11,6 +11,7 @@ public sealed class TcpSocket : IDisposable
 {
     private Socket? m_socket;
     private bool m_connectFailed;
+    private bool m_connected;
 
     /// An unconnected socket. Connect fills one in.
     public TcpSocket()
@@ -18,7 +19,11 @@ public sealed class TcpSocket : IDisposable
     }
 
     /// Adopts an already connected socket, taking OWNERSHIP of it.
-    public TcpSocket(Socket adopted) => m_socket = adopted;
+    public TcpSocket(Socket adopted)
+    {
+        m_socket = adopted;
+        m_connected = true;
+    }
 
     public bool IsOpen => m_socket != null;
 
@@ -32,15 +37,57 @@ public sealed class TcpSocket : IDisposable
                 return -1;
             }
 
-            return m_socket.Connected ? 1 : 0;
+            if (m_connected)
+            {
+                return 1;
+            }
+
+            // NOT Socket.Connected, which is the state after the last call and stays false for a
+            // connect that completes in the background. A connect has settled when the socket is
+            // writable or in error; writable with an error pending is a refusal.
+            try
+            {
+                if (m_socket.Poll(0, SelectMode.SelectError))
+                {
+                    m_connectFailed = true;
+                    return -1;
+                }
+
+                if (!m_socket.Poll(0, SelectMode.SelectWrite))
+                {
+                    return 0;
+                }
+
+                int error = (int)m_socket.GetSocketOption(SocketOptionLevel.Socket,
+                    SocketOptionName.Error)!;
+                if (error != 0)
+                {
+                    m_connectFailed = true;
+                    return -1;
+                }
+
+                m_connected = true;
+                return 1;
+            }
+            catch (SocketException)
+            {
+                m_connectFailed = true;
+                return -1;
+            }
+            catch (ObjectDisposedException)
+            {
+                return -1;
+            }
         }
     }
 
     /// The socket underneath, for a caller that needs to poll several at once.
     public Socket? Handle => m_socket;
 
-    /// Connects to a host and port. The host may be a dotted quad or a name; THE NAME LOOKUP
-    /// BLOCKS, so this belongs at a connect edge rather than in a frame.
+    /// Starts a connect to a host and port and returns at once: poll ConnectStatus until it
+    /// settles. The host may be a dotted quad or a name; THE NAME LOOKUP BLOCKS, so this belongs at
+    /// a connect edge rather than in a frame. The connect itself does not: a server that refuses
+    /// or never answers would otherwise stop the calling thread for seconds.
     ///
     /// Not open when the host does not resolve.
     public static TcpSocket Connect(string host, ushort port)
@@ -54,13 +101,17 @@ public sealed class TcpSocket : IDisposable
 
         Socket socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream,
             ProtocolType.Tcp);
+        SocketInheritance.KeepFromChildren(socket);
+        socket.Blocking = false;
         try
         {
             socket.Connect(new IPEndPoint(NetAddress.UnpackIPv4(ip), port));
-            SocketInheritance.KeepFromChildren(socket);
-            socket.Blocking = false;
-            result.m_socket = socket;
-            return result;
+            result.m_connected = true;
+        }
+        catch (SocketException error) when ((error.SocketErrorCode == SocketError.WouldBlock)
+            || (error.SocketErrorCode == SocketError.InProgress))
+        {
+            // Under way: the usual answer of a connect that does not block.
         }
         catch (SocketException)
         {
@@ -68,6 +119,9 @@ public sealed class TcpSocket : IDisposable
             result.m_connectFailed = true;
             return result;
         }
+
+        result.m_socket = socket;
+        return result;
     }
 
     /// Bytes sent, which MAY BE FEWER than asked for; nought means try again, and minus one means
@@ -128,6 +182,7 @@ public sealed class TcpSocket : IDisposable
     {
         m_socket?.Dispose();
         m_socket = null;
+        m_connected = false;
     }
 
     public void Dispose() => Close();
