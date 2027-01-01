@@ -52,6 +52,9 @@ public sealed unsafe class AudioPcmStream : IAudioPcmSource, IDisposable
     private ulong m_position;
     private bool m_decoderDone;
 
+    /// The last seek failed: the next block is an empty one marked as the end.
+    private bool m_seekFailed;
+
     // The reader's own, and what it tells.
 
     /// Frames read of the current block.
@@ -142,7 +145,14 @@ public sealed unsafe class AudioPcmStream : IAudioPcmSource, IDisposable
         {
             m_fillEpoch = epoch;
             m_position = Volatile.Read(ref m_seekFrame);
-            m_decoderDone = !m_decoder.SeekToFrame(m_position) && (m_position != 0);
+            m_decoderDone = false;
+
+            // A seek the decoder cannot take (to the clip's very end, or past it) ends the clip
+            // there, or wraps to the loop when it loops. It is told with an empty block marked as
+            // the end: without one the reader never learns the clip ended, and the voice plays
+            // silence for ever.
+            m_seekFailed = !m_decoder.SeekToFrame(m_position) && (m_position != 0)
+                && !(Volatile.Read(ref m_looping) && Wrap());
         }
 
         while (!m_decoderDone)
@@ -161,9 +171,18 @@ public sealed unsafe class AudioPcmStream : IAudioPcmSource, IDisposable
             int index = (int)(write % (ulong)m_blocks.Length);
             ref Block block = ref m_blocks[index];
             block.StartFrame = m_position;
-            fixed (float* samples = &m_samples[index * (int)BlockFrames * (int)m_channels])
+            if (m_seekFailed)
             {
-                block.Frames = Decode(samples, out block.End);
+                m_seekFailed = false;
+                block.Frames = 0;
+                block.End = true;
+            }
+            else
+            {
+                fixed (float* samples = &m_samples[index * (int)BlockFrames * (int)m_channels])
+                {
+                    block.Frames = Decode(samples, out block.End);
+                }
             }
 
             block.Epoch = epoch;

@@ -223,6 +223,34 @@ public sealed class AudioBackendTests
         Assert.True(engine.HasFreeVoice(true));
     }
 
+    /// A seek the decoder cannot take (some containers refuse one to the clip's very end, or past
+    /// it) left the voice playing silence for ever: it ends there. The source here refuses to seek
+    /// to its own end, as such a container does.
+    [Theory]
+    [InlineData(0.3f)]
+    [InlineData(5.0f)]
+    public void AStreamedClipSoughtWhereItsDecoderCannotSeekEndsThere(float seconds)
+    {
+        using AudioClip clip = MakeStreamClip(0.3f);
+        clip.StreamSource = new EndRefusingStreamSource(clip.StreamSource!);
+        using AudioEngine engine = new AudioEngine(HeadlessSettings());
+        AudioPlayParams parameters = new AudioPlayParams
+        {
+            Bus = AudioBus.Music,
+            AllowDedupe = false,
+        };
+        VoiceHandle voice = engine.Play(clip, parameters);
+        Assert.True(voice.IsValid);
+        engine.Update(0.1f);
+        engine.SeekVoice(voice, seconds);
+        for (int i = 0; (i < 10) && engine.IsValidHandle(voice); i++)
+        {
+            engine.Update(0.1f);
+        }
+
+        Assert.False(engine.IsValidHandle(voice));
+    }
+
     [Fact]
     public void ALoopingStreamPlaysOnPastItsEndAndAClipKeptCompressedPlaysAndEnds()
     {
