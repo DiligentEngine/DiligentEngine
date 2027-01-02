@@ -579,9 +579,11 @@ public abstract partial class ItemView : UIWidget, IModelClient
         }
 
         m_heights.Insert(first, count, RowEstimate);
-        if (first <= m_scrollAnchor)
+        // What is in view stays in view, except at the very top: there the new rows are what the
+        // reader expects to see, as a feed shows its newest at the top.
+        bool atTop = (m_scrollAnchor == 0) && (m_scrollAnchorDelta <= 0.0f);
+        if ((first < m_scrollAnchor) || ((first == m_scrollAnchor) && !atTop))
         {
-            // What is in view stays in view.
             m_scrollAnchor += count;
         }
 

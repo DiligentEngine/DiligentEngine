@@ -264,6 +264,23 @@ public class ItemViewTests
         Assert.Equal("item 50", ((Label)top.Content!).Text);
     }
 
+    [Fact]
+    public void RowsInsertedAtTheTopOfAViewAtItsTopShowThere()
+    {
+        StringListModel model = ItemViewFixtures.Numbered(100);
+        ListBed m = new ListBed(model);
+        m.Layout();
+        Assert.True(Near(m.List.ScrollOffset.Y, 0.0f));
+        model.InsertItem(0, "new");
+        m.Layout();
+
+        // The view stays at the top, so the new row is the first in view.
+        Assert.True(Near(m.List.ScrollOffset.Y, 0.0f));
+        ItemRow? top = m.List.RowForItem(0);
+        Assert.NotNull(top);
+        Assert.Equal("new", ((Label)top.Content!).Text);
+    }
+
     /// Twenty rows, then three: they fit the view, so it cannot scroll. Scrolled to the third with
     /// the layout still pending (the offset unclamped until it runs), the layout's range clamps the
     /// offset back to the top; the rows are taken there, not left where the scroll aimed (the first

@@ -10,7 +10,7 @@
             <Panel gap="8">
                 <Button id="views-insert" class="btn" text="Insert at the top"/>
                 <Label class="caption" white-space="normal" width="240" height="96"
-                       text="Inserted rows land above what you see, which stays put. F2 renames a row; a double-click or Return activates it; drag a row to move it."/>
+                       text="At the top, an inserted row shows; scrolled down, it lands above what you see, which stays put. F2 renames a row; a double-click or Return activates it; drag a row to move it."/>
             </Panel>
         </Panel>
         <Label id="views-picked" class="caption" text="Click a row, or focus the list and use the arrows."/>
