@@ -48,8 +48,8 @@ namespace Diligent.Samples.GUISandbox;
 // WHAT THE PORT LEFT OUT, AND WHY.
 //   - THE PAGES' SCRIPTS. Each page could carry a pages/<id>.as run through AngelScript, and the
 //     sandbox bound the GUI's script surface for them. The scripting satellites are out of this
-//     port's scope, so no script runs: every page's markup, styles, input and native hosts are
-//     here, and a page whose extra behaviour was its script's is inert in that respect.
+//     port's scope, so no script runs; what each page's script did is C# instead, in
+//     PageScripts.cs, and the .as files stay in the data beside the markup, unread.
 //   - THE GAME MENU'S SCRIPT (Data/Samples/UI/showcase/menu.as). The menu itself is here, over
 //     the shell as a modal layer, with its screens, its sheet, its prompts and its stand-in game:
 //     what the Beef ran as a script this host runs as C#, in ShowcaseMenu.cs, so --showcase and
@@ -908,6 +908,7 @@ public sealed partial class GUISandboxApp : IApplication, IDisposable
 
         LoadPages();
         FillNativeHosts();
+        WirePageScripts();
         foreach (Page page in m_pages)
         {
             if (page.Id != "stress")
