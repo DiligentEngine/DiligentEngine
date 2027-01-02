@@ -42,9 +42,29 @@ public struct SideFloats
 }
 
 /// A gradient layer, its stops settled to positions in the unit range.
+/// How far a radial gradient reaches from its centre: the closest or farthest side or corner.
+public enum BoxRadialExtent : byte
+{
+    FarthestCorner,
+    ClosestCorner,
+    FarthestSide,
+    ClosestSide,
+}
+
 public partial class BoxGradient
 {
     public BoxGradientKind Kind { get; set; } = BoxGradientKind.Linear;
+
+    /// Radial: a circle, else an ellipse.
+    public bool Circle { get; set; }
+
+    /// Radial.
+    public BoxRadialExtent Extent { get; set; } = BoxRadialExtent.FarthestCorner;
+
+    /// Radial: the centre in the box.
+    public LayerLength CenterX { get; set; } = new LayerLength(0.0f, 50.0f, false);
+
+    public LayerLength CenterY { get; set; } = new LayerLength(0.0f, 50.0f, false);
 
     /// Linear: CSS's angle, 0 up and clockwise. Conic: its start.
     public float Angle { get; set; } = MathF.PI;
@@ -65,8 +85,55 @@ public partial class BoxGradient
         Kind = other.Kind;
         Angle = other.Angle;
         Repeating = other.Repeating;
+        Circle = other.Circle;
+        Extent = other.Extent;
+        CenterX = other.CenterX;
+        CenterY = other.CenterY;
         Stops.Clear();
         Stops.AddRange(other.Stops);
+    }
+
+    /// A radial gradient's radii (x, y; equal for a circle) for a centre at `at` in a box of
+    /// `size`, as CSS sizes its ending shape. A side extent reaches the closest or farthest side
+    /// on each axis for an ellipse, and on either for a circle. A corner extent reaches that
+    /// corner; an ellipse keeps the shape the same side extent would give it.
+    public static Float2 RadialRadii(bool circle, BoxRadialExtent extent, Float2 at, Float2 size)
+    {
+        float nearX = MathF.Min(MathF.Abs(at.X), MathF.Abs(size.X - at.X));
+        float farX = MathF.Max(MathF.Abs(at.X), MathF.Abs(size.X - at.X));
+        float nearY = MathF.Min(MathF.Abs(at.Y), MathF.Abs(size.Y - at.Y));
+        float farY = MathF.Max(MathF.Abs(at.Y), MathF.Abs(size.Y - at.Y));
+        bool closest = (extent == BoxRadialExtent.ClosestSide)
+            || (extent == BoxRadialExtent.ClosestCorner);
+        float sideX = closest ? nearX : farX;
+        float sideY = closest ? nearY : farY;
+        if ((extent == BoxRadialExtent.ClosestSide) || (extent == BoxRadialExtent.FarthestSide))
+        {
+            if (circle)
+            {
+                float r = closest ? MathF.Min(sideX, sideY) : MathF.Max(sideX, sideY);
+                return new Float2(r, r);
+            }
+
+            return new Float2(sideX, sideY);
+        }
+
+        // The corner the extent names: its offsets from the centre are the sides on each axis.
+        if (circle)
+        {
+            float r = MathF.Sqrt((sideX * sideX) + (sideY * sideY));
+            return new Float2(r, r);
+        }
+
+        if ((sideX < 1e-4f) || (sideY < 1e-4f))
+        {
+            return new Float2(0.0f, 0.0f);
+        }
+
+        // An ellipse of the sides' ratio through the corner: (x/rx)^2 + (y/ry)^2 = 1, rx = ry * k.
+        float k = sideX / sideY;
+        float radiusY = MathF.Sqrt((sideX * sideX / (k * k)) + (sideY * sideY));
+        return new Float2(radiusY * k, radiusY);
     }
 }
 
@@ -1200,12 +1267,19 @@ public partial class NodeBox
 
             case BoxGradientKind.Radial:
             {
-                // A circle at the centre reaching the farthest corner, CSS's default extent.
-                float radius = MathF.Sqrt((rect.Width * rect.Width)
-                    + (rect.Height * rect.Height)) * 0.5f;
+                // Its ending shape at its centre, sized by its extent as CSS sizes it.
+                Float2 at = new Float2(g.CenterX.Resolve(rect.Width), g.CenterY.Resolve(rect.Height));
+                Float2 radii = BoxGradient.RadialRadii(g.Circle, g.Extent, at,
+                    new Float2(rect.Width, rect.Height));
+                if ((radii.X < 1e-4f) || (radii.Y < 1e-4f))
+                {
+                    break; // a shape of no size: CSS draws the last stop's colour; nothing here
+                }
 
                 // The radius ends at the last stop; the stops keep their distance from the centre.
-                VGRadialGradientFill radialFill = new VGRadialGradientFill(center, radius * last);
+                VGRadialGradientFill radialFill = new VGRadialGradientFill(
+                    new Float2(rect.X + at.X, rect.Y + at.Y), radii.X * last);
+                radialFill.RadiusY = radii.Y * last;
                 AddStops(g, repeating, 0.0f, last, radialFill.Stops);
                 radialFill.Spread = repeating ? VGGradientSpread.Repeat : VGGradientSpread.Pad;
                 canvas.FillPath(path, radialFill);

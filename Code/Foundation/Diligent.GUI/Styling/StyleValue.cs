@@ -248,9 +248,37 @@ public partial struct GradientStopValue
 }
 
 /// A class, not a struct: it owns its stop list. Set copies another one deeply.
+/// A radial gradient's ending shape: an ellipse, CSS's default, or a circle.
+public enum RadialShape : byte
+{
+    Ellipse,
+    Circle,
+}
+
+/// How far a radial gradient's ending shape reaches: to the centre's closest or farthest side or
+/// corner of the box. CSS's default is the farthest corner.
+public enum RadialExtent : byte
+{
+    FarthestCorner,
+    ClosestCorner,
+    FarthestSide,
+    ClosestSide,
+}
+
 public partial class GradientValue
 {
     public GradientKind Kind { get; set; } = GradientKind.Linear;
+
+    /// Radial only.
+    public RadialShape Shape { get; set; } = RadialShape.Ellipse;
+
+    /// Radial only.
+    public RadialExtent Extent { get; set; } = RadialExtent.FarthestCorner;
+
+    /// Radial only: the centre, `at` the position.
+    public LengthValue CenterX { get; set; } = new LengthValue(50.0f, LengthUnit.Percent);
+
+    public LengthValue CenterY { get; set; } = new LengthValue(50.0f, LengthUnit.Percent);
 
     /// Linear: the CSS angle, 0 up and clockwise, so 180deg is down. Conic: from.
     public float Angle { get; set; } = MathF.PI;
@@ -271,6 +299,10 @@ public partial class GradientValue
         Kind = other.Kind;
         Angle = other.Angle;
         Repeating = other.Repeating;
+        Shape = other.Shape;
+        Extent = other.Extent;
+        CenterX = other.CenterX;
+        CenterY = other.CenterY;
         Stops.Clear();
         Stops.AddRange(other.Stops);
     }
@@ -1113,10 +1145,74 @@ public static class StyleValues
         outStops.AddRange(settled);
     }
 
-    /// linear-gradient([angle | to side-or-corner,] stops), radial-gradient([shape-or-position,]
-    /// stops) and conic-gradient([from angle,] stops), and their repeating forms; a stop is
-    /// `color [percentage]`. `outGradient` takes the gradient, and is left as it was when the
+    /// linear-gradient([angle | to side-or-corner,] stops), radial-gradient([shape || extent]
+    /// [at position],] stops) and conic-gradient([from angle,] stops), and their repeating forms;
+    /// a stop is `color [percentage]`. A radial shape is circle or ellipse, an extent
+    /// closest-side, farthest-side, closest-corner or farthest-corner; an explicit size is not
+    /// read, and refuses the value. `outGradient` takes the gradient, and is left as it was when the
     /// value does not parse.
+    /// A radial extent keyword, or none.
+    public static RadialExtent? ParseRadialExtent(ReadOnlySpan<char> word) => word switch
+    {
+        "closest-side" => RadialExtent.ClosestSide,
+        "farthest-side" => RadialExtent.FarthestSide,
+        "closest-corner" => RadialExtent.ClosestCorner,
+        "farthest-corner" => RadialExtent.FarthestCorner,
+        _ => null,
+    };
+
+    /// A radial gradient's lead: a shape and an extent, each at most once and in either order,
+    /// then `at` and the centre's position, read as transform-origin reads one.
+    private static bool ParseRadialLead(ReadOnlySpan<char> lead, GradientValue gradient)
+    {
+        List<Range> words = [];
+        ParseUtil.SplitTopLevel(lead, ' ', words);
+        bool shapeSet = false;
+        bool extentSet = false;
+        for (int k = 0; k < words.Count; k++)
+        {
+            ReadOnlySpan<char> w = lead[words[k]];
+            if (w.Equals("at", StringComparison.Ordinal))
+            {
+                if (k + 1 >= words.Count)
+                {
+                    return false;
+                }
+
+                TransformOriginValue? at = ParseTransformOrigin(lead[words[k + 1].Start..]);
+                if (!at.HasValue)
+                {
+                    return false;
+                }
+
+                gradient.CenterX = at.Value.X;
+                gradient.CenterY = at.Value.Y;
+                return true;
+            }
+
+            RadialExtent? extent = ParseRadialExtent(w);
+            if (!shapeSet && (w.Equals("circle", StringComparison.Ordinal)
+                || w.Equals("ellipse", StringComparison.Ordinal)))
+            {
+                gradient.Shape = w.Equals("circle", StringComparison.Ordinal)
+                    ? RadialShape.Circle
+                    : RadialShape.Ellipse;
+                shapeSet = true;
+            }
+            else if (!extentSet && extent.HasValue)
+            {
+                gradient.Extent = extent.Value;
+                extentSet = true;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public static bool ParseGradient(ReadOnlySpan<char> value, GradientValue outGradient)
     {
         ArgumentNullException.ThrowIfNull(outGradient);
@@ -1169,8 +1265,8 @@ public static class StyleValues
             ParseUtil.SplitTopLevel(lead, ' ', leadWords);
             if (!CSSValues.ParseColor(lead[leadWords[0]]).HasValue)
             {
-                // A leading direction (linear), shape (radial, drawn as a circle) or start angle
-                // (conic).
+                // A leading direction (linear), shape, extent and position (radial) or start
+                // angle (conic).
                 if (gradient.Kind == GradientKind.Linear)
                 {
                     float? a = ParseAngle(lead);
@@ -1242,8 +1338,11 @@ public static class StyleValues
 
                     gradient.Angle = a.Value;
                 }
+                else if (!ParseRadialLead(lead, gradient))
+                {
+                    return false;
+                }
 
-                // A radial gradient's shape and position are read as a circle at the centre.
                 first = 1;
             }
         }

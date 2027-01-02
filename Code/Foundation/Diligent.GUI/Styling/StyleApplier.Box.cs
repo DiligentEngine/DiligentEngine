@@ -31,10 +31,17 @@ namespace Diligent.GUI;
 
 internal static partial class StyleApplierDetail
 {
-    public static void ToBoxGradient(GradientValue g, BoxGradient outGradient)
+    public static void ToBoxGradient(GradientValue g, LengthContext lengths, BoxGradient outGradient)
     {
         ArgumentNullException.ThrowIfNull(g);
         ArgumentNullException.ThrowIfNull(outGradient);
+
+        outGradient.Circle = g.Shape == RadialShape.Circle;
+        outGradient.Extent = (BoxRadialExtent)g.Extent; // the same order
+        outGradient.CenterX = new LayerLength(CSSValues.ResolveLengthValue(g.CenterX, lengths, 0.0f),
+            g.CenterX.PercentPart, false);
+        outGradient.CenterY = new LayerLength(CSSValues.ResolveLengthValue(g.CenterY, lengths, 0.0f),
+            g.CenterY.PercentPart, false);
 
         outGradient.Kind = (g.Kind == GradientKind.Linear)
             ? BoxGradientKind.Linear

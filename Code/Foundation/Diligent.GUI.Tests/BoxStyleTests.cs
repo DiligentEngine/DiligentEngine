@@ -208,6 +208,100 @@ public class BoxStyleTests
     }
 
     [Fact]
+    public void ARadialGradientsShapeExtentAndCentreAndTheRadiiTheyMake()
+    {
+        {
+            // No lead: CSS's ellipse to the farthest corner, at the centre.
+            BoxGradient g = Styled("box { background-image: radial-gradient(white, black); }")
+                .Box.Layers[0].Gradient;
+            Assert.False(g.Circle);
+            Assert.Equal(BoxRadialExtent.FarthestCorner, g.Extent);
+            Assert.True(Near(g.CenterX.Resolve(100.0f), 50.0f));
+            Assert.True(Near(g.CenterY.Resolve(50.0f), 25.0f));
+        }
+
+        {
+            UIWidget w = Styled(
+                "box { background-image: radial-gradient(circle closest-side, white, black),"
+                + " radial-gradient(farthest-side ellipse at left 10px, white, black),"
+                + " radial-gradient(closest-corner at 25% 75%, white, black),"
+                + " radial-gradient(at right, white, black); }");
+            NodeBox area = w.Box;
+            Assert.Equal(4, area.Layers.Count);
+            Assert.True(area.Layers[0].Gradient.Circle);
+            Assert.Equal(BoxRadialExtent.ClosestSide, area.Layers[0].Gradient.Extent);
+            BoxGradient second = area.Layers[1].Gradient;
+            Assert.False(second.Circle);
+            Assert.Equal(BoxRadialExtent.FarthestSide, second.Extent);
+            Assert.True(Near(second.CenterX.Resolve(100.0f), 0.0f));
+            Assert.True(Near(second.CenterY.Resolve(50.0f), 10.0f));
+            Assert.Equal(BoxRadialExtent.ClosestCorner, area.Layers[2].Gradient.Extent);
+            Assert.True(Near(area.Layers[2].Gradient.CenterX.Resolve(100.0f), 25.0f));
+            Assert.True(Near(area.Layers[2].Gradient.CenterY.Resolve(50.0f), 37.5f));
+            Assert.True(Near(area.Layers[3].Gradient.CenterX.Resolve(100.0f), 100.0f));
+            Assert.True(Near(area.Layers[3].Gradient.CenterY.Resolve(50.0f), 25.0f));
+        }
+
+        // An explicit size, a shape or extent given twice, and an unknown word are refused, never
+        // drawn as something else.
+        string[] refused =
+        [
+            "circle 40px", "circle circle", "closest-side farthest-side", "nearest-side", "circle at",
+        ];
+        foreach (string lead in refused)
+        {
+            Assert.Empty(Styled($"box {{ background-image: radial-gradient({lead}, white, black); }}")
+                .Box.Layers);
+        }
+
+        // The radii, in a 100 x 50 box.
+        Float2 size = new Float2(100.0f, 50.0f);
+        Float2 centre = new Float2(50.0f, 25.0f);
+        static bool NearBoth(Float2 r, float x, float y) => Near(r.X, x, 1e-3f) && Near(r.Y, y, 1e-3f);
+        Assert.True(NearBoth(BoxGradient.RadialRadii(true, BoxRadialExtent.ClosestSide, centre, size), 25.0f, 25.0f));
+        Assert.True(NearBoth(BoxGradient.RadialRadii(true, BoxRadialExtent.FarthestSide, centre, size), 50.0f, 50.0f));
+        Assert.True(NearBoth(BoxGradient.RadialRadii(false, BoxRadialExtent.ClosestSide, centre, size), 50.0f, 25.0f));
+        float diagonal = CoreMath.Sqrt((50.0f * 50.0f) + (25.0f * 25.0f));
+        Assert.True(NearBoth(BoxGradient.RadialRadii(true, BoxRadialExtent.FarthestCorner, centre, size),
+            diagonal, diagonal));
+
+        // An ellipse to a corner keeps the sides' ratio and passes through the corner: sqrt 2 times
+        // them.
+        Assert.True(NearBoth(BoxGradient.RadialRadii(false, BoxRadialExtent.FarthestCorner, centre, size),
+            50.0f * CoreMath.Sqrt(2.0f), 25.0f * CoreMath.Sqrt(2.0f)));
+
+        // Off centre the closest and farthest differ.
+        Float2 off = new Float2(10.0f, 10.0f);
+        Assert.True(NearBoth(BoxGradient.RadialRadii(true, BoxRadialExtent.ClosestSide, off, size), 10.0f, 10.0f));
+        Assert.True(NearBoth(BoxGradient.RadialRadii(true, BoxRadialExtent.FarthestSide, off, size), 90.0f, 90.0f));
+        Assert.True(NearBoth(BoxGradient.RadialRadii(false, BoxRadialExtent.FarthestSide, off, size), 90.0f, 40.0f));
+        Assert.True(NearBoth(BoxGradient.RadialRadii(true, BoxRadialExtent.ClosestCorner, off, size),
+            CoreMath.Sqrt(200.0f), CoreMath.Sqrt(200.0f)));
+        Float2 far = BoxGradient.RadialRadii(false, BoxRadialExtent.FarthestCorner, off, size);
+        Assert.True(Near((90.0f / far.X * (90.0f / far.X)) + (40.0f / far.Y * (40.0f / far.Y)), 1.0f, 1e-4f));
+        Assert.True(Near(far.X / far.Y, 90.0f / 40.0f, 1e-4f));
+
+        // At an edge a closest side is no size.
+        Assert.True(NearBoth(BoxGradient.RadialRadii(false, BoxRadialExtent.ClosestSide,
+            new Float2(0.0f, 25.0f), size), 0.0f, 25.0f));
+
+        // An ellipse's ring is 1 at each radius on its axis.
+        VGRadialGradientFill fill = new VGRadialGradientFill(new Float2(50.0f, 25.0f), 40.0f) { RadiusY = 10.0f };
+        Rectangle bounds = new Rectangle(0.0f, 0.0f, 100.0f, 50.0f);
+        Assert.True(Near(fill.GetParameterAt(new Float2(90.0f, 25.0f), bounds), 1.0f));
+        Assert.True(Near(fill.GetParameterAt(new Float2(50.0f, 35.0f), bounds), 1.0f));
+        Assert.True(Near(fill.GetParameterAt(new Float2(50.0f, 30.0f), bounds), 0.5f));
+
+        // Drawn, including one off centre.
+        UIWidget drawn = Styled(
+            "box { background-image: radial-gradient(circle farthest-side at 20% 30%, white, black); }");
+        VGContext canvas = new VGContext();
+        DrawContext dc = new DrawContext(canvas);
+        drawn.Draw(dc);
+        Assert.NotEmpty(canvas.GetBatch().Vertices);
+    }
+
+    [Fact]
     public void ABorderPerSideEachItsOwnWidthStyleAndColour()
     {
         UIWidget w = Styled(

@@ -169,7 +169,7 @@ internal static partial class StyleApplierDetail
             else if (layer.Kind == BackgroundKind.Gradient)
             {
                 BoxLayer outLayer = new BoxLayer();
-                ToBoxGradient(layer.Gradient, outLayer.Gradient);
+                ToBoxGradient(layer.Gradient, lengths, outLayer.Gradient);
                 nodeBox.Layers.Add(outLayer);
             }
 

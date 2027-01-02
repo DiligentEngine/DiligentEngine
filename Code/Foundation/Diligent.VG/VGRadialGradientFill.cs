@@ -5,7 +5,7 @@ using static Diligent.Core.Math;
 
 namespace Diligent.VG;
 
-/// A gradient outward from a centre.
+/// A gradient outward from a centre: a circle, or an ellipse when RadiusY is set.
 public sealed class VGRadialGradientFill : IVGFill
 {
     public VGRadialGradientFill()
@@ -20,7 +20,13 @@ public sealed class VGRadialGradientFill : IVGFill
 
     public Float2 Center { get; set; }
 
+    /// The radius, along x for an ellipse.
     public float Radius { get; set; }
+
+    /// The radius along y for an ellipse; 0 is a circle of Radius.
+    public float RadiusY { get; set; }
+
+    private float EffectiveRadiusY => (RadiusY > 0.0f) ? RadiusY : Radius;
 
     public List<GradientStop> Stops { get; } = [];
 
@@ -41,22 +47,24 @@ public sealed class VGRadialGradientFill : IVGFill
 
     public float GetParameterAt(Float2 position, Rectangle bounds)
     {
-        if (Radius < 0.0001f)
+        if ((Radius < 0.0001f) || (EffectiveRadiusY < 0.0001f))
         {
             return 0.0f;
         }
 
-        return Length(position - Center) / Radius;
+        return Length(GradientCoord(position, bounds));
     }
 
     public Color SampleRamp(float t) =>
         ColorUtils.InterpolateStops(CollectionsMarshal.AsSpan(Stops), t);
 
-    /// The offset from the centre over the radius. The shader takes its LENGTH, which is the
-    /// parameter; doing that per pixel is what stops a curved ramp from banding.
+    /// The offset from the centre over the radius on each axis. The shader takes its LENGTH, which
+    /// is the parameter; doing that per pixel is what stops a curved ramp from banding, and scaling
+    /// each axis is what makes the ring an ellipse.
     public Float2 GradientCoord(Float2 position, Rectangle bounds)
     {
-        float radius = (Radius < 0.0001f) ? 1.0f : Radius;
-        return (position - Center) / radius;
+        float radiusX = (Radius < 0.0001f) ? 1.0f : Radius;
+        float radiusY = (EffectiveRadiusY < 0.0001f) ? 1.0f : EffectiveRadiusY;
+        return new Float2((position.X - Center.X) / radiusX, (position.Y - Center.Y) / radiusY);
     }
 }
