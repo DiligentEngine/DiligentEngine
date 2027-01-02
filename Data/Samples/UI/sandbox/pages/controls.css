@@ -28,3 +28,5 @@
 .tabs tab > icon { width: 16px; height: 16px; }
 .tabstrip-demo { width: 590px; }
 .tabs-small { height: 110px; }
+.btn-edge-1 { border: 1px solid #5a6070; }
+.btn-edge-2 { border: 2px solid #5a6070; }

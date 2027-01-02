@@ -20,6 +20,25 @@
             <Label class="caption" width="90" height="36" vertical-align="middle" text="(a spacer)"/>
         </Panel>
         <Label class="caption" text="Clicks: {{clicks}}  (a label bound to the GUI's data; the script only counts)"/>
+        <Label class="caption" text="Borders: none, 1 px and 2 px, the same grey on every colour."/>
+        <Panel class="row" flex-direction="row" align-items="center" gap="12">
+            <Label class="caption" width="60" height="36" vertical-align="middle" text="none"/>
+            <Button class="btn" text="Default"/>
+            <Button class="btn accent" text="Green"/>
+            <Button class="btn danger" text="Red"/>
+        </Panel>
+        <Panel class="row" flex-direction="row" align-items="center" gap="12">
+            <Label class="caption" width="60" height="36" vertical-align="middle" text="1 px"/>
+            <Button class="btn btn-edge-1" text="Default"/>
+            <Button class="btn accent btn-edge-1" text="Green"/>
+            <Button class="btn danger btn-edge-1" text="Red"/>
+        </Panel>
+        <Panel class="row" flex-direction="row" align-items="center" gap="12">
+            <Label class="caption" width="60" height="36" vertical-align="middle" text="2 px"/>
+            <Button class="btn btn-edge-2" text="Default"/>
+            <Button class="btn accent btn-edge-2" text="Green"/>
+            <Button class="btn danger btn-edge-2" text="Red"/>
+        </Panel>
     </Panel>
 
     <Panel class="section" gap="12">
