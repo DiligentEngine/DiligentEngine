@@ -4,11 +4,12 @@ using System.Globalization;
 using Diligent.Core;
 using Diligent.Xml;
 
-namespace Diligent.Sprites;
+namespace Diligent.Sprites.Pipeline;
 
-/// A cocos2d sprite sheet as its property list describes it: the texture file it names, the
-/// sheet's size, and its frames ordered by name.
-public sealed class CocosSpriteSheet
+/// A sprite sheet as a property list describes it: the texture file it names, the sheet's size,
+/// and its frames ordered by name, in the frame layouts 0 to 3 sprite sheet tools write. A
+/// foreign format, read only by the importer; an atlas asset stores the frames as its own.
+public sealed class PropertyListSpriteSheet
 {
     /// As the list names it, relative to the list's folder. Empty when it names none.
     public string TextureFileName = string.Empty;
@@ -31,9 +32,10 @@ public sealed class CocosSpriteSheet
     }
 
     /// Reads a sheet's property list, in any of the four frame layouts (format nought to three).
-    /// Fails with InvalidArgument for text that is not a sprite sheet or has a frame without its
-    /// rectangle, and NotSupported for a layout it does not know.
-    public static Result<CocosSpriteSheet> Read(string text)
+    /// Fails with InvalidArgument for text that is not a sprite sheet, a frame without its
+    /// rectangle, or a frame whose name is empty or holds a line break (an asset stores a frame a
+    /// line), and NotSupported for a layout it does not know.
+    public static Result<PropertyListSpriteSheet> Read(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
 
@@ -41,10 +43,10 @@ public sealed class CocosSpriteSheet
             || (root is not Dictionary<string, object> dict)
             || !PropertyList.TryGet(dict, "frames", out Dictionary<string, object> frames))
         {
-            return Result<CocosSpriteSheet>.Fail(ErrorCode.InvalidArgument);
+            return Result<PropertyListSpriteSheet>.Fail(ErrorCode.InvalidArgument);
         }
 
-        CocosSpriteSheet sheet = new CocosSpriteSheet();
+        PropertyListSpriteSheet sheet = new PropertyListSpriteSheet();
         int format = 0;
         if (PropertyList.TryGet(dict, "metadata", out Dictionary<string, object> metadata))
         {
@@ -65,7 +67,7 @@ public sealed class CocosSpriteSheet
 
         if ((format < 0) || (format > 3))
         {
-            return Result<CocosSpriteSheet>.Fail(ErrorCode.NotSupported);
+            return Result<PropertyListSpriteSheet>.Fail(ErrorCode.NotSupported);
         }
 
         List<string> names = [.. frames.Keys];
@@ -75,19 +77,24 @@ public sealed class CocosSpriteSheet
             if ((frames[name] is not Dictionary<string, object> entry)
                 || !ReadFrame(entry, format, name, out SpriteFrame frame))
             {
-                return Result<CocosSpriteSheet>.Fail(ErrorCode.InvalidArgument);
+                return Result<PropertyListSpriteSheet>.Fail(ErrorCode.InvalidArgument);
             }
 
             sheet.Frames.Add(frame);
         }
 
-        return Result<CocosSpriteSheet>.Ok(sheet);
+        return Result<PropertyListSpriteSheet>.Ok(sheet);
     }
 
     private static bool ReadFrame(Dictionary<string, object> entry, int format, string name,
         out SpriteFrame outFrame)
     {
         outFrame = new SpriteFrame { Name = name };
+        if ((name.Length == 0) || name.AsSpan().ContainsAny('\n', '\r'))
+        {
+            return false;
+        }
+
         if (format == 0)
         {
             outFrame.X = (int)PropertyList.Number(entry, "x");

@@ -1,16 +1,16 @@
 using Diligent.Core;
 using Xunit;
 
-namespace Diligent.Sprites.Tests;
+namespace Diligent.Sprites.Pipeline.Tests;
 
-/// Reading a cocos2d sheet's property list.
-public class CocosSpriteSheetTests
+/// Reading a sprite sheet's property list.
+public class PropertyListSpriteSheetTests
 {
     private const string Head = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
         + "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" "
         + "\"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">";
 
-    /// Format two, as TexturePacker writes it for cocos2d: one plain frame, one trimmed, one
+    /// Format two, as TexturePacker writes it: one plain frame, one trimmed, one
     /// turned.
     public const string FormatTwo = Head + "<dict><key>frames</key><dict>"
         + "<key>hero_idle_001.png</key><dict>"
@@ -39,10 +39,10 @@ public class CocosSpriteSheetTests
     [Fact]
     public void AFormatTwoSheetReadsItsTextureSizeAndFramesByName()
     {
-        Assert.True(CocosSpriteSheet.IsSpriteSheet(FormatTwo));
-        Result<CocosSpriteSheet> read = CocosSpriteSheet.Read(FormatTwo);
+        Assert.True(PropertyListSpriteSheet.IsSpriteSheet(FormatTwo));
+        Result<PropertyListSpriteSheet> read = PropertyListSpriteSheet.Read(FormatTwo);
         Assert.True(read.IsOk);
-        CocosSpriteSheet sheet = read.Value;
+        PropertyListSpriteSheet sheet = read.Value;
         Assert.Equal("hero.png", sheet.TextureFileName);
         Assert.Equal(128, sheet.Width);
         Assert.Equal(64, sheet.Height);
@@ -67,7 +67,7 @@ public class CocosSpriteSheetTests
             + "<key>textureRotated</key><true/></dict></dict>"
             + "<key>metadata</key><dict><key>format</key><integer>3</integer>"
             + "<key>textureFileName</key><string>a_sheet.png</string></dict></dict></plist>";
-        Result<CocosSpriteSheet> read = CocosSpriteSheet.Read(text);
+        Result<PropertyListSpriteSheet> read = PropertyListSpriteSheet.Read(text);
         Assert.True(read.IsOk);
         SpriteFrame frame = Assert.Single(read.Value.Frames);
         Assert.Equal((4, 6, 10, 12), (frame.X, frame.Y, frame.Width, frame.Height));
@@ -83,17 +83,30 @@ public class CocosSpriteSheetTests
     {
         const string particles = Head + "<dict><key>maxParticles</key><integer>50</integer>"
             + "<key>textureFileName</key><string>spark.png</string></dict></plist>";
-        Assert.False(CocosSpriteSheet.IsSpriteSheet(particles));
-        Assert.Equal(ErrorCode.InvalidArgument, CocosSpriteSheet.Read(particles).Error);
-        Assert.False(CocosSpriteSheet.IsSpriteSheet("not xml"));
+        Assert.False(PropertyListSpriteSheet.IsSpriteSheet(particles));
+        Assert.Equal(ErrorCode.InvalidArgument, PropertyListSpriteSheet.Read(particles).Error);
+        Assert.False(PropertyListSpriteSheet.IsSpriteSheet("not xml"));
 
         const string unknown = Head + "<dict><key>frames</key><dict/><key>metadata</key><dict>"
             + "<key>format</key><integer>7</integer></dict></dict></plist>";
-        Assert.Equal(ErrorCode.NotSupported, CocosSpriteSheet.Read(unknown).Error);
+        Assert.Equal(ErrorCode.NotSupported, PropertyListSpriteSheet.Read(unknown).Error);
 
         const string noRect = Head + "<dict><key>frames</key><dict><key>a</key><dict/></dict>"
             + "<key>metadata</key><dict><key>format</key><integer>2</integer></dict></dict>"
             + "</plist>";
-        Assert.Equal(ErrorCode.InvalidArgument, CocosSpriteSheet.Read(noRect).Error);
+        Assert.Equal(ErrorCode.InvalidArgument, PropertyListSpriteSheet.Read(noRect).Error);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("two\nlines.png")]
+    [InlineData("return\r.png")]
+    public void AFrameNameALineCannotHoldIsRefused(string name)
+    {
+        string text = Head + "<dict><key>frames</key><dict><key>" + name + "</key><dict>"
+            + "<key>frame</key><string>{{0,0},{4,4}}</string></dict></dict>"
+            + "<key>metadata</key><dict><key>format</key><integer>2</integer></dict></dict>"
+            + "</plist>";
+        Assert.Equal(ErrorCode.InvalidArgument, PropertyListSpriteSheet.Read(text).Error);
     }
 }

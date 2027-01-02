@@ -9,7 +9,7 @@ namespace Diligent.Xml;
 /// string a string, an integer a long, a real a double, true and false a bool. A date reads as its
 /// text and data as its base64 text, which no reader here needs decoded.
 ///
-/// The binary property list is not read: the files this serves (cocos2d sprite sheets and particle
+/// The binary property list is not read: the files this serves (sprite sheets and particle
 /// systems) are XML.
 public static class PropertyList
 {

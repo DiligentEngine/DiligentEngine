@@ -7,16 +7,18 @@ using Diligent.Sprites.Resource;
 
 namespace Diligent.Sprites.Pipeline;
 
-/// Cooks an atlas: the frames read from its sheet's property list, with the texture, the scale and
-/// the clips the asset carries.
+/// Cooks an atlas from the asset alone: its frames, texture, scale and clips. It reads no file, so a
+/// sheet made in the editor cooks as an imported one does. The one exception is an atlas saved
+/// before atlases held their frames, whose frames are read from the file it names, in memory: a
+/// cook never writes a source.
 public sealed class SpriteAtlasAssetBuilder : IAssetBuilder
 {
     public Type AssetType => typeof(SpriteAtlasAsset);
 
     public Type ProductType => typeof(SpriteAtlasSource);
 
-    /// No texture, two clips of one name, or a clip with no frames: each cooks, and each is almost
-    /// always a slip.
+    /// No texture, two clips of one name, a clip with no frames, or a clip naming a frame the sheet
+    /// lacks: each cooks, and each is almost always a slip.
     public void Warnings(Asset asset, List<string> outWarnings)
     {
         ArgumentNullException.ThrowIfNull(outWarnings);
@@ -40,6 +42,31 @@ public sealed class SpriteAtlasAssetBuilder : IAssetBuilder
             {
                 outWarnings.Add(string.Create(CultureInfo.InvariantCulture,
                     $"sprite clip '{clip.Name}' has no frames"));
+            }
+        }
+
+        // An atlas whose frames are still in its file is checked once it holds them.
+        if (!atlas.HasOwnFrames)
+        {
+            return;
+        }
+
+        HashSet<string> frames = new HashSet<string>(StringComparer.Ordinal);
+        foreach (SpriteFrame frame in atlas.Frames.Items)
+        {
+            _ = frames.Add(frame.Name);
+        }
+
+        foreach (SpriteClip clip in atlas.Clips)
+        {
+            foreach (string frame in clip.Frames)
+            {
+                if (!frames.Contains(frame))
+                {
+                    outWarnings.Add(string.Create(CultureInfo.InvariantCulture,
+                        $"sprite clip '{clip.Name}' names frame '{frame}', which the sheet lacks"));
+                    break;
+                }
             }
         }
     }
@@ -72,17 +99,14 @@ public sealed class SpriteAtlasAssetBuilder : IAssetBuilder
             TextureId = atlas.Texture,
             PixelsPerUnit = (atlas.PixelsPerUnit > 0.0f) ? atlas.PixelsPerUnit : 100.0f,
             Clips = atlas.Clips,
+            SheetWidth = atlas.SheetWidth,
+            SheetHeight = atlas.SheetHeight,
+            Frames = atlas.Frames.Items,
         };
 
-        if (atlas.FileName.Value.Length != 0)
+        if (!atlas.HasOwnFrames)
         {
-            Result<string> text = AssetSource.ReadText(context, atlas.FileName.Value);
-            if (!text.IsOk)
-            {
-                return Result.Fail(text.Error);
-            }
-
-            Result<CocosSpriteSheet> sheet = CocosSpriteSheet.Read(text.Value);
+            Result<PropertyListSpriteSheet> sheet = ReadSheet(atlas, context);
             if (!sheet.IsOk)
             {
                 return Result.Fail(sheet.Error);
@@ -94,5 +118,16 @@ public sealed class SpriteAtlasAssetBuilder : IAssetBuilder
         }
 
         return context.Output.WriteObject(cooked);
+    }
+
+    /// The sheet the file an atlas names holds, read through the build's sources.
+    public static Result<PropertyListSpriteSheet> ReadSheet(SpriteAtlasAsset atlas,
+        AssetBuildContext context)
+    {
+        ArgumentNullException.ThrowIfNull(atlas);
+        Result<string> text = AssetSource.ReadText(context, atlas.FileName.Value);
+        return text.IsOk
+            ? PropertyListSpriteSheet.Read(text.Value)
+            : Result<PropertyListSpriteSheet>.Fail(text.Error);
     }
 }

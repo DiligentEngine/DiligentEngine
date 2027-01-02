@@ -1,13 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The sprite atlas's authoring side: the asset (a sheet's property list, its texture, its
-       scale and the clips authored on it), the builder that cooks the frames read from the list,
-       and the importer that brings a cocos2d sheet in with its texture. Tooling only. -->
+  <!-- The sprite atlas's authoring side: the asset (a sheet's frames, its texture, its scale and
+       the clips authored on it), the builder that cooks it, and the importer that brings a sprite
+       sheet's property list in with its texture. Tooling only. -->
 
   <PropertyGroup>
     <RootNamespace>Diligent.Sprites.Pipeline</RootNamespace>
     <AssemblyName>Diligent.Sprites.Pipeline</AssemblyName>
-    <Description>The sprite atlas asset, its builder and the cocos2d sheet importer.</Description>
+    <Description>The sprite atlas asset, its builder and the property list sheet importer.</Description>
   </PropertyGroup>
 
   <ItemGroup>
@@ -16,6 +16,7 @@
     <ProjectReference Include="..\..\Foundation\Diligent.Sprites\Diligent.Sprites.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Sprites.Resource\Diligent.Sprites.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Xml\Diligent.Xml.csproj" />
     <ProjectReference Include="..\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
     <ProjectReference Include="..\Diligent.Pipeline.Importer\Diligent.Pipeline.Importer.csproj" />
     <ProjectReference Include="..\Diligent.Textures.Pipeline\Diligent.Textures.Pipeline.csproj" />

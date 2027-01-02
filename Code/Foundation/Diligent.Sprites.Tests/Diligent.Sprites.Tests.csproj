@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Reading cocos2d sheets, the clip clock and its events, and the quad a frame draws as. -->
+  <!-- The frames' stored form, the clip clock and its events, and the quad a frame draws as. -->
 
   <PropertyGroup>
     <RootNamespace>Diligent.Sprites.Tests</RootNamespace>

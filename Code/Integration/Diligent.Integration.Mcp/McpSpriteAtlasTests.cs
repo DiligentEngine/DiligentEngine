@@ -13,7 +13,7 @@ using static Diligent.Integration.Mcp.McpCalls;
 
 namespace Diligent.Integration.Mcp;
 
-/// sprite_atlas_read and sprite_atlas_edit: an agent imports a cocos2d sheet, authors its clips by
+/// sprite_atlas_read and sprite_atlas_edit: an agent imports a sprite sheet, authors its clips by
 /// frame prefix and by name, reads them back and cooks; a clip naming a frame the sheet does not
 /// have refuses the call and writes nothing.
 [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
@@ -69,6 +69,8 @@ public class McpSpriteAtlasTests
             JsonValue read = CallOk(server, "sprite_atlas_read",
                 With(With(Obj(), "guid", guid), "framePrefix", "hero_run_"));
             Assert.Equal(3, read.Get("frames")!.Count);
+            Assert.Equal(128.0, read.Get("sheetWidth")!.AsNumber());
+            Assert.Equal(32.0, read.Get("sheetHeight")!.AsNumber());
             Assert.Equal(0, read.Get("clips")!.Count);
 
             JsonValue edit = With(Obj(), "guid", guid);

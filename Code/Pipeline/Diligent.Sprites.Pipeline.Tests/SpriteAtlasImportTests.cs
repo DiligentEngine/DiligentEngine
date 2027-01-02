@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Serialization;
@@ -7,6 +8,8 @@ using Diligent.Sprites.Resource;
 using Diligent.Textures;
 using Diligent.Textures.Pipeline;
 using Diligent.VFS;
+using Diligent.Xml;
+using Diligent.Xml.Serialization;
 using Xunit;
 
 using static Diligent.Core.IO.FileSystem;
@@ -14,7 +17,8 @@ using static Diligent.Core.IO.Path;
 
 namespace Diligent.Sprites.Pipeline.Tests;
 
-/// A cocos2d sheet brought in with its texture, cooked, and brought in again.
+/// A sheet's property list brought in with its texture, cooked from the asset alone, and brought
+/// in again; and an atlas saved before atlases held their frames.
 public sealed class SpriteAtlasImportTests
 {
     private const string Sheet = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
@@ -34,7 +38,7 @@ public sealed class SpriteAtlasImportTests
         + "<key>textureFileName</key><string>hero_pages.png</string></dict></dict></plist>";
 
     [Fact]
-    public void ASheetImportsWithItsTextureCooksItsFramesAndKeepsItsClipsOnReimport()
+    public void ASheetImportsItsFramesIntoTheAtlasCooksFromItAndReplacesOnlyFramesOnReimport()
     {
         const string root = "scratch_sprite_atlas_import";
         _ = RemoveDirectoryRecursive(root);
@@ -72,6 +76,11 @@ public sealed class SpriteAtlasImportTests
             Assert.Equal("hero", made.Value.Name);
             SpriteAtlasAsset atlas = Assert.IsType<SpriteAtlasAsset>(made.Value.ReadObject());
             Assert.Equal("hero.plist", atlas.FileName.Value);
+            Assert.True(atlas.HasOwnFrames);
+            Assert.Equal(["hero_idle_000.png", "hero_idle_001.png"],
+                atlas.Frames.Items.ConvertAll(frame => frame.Name));
+            Assert.True(atlas.Frames.Items[1].Rotated);
+            Assert.Equal((128, 64), (atlas.SheetWidth, atlas.SheetHeight));
 
             Instance? sheetInstance = group.GetInstance("hero_pages_sheet");
             Assert.NotNull(sheetInstance);
@@ -81,7 +90,7 @@ public sealed class SpriteAtlasImportTests
             Assert.Equal(TextureFilter.Nearest, texture.MagFilter);
             Assert.False(texture.GenerateMipmaps);
 
-            // The cook reads the frames from the copied list.
+            // The cook reads the asset alone: no sources to read from.
             atlas.PixelsPerUnit = 32.0f;
             atlas.Clips.Add(new SpriteClip
             {
@@ -93,11 +102,7 @@ public sealed class SpriteAtlasImportTests
                 serializers, "rasset");
             Instance output = cooked.RootGroup.CreateInstance("hero",
                 "Diligent.Sprites.Resource.SpriteAtlasSource")!;
-            AssetBuildContext build = new AssetBuildContext
-            {
-                Sources = new NativeFileSystem(sources),
-                Output = output,
-            };
+            AssetBuildContext build = new AssetBuildContext { Output = output };
             Assert.True(new SpriteAtlasAssetBuilder().Build(atlas, build).IsOk);
             SpriteAtlasSource product = Assert.IsType<SpriteAtlasSource>(output.ReadObject());
             Assert.Equal(sheetInstance.Id, product.TextureId);
@@ -107,7 +112,10 @@ public sealed class SpriteAtlasImportTests
             Assert.True(product.Frames[1].Rotated);
             Assert.Equal("idle", Assert.Single(product.Clips).Name);
 
-            // Brought in again over itself: the frames come from the file, the clips and scale stay.
+            // Brought in again from a changed list: the frames are replaced, the clips, scale and
+            // guids stay.
+            Assert.True(WriteText(plist, Sheet.Replace("hero_idle_001.png", "hero_idle_009.png",
+                System.StringComparison.Ordinal)));
             context.OnConflict = ImportConflictChoice.Replace;
             Result<Instance> again = importer.Import(plist, context, group, null, null, null);
             Assert.True(again.IsOk);
@@ -116,6 +124,8 @@ public sealed class SpriteAtlasImportTests
             Assert.Equal("idle", Assert.Single(kept.Clips).Name);
             Assert.Equal(32.0f, kept.PixelsPerUnit);
             Assert.Equal(sheetInstance.Id, kept.Texture);
+            Assert.Equal(["hero_idle_000.png", "hero_idle_009.png"],
+                kept.Frames.Items.ConvertAll(frame => frame.Name));
         }
         finally
         {
@@ -153,6 +163,95 @@ public sealed class SpriteAtlasImportTests
         {
             _ = RemoveDirectoryRecursive(root);
         }
+    }
+
+    [Fact]
+    public void AnAtlasSavedBeforeItHeldItsFramesReadsAndCooksThemFromItsFileLeavingItAsItWas()
+    {
+        const string root = "scratch_sprite_atlas_unmoved";
+        _ = RemoveDirectoryRecursive(root);
+        string sources = Join(root, "sources");
+        _ = CreateDirectory(sources);
+        try
+        {
+            SpriteTypes.RegisterAll();
+            SpriteResources.RegisterAll();
+            SpritesPipeline.RegisterAll();
+            Assert.True(WriteText(Join(sources, "hero.plist"), Sheet));
+
+            // The text an atlas was saved as before it held frames: no frames, no sheet size.
+            XmlDocument document = new XmlDocument();
+            Assert.Equal(XmlResult.Ok, document.Parse("<root><object>"
+                + "<string name=\"fileName\">hero.plist</string>"
+                + "<string name=\"texture\">9d911b69-08f1-4a5a-b3b6-90ca1ae2eda4</string>"
+                + "<f32 name=\"pixelsPerUnit\">47.5</f32>"
+                + "<array name=\"clips\" count=\"0\"/></object></root>"));
+            SpriteAtlasAsset atlas = new SpriteAtlasAsset();
+            XmlSerializer reader = new XmlSerializer(document);
+            Serializing.Serialize(reader, atlas);
+            Assert.True(reader.IsPayloadOk);
+            Assert.False(atlas.HasOwnFrames);
+            Assert.Equal(47.5f, atlas.PixelsPerUnit);
+
+            SerializerFactory serializers =
+                (stream, mode) => new BinarySerializerContext(stream, mode);
+            ContentDatabase cooked = new ContentDatabase(new NativeFileSystem(Join(root, "out")),
+                serializers, "rasset");
+            Instance output = cooked.RootGroup.CreateInstance("hero",
+                "Diligent.Sprites.Resource.SpriteAtlasSource")!;
+            AssetBuildContext build = new AssetBuildContext
+            {
+                Sources = new NativeFileSystem(sources),
+                Output = output,
+            };
+            Assert.True(new SpriteAtlasAssetBuilder().Build(atlas, build).IsOk);
+            SpriteAtlasSource product = Assert.IsType<SpriteAtlasSource>(output.ReadObject());
+            Assert.Equal(2, product.Frames.Count);
+            Assert.Equal((128, 64), (product.SheetWidth, product.SheetHeight));
+
+            // Read in memory: the asset is as it was.
+            Assert.Empty(atlas.Frames.Items);
+            Assert.False(atlas.HasOwnFrames);
+        }
+        finally
+        {
+            _ = RemoveDirectoryRecursive(root);
+        }
+    }
+
+    [Fact]
+    public void TheAtlasWritesItsFramesOneLineEachAndReadsThemBack()
+    {
+        SpriteAtlasAsset atlas = new SpriteAtlasAsset();
+        atlas.FileName.Set("hero.plist");
+        atlas.Frames.Items.Add(new SpriteFrame("hero idle 0.png", 2, 2, 32, 48));
+        atlas.SheetWidth = 128;
+        XmlSerializer writer = new XmlSerializer();
+        Serializing.Serialize(writer, atlas);
+        string text = writer.GetOutput();
+        Assert.Contains("<string>2 2 32 48 - hero idle 0.png</string>", text,
+            System.StringComparison.Ordinal);
+
+        XmlDocument document = new XmlDocument();
+        Assert.Equal(XmlResult.Ok, document.Parse(text));
+        SpriteAtlasAsset read = new SpriteAtlasAsset();
+        XmlSerializer reader = new XmlSerializer(document);
+        Serializing.Serialize(reader, read);
+        Assert.True(reader.IsPayloadOk);
+        Assert.Equal("hero idle 0.png", Assert.Single(read.Frames.Items).Name);
+        Assert.Equal(128, read.SheetWidth);
+    }
+
+    [Fact]
+    public void AClipNamingAFrameTheSheetLacksIsWarnedOf()
+    {
+        SpriteAtlasAsset atlas = new SpriteAtlasAsset { Texture = System.Guid.NewGuid() };
+        atlas.Frames.Items.Add(new SpriteFrame("a.png", 0, 0, 4, 4));
+        atlas.Clips.Add(new SpriteClip { Name = "walk", Frames = ["a.png", "b.png"] });
+        List<string> warnings = [];
+        new SpriteAtlasAssetBuilder().Warnings(atlas, warnings);
+        Assert.Equal("sprite clip 'walk' names frame 'b.png', which the sheet lacks",
+            Assert.Single(warnings));
     }
 
     private static bool WriteText(string path, string text) =>

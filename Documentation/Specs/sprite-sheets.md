@@ -36,7 +36,10 @@ as image formats import to textures: many importers, one asset format.
 - `FileName`: the file the frames were imported from, or empty for a sheet made in the editor.
   Only a reimport reads it; the cook never does.
 
-Its data version goes from 0 to 1.
+The three new fields are appended: a text asset saved before them reads with them empty. (A
+data version bump would not do: a generated body refuses a payload saved before its type had a
+version.) An atlas that names a file and has no frames is one saved before atlases held their
+frames (`HasOwnFrames` false).
 
 ### The frames' stored form
 
@@ -90,20 +93,20 @@ clip name, a clip with no frames) and one joins: a clip naming a frame the sheet
 
 ## Moving existing assets
 
-An atlas at data version 0 has no frames of its own. Migrating one reads the property list its
+An atlas saved before atlases held their frames names a file and has none. Migrating one reads the property list its
 `FileName` names and fills only `Frames`, `SheetWidth` and `SheetHeight`. It does not run the
 importer: `Texture`, `Clips`, `PixelsPerUnit` and the texture asset are left as they are, so an
 atlas whose texture was moved, renamed or chosen by hand keeps pointing at it. Guids and frame
 names are unchanged.
 
-- **The editor and the MCP hosts** migrate on opening a project and write each atlas back at
-  version 1, logging the count. Each asset is written whole, so stopping half way is safe: the
-  next open carries on with those still at version 0.
+- **The editor and the MCP hosts** migrate on opening a project and write each atlas back with
+  its frames, logging the count. Each asset is written whole, so stopping half way is safe: the
+  next open carries on with those still without frames.
 - **The cook tool and the exporter** never write sources. They migrate in memory, reading the
-  property list for a version 0 atlas at cook time, so a build neither dirties a checkout nor
+  property list for such an atlas at cook time, so a build neither dirties a checkout nor
   needs write access. That in-memory path is the only old-format code that stays.
-- An atlas whose source is missing is reported and left at version 0; it cooks with no frames
-  and a warning saying so.
+- An atlas whose source is missing is reported and left as it is; its cook fails with NotFound,
+  as it does today.
 
 Every migrated atlas cooks once more, since its recipe changes.
 
@@ -131,10 +134,10 @@ name the property list as one source format.
 - The frame form round-trips in text and binary: names beginning `r ` and `trim `, names with
   leading and trailing spaces, fractional and negative offsets, an offset on an untrimmed frame.
 - An empty name and a name with a line break are refused at import.
-- A version 0 atlas migrates to the same frames the old cook produced, leaves its texture,
+- An atlas saved before it held frames migrates to the same frames the old cook produced, leaves its texture,
   clips and scale alone, and a texture moved by hand stays the one it names.
 - A migration stopped half way resumes on the next open.
-- The cook tool and the exporter write no source file when cooking version 0 atlases.
+- The cook tool and the exporter write no source file when cooking such atlases.
 - A sheet with no source file cooks.
 - The builder reads no file (a test double for the file system).
 

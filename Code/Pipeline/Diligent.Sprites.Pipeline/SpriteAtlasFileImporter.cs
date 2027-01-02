@@ -8,9 +8,10 @@ using Diligent.Textures.Pipeline;
 
 namespace Diligent.Sprites.Pipeline;
 
-/// Imports a cocos2d sprite sheet: its property list as a sprite atlas, and the texture the list
-/// names (its own stem's .png when it names none) as a sprite texture beside it, named for the
-/// texture with "_sheet" after. A re-import keeps the atlas's clips and scale.
+/// Imports a sprite sheet's property list as a sprite atlas holding its frames, and the texture the
+/// list names (its own stem's .png when it names none) as a sprite texture beside it, named for the
+/// texture with "_sheet" after. A re-import replaces the frames and keeps the atlas's clips and
+/// scale, and both guids.
 ///
 /// A property list that is not a sprite sheet (a particle system's) is refused with NotSupported, a
 /// sheet whose texture is missing with NotFound.
@@ -36,7 +37,7 @@ public sealed class SpriteAtlasFileImporter : IFileImporter
         string named = string.Empty;
         if (ReadText(sourcePath, out string text))
         {
-            Result<CocosSpriteSheet> sheet = CocosSpriteSheet.Read(text);
+            Result<PropertyListSpriteSheet> sheet = PropertyListSpriteSheet.Read(text);
             named = sheet.IsOk ? sheet.Value.TextureFileName : string.Empty;
         }
 
@@ -58,10 +59,10 @@ public sealed class SpriteAtlasFileImporter : IFileImporter
             return Result<Instance>.Fail(ErrorCode.NotFound);
         }
 
-        Result<CocosSpriteSheet> sheet = CocosSpriteSheet.Read(text);
+        Result<PropertyListSpriteSheet> sheet = PropertyListSpriteSheet.Read(text);
         if (!sheet.IsOk)
         {
-            return Result<Instance>.Fail(CocosSpriteSheet.IsSpriteSheet(text)
+            return Result<Instance>.Fail(PropertyListSpriteSheet.IsSpriteSheet(text)
                 ? sheet.Error
                 : ErrorCode.NotSupported);
         }
@@ -111,11 +112,13 @@ public sealed class SpriteAtlasFileImporter : IFileImporter
             return atlasClaim;
         }
 
-        // A re-import keeps what was authored on the atlas: its clips and its scale.
+        // A re-import replaces the frames and keeps what was authored on the atlas: its clips and
+        // its scale.
         SpriteAtlasAsset atlas = (atlasClaim.Value.ReadObject() as SpriteAtlasAsset)
             ?? new SpriteAtlasAsset();
         atlas.FileName.Set(atlasFile);
         atlas.Texture = textureClaim.Value.Id;
+        atlas.TakeSheet(sheet.Value);
         Result written = atlasClaim.Value.WriteObject(atlas);
         return written.IsOk
             ? Result<Instance>.Ok(atlasClaim.Value)

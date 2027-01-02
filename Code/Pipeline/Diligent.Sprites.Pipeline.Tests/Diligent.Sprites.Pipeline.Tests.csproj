@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Importing a cocos2d sheet with its texture, cooking the atlas, and re-importing it. -->
+  <!-- Reading a sprite sheet's property list, importing it with its texture, cooking the atlas,
+       re-importing it, and cooking an atlas saved before atlases held their frames. -->
 
   <PropertyGroup>
     <RootNamespace>Diligent.Sprites.Pipeline.Tests</RootNamespace>
@@ -16,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Sprites.Pipeline\Diligent.Sprites.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
   </ItemGroup>
 
 </Project>

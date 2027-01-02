@@ -29,7 +29,7 @@ public static class SpriteAtlasTools
         _ = readSchema.Str("guid", "the atlas's guid (asset_list: type SpriteAtlasAsset)", true);
         _ = readSchema.Str("framePrefix", "only the frames whose names start with this");
         server.RegisterTool("sprite_atlas_read",
-            "A sprite atlas (a sprite sheet imported from a cocos2d .plist): its texture, its pixels per unit, the sheet's size, its frames (name, rectangle on the sheet, untrimmed size, trim offset, rotated), and its clips (name, frames in order, secondsPerFrame, loop, duration, events at a frame). `framePrefix` lists only the frames starting with it.",
+            "A sprite atlas (a sprite sheet, such as one imported from a property list .plist): its texture, its pixels per unit, the sheet's size (sheetWidth, sheetHeight; 0 when not known), its frames (name, rectangle on the sheet, untrimmed size, trim offset, rotated), and its clips (name, frames in order, secondsPerFrame, loop, duration, events at a frame). `framePrefix` lists only the frames starting with it.",
             readSchema.Build(), ToolAnnotations.ReadOnly,
             (JsonValue arguments, JsonValue outResult, out string outError) =>
             {
@@ -212,8 +212,8 @@ public static class SpriteAtlasTools
         return clip;
     }
 
-    /// The atlas `guid` names and the frames its sheet lists; false and why when it is not one or
-    /// its sheet cannot be read.
+    /// The atlas `guid` names and its frames; false and why when it is not one, or it is an atlas
+    /// saved before atlases held their frames whose file cannot be read.
     private static bool Open(ProjectSession session, JsonValue arguments, out Instance? outInstance,
         out SpriteAtlasAsset? outAtlas, out List<SpriteFrame> outFrames, out string outError)
     {
@@ -250,19 +250,19 @@ public static class SpriteAtlasTools
             return false;
         }
 
-        if (outAtlas.FileName.Value.Length == 0)
+        if (outAtlas.HasOwnFrames)
         {
+            outFrames = outAtlas.Frames.Items;
             return true;
         }
 
+        // Saved before atlases held their frames: read from its file and taken into the atlas, so
+        // an edit writes them with it.
         AssetBuildContext context = new AssetBuildContext
         {
             Sources = session.Project.SourcesMount,
         };
-        Result<string> text = AssetSource.ReadText(context, outAtlas.FileName.Value);
-        Result<CocosSpriteSheet> sheet = text.IsOk
-            ? CocosSpriteSheet.Read(text.Value)
-            : Result<CocosSpriteSheet>.Fail(text.Error);
+        Result<PropertyListSpriteSheet> sheet = SpriteAtlasAssetBuilder.ReadSheet(outAtlas, context);
         if (!sheet.IsOk)
         {
             outError = string.Create(CultureInfo.InvariantCulture,
@@ -270,7 +270,8 @@ public static class SpriteAtlasTools
             return false;
         }
 
-        outFrames = sheet.Value.Frames;
+        outAtlas.TakeSheet(sheet.Value);
+        outFrames = outAtlas.Frames.Items;
         return true;
     }
 
@@ -283,6 +284,8 @@ public static class SpriteAtlasTools
         outResult.Set("sheet", JsonValue.MakeString(atlas.FileName.Value));
         outResult.Set("texture", McpTools.GuidToJson(atlas.Texture));
         outResult.Set("pixelsPerUnit", JsonValue.MakeNumber(atlas.PixelsPerUnit));
+        outResult.Set("sheetWidth", JsonValue.MakeNumber(atlas.SheetWidth));
+        outResult.Set("sheetHeight", JsonValue.MakeNumber(atlas.SheetHeight));
         if (frames != null)
         {
             JsonValue list = JsonValue.MakeArray();
