@@ -1460,6 +1460,41 @@ public class LayoutEngineTests
     }
 
     [Fact]
+    public void ACentredChildsHalfPixelEdgesRoundAwayFromNoughtOntoTheGrid()
+    {
+        Bed bed = new Bed();
+
+        // A 15 px child centred in a 30 px row with 9 px above and below: its edges fall at 7.5
+        // and 22.5, and land on 8 and 23, keeping its 15. Rounding half to even put them on 8 and
+        // 22, a pixel short, which moved every centred label of a 30 px button half a pixel up.
+        Panel row = PanelBox(bed.Root, s =>
+        {
+            s.Direction = FlexDirection.Row;
+            s.AlignItems = Align.Center;
+            s.Height = LayoutLength.Px(30.0f);
+        });
+        row.Padding = new Thickness(0.0f, 9.0f, 0.0f, 9.0f);
+        Panel label = PanelFixed(row, 161.0f, 15.0f);
+
+        // A 58 px child centred in a 60 px panel that gives its bottom pixel to a border: its top
+        // falls at 0.5 and lands on 1.
+        Panel header = PanelBox(bed.Root, s =>
+        {
+            s.Direction = FlexDirection.Row;
+            s.AlignItems = Align.Center;
+            s.Height = LayoutLength.Px(60.0f);
+        });
+        header.Padding = new Thickness(0.0f, 0.0f, 0.0f, 1.0f);
+        Panel title = PanelFixed(header, 200.0f, 58.0f);
+        _ = bed.Layout();
+
+        Assert.Equal(8.0f, label.Position.Y, 3);
+        Assert.Equal(15.0f, label.Size.Y, 3);
+        Assert.Equal(1.0f, title.Position.Y, 3);
+        Assert.Equal(58.0f, title.Size.Y, 3);
+    }
+
+    [Fact]
     public void AButtonsTextThatDoesNotFitKeepsItsStartAtThePaddingAsCssTextAlignDoes()
     {
         // 6px a byte, so twenty bytes are 120 wide, in 88 of room.

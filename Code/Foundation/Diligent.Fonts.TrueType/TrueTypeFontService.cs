@@ -123,7 +123,7 @@ public sealed class TrueTypeFontService : IFontService, IDisposable
             // Sizes to a quarter pixel, and so many to a family: entries are never freed (the
             // GUI holds them without counting), so a size that animates must not leave one
             // behind for every value it passes through.
-            float quantized = MathF.Round(pixelHeight * 4.0f) * 0.25f;
+            float quantized = Diligent.Core.Math.Round(pixelHeight * 4.0f) * 0.25f;
             FontEntry? near = FindExact(familyName, quantized);
             if (near is not null)
             {
@@ -313,7 +313,7 @@ public sealed class TrueTypeFontService : IFontService, IDisposable
             return null;
         }
 
-        float rounded = System.Math.Clamp(MathF.Round(pixelHeight), 4.0f, 256.0f);
+        float rounded = System.Math.Clamp(Diligent.Core.Math.Round(pixelHeight), 4.0f, 256.0f);
         FontEntry? already = FindExact(familyName, rounded);
         if (already is not null)
         {

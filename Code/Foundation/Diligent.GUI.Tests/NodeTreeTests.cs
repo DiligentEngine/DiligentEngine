@@ -572,6 +572,11 @@ public class NodeTreeTests
 
         // On the device grid.
         Assert.Equal(new Float2(0.0f, 10.0f), view.ScrollShift);
+
+        // Half a pixel rounds away from nought, as it does in the layout, not to even.
+        view.ScrollOffset = new Float2(0.0f, 10.5f);
+        Assert.Equal(new Float2(0.0f, 11.0f), view.ScrollShift);
+        view.ScrollOffset = new Float2(0.0f, 10.4f);
         Assert.True(Near(rows[0].ScreenPosition.Y, -10.0f));
 
         // Kept within the range.

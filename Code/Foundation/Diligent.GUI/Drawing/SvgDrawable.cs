@@ -52,8 +52,8 @@ public sealed class SvgDrawable : Drawable
         if (baker != null)
         {
             float scale = ctx.DeviceScale;
-            float width = MathF.Round(dest.Width * scale);
-            float height = MathF.Round(dest.Height * scale);
+            float width = Diligent.Core.Math.Round(dest.Width * scale);
+            float height = Diligent.Core.Math.Round(dest.Height * scale);
             float largest = PictureRegion.LargestAtlasPicture;
             if ((width >= 1.0f) && (height >= 1.0f) && (width <= largest) && (height <= largest))
             {

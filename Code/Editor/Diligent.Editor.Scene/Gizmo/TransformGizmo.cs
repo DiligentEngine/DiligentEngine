@@ -426,7 +426,7 @@ public partial class TransformGizmo
     }
 
     private static float Snapped(float value, float increment) =>
-        (increment <= 0.0f) ? value : (System.MathF.Round(value / increment) * increment);
+        (increment <= 0.0f) ? value : (Diligent.Core.Math.Round(value / increment) * increment);
 
     private static float ComputeRotateAngle(GizmoRay ray, Float3 center, Float3 normal, Float3 u,
         Float3 v)

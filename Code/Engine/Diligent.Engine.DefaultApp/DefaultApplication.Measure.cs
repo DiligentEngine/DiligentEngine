@@ -89,7 +89,7 @@ public partial class DefaultApplication
     }
 
     /// Milliseconds to the microsecond, for a report that reads and compares.
-    private static double Micro(double ms) => System.Math.Round(ms * 1000.0) / 1000.0;
+    private static double Micro(double ms) => Diligent.Core.Math.Round(ms * 1000.0) / 1000.0;
 
     private static void AppendMeasuredSums(StringBuilder outText, Profiler profiler,
         Dictionary<uint, double> sums, ulong frames)
@@ -243,7 +243,7 @@ public partial class DefaultApplication
             {
                 double frames = pass.Counts.Frames;
                 _ = outText.Append(CultureInfo.InvariantCulture,
-                    $"  {pass.Name}: {System.Math.Round(pass.Counts.Primitives / frames)} primitives, {System.Math.Round(pass.Counts.Vertices / frames)} vertex invocations, {System.Math.Round(pass.Counts.Fragments / frames)} fragment invocations\n");
+                    $"  {pass.Name}: {Diligent.Core.Math.Round(pass.Counts.Primitives / frames)} primitives, {Diligent.Core.Math.Round(pass.Counts.Vertices / frames)} vertex invocations, {Diligent.Core.Math.Round(pass.Counts.Fragments / frames)} fragment invocations\n");
             }
         }
 

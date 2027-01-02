@@ -1,4 +1,3 @@
-using System;
 using Diligent.Core;
 
 namespace Diligent.GUI;
@@ -202,8 +201,8 @@ public partial class Node
     /// The scroll offset rounded to whole device pixels, so scrolled content does not shimmer
     /// between frames.
     public Float2 ScrollShift => new Float2(
-        MathF.Round(m_scrollOffset.X * m_pixelScale) / m_pixelScale,
-        MathF.Round(m_scrollOffset.Y * m_pixelScale) / m_pixelScale);
+        Diligent.Core.Math.Round(m_scrollOffset.X * m_pixelScale) / m_pixelScale,
+        Diligent.Core.Math.Round(m_scrollOffset.Y * m_pixelScale) / m_pixelScale);
 
     public Float2 ConvertToWorldSpace(Float2 nodePoint) =>
         WorldTransform.TransformPoint(nodePoint);

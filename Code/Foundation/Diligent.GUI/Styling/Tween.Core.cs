@@ -514,7 +514,7 @@ public partial class Tween : Action
                     return x + ((y - x) * t);
 
                 case int x when b is int y:
-                    return (int)MathF.Round(Lerp(x, y));
+                    return (int)Diligent.Core.Math.Round(Lerp(x, y));
 
                 case Color x when b is Color y:
                     return new Color(Lerp(x.R, y.R), Lerp(x.G, y.G), Lerp(x.B, y.B),

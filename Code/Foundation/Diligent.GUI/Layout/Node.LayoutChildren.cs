@@ -210,8 +210,8 @@ public partial class Node
                 // Moved by whole device pixels, keeping it on the grid.
                 float s = m_pixelScale;
                 child.Position = new Float2(
-                    child.Position.X + (System.MathF.Round(dx * s) / s),
-                    child.Position.Y + (System.MathF.Round(dy * s) / s));
+                    child.Position.X + (Diligent.Core.Math.Round(dx * s) / s),
+                    child.Position.Y + (Diligent.Core.Math.Round(dy * s) / s));
             }
 
             Thickness m = child.GetMarginWithin(contentBox.Width);

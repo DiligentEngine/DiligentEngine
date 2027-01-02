@@ -67,7 +67,7 @@ public sealed class HeightfieldEditorPage : AssetObjectPage
     {
         ArgumentNullException.ThrowIfNull(outText);
 
-        long hundredths = (long)System.Math.Round(System.Math.Abs(value) * 100.0f);
+        long hundredths = (long)Diligent.Core.Math.Round(System.Math.Abs(value) * 100.0f);
         long cents = hundredths % 100;
         string sign = ((value < 0.0f) && (hundredths != 0)) ? "-" : string.Empty;
         _ = outText.Append(CultureInfo.InvariantCulture,

@@ -211,7 +211,7 @@ public sealed class SceneCameraPreview
             ? camera.Aspect
             : (16.0f / 9.0f), 0.5f, 3.0f);
         Float2 size = new Float2(PictureWidth,
-            System.MathF.Round(PictureWidth / aspect));
+            Diligent.Core.Math.Round(PictureWidth / aspect));
         if ((size.X != m_size.X) || (size.Y != m_size.Y))
         {
             m_size = size;

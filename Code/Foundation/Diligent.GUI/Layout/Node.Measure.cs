@@ -281,7 +281,9 @@ public partial class Node
     private static float UpToGrid(float v, float scale) =>
         (v < LayoutConstraints.Unbounded) ? MathF.Ceiling((v * scale) - 1.0e-3f) / scale : v;
 
-    private static float Snap(float v, float scale) => MathF.Round(v * scale) / scale;
+    /// Half a pixel rounds away from nought, as the source trees' round does: MathF.Round rounds it
+    /// to even, which put a centred child's edges at 7.5 and 22.5 on 8 and 22, a pixel short.
+    private static float Snap(float v, float scale) => Diligent.Core.Math.Round(v * scale) / scale;
 
     /// Nought for what is not a number: MathF.Max keeps a NaN where 0 was meant, and a size of
     /// NaN never compares equal, so it would lay the children out again every frame, wrongly.
