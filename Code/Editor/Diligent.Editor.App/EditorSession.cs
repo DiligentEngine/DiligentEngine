@@ -313,6 +313,8 @@ public sealed class EditorSession : IDisposable
 
         // Every type the project's files are read as is registered now.
         project.PlaceAllFiles();
+        // A host that writes sources brings older saves up to date; a cook reads them in memory.
+        _ = project.UpgradeAssets();
         StartProjectCode(project, context);
         ConfigureThumbnails();
 

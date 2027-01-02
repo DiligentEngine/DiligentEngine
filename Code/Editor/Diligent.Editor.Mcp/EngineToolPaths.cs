@@ -115,6 +115,8 @@ public sealed class ProjectOwner
 
         // Every type the project's files are read as is registered now.
         project.PlaceAllFiles();
+        // A host that writes sources brings older saves up to date; a cook reads them in memory.
+        _ = project.UpgradeAssets();
         session.Project = project;
         session.PluginParts = PluginParts;
         session.Plugins = Plugins.Host;

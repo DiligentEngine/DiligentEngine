@@ -101,7 +101,10 @@ names are unchanged.
 
 - **The editor and the MCP hosts** migrate on opening a project and write each atlas back with
   its frames, logging the count. Each asset is written whole, so stopping half way is safe: the
-  next open carries on with those still without frames.
+  next open carries on with those still without frames. The pass is general (`IUpgradableAsset`,
+  `EditorProject.UpgradeAssets`): it reads only assets of a type with an upgrade the manifest
+  does not list, and once every asset has it the manifest lists it (`AssetUpgrades`), so a later
+  open reads no atlas to ask. A plugin's content is its plugin's to upgrade.
 - **The cook tool and the exporter** never write sources. They migrate in memory, reading the
   property list for such an atlas at cook time, so a build neither dirties a checkout nor
   needs write access. That in-memory path is the only old-format code that stays.

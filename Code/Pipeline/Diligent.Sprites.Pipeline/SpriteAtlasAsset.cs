@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
+using Diligent.VFS;
 
 namespace Diligent.Sprites.Pipeline;
 
@@ -11,12 +12,13 @@ namespace Diligent.Sprites.Pipeline;
 /// them from a foreign sheet (FileName names it), and a reimport replaces them and keeps the rest.
 /// A sheet with no FileName was made in the editor.
 ///
-/// An atlas saved before it held its frames has a FileName and none: the frames come from that
-/// file until the atlas is written again (HasOwnFrames).
+/// An atlas saved before atlases held their frames has a FileName and none (HasOwnFrames false):
+/// a cook reads them from that file in memory, and a host that writes sources takes them into the
+/// atlas when the project opens (IUpgradableAsset), its texture, clips and scale untouched.
 [Category("Rendering")]
 [DisplayName("Sprite Atlas")]
 [Serialized]
-public sealed partial class SpriteAtlasAsset : Asset
+public sealed partial class SpriteAtlasAsset : Asset, IUpgradableAsset
 {
     /// The sheet's texture asset.
     public Guid Texture = Guid.Empty;
@@ -51,5 +53,23 @@ public sealed partial class SpriteAtlasAsset : Asset
         Frames.Items = sheet.Frames;
         SheetWidth = sheet.Width;
         SheetHeight = sheet.Height;
+    }
+
+    public string UpgradeName => "sprite-atlas-frames";
+
+    public bool NeedsUpgrade => !HasOwnFrames;
+
+    /// Reads the frames and sheet size from the file the atlas names; nothing else changes.
+    public Result Upgrade(IFileSystem sources)
+    {
+        Result<PropertyListSpriteSheet> sheet = SpriteAtlasAssetBuilder.ReadSheet(this,
+            new AssetBuildContext { Sources = sources });
+        if (!sheet.IsOk)
+        {
+            return Result.Fail(sheet.Error);
+        }
+
+        TakeSheet(sheet.Value);
+        return Result.Ok;
     }
 }

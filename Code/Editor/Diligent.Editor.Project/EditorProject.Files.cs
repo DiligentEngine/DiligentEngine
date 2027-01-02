@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
+using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
@@ -429,6 +430,91 @@ public sealed partial class EditorProject
             GlobalLogger.Log(LogLevel.Information,
                 $"Project: moved {moved} file(s) into their groups' folders");
         }
+    }
+
+    /// Brings assets saved under an older rule up to date (IUpgradableAsset), for a host that writes
+    /// sources (the editor, the MCP hosts): never a cook or an export, which read such data in
+    /// memory. Run once after opening, when the types the project's assets read as are registered.
+    ///
+    /// Only assets of a type with an upgrade the manifest does not list are read. Each is written
+    /// whole, so stopping half way is safe: the next open carries on. An upgrade every asset has had
+    /// joins the manifest (AssetUpgrades), so a later open reads nothing for it. A plugin's content
+    /// is its plugin's to upgrade and is left alone. Answers how many assets it wrote.
+    public int UpgradeAssets()
+    {
+        List<Instance> instances = [];
+        ExportStaging.CollectAllInstances(SourceDb.RootGroup, instances);
+        List<string> done = m_settings.AssetUpgrades;
+        Dictionary<string, string?> upgradeOfType = new Dictionary<string, string?>(StringComparer.Ordinal);
+        Dictionary<string, int> failedOf = new Dictionary<string, int>(StringComparer.Ordinal);
+        int wrote = 0;
+        foreach (Instance instance in instances)
+        {
+            // One fresh object per type asks the type: no asset is read to learn it has nothing to do.
+            if (!upgradeOfType.TryGetValue(instance.TypeName, out string? upgrade))
+            {
+                upgrade = (SourceDb.Serializables.Create(TypeId.Of(instance.TypeName))
+                    as IUpgradableAsset)?.UpgradeName;
+                if ((upgrade != null) && done.Contains(upgrade))
+                {
+                    upgrade = null;
+                }
+
+                upgradeOfType[instance.TypeName] = upgrade;
+            }
+
+            if ((upgrade == null) || PluginOfContent(instance.GetPath(), out _))
+            {
+                continue;
+            }
+
+            _ = failedOf.TryAdd(upgrade, 0);
+            ISerializable? stored = instance.ReadObject();
+            if ((stored is not IUpgradableAsset asset) || !asset.NeedsUpgrade)
+            {
+                continue;
+            }
+
+            Result result = asset.Upgrade(SourcesMount);
+            if (result.IsOk)
+            {
+                result = instance.WriteObject(stored);
+            }
+
+            if (result.IsOk)
+            {
+                wrote++;
+                continue;
+            }
+
+            failedOf[upgrade]++;
+            GlobalLogger.Log(LogLevel.Warning,
+                $"Project: {instance.GetPath()} could not be brought up to date ({upgrade}: {result.Error}); it is read as it was");
+        }
+
+        bool listed = false;
+        foreach (KeyValuePair<string, int> entry in failedOf)
+        {
+            if (entry.Value == 0)
+            {
+                done.Add(entry.Key);
+                listed = true;
+            }
+        }
+
+        if (wrote > 0)
+        {
+            GlobalLogger.Log(LogLevel.Information,
+                $"Project: brought {wrote} asset(s) up to date");
+        }
+
+        if (listed && SaveSettings().IsError)
+        {
+            GlobalLogger.Log(LogLevel.Warning,
+                $"Project: the manifest could not be saved; the next open checks the upgraded assets again");
+        }
+
+        return wrote;
     }
 
     /// Points every asset naming `from` at `to` (its record and the placement's view of it), and

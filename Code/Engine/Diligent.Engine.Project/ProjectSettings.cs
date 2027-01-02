@@ -229,6 +229,11 @@ public sealed partial class ProjectSettings
     [Appended]
     public List<EnabledPlugin> DisabledPlugins = [];
 
+    /// The asset upgrades every asset of the project has had (IUpgradableAsset's names), so an open
+    /// reads no asset to ask again. [Appended], so a manifest saved before it reads none.
+    [Appended]
+    public List<string> AssetUpgrades = [];
+
     /// The data version the manifest was read at: nought when it carried none (a type unregistered
     /// where it was written). Never written. A project open asks it whether to enable what an older
     /// project used (ReadBefore).

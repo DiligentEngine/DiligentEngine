@@ -166,7 +166,7 @@ public sealed class SpriteAtlasImportTests
     }
 
     [Fact]
-    public void AnAtlasSavedBeforeItHeldItsFramesReadsAndCooksThemFromItsFileLeavingItAsItWas()
+    public void AnAtlasSavedBeforeItHeldItsFramesCooksThemInMemoryAndUpgradesTouchingNothingElse()
     {
         const string root = "scratch_sprite_atlas_unmoved";
         _ = RemoveDirectoryRecursive(root);
@@ -212,6 +212,17 @@ public sealed class SpriteAtlasImportTests
             // Read in memory: the asset is as it was.
             Assert.Empty(atlas.Frames.Items);
             Assert.False(atlas.HasOwnFrames);
+
+            // Upgraded by a host that writes sources: the frames and size come in, the texture,
+            // scale and clips stay as they were.
+            Assert.True(atlas.NeedsUpgrade);
+            Assert.True(atlas.Upgrade(new NativeFileSystem(sources)).IsOk);
+            Assert.False(atlas.NeedsUpgrade);
+            Assert.Equal(2, atlas.Frames.Items.Count);
+            Assert.Equal((128, 64), (atlas.SheetWidth, atlas.SheetHeight));
+            Assert.Equal(System.Guid.Parse("9d911b69-08f1-4a5a-b3b6-90ca1ae2eda4"), atlas.Texture);
+            Assert.Equal(47.5f, atlas.PixelsPerUnit);
+            Assert.Equal("hero.plist", atlas.FileName.Value);
         }
         finally
         {
