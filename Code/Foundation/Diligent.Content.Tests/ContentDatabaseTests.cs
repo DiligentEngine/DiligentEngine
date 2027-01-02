@@ -63,6 +63,40 @@ public class ContentDatabaseTests
     }
 
     [Fact]
+    public void AnAssetSavedUnderAMovedTypesFormerNameReadsAsThatType()
+    {
+        TestSerializables.RegisterAll();
+        const string Former = "Diligent.Content.Tests.Moved.TestAsset";
+        SerializableRenames.Register(Former, AssetType);
+
+        using ContentFixture fixture = new ContentFixture("scratch_content_moved", true);
+        ContentDatabase first = fixture.Open();
+        Instance saved = first.RootGroup.CreateInstance("a", AssetType)!;
+        TestAsset asset = new TestAsset();
+        Fill(asset);
+        Assert.True(saved.WriteObject(asset).IsOk);
+
+        // What the file held before the move: the former name, and the payload's id its hash.
+        string now = EnvelopeText(fixture, "a.asset");
+        string before = now
+            .Replace(AssetType, Former, StringComparison.Ordinal)
+            .Replace(TypeId.Of(AssetType).ToString(CultureInfo.InvariantCulture),
+                TypeId.Of(Former).ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        Assert.NotEqual(now, before);
+        Assert.True(fixture.Mount.Save("a.asset", Encoding.UTF8.GetBytes(before)).IsOk);
+
+        // Found again by a scan as the type it is now, and read.
+        ContentDatabase second = fixture.Open();
+        Instance? found = second.GetInstanceByPath("a");
+        Assert.NotNull(found);
+        Assert.Equal(AssetType, found.TypeName);
+        TestAsset? loaded = found.ReadObject() as TestAsset;
+        Assert.NotNull(loaded);
+        Assert.Equal(asset.Width, loaded.Width);
+        Assert.Equal(asset.Tint, loaded.Tint);
+    }
+
+    [Fact]
     public void DataStreamsRoundTrip()
     {
         TestSerializables.RegisterAll();

@@ -340,7 +340,9 @@ public sealed class Instance
         m_sourceKnown = false;
     }
 
-    /// Reads the two header fields every envelope starts with.
+    /// Reads the two header fields every envelope starts with. A type that moved is answered by
+    /// its current name (SerializableRenames), so an asset saved before the move is found as that
+    /// type and read; its payload's former id is accepted by the version envelope the same way.
     internal static bool ReadHeader(Serializer archive, out Guid id, out string typeName)
     {
         id = default;
@@ -350,6 +352,11 @@ public sealed class Instance
         archive.GuidValue(ref id);
         archive.Key("typeName");
         archive.Text(ref typeName);
+
+        if (SerializableRenames.TryCurrentName(typeName, out string? current))
+        {
+            typeName = current;
+        }
 
         return archive.IsOk;
     }

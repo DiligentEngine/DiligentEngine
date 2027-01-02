@@ -2,6 +2,7 @@ namespace Diligent.Core.Serialization;
 
 using System;
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 
 /// Serializable types that moved or were renamed. A type's stored identity is its qualified name
@@ -49,7 +50,7 @@ public static class SerializableRenames
 
     /// The current name of a type stored as <paramref name="name"/>; false when it was never
     /// renamed.
-    public static bool TryCurrentName(string name, out string? current) =>
+    public static bool TryCurrentName(string name, [NotNullWhen(true)] out string? current) =>
         Names.TryGetValue(name, out current);
 
     /// Forgets every rename. For tests, which must not leak one into another.
