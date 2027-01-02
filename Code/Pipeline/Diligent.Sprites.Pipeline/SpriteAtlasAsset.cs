@@ -29,8 +29,10 @@ public sealed partial class SpriteAtlasAsset : Asset, IUpgradableAsset
 
     public List<SpriteClip> Clips = [];
 
-    /// Every frame, in order.
+    /// Every frame, in order. Hidden from the generic property page, which would list hundreds of
+    /// rows; sprite_atlas_read reports them.
     [Appended]
+    [Hidden]
     public SpriteFrameList Frames = new SpriteFrameList();
 
     /// The sheet's size in pixels; nought when not known, which the runtime then takes from the
