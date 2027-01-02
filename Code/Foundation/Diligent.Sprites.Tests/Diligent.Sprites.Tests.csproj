@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Sprites\Diligent.Sprites.csproj" />
+    <ProjectReference Include="..\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
   </ItemGroup>
 
 </Project>
