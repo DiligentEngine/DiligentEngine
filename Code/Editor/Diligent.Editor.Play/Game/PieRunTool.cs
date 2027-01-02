@@ -15,7 +15,7 @@ using Diligent.Engine.Behavior;
 using Diligent.Input;
 using Diligent.Json;
 using Diligent.Mcp;
-using Diligent.Scenes;
+using Diligent.Scene;
 using CorePath = Diligent.Core.IO.Path;
 
 /// pie_run, the playtest primitive: one call plays a device-level input timeline into one running
@@ -134,7 +134,7 @@ public static class PieRunTool
     /// A field path's value: the transform names, then the component and its property (the component by
     /// type id or type name, which may hold dots), then keys and indices inside. Null with the
     /// reason when it cannot be read.
-    public static JsonValue? FieldValue(Diligent.Scenes.Scene scene, EntityHandle handle,
+    public static JsonValue? FieldValue(Diligent.Scene.Scene scene, EntityHandle handle,
         string entityText, string path, out string outError)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -262,7 +262,7 @@ public static class PieRunTool
     /// its class name: a behaviour is a C# class here, so its type is the name an author knows it
     /// by. The read goes through the declared tunables (BehaviorProperties), not the script object
     /// model.
-    public static bool BehaviorField(Diligent.Scenes.Scene scene, EntityHandle handle,
+    public static bool BehaviorField(Diligent.Scene.Scene scene, EntityHandle handle,
         string className, string field, out JsonValue? outValue)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -870,7 +870,7 @@ public static class PieRunTool
             return ComponentJson.BehaviorJson(value, pie.RunningScene!);
         }
 
-        Diligent.Scenes.Scene? scene = pie.RunningScene;
+        Diligent.Scene.Scene? scene = pie.RunningScene;
         if (scene == null)
         {
             outError = $"PIE instance '{pie.PieId}' has no scene";

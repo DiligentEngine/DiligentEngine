@@ -5,7 +5,7 @@ using Diligent.Behavior;
 using Diligent.Core;
 using Diligent.Editor.Mcp;
 using Diligent.Json;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// The scene's half of the JSON the MCP tools speak (FieldJson, in Editor.Mcp, is the values'): an
 /// entity found by what an agent names it with, and a behaviour value.
@@ -16,7 +16,7 @@ using Diligent.Scenes;
 public static class ComponentJson
 {
     /// An entity by guid, slash path or name; invalid when none.
-    public static EntityHandle FindEntity(Diligent.Scenes.Scene scene, string text)
+    public static EntityHandle FindEntity(Diligent.Scene.Scene scene, string text)
     {
         ArgumentNullException.ThrowIfNull(scene);
         ArgumentNullException.ThrowIfNull(text);
@@ -33,7 +33,7 @@ public static class ComponentJson
 
     /// A behaviour value as JSON; an entity the scene holds by its guid, whether the value is a live
     /// instance's handle or an authored override's guid.
-    public static JsonValue BehaviorJson(BehaviorValue value, Diligent.Scenes.Scene scene)
+    public static JsonValue BehaviorJson(BehaviorValue value, Diligent.Scene.Scene scene)
     {
         ArgumentNullException.ThrowIfNull(scene);
         if (value.Kind == BehaviorValueKind.Entity)

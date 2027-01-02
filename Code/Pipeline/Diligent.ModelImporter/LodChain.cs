@@ -3,7 +3,7 @@ namespace Diligent.ModelImporter;
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Geometry;
-using Diligent.Models;
+using Diligent.Model;
 using static Diligent.Core.Math;
 
 /// Attaching an authored level of detail to the mesh it belongs to.

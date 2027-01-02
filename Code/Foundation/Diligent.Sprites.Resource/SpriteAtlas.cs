@@ -3,7 +3,7 @@ namespace Diligent.Sprites.Resource;
 using System;
 using System.Collections.Generic;
 using Diligent.Resource;
-using Diligent.Textures.Resource;
+using Diligent.Texture.Resource;
 
 /// A sheet's texture with its named frames and clips, as a sprite draws and an animator plays
 /// them. The texture is held through the manager, so it is whatever the sheet's current product

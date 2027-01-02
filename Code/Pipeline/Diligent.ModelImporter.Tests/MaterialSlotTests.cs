@@ -3,8 +3,8 @@ namespace Diligent.ModelImporter.Tests;
 using System;
 using System.Collections.Generic;
 using Diligent.Geometry;
-using Diligent.Models;
-using Diligent.Models.Resource;
+using Diligent.Model;
+using Diligent.Model.Resource;
 using Xunit;
 
 /// The per mesh material slots: what a mesh's parts claim, and what its cooked submeshes index once

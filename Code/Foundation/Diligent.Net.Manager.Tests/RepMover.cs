@@ -3,7 +3,7 @@ namespace Diligent.Net.Manager.Tests;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Net.Replication;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// A minimal replicated component, so a manager driven exchange has state to carry.

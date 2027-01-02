@@ -4,7 +4,7 @@ using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// A fade over a view: Color as authored (display values), mixed in by Amount (0 to 1).

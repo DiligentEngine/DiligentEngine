@@ -11,8 +11,8 @@ using Diligent.Editor.Core;
 using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.Resource;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using static Diligent.Core.Hashing;
 using static Diligent.Core.Math;
 

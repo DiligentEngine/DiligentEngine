@@ -12,11 +12,11 @@
     <ProjectReference Include="..\Diligent.Editor.App\Diligent.Editor.App.csproj" />
     <ProjectReference Include="..\Diligent.Editor.PropertyAnimation\Diligent.Editor.PropertyAnimation.csproj" />
     <!-- The sequence, its asset and the toolkit's timeline and curve views. -->
-    <ProjectReference Include="..\..\Pipeline\Diligent.Sequencing.Pipeline\Diligent.Sequencing.Pipeline.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Sequencing\Diligent.Sequencing.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Sequencing.Resource\Diligent.Sequencing.Resource.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.Sequence.Pipeline\Diligent.Sequence.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Sequence\Diligent.Sequence.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Sequence.Resource\Diligent.Sequence.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.GUI.Toolkit\Diligent.GUI.Toolkit.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scene\Diligent.Scene.csproj" />
   </ItemGroup>
 
 </Project>

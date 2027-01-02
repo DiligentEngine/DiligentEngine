@@ -13,7 +13,7 @@ using Diligent.Materials;
 using Diligent.Materials.Pipeline;
 using Diligent.Materials.Resource;
 using Diligent.Shaders;
-using Diligent.Textures.Resource;
+using Diligent.Texture.Resource;
 using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;

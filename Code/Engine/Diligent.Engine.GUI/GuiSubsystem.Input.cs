@@ -6,7 +6,7 @@ using Diligent.Engine.Render;
 using Diligent.GUI;
 using Diligent.Input;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Shell;
 
 /// The input: the engine's active input source (the player's window, an editor Game tab's view)

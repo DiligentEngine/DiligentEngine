@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
 using Diligent.Core.Logging;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Server authoritative state replication.
 ///

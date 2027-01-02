@@ -7,7 +7,7 @@ using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// Instanced skinning for CROWDS: the companion to an instanced mesh that makes its instances

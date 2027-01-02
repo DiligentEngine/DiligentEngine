@@ -8,9 +8,9 @@ using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
 using Diligent.Editor.Core;
 using Diligent.Resource;
-using Diligent.Sequencing;
-using Diligent.Sequencing.Pipeline;
-using SequenceData = Diligent.Sequencing.Sequence;
+using Diligent.Sequence;
+using Diligent.Sequence.Pipeline;
+using SequenceData = Diligent.Sequence.Sequence;
 
 /// A sequence as bytes and back: what an undo step keeps, and how the preview takes a copy of its
 /// own. The tracks are objects the sequence owns, so a step or a play holding the live ones would

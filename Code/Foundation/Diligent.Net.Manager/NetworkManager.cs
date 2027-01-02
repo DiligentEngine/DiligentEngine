@@ -7,8 +7,8 @@ using Diligent.Core.Logging;
 using Diligent.Net.Replication;
 using Diligent.Net.Tls;
 using Diligent.Net.WebSocket;
-using Diligent.Profiling;
-using Diligent.Scenes;
+using Diligent.Profiler;
+using Diligent.Scene;
 
 /// A networked ENDPOINT: a live session and RPC table over a datagram socket, driven each
 /// fixed step, with the replication of one scene attached.

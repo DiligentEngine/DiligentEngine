@@ -3,7 +3,7 @@ namespace Diligent.Engine.Physics.Tests;
 using System;
 using Diligent.Core;
 using Diligent.Physics;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// A scene carrying the physics managers, which is what every case here is built from.

@@ -6,7 +6,7 @@ using Diligent.Animation;
 using Diligent.Editor.App;
 using Diligent.Engine.Animation;
 using Diligent.GUI;
-using Diligent.Scenes;
+using Diligent.Scene;
 using ComboBox = Diligent.GUI.ComboBox;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
 
@@ -168,7 +168,7 @@ public sealed class BoneNameEditor : PropertyEditor
             return null;
         }
 
-        Diligent.Scenes.Scene scene = m_edit.Scene;
+        Diligent.Scene.Scene scene = m_edit.Scene;
         EntityHandle entity = scene.FindEntity(m_edit.EntitySelection.Primary);
         if (!entity.IsAssigned)
         {

@@ -4,7 +4,7 @@ using System;
 using System.Text;
 using Diligent.Core;
 using Diligent.Physics;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// A scene's world comes from the active backend.

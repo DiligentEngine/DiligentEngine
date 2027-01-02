@@ -23,7 +23,7 @@
          Data/Editor/Icons/Types holds, which is the pairing it checks. -->
     <ProjectReference Include="..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
     <!-- The authored record cases load and evict a real prefab resource. -->
-    <ProjectReference Include="..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scene.Resource\Diligent.Scene.Resource.csproj" />
     <ProjectReference Include="..\..\Pipeline\Diligent.Geometry.Pipeline\Diligent.Geometry.Pipeline.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>

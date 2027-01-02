@@ -3,7 +3,7 @@ namespace Diligent.Editor.Scene;
 using System.Globalization;
 using Diligent.Engine.Render;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// The viewport's frame rate readout.

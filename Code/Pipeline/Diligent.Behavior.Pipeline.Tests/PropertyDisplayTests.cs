@@ -40,7 +40,7 @@ public sealed class PropertyDisplayTests
 
         // What a reference may be filled with.
         Assert.Equal(typeof(Clip).FullName, Find(shown, "clip").AssetType);
-        Assert.Equal("Diligent.Scenes.Resource.Prefab", Find(shown, "prefab").AssetType);
+        Assert.Equal("Diligent.Scene.Resource.Prefab", Find(shown, "prefab").AssetType);
 
         Assert.True(Find(shown, "tint").Display.IsColor);
         Assert.False(Find(shown, "tint").Display.ShowsAlpha);
@@ -96,7 +96,7 @@ internal sealed class Shown : EntityBehavior
     [BehaviorProperty]
     private Ref<Clip> m_clip;
 
-    [BehaviorProperty, References("Diligent.Scenes.Resource.Prefab")]
+    [BehaviorProperty, References("Diligent.Scene.Resource.Prefab")]
     private Guid m_prefab;
 
     [BehaviorProperty, AsColor(showsAlpha: false)]

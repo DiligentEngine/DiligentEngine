@@ -2,7 +2,7 @@ namespace Diligent.GUI;
 
 using System;
 using Diligent.Core;
-using Diligent.Imaging;
+using Diligent.Image;
 using static Diligent.Core.Math;
 
 // ImageDrawable: draws an image, or a region of one (a sprite), stretched to fill the destination

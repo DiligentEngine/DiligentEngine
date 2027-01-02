@@ -7,7 +7,7 @@ using System.Runtime.CompilerServices;
 using Diligent.Engine.Composition;
 using Diligent.Physics.Resource;
 using Diligent.Runtime;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Physics.Engine: the Engine part of the engine's official physics package, loaded by every host
 /// whose project enables it. Its load registers the cooked collision shape's and physical

@@ -27,7 +27,7 @@
     <ProjectReference Include="..\Diligent.Render.Api\Diligent.Render.Api.csproj" />
     <ProjectReference Include="..\Diligent.RHI\Diligent.RHI.csproj" />
     <ProjectReference Include="..\Diligent.RenderGraph\Diligent.RenderGraph.csproj" />
-    <ProjectReference Include="..\Diligent.Profiling\Diligent.Profiling.csproj" />
+    <ProjectReference Include="..\Diligent.Profiler\Diligent.Profiler.csproj" />
     <ProjectReference Include="..\Diligent.Shaders\Diligent.Shaders.csproj" />
     <ProjectReference Include="..\Diligent.Shaders.System\Diligent.Shaders.System.csproj" />
   </ItemGroup>

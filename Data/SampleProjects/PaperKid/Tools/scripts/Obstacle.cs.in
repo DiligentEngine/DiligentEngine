@@ -1,6 +1,6 @@
 using Diligent.Core;
 using Diligent.Behavior;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Obstacle: something the bike crashes into, a car, a pedestrian, the street junk. When the bike
 /// comes within reach it is told it crashed ("Crashed"), and this obstacle waits a moment before

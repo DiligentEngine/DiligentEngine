@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using Diligent.Core;
 using Diligent.Editor.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Replaces a whole settings block from its serialized form: the old bytes are captured on the
 /// first Execute and undo reads them back through the same versioned payload.

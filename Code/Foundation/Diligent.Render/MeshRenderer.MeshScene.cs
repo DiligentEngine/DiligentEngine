@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Materials;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.RHI;
 using Diligent.Shaders;
 using static Diligent.Core.Math;

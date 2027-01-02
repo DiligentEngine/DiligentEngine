@@ -7,7 +7,7 @@ using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.Fonts.Coverage;
 using Diligent.Fonts.DistanceField;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.Resource;
 
 /// Builds a cooked FontResource into a runtime Font.

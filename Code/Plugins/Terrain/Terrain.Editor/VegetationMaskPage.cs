@@ -12,7 +12,7 @@ using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.GUI;
 using Diligent.Image.IO;
-using Diligent.Imaging;
+using Diligent.Image;
 
 /// A vegetation mask on the GUI from the image pages' markup (Data/Editor/ImagePage.xml), new: no
 /// editor had one, a mask opened on the generic page.
@@ -259,7 +259,7 @@ public sealed class VegetationMaskPage : AssetObjectPage
     {
         m_imported = true;
         string path = Context.Project!.SourceFile(asset.FileName.Value);
-        Diligent.Imaging.Image source = new Diligent.Imaging.Image();
+        Diligent.Image.Image source = new Diligent.Image.Image();
         if (ImageIO.LoadImage(path, source).IsError || (source.Format != PixelFormat.RGBA8)
             || (source.Width == 0))
         {
@@ -308,7 +308,7 @@ public sealed class VegetationMaskPage : AssetObjectPage
 
         // None to full as black to white.
         int planeBytes = m_width * m_height;
-        Diligent.Imaging.Image grey = new Diligent.Imaging.Image((uint)m_width, (uint)m_height,
+        Diligent.Image.Image grey = new Diligent.Image.Image((uint)m_width, (uint)m_height,
             PixelFormat.RGBA8);
         Span<byte> rgba = grey.PixelData;
         int start = (int)m_plane * planeBytes;

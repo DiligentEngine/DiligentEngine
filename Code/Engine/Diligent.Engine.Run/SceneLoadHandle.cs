@@ -1,7 +1,7 @@
 namespace Diligent.Engine.Run;
 
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// One async scene load in flight: the scene being built, and how far its resources have got.
 ///

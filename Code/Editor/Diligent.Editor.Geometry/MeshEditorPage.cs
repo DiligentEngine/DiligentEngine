@@ -18,7 +18,7 @@ using Diligent.Materials;
 using Diligent.Materials.Resource;
 using Diligent.Resource;
 using Diligent.Runtime.Client;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// The mesh viewer, on the preview pages' markup (Data/Editor/PreviewPage.xml): the cooked product

@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 using static Diligent.Core.Serialization.Serializing;
 

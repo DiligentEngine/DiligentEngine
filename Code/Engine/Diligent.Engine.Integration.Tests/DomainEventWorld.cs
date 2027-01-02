@@ -9,10 +9,10 @@ using Diligent.Engine.Behavior;
 using Diligent.Engine.Physics;
 using Diligent.Physics;
 using Diligent.Engine.Render;
-using Diligent.Engine.Scenes;
+using Diligent.Engine.Scene;
 using Diligent.Run;
 using Diligent.Runtime;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// A context with the scene subsystem, one domain's subsystem and the behaviour subsystem started,

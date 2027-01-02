@@ -11,10 +11,10 @@ using Diligent.Materials;
 using Diligent.RHI;
 using Diligent.Render;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Sprites;
 using Diligent.Sprites.Resource;
-using Diligent.Textures.Resource;
+using Diligent.Texture.Resource;
 using static Diligent.Core.Hashing;
 using static Diligent.Core.Math;
 

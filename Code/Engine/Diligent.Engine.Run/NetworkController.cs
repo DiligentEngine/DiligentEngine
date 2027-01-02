@@ -9,7 +9,7 @@ using Diligent.Net.Replication;
 using Diligent.Net.Tls;
 using Diligent.Net.WebSocket;
 using Diligent.Run;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// A running game's networking, held OFF the run rather than inherited by it.
 ///

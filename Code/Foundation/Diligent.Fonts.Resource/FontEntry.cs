@@ -1,7 +1,7 @@
 namespace Diligent.Fonts.Resource;
 
 using Diligent.Fonts.Coverage;
-using Diligent.Imaging;
+using Diligent.Image;
 
 /// One baked size of a loaded font: the rasterizer-free font, its atlas, and the atlas as an
 /// image a renderer can upload.

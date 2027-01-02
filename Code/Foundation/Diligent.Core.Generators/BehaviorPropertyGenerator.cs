@@ -275,10 +275,10 @@ public sealed class BehaviorPropertyGenerator : IIncrementalGenerator
                     "new global::Diligent.Core.Color(value.AsFloat4().X, value.AsFloat4().Y, "
                         + "value.AsFloat4().Z, value.AsFloat4().W)");
 
-            case "Diligent.Scenes.EntityHandle":
+            case "Diligent.Scene.EntityHandle":
                 return Simple("Entity", "AsEntity()");
 
-            case "Diligent.Scenes.EntityRef":
+            case "Diligent.Scene.EntityRef":
                 outWhy = "a behaviour holds another entity as an EntityHandle, which the engine "
                     + "finds from the saved id";
                 return null;

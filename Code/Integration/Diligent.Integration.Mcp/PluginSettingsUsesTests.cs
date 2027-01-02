@@ -11,7 +11,7 @@ using Diligent.Mcp;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Registration;
 using Diligent.Runtime;
-using Diligent.Scenes.Resource;
+using Diligent.Scene.Resource;
 using Diligent.Settings;
 using Diligent.VFS;
 using Xunit;

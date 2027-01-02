@@ -4,7 +4,7 @@ using Diligent.Core;
 using Diligent.Physics;
 using Diligent.Physics.Resource;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// The body wireframes.

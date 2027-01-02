@@ -3,7 +3,7 @@ namespace Terrain.Tests;
 using System;
 using Diligent.Core;
 using Diligent.Editor.ViewportTools;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// A started scene with one terrain entity: a flat 65 grid over a 64 by 64 world with a Y
 /// range of zero to ten, and a 32 by 32 pure base splat raster. The resources carry the

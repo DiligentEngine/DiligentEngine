@@ -8,8 +8,8 @@ using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Core.Reflection;
-using Diligent.Models;
-using Diligent.Models.Resource;
+using Diligent.Model;
+using Diligent.Model.Resource;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
 
@@ -137,7 +137,7 @@ public sealed class ModelFileImporter : IFileImporter
             return;
         }
 
-        Models.Model model = loaded.Model;
+        Model model = loaded.Model;
         switch (part.Kind)
         {
             case ImportResourceKind.Mesh:
@@ -225,14 +225,14 @@ public sealed class ModelFileImporter : IFileImporter
 
         // The worker already loaded it in the two phase path; a headless caller or a test gets the
         // inline load instead.
-        Models.Model model;
+        Model model;
         if (prepared is LoadedModel payload)
         {
             model = payload.Model;
         }
         else
         {
-            model = new Models.Model();
+            model = new Model();
             if (ModelFileLoad.Load(sourcePath, model) != ModelLoadResult.Ok)
             {
                 return;
@@ -454,7 +454,7 @@ public sealed class ModelFileImporter : IFileImporter
         // A PREPARED model outlives the deferred flush, the caller holding it for exactly that; an
         // inline one dies with this call. Only the former can have its mesh work deferred onto the
         // worker.
-        Models.Model model;
+        Model model;
         bool preparedModel = false;
         if (prepared is LoadedModel payload)
         {
@@ -463,7 +463,7 @@ public sealed class ModelFileImporter : IFileImporter
         }
         else
         {
-            model = new Models.Model();
+            model = new Model();
             if (ModelFileLoad.Load(sourcePath, model) != ModelLoadResult.Ok)
             {
                 return Result<Instance>.Fail(ErrorCode.InvalidArgument);
@@ -691,13 +691,13 @@ public sealed class ModelFileImporter : IFileImporter
     }
 
     /// The material `index` names in `model`; "No material" when it names none.
-    private static string MaterialName(Models.Model model, int index) =>
+    private static string MaterialName(Model model, int index) =>
         ((index >= 0) && (index < model.Materials.Length))
             ? model.Materials[index].Name
             : "No material";
 
     /// The texture `index` names, with its `slot`, appended to the list `outText` holds.
-    private static void TextureSlot(Models.Model model, int index, string slot, StringBuilder outText)
+    private static void TextureSlot(Model model, int index, string slot, StringBuilder outText)
     {
         if ((index < 0) || (index >= model.Textures.Length))
         {
@@ -713,7 +713,7 @@ public sealed class ModelFileImporter : IFileImporter
         _ = outText.Append(" (").Append(slot).Append(')');
     }
 
-    private static void DescribeMeshPart(Models.Model model, ImportPlanEntry part,
+    private static void DescribeMeshPart(Model model, ImportPlanEntry part,
         List<ImportPartFact> outFacts)
     {
         ReadOnlySpan<ModelMesh> meshes = model.Meshes;
@@ -742,7 +742,7 @@ public sealed class ModelFileImporter : IFileImporter
     }
 
     // A contributor's part: the mesh it is made from, described by the contributor.
-    private static void DescribeContributedPart(Models.Model model, ImportOptions? options,
+    private static void DescribeContributedPart(Model model, ImportOptions? options,
         ImportPlanEntry part, List<ImportPartFact> outFacts)
     {
         ModelImportContributor? contributor = ModelImportContributors.ForKind(part.Kind);
@@ -772,7 +772,7 @@ public sealed class ModelFileImporter : IFileImporter
         }
     }
 
-    private static void DescribeMaterialPart(Models.Model model, ImportPlanEntry part,
+    private static void DescribeMaterialPart(Model model, ImportPlanEntry part,
         List<ImportPartFact> outFacts)
     {
         ReadOnlySpan<ModelMaterial> materials = model.Materials;
@@ -847,7 +847,7 @@ public sealed class ModelFileImporter : IFileImporter
         }
     }
 
-    private static void DescribeTexturePart(Models.Model model, ImportPlanEntry part,
+    private static void DescribeTexturePart(Model model, ImportPlanEntry part,
         List<ImportPartFact> outFacts)
     {
         ReadOnlySpan<ModelTexture> textures = model.Textures;

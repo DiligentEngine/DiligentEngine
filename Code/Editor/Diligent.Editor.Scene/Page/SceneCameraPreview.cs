@@ -9,7 +9,7 @@ using Diligent.Graphics;
 using Diligent.GUI;
 using Diligent.RHI;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using GuiImage = Diligent.GUI.Image;
 using GuiViewport = Diligent.GUI.Viewport;
 
@@ -132,7 +132,7 @@ public sealed class SceneCameraPreview
             return;
         }
 
-        Diligent.Scenes.Scene scene = edit.Scene;
+        Diligent.Scene.Scene scene = edit.Scene;
         Selection<Guid> selection = edit.EntitySelection;
         Guid selected = (!selection.IsEmpty && IsCamera(selection.Primary))
             ? selection.Primary
@@ -260,7 +260,7 @@ public sealed class SceneCameraPreview
             return;
         }
 
-        Diligent.Scenes.Scene scene = m_services.Edit.Scene;
+        Diligent.Scene.Scene scene = m_services.Edit.Scene;
         uint w = m_view.RenderWidth;
         uint h = m_view.RenderHeight;
         CameraOverride cameraOverride = CameraPreview.BuildOverride(camera,
@@ -288,7 +288,7 @@ public sealed class SceneCameraPreview
             return ref Unsafe.NullRef<CameraComponent>();
         }
 
-        Diligent.Scenes.Scene scene = m_services.Edit.Scene;
+        Diligent.Scene.Scene scene = m_services.Edit.Scene;
         EntityHandle e = scene.FindEntity(entity);
         CameraComponentManager? cameras = scene.GetSystem<CameraComponentManager>();
         if (!e.IsAssigned || !scene.IsValid(e) || (cameras == null))

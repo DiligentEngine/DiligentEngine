@@ -7,7 +7,7 @@ using Diligent.Core.Serialization;
 using Diligent.Engine.Project;
 using Diligent.Engine.Render;
 using Diligent.Engine.Run;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.Resource;
 using Diligent.VFS;
 using Xunit;

@@ -7,9 +7,9 @@ using Diligent.Content;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.Image.IO;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.Pipeline.Core;
-using Diligent.Textures.Pipeline;
+using Diligent.Texture.Pipeline;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
@@ -58,7 +58,7 @@ public class TerrainPaletteCookTests
             {
                 ContentDatabase sourceDb = new ContentDatabase(sourceMount, serializers, "xasset");
                 Instance? albedoInstance = sourceDb.RootGroup.CreateInstance("albedo",
-                    "Diligent.Textures.Pipeline.TextureAsset");
+                    "Diligent.Texture.Pipeline.TextureAsset");
                 Assert.NotNull(albedoInstance);
 
                 TextureAsset textureAsset = new TextureAsset();

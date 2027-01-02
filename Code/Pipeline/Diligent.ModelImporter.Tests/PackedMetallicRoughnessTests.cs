@@ -1,7 +1,7 @@
 namespace Diligent.ModelImporter.Tests;
 
 using System.Collections.Generic;
-using Diligent.Models;
+using Diligent.Model;
 using Xunit;
 
 /// Baking a format's separate metalness and roughness maps into the one packed map the renderer
@@ -15,7 +15,7 @@ public sealed class PackedMetallicRoughnessTests
     [Fact]
     public void TheTwoGreyMapsLandInTheirOwnChannels()
     {
-        Models.Model model = new Models.Model();
+        Model model = new Model();
         int rough = model.AddTexture(MeshFixture.Gray(200));
         int metal = model.AddTexture(MeshFixture.Gray(60));
 
@@ -42,7 +42,7 @@ public sealed class PackedMetallicRoughnessTests
     [Fact]
     public void AMissingMapBakesIdentity()
     {
-        Models.Model model = new Models.Model();
+        Model model = new Model();
         int rough = model.AddTexture(MeshFixture.Gray(200));
 
         List<byte> packed = [];
@@ -57,7 +57,7 @@ public sealed class PackedMetallicRoughnessTests
     [Fact]
     public void BothSourcesClassifyAsData()
     {
-        Models.Model model = new Models.Model();
+        Model model = new Model();
         int rough = model.AddTexture(MeshFixture.Gray(200));
         int metal = model.AddTexture(MeshFixture.Gray(60));
 
@@ -82,7 +82,7 @@ public sealed class PackedMetallicRoughnessTests
     [Fact]
     public void ABaseColoursAlphaUsesAreEachCutoffAndWhetherOneBlends()
     {
-        Models.Model model = new Models.Model();
+        Model model = new Model();
         int leaves = model.AddTexture(MeshFixture.Gray(255));
         int leavesNormal = model.AddTexture(MeshFixture.Gray(255));
         int bark = model.AddTexture(MeshFixture.Gray(255));
@@ -122,7 +122,7 @@ public sealed class PackedMetallicRoughnessTests
             ModelTextureClassify.AlphaCopySuffix(ModelTextureClassify.AlphaCutoffStep(0.3f)));
     }
 
-    private static ModelMaterial Material(Models.Model model, AlphaMode mode, float cutoff,
+    private static ModelMaterial Material(Model model, AlphaMode mode, float cutoff,
         int baseColour)
     {
         ModelMaterial material = new ModelMaterial

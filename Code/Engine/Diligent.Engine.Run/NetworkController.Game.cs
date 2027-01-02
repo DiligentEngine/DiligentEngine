@@ -7,8 +7,8 @@ using Diligent.Core;
 using Diligent.Net;
 using Diligent.Net.Manager;
 using Diligent.Net.Replication;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 
 // THE BEEF'S `NetFacade` IS HERE, by decision 35. It was `Net` to a script: the role queries, the
 // host and join calls, the messages and the spawns. It also HELD the message handlers, the join

@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using Diligent.Core.Reflection;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// One engine domain's declaration, with every facet it contributes: its scene content (the
 /// managers and settings bearing systems a scene gets), the resource libraries it brings (their

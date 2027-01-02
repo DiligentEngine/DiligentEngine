@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Editor.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// The entity verbs of SceneEditContext: create, rename, reparent, reorder, destroy, the transform
@@ -14,7 +14,7 @@ public class EditContextEntityTests
     [Fact]
     public void CreateEntityUndoRedoKeepsTheSameGuidAndParentsApply()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene("t");
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene("t");
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
 
@@ -44,7 +44,7 @@ public class EditContextEntityTests
     [Fact]
     public void RenameMergesAndUndoesToTheOriginal()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
 
@@ -65,7 +65,7 @@ public class EditContextEntityTests
     [Fact]
     public void ReparentUndoRestoresAndCyclesAndNoOpsAreRefused()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
 
@@ -102,7 +102,7 @@ public class EditContextEntityTests
     [Fact]
     public void DestroyUndoRestoresTheFullSubtreeWithComponents()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         HealthManager health = scene.AddSystem<HealthManager>();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
@@ -160,7 +160,7 @@ public class EditContextEntityTests
     [Fact]
     public void DestroyingAMissingEntityIsASafeNoOp()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
 
@@ -176,7 +176,7 @@ public class EditContextEntityTests
     [Fact]
     public void SiblingReorderCommandWithUndoRedo()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
 
@@ -218,7 +218,7 @@ public class EditContextEntityTests
     [Fact]
     public void ReparentPreservesTheWorldTransformAndUndoRestoresTheExactLocal()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
 
@@ -270,7 +270,7 @@ public class EditContextEntityTests
     [Fact]
     public void TransformAndActiveCommandsMergeAndUndo()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
         Guid id = edit.CreateEntity("E");
@@ -303,7 +303,7 @@ public class EditContextEntityTests
     [Fact]
     public void DeleteAndDuplicateTakeTheWholeSelectionOneUndoStepEach()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
         Guid a = edit.CreateEntity("A");

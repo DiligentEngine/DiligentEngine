@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.VG;
 using Xunit;
 using CoreMath = Diligent.Core.Math;

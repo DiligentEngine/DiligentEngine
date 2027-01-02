@@ -1,6 +1,6 @@
 namespace Diligent.Editor.Scene.Tests;
 
-using Diligent.Scenes;
+using Diligent.Scene;
 
 public sealed class WidgetManager : ComponentManager<Widget>
 {

@@ -3,7 +3,7 @@ namespace Diligent.Engine.Composition;
 using System;
 using System.Collections.Generic;
 using Diligent.Engine.Domain;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// THE full scene composition, the scene facet of EngineComposition: every domain's serializable
 /// component managers and settings bearing systems, in one place.

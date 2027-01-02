@@ -4,7 +4,7 @@ using Diligent.Core;
 using Diligent.Engine.Audio;
 using Diligent.Engine.Behavior;
 using Diligent.Engine.Run;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Orchestra: on the dais, plays the evening's cues in turn, each for its while, and tells the
 /// ball (the "Cue" event: 0 stroll, 1 gather, 2 dance). Guests follow the cue (Guest); a player

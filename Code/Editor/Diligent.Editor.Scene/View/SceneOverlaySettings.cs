@@ -3,7 +3,7 @@ namespace Diligent.Editor.Scene;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 using SettingsStore = Diligent.Settings.Settings;
 

@@ -17,12 +17,12 @@ public static class ProjectPicture
     /// does), else its initial. The image a thumbnail shows is added to `keep`, which must outlive
     /// the picture.
     public static Node Make(string projectDirectory, string name, string size,
-        List<Imaging.Image> keep)
+        List<Diligent.Image.Image> keep)
     {
         ArgumentNullException.ThrowIfNull(keep);
         if (!string.IsNullOrEmpty(projectDirectory))
         {
-            Imaging.Image image = new Imaging.Image();
+            Diligent.Image.Image image = new Diligent.Image.Image();
             if (ImageIO.LoadImage(ProjectScaffold.ThumbnailPath(projectDirectory), image).IsOk)
             {
                 // The picture borrows it.

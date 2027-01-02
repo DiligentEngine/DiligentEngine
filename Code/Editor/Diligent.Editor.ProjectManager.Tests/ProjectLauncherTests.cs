@@ -123,7 +123,7 @@ public class ProjectLauncherTests
         string thumbnail = ProjectScaffold.ThumbnailPath(l.First);
         _ = FileSystem.CreateDirectory(new string(CorePath.Parent(thumbnail)));
 
-        Imaging.Image picture = new Imaging.Image();
+        Diligent.Image.Image picture = new Diligent.Image.Image();
         Assert.True(Diligent.Image.IO.ImageIO.LoadImage(captured, picture).IsOk);
         Assert.True(Diligent.Image.IO.ImageIO.SaveImage(picture, thumbnail,
             Diligent.Image.IO.ImageFileFormat.PNG).IsOk);

@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Threading;
-using Diligent.Imaging;
+using Diligent.Image;
 
 /// The geometry and draw commands a context produces, for a renderer to consume.
 ///

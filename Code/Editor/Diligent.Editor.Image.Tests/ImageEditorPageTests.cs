@@ -9,8 +9,8 @@ using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.GUI;
 using Diligent.Image.IO;
-using Diligent.Imaging;
-using Diligent.Imaging.Pipeline;
+using Diligent.Image;
+using Diligent.Image.Pipeline;
 using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
@@ -174,7 +174,7 @@ public class ImageEditorPageTests
             Project = project;
             Context.SetProject(Project);
 
-            Imaging.Image picture = new Imaging.Image(4, 2, PixelFormat.RGBA8);
+            Diligent.Image.Image picture = new Diligent.Image.Image(4, 2, PixelFormat.RGBA8);
             Span<byte> pixels = picture.PixelData;
             pixels.Fill(255);
             pixels[1] = 0;

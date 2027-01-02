@@ -15,14 +15,14 @@ using Diligent.Engine.Input;
 using Diligent.Engine.Net;
 using Diligent.Engine.Render;
 using Diligent.Engine.Run;
-using Diligent.Engine.Scenes;
+using Diligent.Engine.Scene;
 using Diligent.Graphics;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.Input;
 using Diligent.Net.Manager;
 using Diligent.Net.Replication;
-using Diligent.Profiling;
-using Diligent.Profiling.Capture;
+using Diligent.Profiler;
+using Diligent.Profiler.Capture;
 using Diligent.Resource;
 using Diligent.Render;
 using Diligent.RHI;
@@ -30,8 +30,8 @@ using Diligent.RHI.Capture;
 using Diligent.Run;
 using Diligent.Runtime;
 using Diligent.Runtime.Client;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using Diligent.Shell;
 using Diligent.VFS;
 using Math = Diligent.Core.Math;
@@ -724,7 +724,7 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
             if ((graphics != null) && (graphics.Raw != null))
             {
                 graphics.Raw.WaitIdle();
-                Imaging.Image written = new Imaging.Image();
+                Image written = new Image();
                 _ = m_screenshot.Complete(graphics.Raw, written);
             }
 

@@ -12,8 +12,8 @@ using Diligent.Engine.Composition;
 using Diligent.Graphics;
 using Diligent.Runtime;
 using Diligent.Runtime.Client;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using Diligent.Shell;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
@@ -48,7 +48,7 @@ public class SceneServicesTests
                 typeof(SceneDocument).FullName!);
             Assert.NotNull(level);
 
-            using (Diligent.Scenes.Scene authored = new Diligent.Scenes.Scene("authored"))
+            using (Diligent.Scene.Scene authored = new Diligent.Scene.Scene("authored"))
             {
                 EngineSceneComposition.AddAllSceneManagers(authored);
                 _ = authored.CreateEntity("Crate");
@@ -123,7 +123,7 @@ public class SceneServicesTests
             Assert.NotNull(unused);
             Assert.NotNull(level);
 
-            using (Diligent.Scenes.Scene authored = new Diligent.Scenes.Scene("authored"))
+            using (Diligent.Scene.Scene authored = new Diligent.Scene.Scene("authored"))
             {
                 EngineSceneComposition.AddAllSceneManagers(authored);
                 EntityHandle spawner = authored.CreateEntity("Spawner");
@@ -187,7 +187,7 @@ public class SceneServicesTests
             // The prefab: a body whose behaviour's own override names one asset.
             PrefabDocument doc = new PrefabDocument { Name = "Crate" };
             Assert.True(crate.WriteObject(doc).IsOk);
-            using (Diligent.Scenes.Scene author = new Diligent.Scenes.Scene("Crate"))
+            using (Diligent.Scene.Scene author = new Diligent.Scene.Scene("Crate"))
             {
                 EngineSceneComposition.AddAllSceneManagers(author);
                 EntityHandle body = author.CreateEntity("Body");
@@ -203,7 +203,7 @@ public class SceneServicesTests
             }
 
             // The scene: one placement of it, its override naming another asset.
-            using (Diligent.Scenes.Scene authored = new Diligent.Scenes.Scene("authored"))
+            using (Diligent.Scene.Scene authored = new Diligent.Scene.Scene("authored"))
             {
                 EngineSceneComposition.AddAllSceneManagers(authored);
                 IStream? payload = crate.ReadData(SceneExportSupport.SceneStream);
@@ -251,7 +251,7 @@ public class SceneServicesTests
     }
 
     /// The scene's level settings block, which the behaviour system owns.
-    private static SceneBehaviorSettings LevelSettings(Diligent.Scenes.Scene scene) =>
+    private static SceneBehaviorSettings LevelSettings(Diligent.Scene.Scene scene) =>
         (SceneBehaviorSettings)scene.GetSystem<BehaviorSystem>()!.Settings!;
 
     /// What a pruned export would carry from one seed, through the context's own scanner.

@@ -9,13 +9,13 @@ using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.GUI;
 using Diligent.Image.IO;
-using Diligent.Imaging;
-using Diligent.Textures;
-using Diligent.Textures.Pipeline;
+using Diligent.Image;
+using Diligent.Texture;
+using Diligent.Texture.Pipeline;
 using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-using SourceUsage = Diligent.Textures.Compression.TextureUsage;
+using SourceUsage = Diligent.Texture.Compression.TextureUsage;
 
 /// The texture page from the image pages' markup (Data/Editor/ImagePage.xml) over a texture in a
 /// project: a preset from the bar's menu one undo step however many settings it moves; Usage
@@ -121,7 +121,7 @@ public class TexturePageTests
             Project = project;
             Context.SetProject(Project);
 
-            Imaging.Image picture = new Imaging.Image(4, 4, PixelFormat.RGBA8);
+            Diligent.Image.Image picture = new Diligent.Image.Image(4, 4, PixelFormat.RGBA8);
             Span<byte> pixels = picture.PixelData;
             for (int i = 0; i < pixels.Length; i++)
             {

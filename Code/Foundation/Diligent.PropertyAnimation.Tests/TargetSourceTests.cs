@@ -6,7 +6,7 @@ using System.IO;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// A scene's settings block, for the settings source.

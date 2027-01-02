@@ -1,7 +1,7 @@
 namespace Diligent.Model.FBX.Tests;
 
 using System.IO;
-using Diligent.Models;
+using Diligent.Model;
 using Xunit;
 using static Diligent.Core.Math;
 
@@ -14,12 +14,12 @@ public sealed class FbxDocumentTests
 {
     private static bool Near(float a, float b, float tolerance = 0.001f) => Abs(a - b) <= tolerance;
 
-    private static Diligent.Models.Model LoadDocument(string path, string document)
+    private static Diligent.Model.Model LoadDocument(string path, string document)
     {
         File.WriteAllText(path, document);
         try
         {
-            Diligent.Models.Model model = new Diligent.Models.Model();
+            Diligent.Model.Model model = new Diligent.Model.Model();
             using FbxLoader loader = new FbxLoader();
             Assert.Equal(ModelLoadResult.Ok, loader.Load(path, model));
             return model;
@@ -35,7 +35,7 @@ public sealed class FbxDocumentTests
     [Fact]
     public void ALimbNodeIsASkeletonBoneANullNodeIsNot()
     {
-        Diligent.Models.Model model = LoadDocument("scratch_fbx_limb.fbx", """
+        Diligent.Model.Model model = LoadDocument("scratch_fbx_limb.fbx", """
             ; FBX 7.4.0 project file
             FBXHeaderExtension:  {
                 FBXHeaderVersion: 1003
@@ -91,7 +91,7 @@ public sealed class FbxDocumentTests
     [Fact]
     public void AChannelTheTakeHoldsConstantAwayFromTheDefaultPoseIsKept()
     {
-        Diligent.Models.Model model = LoadDocument("scratch_fbx_held.fbx", """
+        Diligent.Model.Model model = LoadDocument("scratch_fbx_held.fbx", """
             ; FBX 7.4.0 project file
             FBXHeaderExtension:  {
                 FBXHeaderVersion: 1003
@@ -181,7 +181,7 @@ public sealed class FbxDocumentTests
     [Fact]
     public void AClassicMaterialsTransparencyIsItsOpacityAPbrShadersTransmissionIsGlass()
     {
-        Diligent.Models.Model model = LoadDocument("scratch_fbx_opacity.fbx", """
+        Diligent.Model.Model model = LoadDocument("scratch_fbx_opacity.fbx", """
             ; FBX 7.4.0 project file
             FBXHeaderExtension:  {
                 FBXHeaderVersion: 1003

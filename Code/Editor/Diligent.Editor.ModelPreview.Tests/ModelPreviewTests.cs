@@ -5,13 +5,13 @@ using System.Threading;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Engine.Animation;
-using Diligent.Engine.Models;
+using Diligent.Engine.Model;
 using Diligent.Engine.Render;
 using Diligent.Image.IO;
-using Diligent.Models;
-using Diligent.Models.Resource;
+using Diligent.Model;
+using Diligent.Model.Resource;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.Math;
@@ -284,7 +284,7 @@ public sealed class ModelPreviewTests
         string folder = FreshCache("scratch_model_preview_loose");
         try
         {
-            Imaging.Image pixel = new Imaging.Image(2, 2, Imaging.PixelFormat.RGBA8);
+            Diligent.Image.Image pixel = new Diligent.Image.Image(2, 2, Diligent.Image.PixelFormat.RGBA8);
             foreach (string name in new[] { "Body.png", "Knight.png", "aaa.png" })
             {
                 Assert.True(ImageIO.SaveImage(pixel, CorePath.Join(folder, name),
@@ -293,7 +293,7 @@ public sealed class ModelPreviewTests
 
             string path = CorePath.Join(folder, "Knight.fbx");
 
-            Models.Model model = new Models.Model();
+            Model model = new Model();
             int own = model.AddTexture(new ModelTexture());
 
             // Takes the image named like it (ignoring case); no image named like it: takes the
@@ -311,7 +311,7 @@ public sealed class ModelPreviewTests
             // With neither name's image present, nothing: the other images beside it are not its,
             // and the material keeps its own colour (a model of plain colours among a game's
             // sources).
-            Models.Model other = new Models.Model();
+            Model other = new Model();
             int jacket = Material(other, "Jacket", -1);
             other.Materials[jacket].BaseColorFactor = new Float4(0.95f, 0.4f, 0.1f, 1.0f);
             Assert.Equal(0u,
@@ -321,7 +321,7 @@ public sealed class ModelPreviewTests
             Assert.True(Near(other.Materials[jacket].BaseColorFactor.X, 0.95f));
 
             // A folder without images: nothing is applied.
-            Models.Model bare = new Models.Model();
+            Model bare = new Model();
             _ = Material(bare, string.Empty, -1);
             Assert.Equal(0u, ModelLibrary.ApplyLooseTextures(bare, "/no/such/folder/x.fbx"));
             Assert.Equal(-1, bare.Materials[0].BaseColorTextureIndex);
@@ -373,7 +373,7 @@ public sealed class ModelPreviewTests
 
         // Counted from the Fox.
         string fox = TestModel(Fox);
-        Models.Model model = new Models.Model();
+        Model model = new Model();
         ModelStats counted = new ModelStats();
         Assert.Equal(ModelOpenOutcome.Opened, OpenModel.LoadFile(fox, true, model, counted));
         Assert.Single(counted.MaterialList);
@@ -399,7 +399,7 @@ public sealed class ModelPreviewTests
         string cache = FreshCache("scratch_model_viewer_cook_cancel");
         try
         {
-            Models.Model model = new Models.Model();
+            Model model = new Model();
             ModelStats stats = new ModelStats();
             Assert.Equal(ModelOpenOutcome.Opened, OpenModel.LoadFile(fox, true, model, stats));
 
@@ -484,7 +484,7 @@ public sealed class ModelPreviewTests
         }
     }
 
-    private static int Material(Models.Model into, string name, int texture)
+    private static int Material(Model into, string name, int texture)
     {
         ModelMaterial material = new ModelMaterial { Name = name };
         material.BaseColorTextureIndex = texture;

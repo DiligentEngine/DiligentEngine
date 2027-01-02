@@ -1,7 +1,7 @@
 namespace Diligent.Fonts.Tests;
 
 using System;
-using Diligent.Imaging;
+using Diligent.Image;
 using Xunit;
 
 /// Turning an atlas's coverage into an uploadable image.

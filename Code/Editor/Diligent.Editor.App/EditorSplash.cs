@@ -8,7 +8,7 @@ using Diligent.Core.IO;
 using Diligent.Engine.Project;
 using Diligent.Fonts.TrueType;
 using Diligent.Image.IO;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.Shell;
 using CorePath = Diligent.Core.IO.Path;
 
@@ -198,7 +198,7 @@ public sealed class EditorSplash
             }
         }
 
-        Imaging.Image logo = new Imaging.Image();
+        Image logo = new Image();
         bool hasLogo = LoadLogo(dataRoot, scale, logo);
         List<byte> font = [];
         if (FileSystem.ReadFile(fontPath, font).IsError)
@@ -218,12 +218,12 @@ public sealed class EditorSplash
     /// (diligent-logo-splash.png, 390 x 95) at 100%, else the 2x one
     /// (diligent-logo-splash@2x.png) resampled to the size the scale asks for, into `outImage`.
     /// False when the picture does not load.
-    public static bool LoadLogo(string dataRoot, float scale, Imaging.Image outImage)
+    public static bool LoadLogo(string dataRoot, float scale, Image outImage)
     {
         ArgumentNullException.ThrowIfNull(outImage);
         float s = System.Math.Max(scale, 1.0f);
         bool large = s > 1.0f;
-        Imaging.Image picture = new Imaging.Image();
+        Image picture = new Image();
         string path = CorePath.Join(dataRoot, large
             ? "Branding/diligent-logo-splash@2x.png"
             : "Branding/diligent-logo-splash.png");
@@ -262,7 +262,7 @@ public sealed class EditorSplash
         {
             string path = CorePath.Join(dataRoot, string.Create(CultureInfo.InvariantCulture,
                 $"Branding/diligent-icon-{size}.png"));
-            Imaging.Image image = new Imaging.Image();
+            Image image = new Image();
             if (ImageIO.LoadImage(path, image).IsOk && (image.Format == PixelFormat.RGBA8)
                 && (image.Width == size))
             {
@@ -357,7 +357,7 @@ public sealed class EditorSplash
     /// premultiplied alpha so the logo's edges do not take the colour of its transparent pixels.
     /// From the 2x picture to anything between 1x and 2x, so no step skips a source pixel.
     private static void Resample(byte[] src, uint sw, uint sh, uint dw, uint dh,
-        Imaging.Image outImage)
+        Image outImage)
     {
         byte[] output = new byte[(int)dw * (int)dh * 4];
         Span<float> value = stackalloc float[4];

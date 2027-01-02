@@ -14,7 +14,7 @@ using Diligent.Engine.Render;
 using Diligent.GUI;
 using Diligent.Resource;
 using Diligent.Runtime.Client;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Graphics;
 using Diligent.Shell;
 using static Diligent.Core.Math;
@@ -379,7 +379,7 @@ public sealed class TerrainEditorPage : AssetObjectPage
         foreach ((string path, string shown, string about) in BaseMaps)
         {
             _ = AddReference(m_baseRows, path, shown, about,
-                typeof(Diligent.Textures.Resource.Texture));
+                typeof(Diligent.Texture.Resource.Texture));
         }
 
         Tile(m_baseRows.Add("tile", PropertyKind.Float, new Variant(1.0)),
@@ -401,7 +401,7 @@ public sealed class TerrainEditorPage : AssetObjectPage
             {
                 field.DisplayName = map.Shown;
                 field.Description = map.About;
-                field.ReferenceType = typeof(Diligent.Textures.Resource.Texture);
+                field.ReferenceType = typeof(Diligent.Texture.Resource.Texture);
             }
         }
 

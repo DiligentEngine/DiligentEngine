@@ -6,7 +6,7 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Geometry;
 using Diligent.Materials;
-using Diligent.Textures.Resource;
+using Diligent.Texture.Resource;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using static Diligent.Core.Serialization.Serializing;

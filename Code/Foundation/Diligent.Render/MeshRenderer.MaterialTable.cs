@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core.Logging;
 using Diligent.Materials;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.RHI;
 using Diligent.Shaders;
 using ShaderStage = Diligent.Shaders.ShaderStage;

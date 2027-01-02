@@ -204,7 +204,7 @@ public class InspectorHelperTests
     public void TheSkyModeEditReachesTheEnvironmentAndUndoes()
     {
         PhysicsAsLoaded.Enable();
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene("s");
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene("s");
         EnvironmentSystem env = scene.AddSystem<EnvironmentSystem>();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
@@ -222,7 +222,7 @@ public class InspectorHelperTests
     public void TheEnvironmentsProfileReferenceSetsAndUndoes()
     {
         PhysicsAsLoaded.Enable();
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene("s");
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene("s");
         EnvironmentSystem env = scene.AddSystem<EnvironmentSystem>();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);

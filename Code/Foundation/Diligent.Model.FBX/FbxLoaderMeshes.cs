@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-using Diligent.Models;
+using Diligent.Model;
 using Ufbx;
 using static Diligent.Core.Math;
 using static Ufbx.UfbxNative;
@@ -14,7 +14,7 @@ public sealed unsafe partial class FbxLoader
 {
     // ----------------------------------------------------------------- meshes
 
-    private void LoadMeshes(Diligent.Models.Model model)
+    private void LoadMeshes(Diligent.Model.Model model)
     {
         for (int i = 0; i < (int)m_scene->meshes.count; i++)
         {

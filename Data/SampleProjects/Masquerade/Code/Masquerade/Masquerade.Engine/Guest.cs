@@ -3,7 +3,7 @@ using Diligent.Core;
 using Diligent.Behavior;
 using Diligent.Engine.Render;
 using Diligent.Engine.Run;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Navigation;
 using Random = Diligent.Core.Random;
 using static Diligent.Core.Math;

@@ -7,7 +7,7 @@ using System.Text;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Run;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// A line for the game to show. On the run's bus as DialogueLine, which a behaviour's handler for
 /// that event hears.

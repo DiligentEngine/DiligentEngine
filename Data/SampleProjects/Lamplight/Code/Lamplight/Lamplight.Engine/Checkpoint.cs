@@ -1,7 +1,7 @@
 using Diligent.Behavior;
 using Diligent.Core;
 using Diligent.Engine.Behavior;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Checkpoint: a trigger volume the thief walks into. From then on a catch sends him back here (a
 /// Checkpoint event with where to stand, which Thief keeps). Once each.

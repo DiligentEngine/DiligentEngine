@@ -7,7 +7,7 @@ using Diligent.Editor.Camera;
 using Diligent.Editor.Core;
 using Diligent.Editor.ViewportTools;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 // A scene page's overlays: what the editor draws into the scene in its viewport's own debug list
@@ -20,7 +20,7 @@ using static Diligent.Core.Math;
 /// One frame of what the overlays read. The page's, borrowed for the frame.
 public struct SceneOverlayFrame
 {
-    public Diligent.Scenes.Scene? Scene;
+    public Diligent.Scene.Scene? Scene;
     public Selection<Guid>? Selection;
     public EditorCamera? Camera;
 
@@ -169,7 +169,7 @@ public sealed class SceneOverlays
             return;
         }
 
-        Diligent.Scenes.Scene scene = frame.Scene!;
+        Diligent.Scene.Scene scene = frame.Scene!;
 
         void Mark(EntityHandle e, bool selected)
         {

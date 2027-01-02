@@ -5,7 +5,7 @@ using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// A local reflection probe: it captures the scene into a cubemap from its entity's position

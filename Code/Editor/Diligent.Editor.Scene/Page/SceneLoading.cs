@@ -6,7 +6,7 @@ using Diligent.Content;
 using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.Resource;
-using Diligent.Scenes.Resource;
+using Diligent.Scene.Resource;
 using static Diligent.Core.Math;
 
 /// A scene document into a live scene, as the editor opens one: the document read, its resource
@@ -20,7 +20,7 @@ public static class SceneLoading
     /// Loads `instance` (a scene document) into `scene`. NotFound for a scene with no stream yet (a
     /// new scene); another error when the document does not read.
     public static Result LoadEditorScene(EditorContext context, Instance instance,
-        Diligent.Scenes.Scene scene)
+        Diligent.Scene.Scene scene)
     {
         ArgumentNullException.ThrowIfNull(context);
 
@@ -35,7 +35,7 @@ public static class SceneLoading
 
     /// Binds the scene's references on the async path, spawns any parked prefab instances from the
     /// source database, and binds what they brought.
-    public static void ResolveAll(EditorContext context, Diligent.Scenes.Scene scene)
+    public static void ResolveAll(EditorContext context, Diligent.Scene.Scene scene)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(scene);
@@ -60,7 +60,7 @@ public static class SceneLoading
 
     /// The world bounds of everything the scene's systems measure (meshes, colliders), merged;
     /// false when nothing has a size. What a view frames to show the whole scene.
-    public static bool SceneWorldBounds(Diligent.Scenes.Scene scene, out AABB outBounds)
+    public static bool SceneWorldBounds(Diligent.Scene.Scene scene, out AABB outBounds)
     {
         ArgumentNullException.ThrowIfNull(scene);
 

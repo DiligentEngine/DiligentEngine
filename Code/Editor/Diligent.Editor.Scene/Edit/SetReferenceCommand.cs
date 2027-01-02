@@ -7,7 +7,7 @@ using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Editor.Core;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// Points a component's reference-shaped field (a Ref&lt;T&gt;, whatever T) at another asset

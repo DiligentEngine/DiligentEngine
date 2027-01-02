@@ -10,7 +10,7 @@ using static Diligent.Core.Math;
 public sealed class GizmoContext
 {
     public DebugDraw? Debug;
-    public Diligent.Scenes.Scene? Scene;
+    public Diligent.Scene.Scene? Scene;
     public Float3 CameraPosition = Float3.Zero;
 
     /// The view the LOD overlay judges coverage against; none hides the overlay.

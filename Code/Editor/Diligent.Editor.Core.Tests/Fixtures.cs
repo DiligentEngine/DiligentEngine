@@ -6,7 +6,7 @@ using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Xml.Serialization.XmlFormat;
@@ -93,7 +93,7 @@ public sealed class StubThumbnailGenerator : IThumbnailGenerator
     public bool FailGenerate { get; set; }
 
     /// An 8x8 RGBA tile of one red level, opaque.
-    public static void SolidTile(byte red, Imaging.Image outImage)
+    public static void SolidTile(byte red, Diligent.Image.Image outImage)
     {
         ArgumentNullException.ThrowIfNull(outImage);
         byte[] pixels = new byte[8 * 8 * 4];
@@ -103,7 +103,7 @@ public sealed class StubThumbnailGenerator : IThumbnailGenerator
             pixels[i + 3] = 255;
         }
 
-        outImage.ReplaceData(8, 8, Imaging.PixelFormat.RGBA8, pixels);
+        outImage.ReplaceData(8, 8, Diligent.Image.PixelFormat.RGBA8, pixels);
     }
 
     public void AssetTypeNames(List<string> outNames) => outNames.Add("StubAsset");
@@ -116,7 +116,7 @@ public sealed class StubThumbnailGenerator : IThumbnailGenerator
         return Result.Ok;
     }
 
-    public Result Generate(ReadOnlySpan<byte> payload, Imaging.Image outImage)
+    public Result Generate(ReadOnlySpan<byte> payload, Diligent.Image.Image outImage)
     {
         Generates++;
         if (FailGenerate)

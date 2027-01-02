@@ -6,11 +6,11 @@ using System.Diagnostics.CodeAnalysis;
 using Diligent.Core.IO;
 using Diligent.Editor.Core;
 using Diligent.Engine.Composition;
-using Diligent.Engine.Scenes;
+using Diligent.Engine.Scene;
 using Diligent.ModelImporter;
 using Diligent.Runtime.Client;
-using Diligent.Scenes.Pipeline;
-using Diligent.Scenes.Resource;
+using Diligent.Scene.Pipeline;
+using Diligent.Scene.Resource;
 
 /// What the scene editor gives the editor besides its pages, none of it UI: the scene and prefab
 /// document types; the export's seams (a scene's text source transcoded to the binary wire, the
@@ -47,8 +47,8 @@ public static class SceneServices
 
             try
             {
-                using Diligent.Scenes.Scene scratch =
-                    new Diligent.Scenes.Scene("__export_transcode");
+                using Diligent.Scene.Scene scratch =
+                    new Diligent.Scene.Scene("__export_transcode");
                 EngineSceneComposition.AddAllSceneManagers(scratch);
                 bool isScene = AssetTypeNames.Matches(instance.TypeName, "SceneDocument");
                 return SceneTranscode.ToBinary(stream, scratch, outBytes, isScene).IsOk;

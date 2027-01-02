@@ -6,7 +6,7 @@ using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.Editor.ViewportTools;
 using Diligent.Engine.Spline;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Spline;
 using Xunit;
 using static Diligent.Core.Math;

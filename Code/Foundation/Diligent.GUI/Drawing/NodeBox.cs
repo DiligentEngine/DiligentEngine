@@ -3,7 +3,7 @@ namespace Diligent.GUI;
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.VG;
 using Diligent.VG.SVG;
 

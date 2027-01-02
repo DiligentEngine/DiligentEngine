@@ -6,8 +6,8 @@ using System.Runtime.InteropServices;
 using Cgltf;
 using Diligent.Core;
 using Diligent.Core.IO;
-using Diligent.Models;
-using Diligent.Models.IO;
+using Diligent.Model;
+using Diligent.Model.IO;
 using static Cgltf.CgltfNative;
 using static Diligent.Core.Math;
 
@@ -31,7 +31,7 @@ public sealed unsafe partial class GltfLoader : IModelLoader, IDisposable
         => extension.Equals(".gltf", StringComparison.OrdinalIgnoreCase)
         || extension.Equals(".glb", StringComparison.OrdinalIgnoreCase);
 
-    public ModelLoadResult Load(string path, Diligent.Models.Model model)
+    public ModelLoadResult Load(string path, Diligent.Model.Model model)
     {
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(model);

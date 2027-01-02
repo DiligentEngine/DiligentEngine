@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Diligent.Core;
 using Diligent.Image.DDS;
-using Diligent.Imaging;
+using Diligent.Image;
 using static StbImage.Stbi;
 
 /// Reading images, through stb_image.
@@ -30,7 +30,7 @@ public static unsafe class ImageIO
     /// The colour space follows from that: an LDR file is sRGB encoded, an HDR one carries linear
     /// values. Getting it wrong makes everything either washed out or too dark, and the file
     /// itself is what says which.
-    public static Result LoadImage(string path, Imaging.Image image)
+    public static Result LoadImage(string path, Image image)
     {
         // A four byte probe rather than a read: stb still streams a PNG or a JPEG from the path
         // itself, and a file that cannot be opened falls through for stb to report.
@@ -63,7 +63,7 @@ public static unsafe class ImageIO
 
     /// The same, from bytes already in memory, which is the path an archive or an embedded texture
     /// takes.
-    public static Result LoadImageFromMemory(ReadOnlySpan<byte> buffer, Imaging.Image image)
+    public static Result LoadImageFromMemory(ReadOnlySpan<byte> buffer, Image image)
     {
         if (buffer.IsEmpty)
         {
@@ -98,7 +98,7 @@ public static unsafe class ImageIO
     /// The ordinary load would take a 16 bit source down to 8 bits, and 256 height steps across a
     /// terrain is visible as terracing. An 8 bit source is promoted rather than refused, and a
     /// multi channel one collapses to luminance.
-    public static Result LoadImage16(string path, Imaging.Image image)
+    public static Result LoadImage16(string path, Image image)
     {
         byte[] terminated = Terminated(path);
         fixed (byte* name = terminated)
@@ -111,7 +111,7 @@ public static unsafe class ImageIO
         }
     }
 
-    public static Result LoadImage16FromMemory(ReadOnlySpan<byte> buffer, Imaging.Image image)
+    public static Result LoadImage16FromMemory(ReadOnlySpan<byte> buffer, Image image)
     {
         if (buffer.IsEmpty)
         {
@@ -162,7 +162,7 @@ public static unsafe class ImageIO
     ///
     /// A BGR ordered image is converted first, since stb writes the bytes in the order it is
     /// handed them and would otherwise swap red and blue.
-    public static Result SaveImage(Imaging.Image image, string path, ImageFileFormat format,
+    public static Result SaveImage(Image image, string path, ImageFileFormat format,
         int jpgQuality = 90)
     {
         ArgumentNullException.ThrowIfNull(image);
@@ -185,7 +185,7 @@ public static unsafe class ImageIO
             {
                 // Converted rather than refused: the caller asked to save an image it has, and
                 // the channel order is this function's problem, not theirs.
-                Imaging.Image converted = image.ConvertFormat(
+                Image converted = image.ConvertFormat(
                     (image.Format == PixelFormat.BGR8) ? PixelFormat.RGB8 : PixelFormat.RGBA8);
                 return Write(converted, path, format, jpgQuality);
             }
@@ -213,7 +213,7 @@ public static unsafe class ImageIO
         return bytes;
     }
 
-    private static Result Write(Imaging.Image image, string path, ImageFileFormat format,
+    private static Result Write(Image image, string path, ImageFileFormat format,
         int jpgQuality)
     {
         byte[] terminated = Terminated(path);
@@ -248,7 +248,7 @@ public static unsafe class ImageIO
 
     /// Copies a decoded buffer into the image and frees stb's, or reports the failure.
     private static Result Adopt(void* data, int width, int height, bool isHdr,
-        Imaging.Image image)
+        Image image)
     {
         ArgumentNullException.ThrowIfNull(image);
 
@@ -278,7 +278,7 @@ public static unsafe class ImageIO
         }
     }
 
-    private static Result Adopt16(ushort* data, int width, int height, Imaging.Image image)
+    private static Result Adopt16(ushort* data, int width, int height, Image image)
     {
         ArgumentNullException.ThrowIfNull(image);
 

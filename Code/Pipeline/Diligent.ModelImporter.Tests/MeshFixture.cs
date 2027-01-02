@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-using Diligent.Models;
+using Diligent.Model;
 using Xunit;
 
 /// Model meshes built by hand.

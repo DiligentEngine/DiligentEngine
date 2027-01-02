@@ -16,7 +16,7 @@
     <ProjectReference Include="..\Diligent.GUI.Pipeline\Diligent.GUI.Pipeline.csproj" />
     <ProjectReference Include="..\Diligent.Heightfield.Pipeline\Diligent.Heightfield.Pipeline.csproj" />
     <ProjectReference Include="..\Diligent.Sprites.Pipeline\Diligent.Sprites.Pipeline.csproj" />
-    <ProjectReference Include="..\Diligent.Imaging.Pipeline\Diligent.Imaging.Pipeline.csproj" />
+    <ProjectReference Include="..\Diligent.Image.Pipeline\Diligent.Image.Pipeline.csproj" />
     <ProjectReference Include="..\Diligent.Input.Pipeline\Diligent.Input.Pipeline.csproj" />
     <ProjectReference Include="..\Diligent.Materials.Pipeline\Diligent.Materials.Pipeline.csproj" />
     <ProjectReference Include="..\Diligent.ModelImporter\Diligent.ModelImporter.csproj" />
@@ -24,10 +24,10 @@
     <ProjectReference Include="..\Diligent.Pipeline.Importer\Diligent.Pipeline.Importer.csproj" />
     <ProjectReference Include="..\Diligent.PropertyAnimation.Pipeline\Diligent.PropertyAnimation.Pipeline.csproj" />
     <ProjectReference Include="..\Diligent.Render.Pipeline\Diligent.Render.Pipeline.csproj" />
-    <ProjectReference Include="..\Diligent.Scenes.Pipeline\Diligent.Scenes.Pipeline.csproj" />
-    <ProjectReference Include="..\Diligent.Sequencing.Pipeline\Diligent.Sequencing.Pipeline.csproj" />
+    <ProjectReference Include="..\Diligent.Scene.Pipeline\Diligent.Scene.Pipeline.csproj" />
+    <ProjectReference Include="..\Diligent.Sequence.Pipeline\Diligent.Sequence.Pipeline.csproj" />
     <ProjectReference Include="..\Diligent.Shaders.Pipeline\Diligent.Shaders.Pipeline.csproj" />
-    <ProjectReference Include="..\Diligent.Textures.Pipeline\Diligent.Textures.Pipeline.csproj" />
+    <ProjectReference Include="..\Diligent.Texture.Pipeline\Diligent.Texture.Pipeline.csproj" />
     <ProjectReference Include="..\Diligent.VG.Pipeline\Diligent.VG.Pipeline.csproj" />
   </ItemGroup>
 

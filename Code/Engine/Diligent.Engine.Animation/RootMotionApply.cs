@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Diligent.Animation;
 using Diligent.Core;
 using Diligent.Core.Reflection;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// What an animator does with the root motion its clips carry.

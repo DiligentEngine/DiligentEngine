@@ -17,18 +17,18 @@ using Diligent.Editor.Sequence;
 using Diligent.Editor.ViewportTools;
 using Diligent.Engine.Animation;
 using Diligent.Engine.Render;
-using Diligent.Engine.Scenes;
-using Diligent.Engine.Sequencing;
+using Diligent.Engine.Scene;
+using Diligent.Engine.Sequence;
 using Diligent.Graphics;
 using Diligent.GUI;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.PropertyAnimation.Pipeline;
 using Diligent.Render;
 using Diligent.Run;
 using Diligent.Runtime.Client;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
-using Diligent.Sequencing.Pipeline;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
+using Diligent.Sequence.Pipeline;
 using CorePath = Diligent.Core.IO.Path;
 
 // SceneEditorPage: the scene (and prefab) document editor, on the GUI from markup
@@ -98,7 +98,7 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
     private string m_title;
 
     /// The scene manager's.
-    private Diligent.Scenes.Scene? m_scene;
+    private Diligent.Scene.Scene? m_scene;
 
     private bool m_loadFailed;
     private readonly bool m_isPrefab;
@@ -242,7 +242,7 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
     // === For tests ===
 
     /// The page's live scene. NAMED ScenePtr in the Beef, where it was one.
-    public Diligent.Scenes.Scene? LiveScene => m_scene;
+    public Diligent.Scene.Scene? LiveScene => m_scene;
 
     /// Whether the scene failed to load (and what the page says).
     public bool LoadFailed => m_loadFailed;
@@ -779,7 +779,7 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
         // During Simulate the scene holds what the run did to it; the scene the edits made is the
         // one Simulate started from, rebuilt aside from its snapshot.
         bool simulating = IsSimulating;
-        Diligent.Scenes.Scene source = m_scene;
+        Diligent.Scene.Scene source = m_scene;
         if (simulating)
         {
             source = m_sceneManager.CreateScene(m_scene.Name, false);
@@ -1646,7 +1646,7 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
 
     /// Writes `source` (the page's scene, or the one Simulate started from) to `instance`, as a
     /// scene or a prefab.
-    private Result SaveSceneFrom(Diligent.Scenes.Scene source, Instance instance)
+    private Result SaveSceneFrom(Diligent.Scene.Scene source, Instance instance)
     {
         bool isPrefab = AssetTypeNames.Matches(instance.TypeName, "PrefabDocument");
         if (isPrefab)

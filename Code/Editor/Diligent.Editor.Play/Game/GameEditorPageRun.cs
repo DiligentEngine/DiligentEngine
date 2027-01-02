@@ -14,8 +14,8 @@ using Diligent.Run;
 using Diligent.Engine.Render;
 using Diligent.Input;
 using Diligent.Input.Resource;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 
 /// Starting and stopping a run: the default scene into the instance, the run behavior, the input
 /// map, and following the scene the game switches to.
@@ -100,7 +100,7 @@ public sealed partial class GameEditorPage
             // behaviours run on the run's behaviour host, where Input and Run live. The bare
             // group's scenes have no run and use the subsystem's default host, where a behaviour
             // reading Input faults.
-            Diligent.Scenes.Scene? startScene = (m_applicationRun != null)
+            Diligent.Scene.Scene? startScene = (m_applicationRun != null)
                 ? m_applicationRun.CreateScene(instance.Name)
                 : m_fallbackScenes.CreateScene(instance.Name);
             if ((startScene == null) || SceneStorage.LoadScene(instance, startScene).IsError)
@@ -192,8 +192,8 @@ public sealed partial class GameEditorPage
         // following the run's lifecycle hears (another tab's run and the editor's own play on).
         m_applicationRun?.Stop();
 
-        List<Diligent.Scenes.Scene> active = [.. SceneGroup.ActiveScenes];
-        foreach (Diligent.Scenes.Scene s in active)
+        List<Diligent.Scene.Scene> active = [.. SceneGroup.ActiveScenes];
+        foreach (Diligent.Scene.Scene s in active)
         {
             s.Stop();
         }
@@ -223,7 +223,7 @@ public sealed partial class GameEditorPage
             return;
         }
 
-        Diligent.Scenes.Scene? current = m_applicationRun.GetScene();
+        Diligent.Scene.Scene? current = m_applicationRun.GetScene();
         if (current == m_scene)
         {
             return;
@@ -232,8 +232,8 @@ public sealed partial class GameEditorPage
         // May be null: a behaviour that unloaded without loading.
         m_scene = current;
 
-        List<Diligent.Scenes.Scene> outgoing = [];
-        foreach (Diligent.Scenes.Scene s in SceneGroup.ActiveScenes)
+        List<Diligent.Scene.Scene> outgoing = [];
+        foreach (Diligent.Scene.Scene s in SceneGroup.ActiveScenes)
         {
             if (s != m_scene)
             {
@@ -241,7 +241,7 @@ public sealed partial class GameEditorPage
             }
         }
 
-        foreach (Diligent.Scenes.Scene s in outgoing)
+        foreach (Diligent.Scene.Scene s in outgoing)
         {
             s.Stop();
 
@@ -271,7 +271,7 @@ public sealed partial class GameEditorPage
     }
 
     /// A scene with no camera gets a default one, so a run is never a black screen.
-    private static void EnsureCamera(Diligent.Scenes.Scene scene)
+    private static void EnsureCamera(Diligent.Scene.Scene scene)
     {
         CameraComponentManager? cameras = scene.GetSystem<CameraComponentManager>();
         if ((cameras == null) || (cameras.ComponentCount > 0))

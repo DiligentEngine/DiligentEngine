@@ -12,7 +12,7 @@ using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Engine.Behavior;
 using Diligent.GUI;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.GUI.Toolkit;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
 

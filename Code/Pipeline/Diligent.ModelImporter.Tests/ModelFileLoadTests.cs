@@ -2,8 +2,8 @@ namespace Diligent.ModelImporter.Tests;
 
 using System;
 using System.Threading.Tasks;
-using Diligent.Models;
-using Diligent.Models.IO;
+using Diligent.Model;
+using Diligent.Model.IO;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.Path;
@@ -16,7 +16,7 @@ internal sealed class ClaimingLoader : IModelLoader
     public bool SupportsExtension(ReadOnlySpan<char> extension) =>
         extension.Equals(".gltf", StringComparison.OrdinalIgnoreCase);
 
-    public ModelLoadResult Load(string path, Models.Model model)
+    public ModelLoadResult Load(string path, Model model)
     {
         Loads++;
         return ModelLoadResult.ParseError;
@@ -43,7 +43,7 @@ public sealed class ModelFileLoadTests
         ModelLoaderRegistry.Register(standing);
         try
         {
-            Models.Model model = new Models.Model();
+            Model model = new Model();
             Assert.Equal(ModelLoadResult.Ok, ModelFileLoad.Load(path, model));
             Assert.Equal(0, standing.Loads);
             Assert.True(model.Meshes.Length > 0, "the meshes loaded");
@@ -65,7 +65,7 @@ public sealed class ModelFileLoadTests
         }
 
         string path = Join(dataRoot, "Samples/Models/QuaterniusCharacter/glTF/Character.gltf");
-        Models.Model reference = new Models.Model();
+        Model reference = new Model();
         Assert.Equal(ModelLoadResult.Ok, ModelFileLoad.Load(path, reference));
 
         const int Loads = 8;
@@ -73,7 +73,7 @@ public sealed class ModelFileLoadTests
         int[] meshes = new int[Loads];
         Parallel.For(0, Loads, i =>
         {
-            Models.Model model = new Models.Model();
+            Model model = new Model();
             results[i] = ModelFileLoad.Load(path, model);
             meshes[i] = model.Meshes.Length;
         });

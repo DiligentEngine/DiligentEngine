@@ -7,7 +7,7 @@ using Diligent.Engine.Physics;
 using Diligent.Geometry;
 using Diligent.Heightfield;
 using Diligent.Physics;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Terrain;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;

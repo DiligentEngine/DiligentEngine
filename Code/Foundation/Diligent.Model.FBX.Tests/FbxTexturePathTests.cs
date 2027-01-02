@@ -2,7 +2,7 @@ namespace Diligent.Model.FBX.Tests;
 
 using System;
 using System.IO;
-using Diligent.Models;
+using Diligent.Model;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 
@@ -18,7 +18,7 @@ public sealed class FbxTexturePathTests
     public void ABackslashRelativePathStillFindsItsTexture()
     {
         using BackslashFixture fixture = new BackslashFixture("backslash_texture");
-        Diligent.Models.Model model = new Diligent.Models.Model();
+        Diligent.Model.Model model = new Diligent.Model.Model();
         using FbxLoader loader = new FbxLoader();
         Assert.Equal(ModelLoadResult.Ok, loader.Load(fixture.ModelPath, model));
 

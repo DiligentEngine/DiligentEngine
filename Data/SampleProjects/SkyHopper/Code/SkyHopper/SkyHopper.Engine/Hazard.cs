@@ -1,6 +1,6 @@
 using Diligent.Behavior;
 using Diligent.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Hazard: spikes and the like. The player touching one is hurt (sent "Hurt"), walking into it or
 /// landing on it.

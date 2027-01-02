@@ -7,7 +7,7 @@ using Diligent.Engine.Composition;
 using Diligent.Engine.Domain;
 using Diligent.Physics;
 using Diligent.Runtime;
-using Diligent.Scenes;
+using Diligent.Scene;
 using PhysicsJolt;
 using Xunit;
 

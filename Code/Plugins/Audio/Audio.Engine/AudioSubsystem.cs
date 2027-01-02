@@ -7,14 +7,14 @@ using Diligent.Audio.Resource;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Engine.Render;
-using Diligent.Engine.Scenes;
+using Diligent.Engine.Scene;
 using Diligent.Resource;
 using Diligent.Run;
 using Diligent.Runtime;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Settings;
 using static Diligent.Core.Math;
-using static Diligent.Profiling.GlobalProfiler;
+using static Diligent.Profiler.GlobalProfiler;
 
 /// The application level audio broker.
 ///

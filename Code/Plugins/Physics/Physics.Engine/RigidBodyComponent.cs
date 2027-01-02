@@ -7,7 +7,7 @@ using Diligent.Core.Serialization;
 using Diligent.Physics;
 using Diligent.Physics.Resource;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// A physics body on an entity.

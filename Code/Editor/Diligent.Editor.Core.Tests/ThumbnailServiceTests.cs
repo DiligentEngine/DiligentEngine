@@ -333,7 +333,7 @@ public sealed class ThumbnailServiceTests
         _ = fx.Service.Get(fx.Known);
         SceneThumbnailJob job = fx.Service.TakeSceneJob();
         Assert.Equal(fx.Known, job.Id);
-        fx.Service.AcceptSceneResult(fx.Known, new Imaging.Image(), false);
+        fx.Service.AcceptSceneResult(fx.Known, new Diligent.Image.Image(), false);
         Assert.Null(fx.Service.Get(fx.Known));
 
         // The negative stopped rescheduling.
@@ -482,9 +482,9 @@ public sealed class ThumbnailServiceTests
     private static void Scratch(string name) =>
         FileSystem.RemoveDirectoryRecursive(IoPath.Join(FileSystem.CurrentDirectory, name));
 
-    private static Imaging.Image SolidTile(byte red)
+    private static Diligent.Image.Image SolidTile(byte red)
     {
-        Imaging.Image image = new Imaging.Image();
+        Diligent.Image.Image image = new Diligent.Image.Image();
         StubThumbnailGenerator.SolidTile(red, image);
         return image;
     }

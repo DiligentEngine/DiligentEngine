@@ -3,7 +3,7 @@ namespace Diligent.Editor.Render;
 using System;
 using Diligent.Render.Pipeline;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// A profile's values shown on a scene: the profile page's preview, on its built-in scene or on one
 /// of the project's.
@@ -12,7 +12,7 @@ public static class ProfilePreview
     /// Gives `scene`'s settings block the values of `asset`, the block being the one whose settings
     /// type is the profile's values type, and binds its references through `resources` when given.
     /// False when there is no such block.
-    public static bool ApplyToScene(SettingsProfileAsset asset, Diligent.Scenes.Scene scene,
+    public static bool ApplyToScene(SettingsProfileAsset asset, Diligent.Scene.Scene scene,
         ResourceManager? resources)
     {
         ArgumentNullException.ThrowIfNull(asset);
@@ -42,7 +42,7 @@ public static class ProfilePreview
     /// As ApplyToScene, on a scene loaded to preview the profile on: the block first goes back to
     /// its own values, so a scene that takes this profile (or another) by reference shows the values
     /// being edited rather than the cooked ones.
-    public static bool PreviewInScene(SettingsProfileAsset asset, Diligent.Scenes.Scene scene,
+    public static bool PreviewInScene(SettingsProfileAsset asset, Diligent.Scene.Scene scene,
         ResourceManager? resources)
     {
         ArgumentNullException.ThrowIfNull(asset);

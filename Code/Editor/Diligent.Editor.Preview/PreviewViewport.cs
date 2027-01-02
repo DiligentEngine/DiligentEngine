@@ -4,13 +4,13 @@ using System;
 using Diligent.Core;
 using Diligent.Editor.Camera;
 using Diligent.Engine.Render;
-using Diligent.Engine.Scenes;
+using Diligent.Engine.Scene;
 using Diligent.Graphics;
 using Diligent.GUI;
 using Diligent.RHI;
 using Diligent.Render;
 using Diligent.Runtime.Client;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Shell;
 
 /// The shared 3D-preview substrate for the asset pages (mesh, clip, skeleton, material, particle,

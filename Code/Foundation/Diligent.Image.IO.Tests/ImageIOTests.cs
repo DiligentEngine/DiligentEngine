@@ -6,7 +6,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Image.DDS;
-using Diligent.Imaging;
+using Diligent.Image;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 
@@ -16,7 +16,7 @@ public unsafe class ImageIOTests
     [Fact]
     public void APngDecodesToRgbaWithItsPixels()
     {
-        Imaging.Image image = new Imaging.Image();
+        Image image = new Image();
         Assert.True(ImageIO.LoadImageFromMemory(Fixtures.Rgba2x2Png, image).IsOk);
 
         Assert.Equal(2u, image.Width);
@@ -41,7 +41,7 @@ public unsafe class ImageIOTests
     [Fact]
     public void AGreyscaleSourceStillDecodesToRgba()
     {
-        Imaging.Image image = new Imaging.Image();
+        Image image = new Image();
         Assert.True(ImageIO.LoadImageFromMemory(Fixtures.Gray16_2x1Png, image).IsOk);
 
         Assert.Equal(PixelFormat.RGBA8, image.Format);
@@ -61,7 +61,7 @@ public unsafe class ImageIOTests
     [Fact]
     public void TheSixteenBitPathKeepsItsPrecision()
     {
-        Imaging.Image image = new Imaging.Image();
+        Image image = new Image();
         Assert.True(ImageIO.LoadImage16FromMemory(Fixtures.Gray16_2x1Png, image).IsOk);
 
         Assert.Equal(PixelFormat.R16, image.Format);
@@ -79,7 +79,7 @@ public unsafe class ImageIOTests
         Assert.Equal(0xABCD, values[1]);
 
         // And the ordinary path would have lost it, which is why this path exists.
-        Imaging.Image narrow = new Imaging.Image();
+        Image narrow = new Image();
         Assert.True(ImageIO.LoadImageFromMemory(Fixtures.Gray16_2x1Png, narrow).IsOk);
         Assert.Equal(0x12, narrow.GetPixel(0, 0).R);
     }
@@ -87,7 +87,7 @@ public unsafe class ImageIOTests
     [Fact]
     public void MalformedBytesFailRatherThanDecodeGarbage()
     {
-        Imaging.Image image = new Imaging.Image();
+        Image image = new Image();
         byte[] rubbish = [1, 2, 3, 4, 5, 6, 7, 8];
 
         Assert.False(ImageIO.LoadImageFromMemory(rubbish, image).IsOk);
@@ -103,7 +103,7 @@ public unsafe class ImageIOTests
     [Fact]
     public void AnEmptyBufferIsRejected()
     {
-        Imaging.Image image = new Imaging.Image();
+        Image image = new Image();
         Assert.False(ImageIO.LoadImageFromMemory(default, image).IsOk);
         Assert.False(ImageIO.LoadImage16FromMemory(default, image).IsOk);
     }
@@ -112,7 +112,7 @@ public unsafe class ImageIOTests
     [Fact]
     public void AMissingFileFails()
     {
-        Imaging.Image image = new Imaging.Image();
+        Image image = new Image();
         Assert.False(ImageIO.LoadImage("./no_such_image_file.png", image).IsOk);
         Assert.False(ImageIO.LoadImage16("./no_such_image_file.png", image).IsOk);
     }
@@ -128,7 +128,7 @@ public unsafe class ImageIOTests
         try
         {
             byte[] values = [0, 40, 80, 120, 160, 200];
-            Imaging.Image source = new Imaging.Image(3, 2, PixelFormat.R8, values);
+            Image source = new Image(3, 2, PixelFormat.R8, values);
             Assert.True(ImageIO.SaveImage(source, grey, ImageFileFormat.PNG).IsOk);
             Assert.True(ImageIO.ReadImageFileInfo(grey, out ImageFileInfo info));
             Assert.Equal(3u, info.Width);
@@ -166,7 +166,7 @@ public unsafe class ImageIOTests
         string path = "scratch_imageio_roundtrip.png";
         try
         {
-            Imaging.Image source = new Imaging.Image(4, 3, PixelFormat.RGBA8);
+            Image source = new Image(4, 3, PixelFormat.RGBA8);
             for (uint y = 0; y < 3; y++)
             {
                 for (uint x = 0; x < 4; x++)
@@ -178,7 +178,7 @@ public unsafe class ImageIOTests
 
             Assert.True(ImageIO.SaveImage(source, path, ImageFileFormat.PNG).IsOk);
 
-            Imaging.Image loaded = new Imaging.Image();
+            Image loaded = new Image();
             Assert.True(ImageIO.LoadImage(path, loaded).IsOk);
 
             Assert.Equal(4u, loaded.Width);
@@ -208,14 +208,14 @@ public unsafe class ImageIOTests
         string path = "scratch_imageio_rows.png";
         try
         {
-            Imaging.Image source = new Imaging.Image(1, 3, PixelFormat.RGBA8);
+            Image source = new Image(1, 3, PixelFormat.RGBA8);
             source.SetPixel(0, 0, new Color32(10, 0, 0, 255));
             source.SetPixel(0, 1, new Color32(20, 0, 0, 255));
             source.SetPixel(0, 2, new Color32(30, 0, 0, 255));
 
             Assert.True(ImageIO.SaveImage(source, path, ImageFileFormat.PNG).IsOk);
 
-            Imaging.Image loaded = new Imaging.Image();
+            Image loaded = new Image();
             Assert.True(ImageIO.LoadImage(path, loaded).IsOk);
 
             // The top row is still the top row.
@@ -232,7 +232,7 @@ public unsafe class ImageIOTests
     [Fact]
     public void EveryWritableFormatProducesAReadableFile()
     {
-        Imaging.Image source = new Imaging.Image(4, 4, PixelFormat.RGB8);
+        Image source = new Image(4, 4, PixelFormat.RGB8);
         source.FillColor(new Color32(200, 100, 50, 255));
 
         ImageFileFormat[] formats =
@@ -246,7 +246,7 @@ public unsafe class ImageIOTests
                 Assert.True(ImageIO.SaveImage(source, path, format).IsOk,
                     string.Create(CultureInfo.InvariantCulture, $"writing {format}"));
 
-                Imaging.Image loaded = new Imaging.Image();
+                Image loaded = new Image();
                 Assert.True(ImageIO.LoadImage(path, loaded).IsOk,
                     string.Create(CultureInfo.InvariantCulture, $"reading {format} back"));
                 Assert.Equal(4u, loaded.Width);
@@ -274,14 +274,14 @@ public unsafe class ImageIOTests
         string path = "scratch_imageio_bgra.png";
         try
         {
-            Imaging.Image source = new Imaging.Image(2, 2, PixelFormat.BGRA8);
+            Image source = new Image(2, 2, PixelFormat.BGRA8);
 
             // Red, stored blue first.
             source.FillColor(new Color32(255, 0, 0, 255));
 
             Assert.True(ImageIO.SaveImage(source, path, ImageFileFormat.PNG).IsOk);
 
-            Imaging.Image loaded = new Imaging.Image();
+            Image loaded = new Image();
             Assert.True(ImageIO.LoadImage(path, loaded).IsOk);
 
             // Still red, not blue with the channels swapped.
@@ -305,7 +305,7 @@ public unsafe class ImageIOTests
         _ = DeleteFile(path);
         try
         {
-            Imaging.Image source = new Imaging.Image(2, 2, PixelFormat.RGBA32F);
+            Image source = new Image(2, 2, PixelFormat.RGBA32F);
             Assert.False(ImageIO.SaveImage(source, path, ImageFileFormat.PNG).IsOk);
 
             // And nothing was written.
@@ -324,7 +324,7 @@ public unsafe class ImageIOTests
         string path = "scratch_imageio_empty.png";
         try
         {
-            Imaging.Image source = new Imaging.Image();
+            Image source = new Image();
             Assert.False(ImageIO.SaveImage(source, path, ImageFileFormat.PNG).IsOk);
             Assert.False(FileExists(path));
         }
@@ -338,7 +338,7 @@ public unsafe class ImageIOTests
     [Fact]
     public void AnUnwritablePathFails()
     {
-        Imaging.Image source = new Imaging.Image(2, 2, PixelFormat.RGBA8);
+        Image source = new Image(2, 2, PixelFormat.RGBA8);
         Assert.False(ImageIO
             .SaveImage(source, "./no_such_dir_here/out.png", ImageFileFormat.PNG).IsOk);
     }
@@ -348,7 +348,7 @@ public unsafe class ImageIOTests
     [Fact]
     public void LoadingReplacesWhateverWasThere()
     {
-        Imaging.Image image = new Imaging.Image(64, 64, PixelFormat.RGB8);
+        Image image = new Image(64, 64, PixelFormat.RGB8);
         image.FillColor(Color32.Red);
         ulong id = image.InstanceId;
 
@@ -383,7 +383,7 @@ public unsafe class ImageIOTests
         List<byte> file = [];
         Assert.True(Dds.WriteDds(source, file).IsOk);
 
-        Imaging.Image image = new Imaging.Image();
+        Image image = new Image();
         Assert.True(ImageIO.LoadImageFromMemory(CollectionsMarshal.AsSpan(file), image).IsOk);
         Assert.Equal(PixelFormat.RGBA8, image.Format);
         Assert.Equal(ImageColorSpace.Srgb, image.ColorSpace);
@@ -398,7 +398,7 @@ public unsafe class ImageIOTests
         {
             Assert.True(WriteFile(path, CollectionsMarshal.AsSpan(file)).IsOk);
 
-            Imaging.Image fromPath = new Imaging.Image();
+            Image fromPath = new Image();
             Assert.True(ImageIO.LoadImage(path, fromPath).IsOk);
             Assert.Equal(9, fromPath.GetPixel(0, 0).R);
         }
@@ -408,7 +408,7 @@ public unsafe class ImageIOTests
         }
 
         // A file that is not a DDS still goes to stb, extension or not.
-        Imaging.Image png = new Imaging.Image();
+        Image png = new Image();
         Assert.True(ImageIO.LoadImageFromMemory(Fixtures.Rgba2x2Png, png).IsOk);
         Assert.Equal(2u, png.Width);
     }

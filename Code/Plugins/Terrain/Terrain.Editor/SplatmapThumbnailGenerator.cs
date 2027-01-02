@@ -8,7 +8,7 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Editor.Core;
 using Diligent.Image.IO;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.VFS;
 
 /// A splatmap's thumbnail: each texel's four slot weights blended between four fixed slot

@@ -8,7 +8,7 @@ using Diligent.Content;
 using Diligent.Core;
 using Diligent.Json;
 using Diligent.Mcp;
-using Diligent.Scenes.Resource;
+using Diligent.Scene.Resource;
 
 /// scene_read / scene_write / scene_validate + prefab_read / prefab_write, over the XML TEXT
 /// sources: files are truth and the editor is not involved. This is what makes an agent scene

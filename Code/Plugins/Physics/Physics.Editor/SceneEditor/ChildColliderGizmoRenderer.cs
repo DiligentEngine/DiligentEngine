@@ -4,7 +4,7 @@ using System;
 using Diligent.Core;
 using Diligent.Editor.Scene;
 using Diligent.Engine.Physics;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// A child collider's shape, gated by Show Colliders.
 public sealed class ChildColliderGizmoRenderer : IGizmoRenderer

@@ -4,8 +4,8 @@ using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using System.Runtime.InteropServices;
 using static Diligent.Core.Serialization.Serializing;
 
@@ -17,7 +17,7 @@ public static class SubtreeRecords
     /// `rootParentNil` nils the root's parent, the clipboard shape, where a paste supplies the
     /// parent; false keeps the actual parent, the destroy shape, where undo puts the subtree back
     /// where it was.
-    public static void Capture(Diligent.Scenes.Scene scene, EntityHandle root,
+    public static void Capture(Diligent.Scene.Scene scene, EntityHandle root,
         List<SubtreeRecord> outRecords, bool rootParentNil)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -28,7 +28,7 @@ public static class SubtreeRecords
 
     /// Restores one record's components onto a live entity, skipping any whose manager this scene
     /// does not have.
-    public static void ApplyComponents(Diligent.Scenes.Scene scene, EntityHandle e,
+    public static void ApplyComponents(Diligent.Scene.Scene scene, EntityHandle e,
         SubtreeRecord record)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -125,7 +125,7 @@ public static class SubtreeRecords
         }
     }
 
-    private static void Visit(Diligent.Scenes.Scene scene, EntityHandle e,
+    private static void Visit(Diligent.Scene.Scene scene, EntityHandle e,
         List<SubtreeRecord> outRecords, bool rootParentNil)
     {
         SubtreeRecord record = new SubtreeRecord

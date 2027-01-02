@@ -7,8 +7,8 @@ using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Engine.Render;
 using Diligent.Resource;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
@@ -214,7 +214,7 @@ public sealed class AnimationEffectsTests
             EntityHandle spark = template.CreateEntity("Spark");
             transients.Add(spark).Seconds = 0.1f;
             Instance? instance = Database.RootGroup.CreateInstance("Spark",
-                "Diligent.Scenes.Resource.PrefabDocument");
+                "Diligent.Scene.Resource.PrefabDocument");
             Assert.NotNull(instance);
             Assert.True(SceneStorage.SavePrefab(template, instance).IsOk, "the prefab stored");
             return instance.Id;

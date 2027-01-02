@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core.IO;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.Image.IO;
 using Diligent.VFS;
 using Diligent.VG.SVG;
@@ -65,7 +65,7 @@ public sealed class VfsResourceProvider : ResourceProvider
             return null;
         }
 
-        Imaging.Image decoded = new Imaging.Image();
+        Diligent.Image.Image decoded = new Diligent.Image.Image();
         if (!ImageIO.LoadImageFromMemory(
                 System.Runtime.InteropServices.CollectionsMarshal.AsSpan(bytes), decoded).IsOk)
         {

@@ -3,10 +3,10 @@ namespace Terrain;
 using System;
 using System.Collections.Generic;
 using Diligent.Engine.Render;
-using Diligent.Engine.Scenes;
+using Diligent.Engine.Scene;
 using Diligent.RHI;
 using Diligent.Runtime;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Shaders;
 
 /// The application level terrain broker.

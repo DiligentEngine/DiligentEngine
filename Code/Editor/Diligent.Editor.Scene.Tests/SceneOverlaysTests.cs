@@ -11,8 +11,8 @@ public class SceneOverlaysTests
     [Fact]
     public void TheEntityTheAnimationPanelPosesIsMarkedASphereAndPreviewOverIt()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene("overlays");
-        Scenes.EntityHandle e = scene.CreateEntity("Door");
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene("overlays");
+        Diligent.Scene.EntityHandle e = scene.CreateEntity("Door");
         scene.SetLocalPosition(e, new Float3(2.0f, 1.0f, 0.0f));
         scene.UpdateTransforms();
 

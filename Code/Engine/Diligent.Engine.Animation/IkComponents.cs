@@ -7,7 +7,7 @@ using Diligent.Animation;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 using static Diligent.Core.Serialization.Serializing;
 

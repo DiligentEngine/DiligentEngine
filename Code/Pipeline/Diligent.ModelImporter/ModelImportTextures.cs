@@ -5,10 +5,10 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Content;
 using Diligent.Core;
-using Diligent.Imaging;
-using Diligent.Models;
+using Diligent.Image;
+using Diligent.Model;
 using Diligent.Pipeline.Importer;
-using Diligent.Textures.Pipeline;
+using Diligent.Texture.Pipeline;
 using static Diligent.Core.IO.FileSystem;
 
 /// Fanning a model's images out as texture ASSETS, which the cook then compresses and mips.
@@ -22,7 +22,7 @@ using static Diligent.Core.IO.FileSystem;
 /// embedding pixels that were decoded only to be encoded again.
 internal static class ModelImportTextures
 {
-    private const string AssetTypeName = "Diligent.Textures.Pipeline.TextureAsset";
+    private const string AssetTypeName = "Diligent.Texture.Pipeline.TextureAsset";
 
     /// One identity per model texture, EMPTY where the image was unusable or deselected.
     ///
@@ -33,7 +33,7 @@ internal static class ModelImportTextures
     /// gets a copy per other cutoff keeping that cutoff's coverage (`outAlphaCopies`, by
     /// ModelTextureClassify.AlphaCopyKey): a masked material reads the copy for its cutoff, the rest
     /// the texture's own asset.
-    public static void Import(Models.Model model, ImportContext context, bool sidecarsCopied,
+    public static void Import(Model model, ImportContext context, bool sidecarsCopied,
         Group group, ImportOptions options, List<Guid> outGuids,
         Dictionary<ulong, Guid> outAlphaCopies, List<string> claimed,
         List<DeferredImportWrite>? deferredWrites)
@@ -136,7 +136,7 @@ internal static class ModelImportTextures
     ///
     /// Cached by the PAIR rather than per material, since materials in one model routinely share the
     /// same two maps and baking is not cheap.
-    public static Guid GetOrBakePacked(Models.Model model, Group group, Dictionary<ulong, Guid> cache,
+    public static Guid GetOrBakePacked(Model model, Group group, Dictionary<ulong, Guid> cache,
         int roughnessIndex, int metalnessIndex, List<string> claimed,
         List<DeferredImportWrite>? deferredWrites)
     {

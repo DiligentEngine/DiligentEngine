@@ -7,8 +7,8 @@ using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Geometry.Pipeline;
-using Diligent.Models;
-using Diligent.Models.Resource;
+using Diligent.Model;
+using Diligent.Model.Resource;
 using Diligent.Pipeline.Importer;
 
 /// Fanning a model's meshes out as mesh assets, folding authored levels of detail into the mesh
@@ -23,7 +23,7 @@ internal static class ModelImportMeshes
 
     /// Creates one asset per mesh that is not a level of another, filling the manifest's parallel
     /// mesh arrays and recording each slot's plan name for the collision pass.
-    public static Result Import(Models.Model model, Group group, ModelManifestSource manifest,
+    public static Result Import(Model model, Group group, ModelManifestSource manifest,
         List<string> claimed, List<DeferredImportWrite>? deferredWrites, bool generateLods,
         ImportOptions options, List<string> outMeshSourceNames, bool lazyGeometry = false)
     {
@@ -189,7 +189,7 @@ internal static class ModelImportMeshes
     /// copied, the list they came from dying with the import call. The MODEL is captured where the
     /// Beef captured the mesh span, since a span cannot be captured at all.
     private static void DeferLazyStatic(List<DeferredImportWrite> deferredWrites,
-        Instance instance, StaticMeshAsset asset, ModelMesh mesh, Models.Model model,
+        Instance instance, StaticMeshAsset asset, ModelMesh mesh, Model model,
         List<int> levelIndices, bool generateLods)
     {
         DeferredImportWrite sidecar = new DeferredImportWrite

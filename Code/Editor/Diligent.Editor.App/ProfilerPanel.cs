@@ -9,15 +9,15 @@ using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Editor.Core;
 using Diligent.GUI;
-using Diligent.Profiling;
-using Diligent.Profiling.Capture;
-using Diligent.Profiling.GUI;
+using Diligent.Profiler;
+using Diligent.Profiler.Capture;
+using Diligent.Profiler.GUI;
 using CorePath = Diligent.Core.IO.Path;
 
 // ProfilerPanel: the editor's Profiler, a tab in the page area that floats as any page does. It
 // records the editor process, every page, viewport preview and Play-in-editor run in one frame, and
 // says so: a game's own numbers come from its player (the overlay, or a capture from it opened
-// here). Its frame is markup (Data/Editor/Profiler.xml); its views are Profiling.GUI's, all on one
+// here). Its frame is markup (Data/Editor/Profiler.xml); its views are Profiler.GUI's, all on one
 // focus.
 //
 // Record starts copying the store's frames into the panel's own recording and Stop ends it, so

@@ -19,7 +19,7 @@ public interface IGameScenePage
     bool IsRunning { get; }
 
     /// The scene the run is in now; null when it has none.
-    Diligent.Scenes.Scene? RunningScene { get; }
+    Diligent.Scene.Scene? RunningScene { get; }
 }
 
 /// The open Game tabs, as the scene tools find them.

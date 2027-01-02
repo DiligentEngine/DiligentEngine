@@ -3,7 +3,7 @@ namespace Diligent.ModelImporter.Tests;
 using System;
 using Diligent.Content;
 using Diligent.Core;
-using Diligent.Models.Resource;
+using Diligent.Model.Resource;
 using Xunit;
 
 /// A folded level still holds its manifest slot.

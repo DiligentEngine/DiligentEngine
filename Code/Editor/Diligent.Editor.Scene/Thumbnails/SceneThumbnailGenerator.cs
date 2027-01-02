@@ -10,7 +10,7 @@ using Diligent.Editor.Core;
 using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.Resource;
-using Diligent.Scenes.Resource;
+using Diligent.Scene.Resource;
 using static Diligent.Core.Hashing;
 
 /// A scene loaded into a private stage, viewed as its page last showed it (the editor camera the
@@ -34,7 +34,7 @@ public sealed class SceneThumbnailGenerator : ISceneThumbnailGenerator
 
     public bool NeedsPrivateScene => true;
 
-    public ThumbnailStageStep Stage(Guid id, Diligent.Scenes.Scene scene,
+    public ThumbnailStageStep Stage(Guid id, Diligent.Scene.Scene scene,
         ResourceManager resources, ref ThumbnailFraming outFraming)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -97,7 +97,7 @@ public sealed class SceneThumbnailGenerator : ISceneThumbnailGenerator
     }
 
     /// The scene is per job.
-    public void Unstage(Diligent.Scenes.Scene scene) => m_loaded = false;
+    public void Unstage(Diligent.Scene.Scene scene) => m_loaded = false;
 
     /// No builder cooks a scene document: its envelope and scene stream name its thumbnail, with
     /// the view it is shown from, so a new view is a new thumbnail.

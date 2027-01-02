@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.IO;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// The contract a game's classes derive from: what a behaviour listens for, what it exposes, the

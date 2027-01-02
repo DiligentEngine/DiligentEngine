@@ -2,7 +2,7 @@ namespace Diligent.GUI.Tests;
 
 using System.Text;
 using Diligent.Core;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.VG;
 using Xunit;
 using CoreMath = Diligent.Core.Math;

@@ -21,7 +21,7 @@
     <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\Foundation\Diligent.Geometry\Diligent.Geometry.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scene.Resource\Diligent.Scene.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Settings\Diligent.Settings.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Shaders\Diligent.Shaders.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Shaders.Resource\Diligent.Shaders.Resource.csproj" />
@@ -35,7 +35,7 @@
     <ProjectReference Include="..\..\Pipeline\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
     <ProjectReference Include="..\..\Pipeline\Diligent.Pipeline.Importer\Diligent.Pipeline.Importer.csproj" />
     <ProjectReference Include="..\..\Pipeline\Diligent.Render.Pipeline\Diligent.Render.Pipeline.csproj" />
-    <ProjectReference Include="..\..\Pipeline\Diligent.Textures.Pipeline\Diligent.Textures.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.Texture.Pipeline\Diligent.Texture.Pipeline.csproj" />
   </ItemGroup>
 
 </Project>

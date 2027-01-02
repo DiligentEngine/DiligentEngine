@@ -6,7 +6,7 @@ using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Editor.ViewportTools;
 using Diligent.GUI;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// The brush panels: each provider registers, each builds its panel of the kit for its concrete

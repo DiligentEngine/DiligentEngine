@@ -3,7 +3,7 @@ namespace Diligent.Model.GLTF;
 using System;
 using Cgltf;
 using Diligent.Core;
-using Diligent.Models;
+using Diligent.Model;
 using static Cgltf.CgltfNative;
 
 /// Nodes, skins and animations.
@@ -11,7 +11,7 @@ public sealed unsafe partial class GltfLoader
 {
     // ------------------------------------------------------------------ nodes
 
-    private void LoadNodes(Diligent.Models.Model model)
+    private void LoadNodes(Diligent.Model.Model model)
     {
         // Bones first, parents after, because a node's parent can appear later in the document
         // than the node itself.
@@ -88,7 +88,7 @@ public sealed unsafe partial class GltfLoader
 
     // ------------------------------------------------------------------ skins
 
-    private void LoadSkins(Diligent.Models.Model model)
+    private void LoadSkins(Diligent.Model.Model model)
     {
         // Hoisted clear of both loops: one scratch matrix for the whole pass.
         float* values = stackalloc float[16];
@@ -137,7 +137,7 @@ public sealed unsafe partial class GltfLoader
 
     // ------------------------------------------------------------- animations
 
-    private void LoadAnimations(Diligent.Models.Model model)
+    private void LoadAnimations(Diligent.Model.Model model)
     {
         for (nuint i = 0; i < m_data->animations_count; i++)
         {

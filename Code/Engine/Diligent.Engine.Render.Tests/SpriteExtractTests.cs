@@ -3,7 +3,7 @@ namespace Diligent.Engine.Render.Tests;
 using Diligent.Core;
 using Diligent.Materials;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// Billboard extraction, and where a post tonemap sprite lands.

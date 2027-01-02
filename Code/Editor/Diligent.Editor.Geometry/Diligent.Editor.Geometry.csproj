@@ -36,10 +36,10 @@
     <ProjectReference Include="..\..\Foundation\Diligent.Geometry\Diligent.Geometry.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Materials\Diligent.Materials.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Materials.Resource\Diligent.Materials.Resource.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Textures.Resource\Diligent.Textures.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Texture.Resource\Diligent.Texture.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Image.IO\Diligent.Image.IO.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Settings\Diligent.Settings.csproj" />
-    <ProjectReference Include="..\..\Engine\Diligent.Engine.Models\Diligent.Engine.Models.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Model\Diligent.Engine.Model.csproj" />
     <ProjectReference Include="..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
   </ItemGroup>
 

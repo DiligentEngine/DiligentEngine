@@ -3,7 +3,7 @@ namespace Diligent.VG.Renderer.Tests;
 using System;
 using Diligent.Core;
 using Diligent.Core.Logging;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.RHI;
 using Xunit;
 

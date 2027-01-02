@@ -3,8 +3,8 @@ namespace Diligent.Engine.Run.Tests;
 using System;
 using Diligent.Content;
 using Diligent.Resource;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using Xunit;
 
 /// The scene load orchestration the run owns: the synchronous path, the streaming one, and the
@@ -15,7 +15,7 @@ using Xunit;
 /// identically.
 public sealed class SceneLoadTests
 {
-    public const string PrefabTypeName = "Diligent.Scenes.Resource.PrefabDocument";
+    public const string PrefabTypeName = "Diligent.Scene.Resource.PrefabDocument";
 
     [Fact]
     public void ALoadPlacesItsPrefabsFromThePrefabTheResourcesLoaded()

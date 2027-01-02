@@ -10,7 +10,7 @@ using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.GUI;
 using Diligent.Image.IO;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
@@ -199,7 +199,7 @@ public class VegetationMaskPageTests
             densities[0] = 255;
             Assert.True(Grass.WriteData(VegetationMaskSource.DensityStream, densities).IsOk);
 
-            Diligent.Imaging.Image picture = new Diligent.Imaging.Image(2, 1,
+            Diligent.Image.Image picture = new Diligent.Image.Image(2, 1,
                 PixelFormat.RGBA8);
             Span<byte> rgba = picture.PixelData;
             byte[] texels = [10, 20, 30, 40, 50, 60, 70, 80];

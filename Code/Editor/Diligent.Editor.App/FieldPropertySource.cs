@@ -16,7 +16,7 @@ using Diligent.Editor.Mcp;
 using Diligent.GUI;
 using Diligent.Json;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using CoreMath = Diligent.Core.Math;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
 

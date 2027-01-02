@@ -9,7 +9,7 @@ using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.Render;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// ONE shared mesh and its materials drawn at N per instance transforms, which live on the GPU

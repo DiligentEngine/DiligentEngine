@@ -11,7 +11,7 @@ using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Heightfield.Pipeline;
 using Diligent.Image.IO;
-using Diligent.Imaging;
+using Diligent.Image;
 
 /// The heightfield page, on the image pages' markup (Data/Editor/ImagePage.xml): the source
 /// heightmap in the picture, from its own lowest sample (black) to its highest (white), so a low
@@ -126,7 +126,7 @@ public sealed class HeightfieldEditorPage : AssetObjectPage
         }
 
         string path = Context.Project.SourceFile(asset.FileName.Value);
-        Imaging.Image source = new Imaging.Image();
+        Image source = new Image();
         if (!ImageIO.LoadImage16(path, source).IsOk || (source.Width == 0)
             || (source.Height == 0))
         {
@@ -155,7 +155,7 @@ public sealed class HeightfieldEditorPage : AssetObjectPage
         // Its lowest to its highest as black to white: a low relief over a few hundred samples
         // shows, where the high byte alone was one flat grey.
         float span = (m_high > m_low) ? (m_high - m_low) : 1.0f;
-        Imaging.Image grey = new Imaging.Image(m_width, m_height, PixelFormat.RGBA8);
+        Image grey = new Image(m_width, m_height, PixelFormat.RGBA8);
         Span<byte> rgba = grey.PixelData;
         for (int i = 0; i < count; i++)
         {

@@ -1,9 +1,9 @@
 <root>
 	<string name="guid">f91a8014-ad0d-4aa7-8a84-f36c6328f3ed</string>
-	<string name="typeName">Diligent.Textures.Pipeline.TextureAsset</string>
+	<string name="typeName">Diligent.Texture.Pipeline.TextureAsset</string>
 	<string name="source">Textures/SoftDot.png</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">821314968875824832</u64>
+		<u64 name="type">17094303050248077773</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">

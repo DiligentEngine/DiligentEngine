@@ -12,7 +12,7 @@ using Diligent.Engine.Behavior;
 using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// The scene editor's live EDITING tools: what an agent builds a level with on an open scene or
@@ -737,7 +737,7 @@ public static class SceneMcpEditTools
 
     /// A manager for a component name, whether or not any entity has one: by wire name or by the
     /// component type's name.
-    private static ComponentManagerBase? ManagerByName(Diligent.Scenes.Scene scene, string name)
+    private static ComponentManagerBase? ManagerByName(Diligent.Scene.Scene scene, string name)
     {
         ComponentManagerBase? found = null;
         scene.ForEachManager(manager =>

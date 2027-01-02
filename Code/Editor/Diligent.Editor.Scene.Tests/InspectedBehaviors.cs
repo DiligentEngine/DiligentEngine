@@ -60,7 +60,7 @@ public sealed class InspectedGuard : EntityBehavior
     [BehaviorProperty]
     private Float4 m_plane = new Float4(1.0f, 2.0f, 3.0f, 4.0f);
 
-    [BehaviorProperty, References("Diligent.Scenes.Resource.PrefabResource")]
+    [BehaviorProperty, References("Diligent.Scene.Resource.PrefabResource")]
     private Guid m_next;
 
     public override string ToString() =>

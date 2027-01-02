@@ -5,8 +5,8 @@ using Diligent.Engine.Render;
 using Diligent.Render;
 using Diligent.RHI;
 using Diligent.Runtime;
-using Diligent.Engine.Scenes;
-using Diligent.Scenes;
+using Diligent.Engine.Scene;
+using Diligent.Scene;
 using Diligent.Shaders;
 
 /// The application level particle broker.

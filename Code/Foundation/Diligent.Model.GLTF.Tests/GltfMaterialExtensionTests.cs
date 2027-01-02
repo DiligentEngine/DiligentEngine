@@ -2,7 +2,7 @@ namespace Diligent.Model.GLTF.Tests;
 
 using System;
 using System.IO;
-using Diligent.Models;
+using Diligent.Model;
 using Xunit;
 using static Diligent.Core.Math;
 using static Diligent.Model.GLTF.Tests.GltfFixtures;
@@ -15,12 +15,12 @@ using static Diligent.Model.GLTF.Tests.GltfFixtures;
 public sealed class GltfMaterialExtensionTests
 {
     /// Loads one inline document and hands back the model.
-    private static Diligent.Models.Model Load(string path, string document)
+    private static Diligent.Model.Model Load(string path, string document)
     {
         File.WriteAllText(path, document);
         try
         {
-            Diligent.Models.Model model = new Diligent.Models.Model();
+            Diligent.Model.Model model = new Diligent.Model.Model();
             using GltfLoader loader = new GltfLoader();
             ModelLoadResult result = loader.Load(path, model);
             Assert.Equal(ModelLoadResult.Ok, result);
@@ -38,7 +38,7 @@ public sealed class GltfMaterialExtensionTests
     [Fact]
     public void ColourFactorsAreReadAsAuthoredSrgbColours()
     {
-        Diligent.Models.Model model = Load("scratch_gltf_colour_factors.gltf", """
+        Diligent.Model.Model model = Load("scratch_gltf_colour_factors.gltf", """
             {
               "asset": {"version": "2.0"},
               "extensionsUsed": ["KHR_materials_emissive_strength"],
@@ -66,7 +66,7 @@ public sealed class GltfMaterialExtensionTests
     [Fact]
     public void AMaterialWithKhrMaterialsUnlitIsUnlitOneWithoutIsPbr()
     {
-        Diligent.Models.Model model = Load("scratch_gltf_unlit.gltf", """
+        Diligent.Model.Model model = Load("scratch_gltf_unlit.gltf", """
             {
               "asset": {"version": "2.0"},
               "extensionsUsed": ["KHR_materials_unlit"],
@@ -90,7 +90,7 @@ public sealed class GltfMaterialExtensionTests
     [Fact]
     public void KhrMaterialsTransmissionsFactorIsReadAMaterialWithoutItTransmitsNothing()
     {
-        Diligent.Models.Model model = Load("scratch_gltf_transmission.gltf", """
+        Diligent.Model.Model model = Load("scratch_gltf_transmission.gltf", """
             {
               "asset": {"version": "2.0"},
               "extensionsUsed": ["KHR_materials_transmission"],
@@ -115,7 +115,7 @@ public sealed class GltfMaterialExtensionTests
     [Fact]
     public void ACubicSplineKeyReadsItsValueAndKeepsItsTangents()
     {
-        Diligent.Models.Model model = Load("scratch_gltf_cubic.gltf", """
+        Diligent.Model.Model model = Load("scratch_gltf_cubic.gltf", """
             {
               "asset": {"version": "2.0"},
               "buffers": [{"byteLength": 80, "uri": "data:application/octet-stream;base64,AAAAAAAAgD8AAAAAAAAAAAAAAAAAAIA/AAAAQAAAQEAAAIBAAAAAAAAAAAAAAAAAAACgQAAAAAAAAOBAAAAAQQAAEEEAAAAAAAAAAAAAAAA="}],

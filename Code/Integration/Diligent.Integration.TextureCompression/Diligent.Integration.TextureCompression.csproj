@@ -30,7 +30,7 @@
     <ProjectReference Include="..\..\Foundation\Diligent.RHI.WebGPU\Diligent.RHI.WebGPU.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.RHI.DX12\Diligent.RHI.DX12.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Shaders.System\Diligent.Shaders.System.csproj" />
-    <ProjectReference Include="..\..\Pipeline\Diligent.Textures.Compression\Diligent.Textures.Compression.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.Texture.Compression\Diligent.Texture.Compression.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -13,7 +13,7 @@ using Diligent.Shaders;
 
 // ALIASED because the class and this project's namespace are both spelled TextureCompression,
 // and the nearer one would shadow it.
-using TexComp = Diligent.Textures.Compression.TextureCompression;
+using TexComp = Diligent.Texture.Compression.TextureCompression;
 
 /// Builds the textures these cases sample, and renders a cube wearing one.
 ///

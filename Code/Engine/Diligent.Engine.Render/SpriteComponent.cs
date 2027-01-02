@@ -7,9 +7,9 @@ using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Render;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Sprites.Resource;
-using Diligent.Textures.Resource;
+using Diligent.Texture.Resource;
 using static Diligent.Core.Serialization.Serializing;
 
 /// A textured billboard drawn at the entity's world position: a whole texture sized in world units,

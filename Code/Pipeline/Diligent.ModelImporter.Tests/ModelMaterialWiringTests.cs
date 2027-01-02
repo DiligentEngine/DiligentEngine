@@ -8,9 +8,9 @@ using Diligent.Content;
 using Diligent.Core;
 using Diligent.Materials.Pipeline;
 using Diligent.Materials.Resource;
-using Diligent.Models;
+using Diligent.Model;
 using Diligent.Materials;
-using Diligent.Textures.Pipeline;
+using Diligent.Texture.Pipeline;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.Math;
@@ -64,7 +64,7 @@ public sealed class ModelMaterialWiringTests
         string dropped = fixture.WriteDroppedFile("foliage.glb", "x");
 
         LoadedModel prepared = new LoadedModel();
-        Models.Model model = prepared.Model;
+        Model model = prepared.Model;
         ModelMaterial leaf = new ModelMaterial
         {
             Name = "Leaf",
@@ -109,7 +109,7 @@ public sealed class ModelMaterialWiringTests
         string dropped = fixture.WriteDroppedFile("metal.fbx", "x");
 
         LoadedModel prepared = new LoadedModel();
-        Models.Model model = prepared.Model;
+        Model model = prepared.Model;
         int rough = model.AddTexture(MeshFixture.Gray(200, "rough"));
         int metal = model.AddTexture(MeshFixture.Gray(60, "metal"));
 
@@ -149,7 +149,7 @@ public sealed class ModelMaterialWiringTests
     [Fact]
     public void AMaterialIsMadeOnTheBuiltInItsShadingModelNamesItsMapsWired()
     {
-        Models.Model model = new Models.Model();
+        Model model = new Model();
         ModelMaterial phong = Add(model, ShadingModel.Phong);
         phong.SpecularColor = new Float3(0.5f, 0.25f, 0.125f);
         phong.SpecularTextureIndex = 2;
@@ -256,7 +256,7 @@ public sealed class ModelMaterialWiringTests
         int textures = 0;
         foreach (Instance each in instance.OwningGroup.Instances)
         {
-            textures += string.Equals(each.TypeName, "Diligent.Textures.Pipeline.TextureAsset",
+            textures += string.Equals(each.TypeName, "Diligent.Texture.Pipeline.TextureAsset",
                 StringComparison.Ordinal) ? 1 : 0;
         }
 
@@ -300,7 +300,7 @@ public sealed class ModelMaterialWiringTests
         return Guid.Empty;
     }
 
-    private static ModelMaterial Add(Models.Model model, ShadingModel shading)
+    private static ModelMaterial Add(Model model, ShadingModel shading)
     {
         ModelMaterial material = new ModelMaterial
         {

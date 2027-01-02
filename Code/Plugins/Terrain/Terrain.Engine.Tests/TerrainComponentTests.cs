@@ -7,8 +7,8 @@ using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Heightfield;
 using Diligent.Render;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using Xunit;
 
 /// The terrain component's authored state and the GPU height cache behind it.

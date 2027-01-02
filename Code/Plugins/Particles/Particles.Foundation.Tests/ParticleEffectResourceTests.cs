@@ -182,7 +182,7 @@ public class ParticleEffectResourceTests
 
         ParticleEffectResource resource = new ParticleEffectResource();
         ParticleSystem sparks = resource.Effect.AddSystem(16);
-        sparks.TextureRef = new Ref<Diligent.Textures.Resource.Texture>(textureId);
+        sparks.TextureRef = new Ref<Diligent.Texture.Resource.Texture>(textureId);
         ParticleSystem debris = resource.Effect.AddSystem(16);
         debris.RenderMode = ParticleRenderMode.Mesh;
         debris.MeshRef = new Ref<Diligent.Geometry.StaticMesh>(meshId);

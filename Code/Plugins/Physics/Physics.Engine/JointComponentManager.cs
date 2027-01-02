@@ -1,6 +1,6 @@
 namespace Diligent.Engine.Physics;
 
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// The pool of joints.
 public class JointComponentManager : SerializableComponentManager<JointComponent>

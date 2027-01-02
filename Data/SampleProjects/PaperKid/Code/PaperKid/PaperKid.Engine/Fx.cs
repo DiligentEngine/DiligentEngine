@@ -1,5 +1,5 @@
 using Diligent.Behavior;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Fx: a one shot particle burst (an Fx* prefab: its effect bursts once when it is spawned), gone
 /// once the burst has played out. The behaviours spawn these where things happen: confetti over a

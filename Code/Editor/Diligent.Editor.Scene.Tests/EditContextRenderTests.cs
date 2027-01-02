@@ -5,7 +5,7 @@ using Diligent.Editor.Core;
 using Diligent.Engine.Render;
 using Diligent.Materials;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// The edit context over the engine's render components: a destroy-undo keeps a light's values, and
@@ -15,7 +15,7 @@ public class EditContextRenderTests
     [Fact]
     public void DestroyUndoRestoresLightComponentsAndTheirValues()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         LightComponentManager lights = scene.AddSystem<LightComponentManager>();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
@@ -49,7 +49,7 @@ public class EditContextRenderTests
     [Fact]
     public void AContainerMutationPersistsAndUndoes()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         MeshComponentManager meshes = scene.AddSystem<MeshComponentManager>();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);

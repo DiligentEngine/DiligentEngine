@@ -5,7 +5,7 @@ using Diligent.Animation;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Engine.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Xml;
 using Diligent.Xml.Serialization;
 using Xunit;

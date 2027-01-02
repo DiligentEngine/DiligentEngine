@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
 using Diligent.GUI.Inspector;
-using Diligent.Imaging;
+using Diligent.Image;
 
 // Helpers for tests of GUIs built with the GUI.
 //
@@ -354,10 +354,10 @@ public static class Pictures
     /// when given, is made a picture of the difference: the reference faded to grey, the differing
     /// pixels red.
     ///
-    /// Diligent.Imaging.Image is written out, as the Beef wrote Sedulous.Image.Image: the GUI has
+    /// Diligent.Image.Image is written out, as the Beef wrote Sedulous.Image.Image: the GUI has
     /// an Image widget of its own and this namespace sits inside the GUI's.
     public static ImageComparison CompareImages(ImageData picture, ImageData reference,
-        uint tolerance = 8, double allowedShare = 0.001, Diligent.Imaging.Image? diff = null)
+        uint tolerance = 8, double allowedShare = 0.001, Diligent.Image.Image? diff = null)
     {
         ArgumentNullException.ThrowIfNull(picture);
         ArgumentNullException.ThrowIfNull(reference);

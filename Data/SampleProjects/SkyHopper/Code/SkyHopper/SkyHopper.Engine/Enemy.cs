@@ -5,8 +5,8 @@ using Diligent.Engine.Animation;
 using Diligent.Engine.Audio;
 using Diligent.Engine.Behavior;
 using Diligent.Engine.Physics;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 
 /// Enemy: a patroller. It walks back and forth along X between two points, facing the way it
 /// walks. Touching it hurts the player, unless the player comes down on it from the air, which

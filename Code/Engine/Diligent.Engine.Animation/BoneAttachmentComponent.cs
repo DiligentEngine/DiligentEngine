@@ -5,7 +5,7 @@ using Diligent.Animation;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Where a bone attachment stands: following, waiting for its animator's first pose, or off for
 /// what it cannot resolve (each off state logs once when it begins).

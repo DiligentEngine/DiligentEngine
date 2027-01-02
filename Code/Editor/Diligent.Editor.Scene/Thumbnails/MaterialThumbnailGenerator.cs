@@ -10,7 +10,7 @@ using Diligent.Engine.Render;
 using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.Resource;
-using Diligent.Scenes.Resource;
+using Diligent.Scene.Resource;
 using static Diligent.Core.Hashing;
 using static Diligent.Core.Math;
 
@@ -34,7 +34,7 @@ public sealed class MaterialThumbnailGenerator : ISceneThumbnailGenerator
 
     public bool NeedsPrivateScene => false;
 
-    public ThumbnailStageStep Stage(Guid id, Diligent.Scenes.Scene scene,
+    public ThumbnailStageStep Stage(Guid id, Diligent.Scene.Scene scene,
         ResourceManager resources, ref ThumbnailFraming outFraming)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -67,7 +67,7 @@ public sealed class MaterialThumbnailGenerator : ISceneThumbnailGenerator
         return ThumbnailStageStep.Ready;
     }
 
-    public void Unstage(Diligent.Scenes.Scene scene)
+    public void Unstage(Diligent.Scene.Scene scene)
     {
         ArgumentNullException.ThrowIfNull(scene);
 

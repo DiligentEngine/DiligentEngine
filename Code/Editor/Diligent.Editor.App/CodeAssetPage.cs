@@ -11,7 +11,7 @@ using Diligent.Core.IO;
 using Diligent.Editor.Core;
 using Diligent.GUI;
 using Diligent.Pipeline.Core;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.Runtime.Client;
 
 // What a page over an asset written as code does whatever its code is: a script, a shader, a GUI

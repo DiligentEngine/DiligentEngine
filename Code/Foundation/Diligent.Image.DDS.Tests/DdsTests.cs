@@ -6,7 +6,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Core.IO;
-using Diligent.Imaging;
+using Diligent.Image;
 using Xunit;
 
 /// The DDS container: both header forms parse, the payload layout of layers and levels is
@@ -175,7 +175,7 @@ public class DdsTests
         Assert.Equal(1u, dds.ArrayLayers);
         Assert.Equal(8, dds.Data.Count);
 
-        Imaging.Image image = new Imaging.Image();
+        Image image = new Image();
         Assert.True(DdsDecode.DecodeLevel(dds, 0, 0, image).IsOk);
         Assert.Equal(PixelFormat.RGBA8, image.Format);
 
@@ -228,7 +228,7 @@ public class DdsTests
 
             DdsImage dds = new DdsImage();
             Assert.True(Dds.LoadDds(CollectionsMarshal.AsSpan(file), dds).IsOk);
-            Imaging.Image image = new Imaging.Image();
+            Image image = new Image();
             Assert.True(DdsDecode.DecodeLevel(dds, 0, 0, image).IsOk);
             Color32 p = image.GetPixel(0, 0);
             Assert.Equal(255, p.G);
@@ -243,7 +243,7 @@ public class DdsTests
 
             DdsImage dds = new DdsImage();
             Assert.True(Dds.LoadDds(CollectionsMarshal.AsSpan(file), dds).IsOk);
-            Imaging.Image image = new Imaging.Image();
+            Image image = new Image();
             Assert.True(DdsDecode.DecodeLevel(dds, 0, 0, image).IsOk);
 
             // A data format.
@@ -264,7 +264,7 @@ public class DdsTests
 
             DdsImage dds = new DdsImage();
             Assert.True(Dds.LoadDds(CollectionsMarshal.AsSpan(file), dds).IsOk);
-            Imaging.Image image = new Imaging.Image();
+            Image image = new Image();
             Assert.True(DdsDecode.DecodeLevel(dds, 0, 0, image).IsOk);
             Color32 p = image.GetPixel(1, 1);
             Assert.Equal(128, p.R);
@@ -319,7 +319,7 @@ public class DdsTests
 
         for (uint level = 0; level < 4; level++)
         {
-            Imaging.Image image = new Imaging.Image();
+            Image image = new Image();
             Assert.True(DdsDecode.DecodeLevel(dds, 0, level, image).IsOk);
             Assert.Equal(dds.LevelWidth(level), image.Width);
             Assert.Equal(ImageColorSpace.Srgb, image.ColorSpace);
@@ -334,7 +334,7 @@ public class DdsTests
         source.Format = DdsFormat.BC7;
         Assert.True(Dds.WriteDds(source, file).IsOk);
         Assert.True(Dds.LoadDds(CollectionsMarshal.AsSpan(file), dds).IsOk);
-        Imaging.Image linear = new Imaging.Image();
+        Image linear = new Image();
         Assert.True(DdsDecode.DecodeLevel(dds, 0, 0, linear).IsOk);
         Assert.Equal(ImageColorSpace.Linear, linear.ColorSpace);
 
@@ -359,7 +359,7 @@ public class DdsTests
         Assert.True(Dds.LoadDds(CollectionsMarshal.AsSpan(file), dds).IsOk);
         Assert.Equal(DdsFormat.BGRA8, dds.Format);
 
-        Imaging.Image image = new Imaging.Image();
+        Image image = new Image();
         Assert.True(DdsDecode.DecodeLevel(dds, 0, 0, image).IsOk);
         Color32 p = image.GetPixel(1, 0);
         Assert.Equal(70, p.R);
@@ -391,7 +391,7 @@ public class DdsTests
         DdsImage dds = new DdsImage();
         Assert.True(Dds.LoadDds(CollectionsMarshal.AsSpan(file), dds).IsOk);
 
-        Imaging.Image image = new Imaging.Image();
+        Image image = new Image();
         Assert.True(DdsDecode.DecodeLevel(dds, 0, 0, image).IsOk);
         Assert.Equal(PixelFormat.RGBA32F, image.Format);
         Assert.Equal(ImageColorSpace.Linear, image.ColorSpace);
@@ -431,7 +431,7 @@ public class DdsTests
         Assert.Equal(24, dds.LevelOffset(3, 0));
 
         // The third face, pure blue.
-        Imaging.Image face = new Imaging.Image();
+        Image face = new Image();
         Assert.True(DdsDecode.DecodeLevel(dds, 2, 0, face).IsOk);
         Color32 p = face.GetPixel(0, 0);
         Assert.Equal(255, p.B);
@@ -516,7 +516,7 @@ public class DdsTests
         Bc1Block(file, 0xF800);
         Bc1Block(file, 0xF800);
 
-        Imaging.Image image = new Imaging.Image();
+        Image image = new Image();
         Assert.True(Dds.LoadDdsAsImage(CollectionsMarshal.AsSpan(file), image).IsOk);
         Assert.Equal(4u, image.Width);
         Assert.Equal(255, image.GetPixel(0, 0).B);
@@ -546,7 +546,7 @@ public class DdsTests
             Assert.True(Dds.LoadDds(CollectionsMarshal.AsSpan(file), dds).IsOk);
             Assert.Equal(DdsFormat.BC4Snorm, dds.Format);
 
-            Imaging.Image image = new Imaging.Image();
+            Image image = new Image();
             Assert.True(DdsDecode.DecodeLevel(dds, 0, 0, image).IsOk);
             Color32 p = image.GetPixel(2, 2);
             Assert.True(p.R == expected[i], string.Create(CultureInfo.InvariantCulture,
@@ -565,7 +565,7 @@ public class DdsTests
             Assert.True(Dds.LoadDds(CollectionsMarshal.AsSpan(file), dds).IsOk);
             Assert.Equal(DdsFormat.BC5Snorm, dds.Format);
 
-            Imaging.Image image = new Imaging.Image();
+            Image image = new Image();
             Assert.True(DdsDecode.DecodeLevel(dds, 0, 0, image).IsOk);
             Color32 p = image.GetPixel(1, 3);
             Assert.Equal(128, p.R);

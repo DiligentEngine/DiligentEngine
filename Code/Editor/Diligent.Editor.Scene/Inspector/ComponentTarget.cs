@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// A component on an entity, both named so the target survives the pool moving.
 public sealed class ComponentTarget : InspectorTarget

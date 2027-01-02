@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-using Diligent.Models.Resource;
+using Diligent.Model.Resource;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
 using static Diligent.Core.IO.FileSystem;

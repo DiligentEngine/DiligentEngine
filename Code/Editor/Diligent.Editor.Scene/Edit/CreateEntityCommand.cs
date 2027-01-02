@@ -3,7 +3,7 @@ namespace Diligent.Editor.Scene;
 using System;
 using Diligent.Core;
 using Diligent.Editor.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Creates an entity. The Guid is minted on the first Execute and REUSED by every redo, so later
 /// commands that name the entity keep resolving.
@@ -27,7 +27,7 @@ public sealed class CreateEntityCommand : EditorCommand
 
     public override bool Execute()
     {
-        Diligent.Scenes.Scene scene = m_ctx.Scene;
+        Diligent.Scene.Scene scene = m_ctx.Scene;
         EntityHandle parent = m_ctx.Resolve(m_parent);
         if ((m_parent != Guid.Empty) && !parent.IsAssigned)
         {

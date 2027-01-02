@@ -2,7 +2,7 @@ namespace Diligent.ModelImporter;
 
 using System;
 using Diligent.Core;
-using Diligent.Models;
+using Diligent.Model;
 using static Diligent.Core.Math;
 
 /// Scale and up axis applied to a loaded model before its import fans out: each root node's
@@ -17,7 +17,7 @@ public static class ModelImportFrame
 
     /// Applies `scale` and `up` to `model`; nothing when they are 1 and Y. A scale of zero or less
     /// (a field typed over) is taken as 1: a model scaled to nothing imports nothing useful.
-    public static void Apply(Models.Model model, float scale, ModelUpAxis up)
+    public static void Apply(Model model, float scale, ModelUpAxis up)
     {
         ArgumentNullException.ThrowIfNull(model);
 

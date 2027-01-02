@@ -1,4 +1,4 @@
-namespace Diligent.Scenes;
+namespace Diligent.Scene;
 
 using System;
 using Diligent.Core.Reflection;
@@ -22,7 +22,7 @@ using Diligent.Core.Reflection;
 /// Its parameterless constructor matters too: an inspector's Reset reads the type's defaults from
 /// an instance it makes.
 ///
-/// In namespace Diligent.Scenes, inside Diligent.Core, as the Beef had it: Core owns the attribute
+/// In namespace Diligent.Scene, inside Diligent.Core, as the Beef had it: Core owns the attribute
 /// machinery and a component is a scene concept.
 [NeedsAccessors]
 [AttributeUsage(AttributeTargets.Struct, Inherited = false, AllowMultiple = false)]

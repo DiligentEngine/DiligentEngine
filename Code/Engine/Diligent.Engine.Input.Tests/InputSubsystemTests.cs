@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using Diligent.Input;
 using Diligent.Run;
 using Diligent.Runtime;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Shell;
 using Xunit;
 

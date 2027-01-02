@@ -9,7 +9,7 @@ using Diligent.Core.IO;
 using Diligent.Editor.Core;
 using Diligent.Heightfield.Pipeline;
 using Diligent.Image.IO;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.VFS;
 
 /// A heightfield's thumbnail: the source image, or the embedded "heights" stream, box filtered to
@@ -79,11 +79,11 @@ public sealed class HeightfieldThumbnailGenerator : IThumbnailGenerator
         return Result.Ok;
     }
 
-    public Result Generate(ReadOnlySpan<byte> payload, Imaging.Image outImage)
+    public Result Generate(ReadOnlySpan<byte> payload, Image outImage)
     {
         ArgumentNullException.ThrowIfNull(outImage);
 
-        Imaging.Image decoded = new Imaging.Image();
+        Image decoded = new Image();
         ReadOnlySpan<ushort> samples;
         uint width;
         uint height;

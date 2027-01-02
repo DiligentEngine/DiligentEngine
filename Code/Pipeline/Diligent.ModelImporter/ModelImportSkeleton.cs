@@ -5,8 +5,8 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Animation.Pipeline;
 using Diligent.Content;
-using Diligent.Models;
-using Diligent.Models.Resource;
+using Diligent.Model;
+using Diligent.Model.Resource;
 using Diligent.Pipeline.Importer;
 using static Diligent.Core.Math;
 
@@ -19,7 +19,7 @@ internal static class ModelImportSkeleton
     private const string SkeletonType = "Diligent.Animation.Pipeline.SkeletonAsset";
     private const string ClipType = "Diligent.Animation.Pipeline.AnimationClipAsset";
 
-    public static void Import(Models.Model model, Group group, ModelManifestSource manifest,
+    public static void Import(Model model, Group group, ModelManifestSource manifest,
         List<string> claimed, ImportOptions options)
     {
         ArgumentNullException.ThrowIfNull(model);

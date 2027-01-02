@@ -4,7 +4,7 @@ using System;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// One format for a behaviour value, read and written two ways.

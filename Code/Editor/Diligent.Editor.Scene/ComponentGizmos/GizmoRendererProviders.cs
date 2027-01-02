@@ -2,7 +2,7 @@ namespace Diligent.Editor.Scene;
 
 using System.Collections.Generic;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// Gizmos a module outside the scene editor adds for its components (a plugin's): every scene page

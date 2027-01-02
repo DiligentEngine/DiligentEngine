@@ -6,7 +6,7 @@ using Diligent.Behavior;
 using Diligent.Behavior.Resource;
 using Diligent.Core;
 using Diligent.Core.IO;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// A networked entity's behaviours keep their replicated properties the same on every peer: the
 /// host writes their live values and a peer writes them back in, through the property's own setter

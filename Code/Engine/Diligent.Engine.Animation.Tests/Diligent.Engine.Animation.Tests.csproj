@@ -19,7 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Engine.Animation\Diligent.Engine.Animation.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scene.Resource\Diligent.Scene.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Xml\Diligent.Xml.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
   </ItemGroup>

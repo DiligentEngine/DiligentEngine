@@ -59,7 +59,7 @@ public class ImageInspectViewTests
         Assert.False(view.PixelAt(new Float2(10.0f, 10.0f), out _, out _));
 
         // A picture of another size fits again.
-        view.SetImage(new Imaging.Image(8, 8, Imaging.PixelFormat.RGBA8));
+        view.SetImage(new Diligent.Image.Image(8, 8, Diligent.Image.PixelFormat.RGBA8));
         Assert.True(view.Fitting);
         Assert.True(Near(view.Zoom, 50.0f));
     }
@@ -118,7 +118,7 @@ public class ImageInspectViewTests
         const string Grey = "scratch_image_file_preview_grey.png";
         try
         {
-            Imaging.Image picture = Picture();
+            Diligent.Image.Image picture = Picture();
             Assert.True(ImageIO.SaveImage(picture, Path, ImageFileFormat.PNG).IsOk);
 
             TaskPool tasks = new TaskPool(1);
@@ -150,7 +150,7 @@ public class ImageInspectViewTests
 
             // One grey channel: no alpha to speak of.
             byte[] values = [0, 80, 160, 240];
-            Imaging.Image narrow = new Imaging.Image(2, 2, Imaging.PixelFormat.R8, values);
+            Diligent.Image.Image narrow = new Diligent.Image.Image(2, 2, Diligent.Image.PixelFormat.R8, values);
             Assert.True(ImageIO.SaveImage(narrow, Grey, ImageFileFormat.PNG).IsOk);
 
             ImageFilePreview small = new ImageFilePreview(Grey, tasks);
@@ -177,9 +177,9 @@ public class ImageInspectViewTests
     private static bool Near(float a, float b) => System.Math.Abs(a - b) < 1e-3f;
 
     /// A 40x20 picture: every pixel (10, 20, 30, 200) but (5, 2), which is (255, 128, 0, 64).
-    private static Imaging.Image Picture()
+    private static Diligent.Image.Image Picture()
     {
-        Imaging.Image picture = new Imaging.Image(40, 20, Imaging.PixelFormat.RGBA8);
+        Diligent.Image.Image picture = new Diligent.Image.Image(40, 20, Diligent.Image.PixelFormat.RGBA8);
         Span<byte> data = picture.PixelData;
         for (int i = 0; i < data.Length; i += 4)
         {

@@ -7,7 +7,7 @@ using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.Render;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// The pool of drawable meshes.

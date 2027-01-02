@@ -7,7 +7,7 @@ using System.Runtime.CompilerServices;
 using Diligent.Engine.Composition;
 using Diligent.Engine.Render;
 using Diligent.Runtime;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Particles.Engine: the Engine part of the engine's official particles package, loaded by every
 /// host whose project enables it. Its load registers the cooked effect's types in every host (a

@@ -10,8 +10,8 @@ using Diligent.Editor.Core;
 using Diligent.Engine.Animation;
 using Diligent.Engine.Render;
 using Diligent.Resource;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using static Diligent.Core.Hashing;
 using static Diligent.Core.Math;
 
@@ -81,7 +81,7 @@ public static class ThumbnailStaging
 
     /// Whether every mesh reference has either resolved or failed, which is when the stage can be
     /// framed.
-    public static bool MeshRefsSettled(Diligent.Scenes.Scene stage)
+    public static bool MeshRefsSettled(Diligent.Scene.Scene stage)
     {
         ArgumentNullException.ThrowIfNull(stage);
 
@@ -125,7 +125,7 @@ public static class ThumbnailStaging
     /// the stage never ticks the scene: once the animators' skeletons have loaded, one tick with
     /// the simulation off feeds it (time stands still, so no clip plays). False while a skeleton is
     /// still loading.
-    public static bool PoseSkinnedMeshes(Diligent.Scenes.Scene stage)
+    public static bool PoseSkinnedMeshes(Diligent.Scene.Scene stage)
     {
         ArgumentNullException.ThrowIfNull(stage);
 
@@ -162,7 +162,7 @@ public static class ThumbnailStaging
     }
 
     /// The world bounds of every resolved mesh on the stage.
-    public static AABB WorldMeshBounds(Diligent.Scenes.Scene stage)
+    public static AABB WorldMeshBounds(Diligent.Scene.Scene stage)
     {
         ArgumentNullException.ThrowIfNull(stage);
 
@@ -205,7 +205,7 @@ public static class ThumbnailStaging
     }
 
     /// A key light for a stage that spawned its own content.
-    public static void AddSun(Diligent.Scenes.Scene stage)
+    public static void AddSun(Diligent.Scene.Scene stage)
     {
         ArgumentNullException.ThrowIfNull(stage);
 
@@ -227,7 +227,7 @@ public static class ThumbnailStaging
     }
 
     /// Drops the display entity's direct mesh so the shared stage holds nothing of the job.
-    public static void ClearDisplayMesh(Diligent.Scenes.Scene stage, EntityHandle display)
+    public static void ClearDisplayMesh(Diligent.Scene.Scene stage, EntityHandle display)
     {
         ArgumentNullException.ThrowIfNull(stage);
 

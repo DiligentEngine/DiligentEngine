@@ -3,7 +3,7 @@ namespace Diligent.Engine.Render;
 using System;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// The pool of instanced sets.
 ///

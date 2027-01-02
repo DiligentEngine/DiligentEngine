@@ -4,7 +4,7 @@ using System;
 using System.Text;
 using Diligent.Core;
 using Diligent.Fonts;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.VG;
 using Diligent.VG.SVG;
 using Xunit;

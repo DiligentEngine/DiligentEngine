@@ -9,8 +9,8 @@ using Diligent.Editor.Core;
 using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.Resource;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using static Diligent.Core.Math;
 
 /// A prefab spawned into a private stage, framed on its meshes once they resolve.
@@ -31,7 +31,7 @@ public sealed class PrefabThumbnailGenerator : ISceneThumbnailGenerator
 
     public bool NeedsPrivateScene => true;
 
-    public ThumbnailStageStep Stage(Guid id, Diligent.Scenes.Scene scene,
+    public ThumbnailStageStep Stage(Guid id, Diligent.Scene.Scene scene,
         ResourceManager resources, ref ThumbnailFraming outFraming)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -87,7 +87,7 @@ public sealed class PrefabThumbnailGenerator : ISceneThumbnailGenerator
     }
 
     /// The scene is per job.
-    public void Unstage(Diligent.Scenes.Scene scene) => m_spawned = false;
+    public void Unstage(Diligent.Scene.Scene scene) => m_spawned = false;
 
     /// No builder cooks a prefab document: its envelope and scene stream name its thumbnail.
     public ulong ContentHash(Instance instance) => ThumbnailStaging.DocumentHash(instance);

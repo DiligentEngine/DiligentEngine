@@ -5,7 +5,7 @@ using System.Globalization;
 using System.Text;
 using Diligent.Core;
 using Diligent.GUI;
-using Diligent.Imaging;
+using Diligent.Image;
 
 // The picture the image pages show (Texture, Image, Heightfield, Fonts), where they had a fitted
 // image and nothing more (no zoom, pan, channels, checkerboard or pixel readout). The picture sits on
@@ -67,10 +67,10 @@ public partial class ImageInspectView : UIWidget
     /// Null: no picture. Each picture a new object, never one written over: the renderer's texture
     /// cache keys on an image's identity, so a picture written into the last one's (a font rebaked, a
     /// channel picked) would draw the old texture.
-    private Imaging.Image? m_pixels;
+    private Diligent.Image.Image? m_pixels;
 
     /// m_pixels as a channel shows it (not All).
-    private Imaging.Image? m_channelPixels;
+    private Diligent.Image.Image? m_channelPixels;
 
     private bool m_channelStale = true;
 
@@ -103,7 +103,7 @@ public partial class ImageInspectView : UIWidget
 
     public bool HasImage => (m_pixels != null) && (m_pixels.Width > 0) && (m_pixels.Height > 0);
 
-    public Imaging.Image? Pixels => m_pixels;
+    public Diligent.Image.Image? Pixels => m_pixels;
 
     public ImageChannel Channel => m_channel;
 
@@ -118,7 +118,7 @@ public partial class ImageInspectView : UIWidget
 
     /// Shows `pixels` (taken: its own from now on); fitted again when its size differs from the last
     /// one's.
-    public void SetImage(Imaging.Image pixels)
+    public void SetImage(Diligent.Image.Image pixels)
     {
         ArgumentNullException.ThrowIfNull(pixels);
         bool resized = (m_pixels == null) || (pixels.Width != m_pixels.Width)
@@ -405,7 +405,7 @@ public partial class ImageInspectView : UIWidget
     protected override void OnPointerCancel(MouseEvent e) => m_panning = false;
 
     /// The picture as the channel shows it, made again when the channel or the pixels change.
-    private Imaging.Image? Shown()
+    private Diligent.Image.Image? Shown()
     {
         if (!HasImage)
         {
@@ -419,7 +419,7 @@ public partial class ImageInspectView : UIWidget
 
         if (m_channelStale)
         {
-            m_channelPixels = new Imaging.Image(m_pixels.Width, m_pixels.Height,
+            m_channelPixels = new Diligent.Image.Image(m_pixels.Width, m_pixels.Height,
                 PixelFormat.RGBA8, m_pixels.PixelData);
             Span<byte> data = m_channelPixels.PixelData;
             for (int i = 0; (i + 3) < data.Length; i += 4)
@@ -554,7 +554,7 @@ public sealed class ImagePreview
     }
 
     /// Shows `pixels` (taken).
-    public void Show(Imaging.Image pixels)
+    public void Show(Diligent.Image.Image pixels)
     {
         View.SetImage(pixels);
         if (m_stage != null)

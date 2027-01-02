@@ -5,7 +5,7 @@ using Diligent.Core;
 using Diligent.Net;
 using Diligent.Net.Manager;
 using Diligent.Net.Replication;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// Replication rides the per scene FIXED lane while the transport half pumps per frame.

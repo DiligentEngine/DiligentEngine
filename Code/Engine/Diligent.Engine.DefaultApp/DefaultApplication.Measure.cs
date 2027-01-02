@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.Runtime.Client;
 using Math = Diligent.Core.Math;
 

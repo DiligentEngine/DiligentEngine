@@ -360,7 +360,7 @@ public class SceneActionsTests
         Justification = "A test page's scene lives as long as the page; the suite drops both.")]
     private sealed class HeadlessScenePage : EditorPage, ISceneEditorPage
     {
-        private readonly Diligent.Scenes.Scene m_scene = new Diligent.Scenes.Scene("headless");
+        private readonly Diligent.Scene.Scene m_scene = new Diligent.Scene.Scene("headless");
         private readonly SceneEditContext m_edit;
         private readonly EditorCamera m_camera = new EditorCamera();
         private readonly ViewportCapture m_capture = new ViewportCapture();

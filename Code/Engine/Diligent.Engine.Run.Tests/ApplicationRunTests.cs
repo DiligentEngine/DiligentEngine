@@ -5,7 +5,7 @@ using Diligent.Core;
 using Diligent.Engine.Behavior;
 using Diligent.Input;
 using Diligent.Run;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Shell;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;

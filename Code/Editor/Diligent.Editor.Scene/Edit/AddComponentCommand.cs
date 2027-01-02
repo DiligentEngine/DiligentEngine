@@ -7,7 +7,7 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.Editor.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// Adds a default component; dropped when the entity already has one.

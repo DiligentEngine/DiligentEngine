@@ -7,8 +7,8 @@ using System.Globalization;
 using Diligent.Core.IO;
 using Diligent.Json;
 using Diligent.Mcp;
-using Diligent.Profiling;
-using Diligent.Profiling.Capture;
+using Diligent.Profiler;
+using Diligent.Profiler.Capture;
 
 /// What the profiler tool drives: the process's profiler and capture recorder (a test's own), and the
 /// folder captures go in.

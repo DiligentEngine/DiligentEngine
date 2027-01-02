@@ -2,7 +2,7 @@ namespace Diligent.ModelImporter;
 
 using System;
 using System.Text;
-using Diligent.Models;
+using Diligent.Model;
 
 /// Naming what an import creates.
 ///

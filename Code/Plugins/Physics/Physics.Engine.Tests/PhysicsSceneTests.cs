@@ -7,8 +7,8 @@ using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Physics;
 using Diligent.Physics.Resource;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using Xunit;
 using static Diligent.Core.Math;
 

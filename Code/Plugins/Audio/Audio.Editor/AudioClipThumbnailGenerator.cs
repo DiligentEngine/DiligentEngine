@@ -8,7 +8,7 @@ using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Editor.Core;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.VFS;
 
 /// A clip's thumbnail: its peak envelope as a teal bar strip on the tile ground, from the encoded
@@ -44,7 +44,7 @@ public sealed class AudioClipThumbnailGenerator : IThumbnailGenerator
         return Result.Ok;
     }
 
-    public Result Generate(ReadOnlySpan<byte> payload, Imaging.Image outImage)
+    public Result Generate(ReadOnlySpan<byte> payload, Image outImage)
     {
         ArgumentNullException.ThrowIfNull(outImage);
 

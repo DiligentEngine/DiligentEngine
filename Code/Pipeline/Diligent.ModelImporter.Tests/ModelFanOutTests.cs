@@ -5,8 +5,8 @@ using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Materials.Pipeline;
-using Diligent.Models;
-using Diligent.Textures.Pipeline;
+using Diligent.Model;
+using Diligent.Texture.Pipeline;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 
@@ -299,7 +299,7 @@ public sealed class ModelFanOutTests
     }
 
     /// The character with its body gone: the prop alone, unmaterialled, on one node.
-    private static void PropOnly(Models.Model model)
+    private static void PropOnly(Model model)
     {
         model.Name = "character";
         ModelMesh mesh = MeshFixture.Row("Prop", 10.0f, 3, [0, 1, 2]);

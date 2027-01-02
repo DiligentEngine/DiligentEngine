@@ -11,7 +11,7 @@ using Diligent.Editor.Scene;
 using Diligent.Input;
 using Diligent.Json;
 using Diligent.Mcp;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// The PIE tools over a real EditorContext whose Game tabs are headless IPieInstancePage pages,
@@ -941,9 +941,9 @@ public class PieMcpToolsTests
 
         public ViewportCapture LastViewportCapture => Capture;
 
-        public Diligent.Scenes.Scene Level { get; } = new Diligent.Scenes.Scene("Level1");
+        public Diligent.Scene.Scene Level { get; } = new Diligent.Scene.Scene("Level1");
 
-        public Diligent.Scenes.Scene? RunningScene => Running ? Level : null;
+        public Diligent.Scene.Scene? RunningScene => Running ? Level : null;
 
         /// The scripted input a run installed, advanced by Frame as the page's OnUpdate does.
         public ScriptedInputSource? Scripted { get; private set; }

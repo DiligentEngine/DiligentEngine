@@ -16,7 +16,7 @@ using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.Physics;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 

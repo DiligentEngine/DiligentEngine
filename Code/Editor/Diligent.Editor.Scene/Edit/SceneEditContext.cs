@@ -8,8 +8,8 @@ using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Editor.Core;
 using Diligent.Resource;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 
 /// Every edit the scene editor makes to a scene, as undoable commands over a command stack.
 ///
@@ -26,7 +26,7 @@ using Diligent.Scenes.Resource;
 /// all one class's own methods, so they are here together.
 public sealed partial class SceneEditContext
 {
-    private readonly Diligent.Scenes.Scene m_scene;
+    private readonly Diligent.Scene.Scene m_scene;
     private readonly EditorCommandStack m_commands;
     private readonly Selection<Guid> m_selection = new Selection<Guid>();
     private ResourceManager? m_resources;
@@ -34,7 +34,7 @@ public sealed partial class SceneEditContext
     /// Reaches the payloads of the prefabs a spawned one nests; optional.
     private ScenePrefabs.PayloadResolver? m_prefabResolver;
 
-    public SceneEditContext(Diligent.Scenes.Scene scene, EditorCommandStack commands)
+    public SceneEditContext(Diligent.Scene.Scene scene, EditorCommandStack commands)
     {
         m_scene = scene;
         m_commands = commands;
@@ -43,7 +43,7 @@ public sealed partial class SceneEditContext
     /// The page's persistence of a profile edit: an asset edit for the save flow.
     public System.Action<Type, Guid>? OnSettingsProfileEdited { get; set; }
 
-    public Diligent.Scenes.Scene Scene => m_scene;
+    public Diligent.Scene.Scene Scene => m_scene;
 
     public EditorCommandStack Commands => m_commands;
 

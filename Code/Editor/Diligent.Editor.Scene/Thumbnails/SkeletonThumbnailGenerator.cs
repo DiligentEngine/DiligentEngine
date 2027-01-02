@@ -11,8 +11,8 @@ using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.ModelImporter;
 using Diligent.Resource;
-using Diligent.Scenes.Pipeline;
-using Diligent.Scenes.Resource;
+using Diligent.Scene.Pipeline;
+using Diligent.Scene.Resource;
 using static Diligent.Core.Math;
 
 /// A skeleton's bind pose as a mesh of bone octahedra, one per parented bone.
@@ -33,7 +33,7 @@ public sealed class SkeletonThumbnailGenerator : ISceneThumbnailGenerator
 
     public bool NeedsPrivateScene => false;
 
-    public ThumbnailStageStep Stage(Guid id, Diligent.Scenes.Scene scene,
+    public ThumbnailStageStep Stage(Guid id, Diligent.Scene.Scene scene,
         ResourceManager resources, ref ThumbnailFraming outFraming)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -124,7 +124,7 @@ public sealed class SkeletonThumbnailGenerator : ISceneThumbnailGenerator
         return ThumbnailStageStep.Ready;
     }
 
-    public void Unstage(Diligent.Scenes.Scene scene)
+    public void Unstage(Diligent.Scene.Scene scene)
     {
         ThumbnailStaging.ClearDisplayMesh(scene, m_entities.Display);
         m_proxy = default;

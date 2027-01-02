@@ -57,7 +57,7 @@ public class ParticleEffectTests
         // uses it.
         FieldInfo? texture = typeof(ParticleSystem).GetField("TextureRef");
         Assert.NotNull(texture);
-        Assert.Equal(typeof(Diligent.Textures.Resource.Texture),
+        Assert.Equal(typeof(Diligent.Texture.Resource.Texture),
             ReferenceShape.Target(texture.FieldType));
         Assert.Equal("RenderMode=0,1,2,3,5",
             FieldAttribute<VisibleWhenAttribute>(typeof(ParticleSystem), "TextureRef")!.Condition);

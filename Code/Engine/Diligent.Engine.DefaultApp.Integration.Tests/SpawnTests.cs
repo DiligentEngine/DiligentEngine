@@ -4,8 +4,8 @@ using System;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Resource;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using Xunit;
 
 /// The client side net spawn resolver, against a REAL content database and the resource manager

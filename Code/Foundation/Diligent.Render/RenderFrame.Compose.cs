@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.RenderGraph;
 using Diligent.RHI;
 using static Diligent.Core.Math;

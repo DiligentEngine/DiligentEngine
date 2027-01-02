@@ -2,7 +2,7 @@ namespace Diligent.Engine.Physics.Tests;
 
 using Diligent.Core;
 using Diligent.Physics;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// The effective active edges: what enters the world, what leaves it, and what comes back.

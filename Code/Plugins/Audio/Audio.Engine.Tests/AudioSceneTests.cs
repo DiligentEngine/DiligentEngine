@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using Diligent.Audio;
 using Diligent.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// The scene integration, headless: what starts on a scene start, what the per frame sync pushes,

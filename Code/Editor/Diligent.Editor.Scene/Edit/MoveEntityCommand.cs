@@ -3,7 +3,7 @@ namespace Diligent.Editor.Scene;
 using System;
 using Diligent.Core;
 using Diligent.Editor.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Sibling reordering: puts an entity immediately before `sibling`, under the sibling's parent, or
 /// at the end of the root list when the sibling is nil. The world transform is kept only when the
@@ -30,7 +30,7 @@ public sealed class MoveEntityCommand : EditorCommand
 
     public override bool Execute()
     {
-        Diligent.Scenes.Scene scene = m_ctx.Scene;
+        Diligent.Scene.Scene scene = m_ctx.Scene;
         EntityHandle e = m_ctx.Resolve(m_entity);
         if (!e.IsAssigned)
         {
@@ -87,7 +87,7 @@ public sealed class MoveEntityCommand : EditorCommand
 
     public override void Undo()
     {
-        Diligent.Scenes.Scene scene = m_ctx.Scene;
+        Diligent.Scene.Scene scene = m_ctx.Scene;
         EntityHandle e = m_ctx.Resolve(m_entity);
         if (!e.IsAssigned)
         {

@@ -17,7 +17,7 @@ public interface IBehaviorServices
 /// hands it over as it makes the object, so a behaviour never looks it up.
 public interface IBehaviorMessageSink
 {
-    void Send(Diligent.Scenes.EntityHandle target, string message, BehaviorValue payload);
+    void Send(Diligent.Scene.EntityHandle target, string message, BehaviorValue payload);
 }
 
 /// What a game's own code derives from: a class the engine makes, ticks and tells things.
@@ -71,10 +71,10 @@ public abstract class Behavior
     /// inside this call, so a handler never runs while this one holds the pool it would mutate.
     /// Nothing is sent from a behaviour the engine has not wired a sink into (a bare object in a
     /// test).
-    public void Send(Diligent.Scenes.EntityHandle target, string message) =>
+    public void Send(Diligent.Scene.EntityHandle target, string message) =>
         Send(target, message, BehaviorValue.None);
 
-    public void Send(Diligent.Scenes.EntityHandle target, string message, BehaviorValue payload) =>
+    public void Send(Diligent.Scene.EntityHandle target, string message, BehaviorValue payload) =>
         m_messages?.Send(target, message, payload);
 
     /// Called ONCE, as the object is made, before the engine applies anything: where a behaviour

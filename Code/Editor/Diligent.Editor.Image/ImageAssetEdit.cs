@@ -1,6 +1,6 @@
 namespace Diligent.Editor.Image;
 
-using Diligent.Imaging;
+using Diligent.Image;
 
 /// The image page's headless half: the source format label its facts say.
 public static class ImageAssetEdit

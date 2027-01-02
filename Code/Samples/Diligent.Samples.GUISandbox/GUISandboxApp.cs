@@ -1553,7 +1553,7 @@ public sealed partial class GUISandboxApp : IApplication, IDisposable
         }
 
         m_device!.WaitIdle();
-        Diligent.Imaging.Image written = new Diligent.Imaging.Image();
+        Diligent.Image.Image written = new Diligent.Image.Image();
         if (m_screenshot.Complete(m_device, written).IsOk)
         {
             Console.WriteLine(string.Create(

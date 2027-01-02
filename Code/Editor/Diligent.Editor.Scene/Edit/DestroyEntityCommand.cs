@@ -3,7 +3,7 @@ namespace Diligent.Editor.Scene;
 using System;
 using System.Collections.Generic;
 using Diligent.Editor.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Destroys a subtree, remembering every entity and serializable component in it so undo rebuilds
 /// it exactly: same guids, same parents, same transforms, same component bytes.
@@ -23,7 +23,7 @@ public sealed class DestroyEntityCommand : EditorCommand
 
     public override bool Execute()
     {
-        Diligent.Scenes.Scene scene = m_ctx.Scene;
+        Diligent.Scene.Scene scene = m_ctx.Scene;
         EntityHandle root = m_ctx.Resolve(m_entity);
         if (!root.IsAssigned)
         {
@@ -38,7 +38,7 @@ public sealed class DestroyEntityCommand : EditorCommand
 
     public override void Undo()
     {
-        Diligent.Scenes.Scene scene = m_ctx.Scene;
+        Diligent.Scene.Scene scene = m_ctx.Scene;
 
         // Parents before children, so each record's parent is already back.
         foreach (SubtreeRecord record in m_records)

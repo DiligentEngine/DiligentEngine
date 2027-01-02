@@ -13,8 +13,8 @@ using Diligent.Mcp;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
 using Diligent.Pipeline.Registration;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using Diligent.VFS;
 using Diligent.Xml.Serialization;
 using Xunit;
@@ -80,7 +80,7 @@ public class SceneReferenceTests
         Assert.True((assets.Count == 1) && (assets[0].Name == "EnvironmentProfileAsset"));
         assets.Clear();
         SceneReference.SourceAssetTypesFor(builders,
-            typeof(Diligent.Textures.Resource.Texture), assets);
+            typeof(Diligent.Texture.Resource.Texture), assets);
         Assert.Equal(2, assets.Count);
         assets.Clear();
 

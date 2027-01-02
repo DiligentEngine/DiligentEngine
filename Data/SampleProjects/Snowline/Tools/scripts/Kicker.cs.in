@@ -2,7 +2,7 @@ using Diligent.Core;
 using Diligent.Behavior;
 using Diligent.Engine.Behavior;
 using Diligent.Engine.Physics;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// Kicker: launches the rider off the lip. On the kicker's entity, whose origin is where its ramp

@@ -1,7 +1,7 @@
 namespace Diligent.Model.FBX;
 
 using Diligent.Core;
-using Diligent.Models;
+using Diligent.Model;
 using Ufbx;
 using static Diligent.Core.Math;
 
@@ -10,7 +10,7 @@ public sealed unsafe partial class FbxLoader
 {
     // -------------------------------------------------------------- materials
 
-    private void LoadMaterials(Diligent.Models.Model model)
+    private void LoadMaterials(Diligent.Model.Model model)
     {
         for (int i = 0; i < (int)m_scene->materials.count; i++)
         {
@@ -94,7 +94,7 @@ public sealed unsafe partial class FbxLoader
     }
 
     private void ReadPbrMaterial(ufbx_material* source, ModelMaterial material,
-        Diligent.Models.Model model)
+        Diligent.Model.Model model)
     {
         if (source->pbr.base_color.has_value != 0)
         {
@@ -175,7 +175,7 @@ public sealed unsafe partial class FbxLoader
     /// Blender's exports are their own kind (it labels every material Phong) and take the PBR
     /// branch.
     private void ReadLegacyMaterial(ufbx_material* source, ModelMaterial material,
-        Diligent.Models.Model model)
+        Diligent.Model.Model model)
     {
         bool phong = (source->shader_type == ufbx_shader_type.UFBX_SHADER_FBX_PHONG)
             || (source->shader_type == ufbx_shader_type.UFBX_SHADER_WAVEFRONT_MTL);
@@ -260,7 +260,7 @@ public sealed unsafe partial class FbxLoader
     ///
     /// Materials are read BEFORE textures, so a material naming a texture has to be able to point
     /// at one that has no pixels yet. LoadTextures fills these in afterwards.
-    private int TextureIndex(ufbx_texture* texture, Diligent.Models.Model model)
+    private int TextureIndex(ufbx_texture* texture, Diligent.Model.Model model)
     {
         if (texture is null)
         {

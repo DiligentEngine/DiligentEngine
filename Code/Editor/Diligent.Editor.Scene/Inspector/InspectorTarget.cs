@@ -3,7 +3,7 @@ namespace Diligent.Editor.Scene;
 using System;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// What an inspector section edits: a component on an entity, or a system's settings block. The
 /// rows read through Instance and write through the undoable verbs here, so one reflected source

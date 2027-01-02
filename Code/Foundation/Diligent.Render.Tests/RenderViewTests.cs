@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.RHI.Null;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 using static Diligent.Core.Math;
 

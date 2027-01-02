@@ -7,8 +7,8 @@ using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Graphics;
-using Diligent.Profiling;
-using Diligent.Profiling.Capture;
+using Diligent.Profiler;
+using Diligent.Profiler.Capture;
 using Diligent.Shell;
 
 /// The generic host that drives exactly ONE application.

@@ -9,7 +9,7 @@ using Diligent.Render;
 using Diligent.Resource;
 using Diligent.RHI;
 using Diligent.RHI.TestSupport;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 using static Diligent.Core.Math;
 

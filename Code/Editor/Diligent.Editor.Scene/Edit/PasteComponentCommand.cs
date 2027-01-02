@@ -7,8 +7,8 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.Editor.Core;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using static Diligent.Core.Serialization.Serializing;
 
 /// Pastes a component blob (its manager's id, then the component's bytes) onto an entity, adding or
@@ -55,7 +55,7 @@ public sealed class PasteComponentCommand : EditorCommand
 
     public override bool Execute()
     {
-        Diligent.Scenes.Scene scene = m_ctx.Scene;
+        Diligent.Scene.Scene scene = m_ctx.Scene;
         EntityHandle e = m_ctx.Resolve(m_entity);
         if (!e.IsAssigned)
         {

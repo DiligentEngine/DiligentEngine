@@ -17,7 +17,7 @@ using Diligent.GUI;
 using Diligent.Render;
 using Diligent.Resource;
 using Diligent.Runtime.Client;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 using ItemId = System.UInt64;
 

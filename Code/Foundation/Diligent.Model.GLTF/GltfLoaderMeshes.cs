@@ -2,7 +2,7 @@ namespace Diligent.Model.GLTF;
 
 using Cgltf;
 using Diligent.Core;
-using Diligent.Models;
+using Diligent.Model;
 using static Cgltf.CgltfNative;
 using static Diligent.Core.Math;
 
@@ -11,7 +11,7 @@ public sealed unsafe partial class GltfLoader
 {
     // ----------------------------------------------------------------- meshes
 
-    private void LoadMeshes(Diligent.Models.Model model)
+    private void LoadMeshes(Diligent.Model.Model model)
     {
         for (nuint i = 0; i < m_data->meshes_count; i++)
         {

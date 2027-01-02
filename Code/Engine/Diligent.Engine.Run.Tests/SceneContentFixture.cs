@@ -3,7 +3,7 @@ namespace Diligent.Engine.Run.Tests;
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
-using Diligent.Scenes.Resource;
+using Diligent.Scene.Resource;
 using Diligent.VFS;
 using static Diligent.Core.IO.FileSystem;
 
@@ -12,7 +12,7 @@ using static Diligent.Core.IO.FileSystem;
 /// exactly a trip across it.
 public sealed class SceneContentFixture : IDisposable
 {
-    public const string SceneTypeName = "Diligent.Scenes.Resource.SceneDocument";
+    public const string SceneTypeName = "Diligent.Scene.Resource.SceneDocument";
 
     private readonly string m_root;
 

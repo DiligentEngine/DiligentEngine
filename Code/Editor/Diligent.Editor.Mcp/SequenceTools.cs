@@ -14,10 +14,10 @@ using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.PropertyAnimation;
 using Diligent.Resource;
-using Diligent.Scenes;
-using Diligent.Sequencing;
-using Diligent.Sequencing.Pipeline;
-using SequenceObject = Diligent.Sequencing.Sequence;
+using Diligent.Scene;
+using Diligent.Sequence;
+using Diligent.Sequence.Pipeline;
+using SequenceObject = Diligent.Sequence.Sequence;
 
 /// sequence_read / sequence_edit: a sequence asset for an agent, whatever its track kinds. The read
 /// gives its parts, its markers and each track: its kind (by type name and by the name the editor

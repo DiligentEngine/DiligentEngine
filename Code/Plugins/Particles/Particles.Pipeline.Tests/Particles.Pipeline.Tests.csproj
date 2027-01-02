@@ -20,7 +20,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Particles.Pipeline\Particles.Pipeline.csproj" />
     <ProjectReference Include="..\..\..\Foundation\Diligent.RHI.Null\Diligent.RHI.Null.csproj" />
-    <ProjectReference Include="..\..\..\Foundation\Diligent.Textures.Resource\Diligent.Textures.Resource.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Texture.Resource\Diligent.Texture.Resource.csproj" />
     <ProjectReference Include="..\..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
     <ProjectReference Include="..\..\..\Foundation\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
   </ItemGroup>

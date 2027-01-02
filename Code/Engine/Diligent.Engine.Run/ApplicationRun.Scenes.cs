@@ -3,8 +3,8 @@ namespace Diligent.Engine.Run;
 using System;
 using Diligent.Content;
 using Diligent.Resource;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 
 // The run's scenes: made in its own group, loaded synchronously or asynchronously, and the tracked
 // loads a game polls by ticket.

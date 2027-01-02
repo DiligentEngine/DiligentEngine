@@ -3,7 +3,7 @@ namespace Diligent.Engine.Audio;
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// The ears. The FIRST active one is the scene's primary; every active one collects, which is what

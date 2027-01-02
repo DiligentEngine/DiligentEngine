@@ -1,7 +1,7 @@
 namespace Diligent.ModelImporter.Tests;
 
 using Diligent.Core;
-using Diligent.Models;
+using Diligent.Model;
 
 /// Whole models built by hand, standing in for the files an import is dropped.
 ///
@@ -15,7 +15,7 @@ internal static class ModelFixture
     ///
     /// Everything one import can produce, in one model, so a case can assert what landed and what
     /// did not without a different fixture per question.
-    public static void Character(Models.Model model)
+    public static void Character(Model model)
     {
         model.Name = "character";
 
@@ -98,7 +98,7 @@ internal static class ModelFixture
 
     /// Two meshes where the LEVEL comes FIRST and the base second, which is the order that once
     /// shifted every manifest slot after it.
-    public static void LevelBeforeBase(Models.Model model)
+    public static void LevelBeforeBase(Model model)
     {
         ModelMesh level = MeshFixture.Row("Part_LOD1", 0.0f, 3, [0, 1, 2]);
         level.AddPart(new ModelMeshPart(0, 3, 0));

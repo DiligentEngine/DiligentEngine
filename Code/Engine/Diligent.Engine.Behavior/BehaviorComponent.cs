@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// The behaviours on an entity: an ORDERED list, run in that order.
 ///

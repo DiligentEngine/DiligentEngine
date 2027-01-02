@@ -5,8 +5,8 @@ using Diligent.Audio;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using Xunit;
 
 /// What of an audio component reaches disk, and what stays behind.

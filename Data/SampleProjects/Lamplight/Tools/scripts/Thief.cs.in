@@ -6,8 +6,8 @@ using Diligent.Engine.GUI;
 using Diligent.Engine.Input;
 using Diligent.Engine.Physics;
 using Diligent.GUI;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using static Diligent.Core.Math;
 
 /// Thief: the player. Moves on the floor relative to where the camera looks (up on the stick is

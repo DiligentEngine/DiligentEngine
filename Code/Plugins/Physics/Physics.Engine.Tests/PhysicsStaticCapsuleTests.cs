@@ -2,7 +2,7 @@ namespace Diligent.Engine.Physics.Tests;
 
 using System.Collections.Generic;
 using Diligent.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// Static capsules from a scene's sources (a forest's trunks): solid bodies owned by no entity,

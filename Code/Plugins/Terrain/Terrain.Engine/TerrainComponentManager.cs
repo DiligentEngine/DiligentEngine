@@ -7,9 +7,9 @@ using Diligent.Core;
 using Diligent.Engine.Render;
 using Diligent.Render;
 using Diligent.RHI;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
-using static Diligent.Profiling.GlobalProfiler;
+using static Diligent.Profiler.GlobalProfiler;
 
 /// The pool of terrains, which is also a render data provider.
 ///
@@ -342,25 +342,25 @@ public class TerrainComponentManager : ResourceBindingComponentManager<TerrainCo
             data.IndexView = views.IndexView;
         }
 
-        Diligent.Textures.Resource.Texture? albedo = resource.Base.Albedo.Get;
+        Diligent.Texture.Resource.Texture? albedo = resource.Base.Albedo.Get;
         if (albedo != null)
         {
             data.BaseAlbedoView = albedo.View;
         }
 
-        Diligent.Textures.Resource.Texture? normal = resource.Base.Normal.Get;
+        Diligent.Texture.Resource.Texture? normal = resource.Base.Normal.Get;
         if (normal != null)
         {
             data.BaseNormalView = normal.View;
         }
 
-        Diligent.Textures.Resource.Texture? orm = resource.Base.Orm.Get;
+        Diligent.Texture.Resource.Texture? orm = resource.Base.Orm.Get;
         if (orm != null)
         {
             data.BaseOrmView = orm.View;
         }
 
-        Diligent.Textures.Resource.Texture? height = resource.Base.Height.Get;
+        Diligent.Texture.Resource.Texture? height = resource.Base.Height.Get;
         if (height != null)
         {
             data.BaseHeightView = height.View;

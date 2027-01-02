@@ -167,16 +167,16 @@ public sealed class EngineCompositionTests
         // One type from each of them, because a facet that composes eight of nine libraries
         // looks exactly like one that composes all nine until something names them. The prefabs
         // domain's two come from Foundation, which is the case a per module list gets wrong.
-        Assert.NotNull(catalog.Find("Diligent.Scenes.EntityRef"));
-        Assert.NotNull(catalog.Find("Diligent.Scenes.Resource.SceneRef"));
+        Assert.NotNull(catalog.Find("Diligent.Scene.EntityRef"));
+        Assert.NotNull(catalog.Find("Diligent.Scene.Resource.SceneRef"));
         Assert.NotNull(catalog.Find("Diligent.Engine.Behavior.SceneBehaviorSettings"));
         Assert.NotNull(catalog.Find("Diligent.Engine.Render.CameraComponent"));
         Assert.NotNull(catalog.Find("Diligent.Engine.Animation.AnimationGraphComponent"));
         Assert.NotNull(catalog.Find("Diligent.Engine.GUI.GuiCanvasComponent"));
 
         // The sequence domain answers for THREE projects, since only one of them has a domain.
-        Assert.NotNull(catalog.Find("Diligent.Sequencing.EventSequenceTrack"));
-        Assert.NotNull(catalog.Find("Diligent.Sequencing.Resource.NestedSequenceTrack"));
+        Assert.NotNull(catalog.Find("Diligent.Sequence.EventSequenceTrack"));
+        Assert.NotNull(catalog.Find("Diligent.Sequence.Resource.NestedSequenceTrack"));
 
         // And the input domain for the shell's codes, which an input map stores as numbers.
         Assert.NotNull(catalog.Find("Diligent.Shell.KeyCode"));
@@ -270,7 +270,7 @@ public sealed class EngineCompositionTests
 
     private static void RegisterPluginTypes() => s_pluginTypesRegistered++;
 
-    private static void InstallPluginScene(Diligent.Scenes.Scene scene)
+    private static void InstallPluginScene(Diligent.Scene.Scene scene)
     {
     }
 }

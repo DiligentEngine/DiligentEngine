@@ -6,7 +6,7 @@ using System.Globalization;
 using System.Text;
 using Diligent.Core;
 using Diligent.Core.IO;
-using Diligent.Models;
+using Diligent.Model;
 using static Diligent.Core.Hashing;
 using static Diligent.Core.Math;
 
@@ -157,7 +157,7 @@ public static class ModelLibrary
     /// named like the material, else one named like the model. Any other image there is left alone,
     /// and so is a material neither names: a model of plain colours in a folder of other images (a
     /// game's sources) keeps its colours. Returns how many materials took an image.
-    public static uint ApplyLooseTextures(Models.Model model, string modelPath)
+    public static uint ApplyLooseTextures(Model model, string modelPath)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(modelPath);
@@ -248,7 +248,7 @@ public static class ModelLibrary
     }
 
     /// Counts the stats of a loaded model into `outStats`.
-    public static void CountModel(Models.Model model, ModelStats outStats)
+    public static void CountModel(Model model, ModelStats outStats)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(outStats);

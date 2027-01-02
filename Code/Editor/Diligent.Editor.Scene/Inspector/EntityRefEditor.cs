@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.GUI;
-using Diligent.Scenes;
+using Diligent.Scene;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
 
 // The inspector's entity reference: a component's EntityRef as a slot, the grid's row for it (the
@@ -133,7 +133,7 @@ public sealed class EntityRefEditor : SingleControlEditor
             return;
         }
 
-        Diligent.Scenes.Scene scene = m_services.Edit.Scene;
+        Diligent.Scene.Scene scene = m_services.Edit.Scene;
         EntityHandle e = scene.FindEntity(entities[0]);
         if (!e.IsAssigned)
         {
@@ -168,7 +168,7 @@ public sealed class EntityRefEditor : SingleControlEditor
             return;
         }
 
-        Diligent.Scenes.Scene scene = m_services.Edit.Scene;
+        Diligent.Scene.Scene scene = m_services.Edit.Scene;
         EntityHandle e = scene.FindEntity(m_current);
         if (!e.IsAssigned)
         {
@@ -185,7 +185,7 @@ public sealed class EntityRefEditor : SingleControlEditor
     }
 
     // An entity's first component's icon, else the plain entity's.
-    private void IconOf(Diligent.Scenes.Scene scene, EntityHandle e, out string outSource,
+    private void IconOf(Diligent.Scene.Scene scene, EntityHandle e, out string outSource,
         out string outClass)
     {
         string source = string.Empty;

@@ -1,4 +1,4 @@
-namespace Diligent.Scenes;
+namespace Diligent.Scene;
 
 using System;
 using Diligent.Core.Reflection;

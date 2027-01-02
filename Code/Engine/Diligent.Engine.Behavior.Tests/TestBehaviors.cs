@@ -3,7 +3,7 @@ namespace Diligent.Engine.Behavior.Tests;
 using System;
 using System.Collections.Generic;
 using Diligent.Behavior;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// A service of the run a behaviour finds, as the Beef's native case found a clock.
 public sealed class TestClock

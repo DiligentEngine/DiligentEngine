@@ -85,7 +85,7 @@ public sealed class HeightfieldAssetBuilder : IAssetBuilder
                 return read;
             }
 
-            Imaging.Image image = new Imaging.Image();
+            Diligent.Image.Image image = new Diligent.Image.Image();
             Result decoded =
                 ImageIO.LoadImage16FromMemory(CollectionsMarshal.AsSpan(bytes), image);
             if (!decoded.IsOk)

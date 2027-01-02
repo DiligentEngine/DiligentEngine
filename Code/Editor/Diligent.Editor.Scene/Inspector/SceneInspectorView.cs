@@ -13,8 +13,8 @@ using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.GUI;
 using Diligent.Resource;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using Button = Diligent.GUI.Button;
 using GuiImage = Diligent.GUI.Image;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
@@ -352,7 +352,7 @@ public sealed class SceneInspectorView
     {
         ArgumentNullException.ThrowIfNull(outNames);
 
-        Diligent.Scenes.Scene scene = m_edit.Scene;
+        Diligent.Scene.Scene scene = m_edit.Scene;
         scene.ForEachManager(manager =>
         {
             Type? type = manager.ComponentType;
@@ -386,7 +386,7 @@ public sealed class SceneInspectorView
 
         // Over a component an entity has, it overwrites it: asked first (the old inspector's).
         ReadOnlySpan<byte> clip = m_services.Context!.ClipboardData("component");
-        Diligent.Scenes.Scene scene = m_edit.Scene;
+        Diligent.Scene.Scene scene = m_edit.Scene;
         string typeId = SceneEditContext.PeekComponentTypeId(clip);
         ComponentManagerBase? manager = scene.FindManagerBySerializationId(typeId);
         bool overwrites = false;
@@ -693,7 +693,7 @@ public sealed class SceneInspectorView
 
     private ulong Signature()
     {
-        Diligent.Scenes.Scene scene = m_edit.Scene;
+        Diligent.Scene.Scene scene = m_edit.Scene;
         ulong hash = Mix(14695981039346656037UL, scene.Revision);
         hash = Mix(hash, ShowsScene ? 1UL : 0UL);
         foreach (Guid entity in m_edit.EntitySelection.Items)
@@ -765,7 +765,7 @@ public sealed class SceneInspectorView
     {
         Clear();
 
-        Diligent.Scenes.Scene scene = m_edit.Scene;
+        Diligent.Scene.Scene scene = m_edit.Scene;
         foreach (Guid entity in m_edit.EntitySelection.Items)
         {
             if (scene.FindEntity(entity).IsAssigned)
@@ -848,7 +848,7 @@ public sealed class SceneInspectorView
 
     private void BuildHead()
     {
-        Diligent.Scenes.Scene scene = m_edit.Scene;
+        Diligent.Scene.Scene scene = m_edit.Scene;
         Label? kind = Find<Label>("inspector-kind");
         GuiImage? icon = Find<GuiImage>("inspector-icon");
         int count = m_entities.Count;
@@ -956,7 +956,7 @@ public sealed class SceneInspectorView
 
     private void PullTransforms()
     {
-        Diligent.Scenes.Scene scene = m_edit.Scene;
+        Diligent.Scene.Scene scene = m_edit.Scene;
         while (m_transforms.Count < m_entities.Count)
         {
             m_transforms.Add(new Transform());
@@ -984,7 +984,7 @@ public sealed class SceneInspectorView
     private void BuildComponents()
     {
         // Each component every selected entity has, in the scene's order of managers.
-        Diligent.Scenes.Scene scene = m_edit.Scene;
+        Diligent.Scene.Scene scene = m_edit.Scene;
         scene.ForEachManager(manager =>
         {
             Type? type = manager.ComponentType;

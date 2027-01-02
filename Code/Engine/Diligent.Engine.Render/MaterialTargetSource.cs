@@ -7,7 +7,7 @@ using Diligent.Core;
 using Diligent.Materials;
 using Diligent.PropertyAnimation;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// The properties of an entity's mesh materials, for property tracks: a track's Target is the
 /// material slot ("0"), its path the property's name as the material editor shows it

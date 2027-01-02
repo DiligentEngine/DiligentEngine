@@ -2,7 +2,7 @@ namespace Diligent.Engine.Render.Tests;
 
 using Diligent.Core;
 using Diligent.Geometry;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 using static Diligent.Engine.Render.Tests.Near;
 

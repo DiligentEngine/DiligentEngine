@@ -9,8 +9,8 @@ using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.GUI;
 using Diligent.Image.IO;
-using Diligent.Imaging;
-using Diligent.Textures.Pipeline;
+using Diligent.Image;
+using Diligent.Texture.Pipeline;
 
 /// The texture page, on the image pages' markup (Data/Editor/ImagePage.xml): the source, or the
 /// embedded pixels, in the picture, beside the asset's import settings; its presets in a menu on the
@@ -153,7 +153,7 @@ public sealed class TextureEditorPage : AssetObjectPage
             Diligent.Core.IO.IStream? stream = instance.ReadData("pixels");
             try
             {
-                Imaging.Image pixels = new Imaging.Image(asset.EmbeddedWidth,
+                Diligent.Image.Image pixels = new Diligent.Image.Image(asset.EmbeddedWidth,
                     asset.EmbeddedHeight, PixelFormat.RGBA8);
                 if ((stream == null) || (stream.Size() < expected)
                     || (stream.Read(pixels.PixelData[..expected]) != expected))
@@ -180,8 +180,8 @@ public sealed class TextureEditorPage : AssetObjectPage
         }
 
         string path = Context.Project.SourceFile(asset.FileName.Value);
-        Imaging.Image source = new Imaging.Image();
-        Imaging.Image? shown = ImageIO.LoadImage(path, source).IsOk
+        Diligent.Image.Image source = new Diligent.Image.Image();
+        Diligent.Image.Image? shown = ImageIO.LoadImage(path, source).IsOk
             ? TexturePreview.From(source)
             : null;
         if (shown == null)

@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Editor.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// Duplicate, copy and paste of entities and components: fresh identities, exact values, one undo
@@ -14,7 +14,7 @@ public class EditContextClipboardTests
     [Fact]
     public void DuplicateEntityGivesFreshGuidsSubtreeAndComponentsInOneUndo()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         HealthManager health = scene.AddSystem<HealthManager>();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
@@ -68,7 +68,7 @@ public class EditContextClipboardTests
     [Fact]
     public void CopyPasteEntitiesAcrossScenesWithFreshGuids()
     {
-        using Diligent.Scenes.Scene sceneA = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene sceneA = new Diligent.Scene.Scene();
         HealthManager healthA = sceneA.AddSystem<HealthManager>();
         EditorCommandStack commandsA = new EditorCommandStack();
         SceneEditContext editA = new SceneEditContext(sceneA, commandsA);
@@ -81,7 +81,7 @@ public class EditContextClipboardTests
         editA.CopyEntity(src, blob);
         Assert.NotEmpty(blob);
 
-        using Diligent.Scenes.Scene sceneB = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene sceneB = new Diligent.Scene.Scene();
         HealthManager healthB = sceneB.AddSystem<HealthManager>();
         EditorCommandStack commandsB = new EditorCommandStack();
         SceneEditContext editB = new SceneEditContext(sceneB, commandsB);
@@ -115,7 +115,7 @@ public class EditContextClipboardTests
     [Fact]
     public void CopyPasteComponentAddsOverwritesAndUndoesExactly()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         HealthManager health = scene.AddSystem<HealthManager>();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);

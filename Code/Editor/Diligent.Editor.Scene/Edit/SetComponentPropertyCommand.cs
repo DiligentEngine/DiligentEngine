@@ -6,7 +6,7 @@ using Diligent.Core.IO;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Editor.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// Sets one reflected field of a component. Consecutive sets of the same field on the same

@@ -1,7 +1,7 @@
 namespace Diligent.Samples.Sandbox;
 
 using Diligent.Animation;
-using Diligent.Models.Resource;
+using Diligent.Model.Resource;
 
 /// A state machine over a model's own clips: one state per animation, and a "Next" trigger that
 /// cross fades each to the following one, wrapping.

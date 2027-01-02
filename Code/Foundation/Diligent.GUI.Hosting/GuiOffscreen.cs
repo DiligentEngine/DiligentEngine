@@ -164,14 +164,14 @@ public sealed class GuiOffscreen : IDisposable
     }
 
     /// Draw, and the picture read back into `outImage` and written to `path` as a PNG.
-    public bool Picture(SceneRoot root, string path, Diligent.Imaging.Image outImage)
+    public bool Picture(SceneRoot root, string path, Diligent.Image.Image outImage)
     {
         Times times = new Times();
         return Render(root, path, outImage, ref times);
     }
 
     /// Picture, the stages timed into `times`.
-    public bool Picture(SceneRoot root, string path, Diligent.Imaging.Image outImage,
+    public bool Picture(SceneRoot root, string path, Diligent.Image.Image outImage,
         out Times times)
     {
         times = new Times();
@@ -232,7 +232,7 @@ public sealed class GuiOffscreen : IDisposable
         }
     }
 
-    private bool Render(SceneRoot root, string? path, Diligent.Imaging.Image? outImage,
+    private bool Render(SceneRoot root, string? path, Diligent.Image.Image? outImage,
         ref Times times)
     {
         ArgumentNullException.ThrowIfNull(root);

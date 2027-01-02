@@ -7,7 +7,7 @@ using Diligent.Core;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.GUI;
-using Diligent.Scenes;
+using Diligent.Scene;
 using ItemId = System.UInt64;
 using Variant = Diligent.GUI.Variant;
 
@@ -283,7 +283,7 @@ public sealed class SceneHierarchyView
         }
 
         // A whole guid asks for that entity: shown with its way open, selected and scrolled to.
-        Diligent.Scenes.Scene scene = m_edit.Scene;
+        Diligent.Scene.Scene scene = m_edit.Scene;
         bool whole = SearchFilter.FilterAsGuid(m_filter, out Guid wanted)
             && scene.IsValid(scene.FindEntity(wanted));
         Build();
@@ -445,7 +445,7 @@ public sealed class SceneHierarchyView
     /// What a drag of `entities` carries, into `outPayload`.
     public void DragOf(ReadOnlySpan<Guid> entities, DragPayload outPayload)
     {
-        Diligent.Scenes.Scene scene = m_edit.Scene;
+        Diligent.Scene.Scene scene = m_edit.Scene;
         EntityHandle first = entities.IsEmpty
             ? new EntityHandle()
             : scene.FindEntity(entities[0]);
@@ -467,7 +467,7 @@ public sealed class SceneHierarchyView
     private void Build()
     {
         m_built = true;
-        Diligent.Scenes.Scene scene = m_edit.Scene;
+        Diligent.Scene.Scene scene = m_edit.Scene;
         m_model.Build(scene, (m_services.SceneName != null) ? m_services.SceneName() : scene.Name,
             m_services.SceneIcon, m_services.Icons, m_filter);
 
@@ -530,7 +530,7 @@ public sealed class SceneHierarchyView
             return true;
         }
 
-        Diligent.Scenes.Scene scene = m_edit.Scene;
+        Diligent.Scene.Scene scene = m_edit.Scene;
         EntityHandle e = scene.FindEntity(target);
         if (!scene.IsValid(e))
         {
@@ -611,7 +611,7 @@ public sealed class SceneHierarchyView
             return;
         }
 
-        Diligent.Scenes.Scene scene = m_edit.Scene;
+        Diligent.Scene.Scene scene = m_edit.Scene;
         for (EntityHandle e = scene.GetParent(scene.FindEntity(entity)); scene.IsValid(e);
             e = scene.GetParent(e))
         {
@@ -822,7 +822,7 @@ public sealed class SceneHierarchyView
                 return false;
             }
 
-            Diligent.Scenes.Scene scene = m_view.m_edit.Scene;
+            Diligent.Scene.Scene scene = m_view.m_edit.Scene;
             foreach (Guid entity in outEntities)
             {
                 if (!scene.IsValid(scene.FindEntity(entity)))

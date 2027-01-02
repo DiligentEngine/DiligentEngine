@@ -7,7 +7,7 @@ using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Json;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// A value's fields as JSON, and a JSON value as what a field takes: what the field property
 /// source reads and writes through, and what entity_inspect reads and component_set writes (a

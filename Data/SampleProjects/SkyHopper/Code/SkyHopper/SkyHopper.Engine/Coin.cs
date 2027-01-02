@@ -5,8 +5,8 @@ using Diligent.Core;
 using Diligent.Engine.Animation;
 using Diligent.Engine.Audio;
 using Diligent.Engine.Behavior;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 
 /// Coin: a pickup. It spins and bobs, and when the player comes within reach it is collected
 /// ("CoinCollected") and gone. On the coin's entity, whose first child is the Coin model.

@@ -1,7 +1,7 @@
 namespace Terrain;
 
 using Diligent.Resource;
-using Diligent.Textures.Resource;
+using Diligent.Texture.Resource;
 
 /// One terrain surface layer: its maps, and how often they tile.
 ///

@@ -3,7 +3,7 @@ namespace Navigation;
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// An agent that steers to a destination through its zone's crowd.

@@ -22,7 +22,7 @@
     <ProjectReference Include="..\Diligent.Resource\Diligent.Resource.csproj" />
     <ProjectReference Include="..\Diligent.Shaders.Resource\Diligent.Shaders.Resource.csproj" />
     <ProjectReference Include="..\Diligent.Shaders.System\Diligent.Shaders.System.csproj" />
-    <ProjectReference Include="..\Diligent.Textures.Resource\Diligent.Textures.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.Texture.Resource\Diligent.Texture.Resource.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -10,9 +10,9 @@ using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.GUI;
 using Diligent.PropertyAnimation;
-using Diligent.Sequencing;
-using Diligent.Sequencing.Pipeline;
-using Diligent.Sequencing.Resource;
+using Diligent.Sequence;
+using Diligent.Sequence.Pipeline;
+using Diligent.Sequence.Resource;
 using Xunit;
 using SequenceSource = Diligent.Editor.Sequence.SequenceSource;
 

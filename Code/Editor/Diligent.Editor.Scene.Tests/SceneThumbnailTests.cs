@@ -12,7 +12,7 @@ using Diligent.Engine.Render;
 using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.Resource;
-using Diligent.Scenes.Resource;
+using Diligent.Scene.Resource;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.Math;
@@ -51,7 +51,7 @@ public class SceneThumbnailTests
                 "asset");
             ResourceManager resources = new ResourceManager(database);
 
-            using Diligent.Scenes.Scene stage = new Diligent.Scenes.Scene("stage");
+            using Diligent.Scene.Scene stage = new Diligent.Scene.Scene("stage");
             _ = stage.AddSystem<MeshComponentManager>();
             _ = stage.AddSystem<LightComponentManager>();
 
@@ -75,7 +75,7 @@ public class SceneThumbnailTests
             stage.ForEachEntity(e => Assert.False(stage.IsActive(e)));
 
             // A stage without the managers cannot show anything.
-            using Diligent.Scenes.Scene bare = new Diligent.Scenes.Scene("bare");
+            using Diligent.Scene.Scene bare = new Diligent.Scene.Scene("bare");
             Assert.Equal(ThumbnailStageStep.Failed,
                 generator.Stage(missing, bare, resources, ref framing));
         }
@@ -109,7 +109,7 @@ public class SceneThumbnailTests
                 typeof(SceneDocument).FullName!);
             Assert.NotNull(level);
             {
-                using Diligent.Scenes.Scene authored = new Diligent.Scenes.Scene("authored");
+                using Diligent.Scene.Scene authored = new Diligent.Scene.Scene("authored");
                 EngineSceneComposition.AddAllSceneManagers(authored);
                 _ = authored.CreateEntity("Crate");
                 Assert.True(SceneStorage.SaveScene(authored, level).IsOk);
@@ -127,7 +127,7 @@ public class SceneThumbnailTests
             Assert.NotEqual(0u, unviewed);
             Assert.Equal(unviewed, generator.ContentHash(level));
             {
-                using Diligent.Scenes.Scene stage = new Diligent.Scenes.Scene("stage");
+                using Diligent.Scene.Scene stage = new Diligent.Scene.Scene("stage");
                 EngineSceneComposition.AddAllSceneManagers(stage);
 
                 // The crate measured far from the origin.
@@ -162,7 +162,7 @@ public class SceneThumbnailTests
             ulong viewed = generator.ContentHash(level);
             Assert.NotEqual(unviewed, viewed);
             {
-                using Diligent.Scenes.Scene stage = new Diligent.Scenes.Scene("stage");
+                using Diligent.Scene.Scene stage = new Diligent.Scene.Scene("stage");
                 EngineSceneComposition.AddAllSceneManagers(stage);
                 ThumbnailFraming framing = new ThumbnailFraming();
                 Assert.Equal(ThumbnailStageStep.Ready,
@@ -208,7 +208,7 @@ public class SceneThumbnailTests
                 typeof(SceneDocument).FullName!);
             Assert.NotNull(level);
             {
-                using Diligent.Scenes.Scene authored = new Diligent.Scenes.Scene("authored");
+                using Diligent.Scene.Scene authored = new Diligent.Scene.Scene("authored");
                 EngineSceneComposition.AddAllSceneManagers(authored);
                 _ = authored.CreateEntity("Crate");
                 Assert.True(SceneStorage.SaveScene(authored, level).IsOk);
@@ -250,7 +250,7 @@ public class SceneThumbnailTests
 
             ResourceManager resources = new ResourceManager(project.SourceDb);
             {
-                using Diligent.Scenes.Scene stage = new Diligent.Scenes.Scene("stage");
+                using Diligent.Scene.Scene stage = new Diligent.Scene.Scene("stage");
                 EngineSceneComposition.AddAllSceneManagers(stage);
                 ThumbnailFraming framing = new ThumbnailFraming();
                 Assert.Equal(ThumbnailStageStep.WaitingForCook,
@@ -265,7 +265,7 @@ public class SceneThumbnailTests
             {
                 // It stages now (whether this scene's crate draws is not the point): no wait, no
                 // new ask.
-                using Diligent.Scenes.Scene stage = new Diligent.Scenes.Scene("stage");
+                using Diligent.Scene.Scene stage = new Diligent.Scene.Scene("stage");
                 EngineSceneComposition.AddAllSceneManagers(stage);
                 ThumbnailFraming framing = new ThumbnailFraming();
                 Assert.NotEqual(ThumbnailStageStep.WaitingForCook,
@@ -305,7 +305,7 @@ public class SceneThumbnailTests
                 typeof(SceneDocument).FullName!);
             Assert.NotNull(level);
             {
-                using Diligent.Scenes.Scene authored = new Diligent.Scenes.Scene("authored");
+                using Diligent.Scene.Scene authored = new Diligent.Scene.Scene("authored");
                 EngineSceneComposition.AddAllSceneManagers(authored);
                 _ = authored.CreateEntity("Crate");
                 Assert.True(SceneStorage.SaveScene(authored, level).IsOk);
@@ -346,7 +346,7 @@ public class SceneThumbnailTests
             // resources.
             _ = resources.Bind<SceneDocument>(terrain);
             {
-                using Diligent.Scenes.Scene stage = new Diligent.Scenes.Scene("stage");
+                using Diligent.Scene.Scene stage = new Diligent.Scene.Scene("stage");
                 EngineSceneComposition.AddAllSceneManagers(stage);
                 ThumbnailFraming framing = new ThumbnailFraming();
                 Assert.Equal(ThumbnailStageStep.WaitingForCook,
@@ -361,7 +361,7 @@ public class SceneThumbnailTests
             cooked = true;
             asked.Clear();
             {
-                using Diligent.Scenes.Scene stage = new Diligent.Scenes.Scene("stage");
+                using Diligent.Scene.Scene stage = new Diligent.Scene.Scene("stage");
                 EngineSceneComposition.AddAllSceneManagers(stage);
                 ThumbnailFraming framing = new ThumbnailFraming();
                 Assert.NotEqual(ThumbnailStageStep.WaitingForCook,
@@ -416,7 +416,7 @@ public class SceneThumbnailTests
             PrefabThumbnailGenerator generator = new PrefabThumbnailGenerator(context);
             Assert.True(generator.NeedsPrivateScene);
 
-            using Diligent.Scenes.Scene stage = new Diligent.Scenes.Scene("stage");
+            using Diligent.Scene.Scene stage = new Diligent.Scene.Scene("stage");
             ThumbnailFraming framing = new ThumbnailFraming();
             Assert.Equal(ThumbnailStageStep.Failed, generator.Stage(
                 new Guid(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1), stage, resources, ref framing));
@@ -466,7 +466,7 @@ public class SceneThumbnailTests
 
             void Check(ISceneThumbnailGenerator generator, Guid id)
             {
-                using Diligent.Scenes.Scene stage = new Diligent.Scenes.Scene("stage");
+                using Diligent.Scene.Scene stage = new Diligent.Scene.Scene("stage");
                 _ = stage.AddSystem<MeshComponentManager>();
                 _ = stage.AddSystem<LightComponentManager>();
                 ThumbnailFraming framing = new ThumbnailFraming();

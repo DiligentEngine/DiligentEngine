@@ -7,8 +7,8 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Materials.Pipeline;
-using Diligent.Models;
-using Diligent.Models.Resource;
+using Diligent.Model;
+using Diligent.Model.Resource;
 using Diligent.Pipeline.Importer;
 
 /// Fanning a model's materials out as material assets.
@@ -22,7 +22,7 @@ internal static class ModelImportMaterials
 
     /// `before` is the manifest an earlier import of the model wrote, null for a first import:
     /// a material the user has changed since it wrote it is kept rather than written over.
-    public static void Import(Models.Model model, Group group, List<Guid> textureGuids,
+    public static void Import(Model model, Group group, List<Guid> textureGuids,
         Dictionary<ulong, Guid> alphaCopies, ModelManifestAsset manifestAsset,
         ModelManifestAsset? before, List<string> claimed,
         List<DeferredImportWrite>? deferredWrites, ImportOptions options, string fileName)

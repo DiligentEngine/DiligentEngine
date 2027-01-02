@@ -4,7 +4,7 @@ using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// A terrain on an entity.

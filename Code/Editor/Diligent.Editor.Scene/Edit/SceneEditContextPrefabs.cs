@@ -7,8 +7,8 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using static Diligent.Core.Serialization.Serializing;
 
 /// The prefab verbs of a scene page's edits: placing an instance, swapping an entity for

@@ -3,7 +3,7 @@ namespace Diligent.Engine.Render.Tests;
 using Diligent.Render;
 using Diligent.RHI;
 using Diligent.RHI.Null;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.Math;

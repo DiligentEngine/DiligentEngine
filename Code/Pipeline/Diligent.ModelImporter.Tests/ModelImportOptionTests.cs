@@ -145,7 +145,7 @@ public sealed class ModelImportOptionTests
 
         foreach (Instance instance in imported.Value.OwningGroup.Instances)
         {
-            Assert.NotEqual("Diligent.Textures.Pipeline.TextureAsset", instance.TypeName);
+            Assert.NotEqual("Diligent.Texture.Pipeline.TextureAsset", instance.TypeName);
             Assert.NotEqual("Diligent.Materials.Pipeline.MaterialAsset", instance.TypeName);
             Assert.NotEqual("Diligent.Animation.Pipeline.SkeletonAsset", instance.TypeName);
             Assert.NotEqual("Diligent.Animation.Pipeline.AnimationClipAsset", instance.TypeName);

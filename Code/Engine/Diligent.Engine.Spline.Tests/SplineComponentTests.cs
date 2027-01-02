@@ -3,7 +3,7 @@ namespace Diligent.Engine.Spline.Tests;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Spline;
 using Xunit;
 using static Diligent.Core.Math;

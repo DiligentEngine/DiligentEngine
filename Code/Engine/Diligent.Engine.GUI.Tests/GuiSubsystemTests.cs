@@ -12,7 +12,7 @@ using Diligent.Render;
 using Diligent.Resource;
 using Diligent.RHI;
 using Diligent.RHI.Null;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 using Math = Diligent.Core.Math;
 

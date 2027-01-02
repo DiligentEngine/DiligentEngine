@@ -8,8 +8,8 @@ using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.Render;
 using Diligent.Resource;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using Xunit;
 using static Diligent.Engine.Render.Tests.Near;
 

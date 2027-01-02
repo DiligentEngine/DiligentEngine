@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using Diligent.Animation;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// A one-shot a caller asked for (the Animation facade's PlayOneShot), on either kind of

@@ -6,7 +6,7 @@ using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.Editor.ViewportTools;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Shell;
 using static Diligent.Core.Math;
 
@@ -300,7 +300,7 @@ public sealed class SelectTransformTool : IViewportTool
         float halfWidth = halfHeight * aspect;
         float w = input.ViewportWidth;
         float h = input.ViewportHeight;
-        Diligent.Scenes.Scene scene = m_edit.Scene;
+        Diligent.Scene.Scene scene = m_edit.Scene;
         Float3 cameraPosition = input.CameraPosition;
 
         scene.ForEachEntity(e =>
@@ -355,7 +355,7 @@ public sealed class SelectTransformTool : IViewportTool
             return;
         }
 
-        Diligent.Scenes.Scene scene = m_edit.Scene;
+        Diligent.Scene.Scene scene = m_edit.Scene;
         if ((m_pendingMarquee != 0) && m_picker.TryTakePick(m_pendingMarquee, m_hits))
         {
             m_pendingMarquee = 0;
@@ -421,7 +421,7 @@ public sealed class SelectTransformTool : IViewportTool
     /// the click ray.
     private Guid CpuPick(in ViewportToolInput input)
     {
-        Diligent.Scenes.Scene scene = m_edit.Scene;
+        Diligent.Scene.Scene scene = m_edit.Scene;
         Float3 origin = input.Ray.Origin;
         Float3 dir = input.Ray.Direction;
 

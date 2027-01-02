@@ -12,7 +12,7 @@ using Diligent.Net.Tls;
 using Diligent.Net.Tls.MbedTls;
 using Diligent.Http.Client;
 using Diligent.Run;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// ONE running game, as an object.
 ///

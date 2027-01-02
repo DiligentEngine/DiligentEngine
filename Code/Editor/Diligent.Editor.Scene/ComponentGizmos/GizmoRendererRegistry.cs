@@ -3,7 +3,7 @@ namespace Diligent.Editor.Scene;
 using System;
 using System.Collections.Generic;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// The gizmo renderers by component type.
 public sealed class GizmoRendererRegistry
@@ -69,7 +69,7 @@ public sealed class GizmoRendererRegistry
     /// rest, each renderer that draws unselected and is on, over its own component's owners only.
     /// What it costs follows what is drawn, not every entity times every component type: a scene of
     /// forty thousand meshes with no overlay on costs nothing.
-    public void DrawScene(Diligent.Scenes.Scene scene, ReadOnlySpan<Guid> selected,
+    public void DrawScene(Diligent.Scene.Scene scene, ReadOnlySpan<Guid> selected,
         GizmoContext ctx)
     {
         ArgumentNullException.ThrowIfNull(scene);

@@ -5,7 +5,7 @@ using Diligent.Net.Manager;
 using Diligent.Net.Replication;
 using Diligent.Run;
 using Diligent.Runtime;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// The once per context half: what the module installs, and the transport pump.

@@ -6,7 +6,7 @@ using System.Text;
 using Diligent.Core.IO;
 using Diligent.GUI;
 using Diligent.Image.IO;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.VFS;
 using Diligent.VG.SVG;
 
@@ -82,7 +82,7 @@ public sealed class EditorResources : ResourceProvider
             return null;
         }
 
-        Imaging.Image decoded = new Imaging.Image();
+        Diligent.Image.Image decoded = new Diligent.Image.Image();
         if (ImageIO.LoadImageFromMemory(bytes, decoded).IsError)
         {
             return null;

@@ -2,7 +2,7 @@ namespace Diligent.Image.DDS;
 
 using System;
 using Diligent.Core;
-using Diligent.Imaging;
+using Diligent.Image;
 using static Bcdec.Bcdec;
 
 /// Decoding one DDS level to an Image: the block formats through bcdec, the uncompressed texels by
@@ -23,7 +23,7 @@ public static unsafe class DdsDecode
     /// RGBA8 for the low dynamic range formats, with a single channel replicated to RGB and a two
     /// channel one given a reconstructed Z so it reads as a whole normal map, and RGBA32F for the
     /// float ones. The colour space follows the format.
-    public static Result DecodeLevel(DdsImage dds, uint layer, uint level, Imaging.Image outImage)
+    public static Result DecodeLevel(DdsImage dds, uint layer, uint level, Image outImage)
     {
         ArgumentNullException.ThrowIfNull(dds);
         ArgumentNullException.ThrowIfNull(outImage);
@@ -180,7 +180,7 @@ public static unsafe class DdsDecode
     }
 
     private static Result DecodeHdr(DdsImage dds, uint width, uint height, int texels,
-        byte* source, Imaging.Image outImage)
+        byte* source, Image outImage)
     {
         outImage.ReplaceData(width, height, PixelFormat.RGBA32F, default);
         fixed (byte* pixels = outImage.PixelData)
@@ -252,7 +252,7 @@ public static unsafe class DdsDecode
     }
 
     private static Result DecodeLdr(DdsImage dds, uint width, uint height, int texels,
-        byte* source, Imaging.Image outImage)
+        byte* source, Image outImage)
     {
         outImage.ReplaceData(width, height, PixelFormat.RGBA8, default);
         fixed (byte* destination = outImage.PixelData)

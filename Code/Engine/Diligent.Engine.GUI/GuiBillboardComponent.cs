@@ -7,7 +7,7 @@ using Diligent.Core.Serialization;
 using Diligent.GUI;
 using Diligent.GUI.Resources;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// A GUI document over its entity, facing the view: a nameplate, a health bar.

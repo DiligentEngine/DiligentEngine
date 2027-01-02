@@ -6,8 +6,8 @@ using System.Diagnostics.CodeAnalysis;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Editor.Core;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 
 /// Spawns a prefab instance. The member guids are pinned on the first Execute, and so are the
 /// nested instances it produced, so a redo recreates the SAME identities and later commands naming
@@ -52,7 +52,7 @@ public sealed class SpawnPrefabCommand : EditorCommand
 
     public override bool Execute()
     {
-        Diligent.Scenes.Scene scene = m_ctx.Scene;
+        Diligent.Scene.Scene scene = m_ctx.Scene;
         MemoryStream stream = new MemoryStream();
         _ = stream.Write([.. m_payload]);
         _ = stream.Seek(0, System.IO.SeekOrigin.Begin);
@@ -119,7 +119,7 @@ public sealed class SpawnPrefabCommand : EditorCommand
 
     public override void Undo()
     {
-        Diligent.Scenes.Scene scene = m_ctx.Scene;
+        Diligent.Scene.Scene scene = m_ctx.Scene;
         foreach (KeyValuePair<Guid, Guid> kv in m_preassigned)
         {
             EntityHandle e = scene.FindEntity(kv.Value);

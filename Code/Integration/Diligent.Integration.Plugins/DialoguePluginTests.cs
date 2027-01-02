@@ -9,7 +9,7 @@ using Diligent.Engine.Project;
 using Diligent.Engine.Composition;
 using Diligent.Engine.Run;
 using Diligent.Runtime;
-using Diligent.Sequencing;
+using Diligent.Sequence;
 using Dialogue;
 using Xunit;
 

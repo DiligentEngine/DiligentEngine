@@ -4,7 +4,7 @@ using Diligent.Core;
 using Diligent.Engine.Render;
 using Diligent.GUI;
 using Diligent.RHI;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.VG.Renderer;
 
 /// The textures: a canvas in RenderTexture mode and a world panel each draw into a texture of their

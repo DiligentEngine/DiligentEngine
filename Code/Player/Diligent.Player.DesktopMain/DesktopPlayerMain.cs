@@ -8,7 +8,7 @@ using Diligent.Engine.DefaultApp;
 using Diligent.Engine.Project;
 using Diligent.Graphics;
 using Diligent.Graphics.Gpu;
-using Diligent.Profiling.Capture;
+using Diligent.Profiler.Capture;
 using Diligent.Runtime;
 using Diligent.Runtime.Desktop;
 using Diligent.RHI.Capture;

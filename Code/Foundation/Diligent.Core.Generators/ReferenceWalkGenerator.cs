@@ -495,7 +495,7 @@ public sealed class ReferenceWalkGenerator : IIncrementalGenerator
 
         private static bool IsEntity(ITypeSymbol type) =>
             type is INamedTypeSymbol named && (named.Name == "EntityRef") && (named.Arity == 0)
-                && (named.ContainingNamespace?.ToDisplayString() == "Diligent.Scenes");
+                && (named.ContainingNamespace?.ToDisplayString() == "Diligent.Scene");
 
         /// A struct marked [IdReference]: an asset named by its Id alone (a SceneRef).
         private static bool IsIdReference(ITypeSymbol type) =>

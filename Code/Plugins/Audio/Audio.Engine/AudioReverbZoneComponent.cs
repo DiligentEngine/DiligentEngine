@@ -3,7 +3,7 @@ namespace Diligent.Engine.Audio;
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// A sphere of environmental reverb, which follows the LISTENER rather than any source.

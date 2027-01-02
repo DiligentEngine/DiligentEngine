@@ -8,7 +8,7 @@ using Diligent.RHI;
 using Diligent.RHI.Null;
 using Diligent.Shaders;
 using Diligent.Shaders.Resource;
-using Diligent.Textures.Resource;
+using Diligent.Texture.Resource;
 using Diligent.VFS;
 using static Diligent.Core.IO.FileSystem;
 
@@ -26,7 +26,7 @@ public sealed class MaterialFixture : IDisposable
 {
     public const string MaterialTypeName = "Diligent.Materials.Resource.MaterialSource";
     public const string ShaderTypeName = "Diligent.Shaders.Resource.ShaderSource";
-    public const string TextureTypeName = "Diligent.Textures.Resource.TextureResource";
+    public const string TextureTypeName = "Diligent.Texture.Resource.TextureResource";
 
     private readonly string m_root;
 

@@ -148,7 +148,7 @@ public class GuiHostTests
         // Queued.
         Assert.Null(bed.Host.Baker.Baked(document, 16, 16));
         bed.Frame(bed.Main, other);
-        Imaging.ImageData? key = bed.Host.Baker.Baked(document, 16, 16);
+        Diligent.Image.ImageData? key = bed.Host.Baker.Baked(document, 16, 16);
         Assert.NotNull(key);
         Assert.True(bed.Host.RendererFor(bed.Main)!.IsExternalTextureRegistered(key));
         Assert.True(bed.Host.RendererFor(other)!.IsExternalTextureRegistered(key));
@@ -177,7 +177,7 @@ public class GuiHostTests
         root.AddChild(panel);
         using GuiOffscreen offscreen = new GuiOffscreen(bed.Host, 320, 200);
         Assert.True(offscreen.IsReady);
-        Imaging.Image picture = new Imaging.Image();
+        Diligent.Image.Image picture = new Diligent.Image.Image();
         string folder = "scratch_gui_hosting";
         _ = Directory.CreateDirectory(folder);
         string path = Path.Combine(folder, "offscreen.png");

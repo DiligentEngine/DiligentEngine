@@ -21,7 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Particles.Engine\Particles.Engine.csproj" />
     <ProjectReference Include="..\Particles.Pipeline\Particles.Pipeline.csproj" />
-    <ProjectReference Include="..\..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Scene.Resource\Diligent.Scene.Resource.csproj" />
     <ProjectReference Include="..\..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
     <ProjectReference Include="..\..\..\Foundation\Diligent.RHI.TestSupport\Diligent.RHI.TestSupport.csproj" />
     <ProjectReference Include="..\..\..\Foundation\Diligent.RHI.Vulkan\Diligent.RHI.Vulkan.csproj" />

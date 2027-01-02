@@ -5,7 +5,7 @@ using Diligent.Engine.Input;
 using Diligent.Engine.Render;
 using Diligent.Engine.Run;
 using Diligent.Net.Replication;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Navigation;
 using static Diligent.Core.Math;
 

@@ -1,8 +1,8 @@
 namespace Diligent.ModelImporter;
 
 using System;
-using Diligent.Models;
-using Diligent.Models.Resource;
+using Diligent.Model;
+using Diligent.Model.Resource;
 
 /// Recording the node hierarchy the file described.
 ///
@@ -10,7 +10,7 @@ using Diligent.Models.Resource;
 /// merged into one mesh, so what the author built is what arrives.
 internal static class ModelImportNodes
 {
-    public static void Import(Models.Model model, ModelManifestSource manifest)
+    public static void Import(Model model, ModelManifestSource manifest)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(manifest);

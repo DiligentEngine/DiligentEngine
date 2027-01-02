@@ -344,7 +344,7 @@ public sealed class LauncherProgram : IApplication, IDisposable
         if (m_capture.Recorded && (device != null))
         {
             device.WaitIdle();
-            Imaging.Image written = new Imaging.Image();
+            Diligent.Image.Image written = new Diligent.Image.Image();
             if (m_capture.Complete(device, written).IsOk)
             {
                 GlobalLogger.Log(LogLevel.Information,

@@ -7,10 +7,10 @@ using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Engine.Physics;
 using Diligent.ModelImporter;
-using Diligent.Models;
-using Diligent.Models.Resource;
+using Diligent.Model;
+using Diligent.Model.Resource;
 using Diligent.Pipeline.Importer;
-using Diligent.Scenes.Pipeline;
+using Diligent.Scene.Pipeline;
 
 /// Physics' settings in a model import: whether each static mesh gets a collision shape, and which
 /// kind. The names are the ones the model import's own settings had, so what an import recorded

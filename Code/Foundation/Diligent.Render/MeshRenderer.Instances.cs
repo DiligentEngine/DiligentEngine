@@ -6,7 +6,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Core.Logging;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.RHI;
 
 /// MeshRenderer: the instance table, the per frame records every mesh draw reads by slot.

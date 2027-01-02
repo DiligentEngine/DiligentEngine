@@ -9,9 +9,9 @@ using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.Render;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
-using static Diligent.Profiling.GlobalProfiler;
+using static Diligent.Profiler.GlobalProfiler;
 
 /// Keeps a MeshScene in step with a scene's mesh components.
 ///

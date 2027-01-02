@@ -6,7 +6,7 @@ using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Pipeline.Importer;
-using Diligent.Textures.Pipeline;
+using Diligent.Texture.Pipeline;
 
 /// Imports a sprite sheet's property list as a sprite atlas holding its frames, and the texture the
 /// list names (its own stem's .png when it names none) as a sprite texture beside it, named for the
@@ -19,7 +19,7 @@ public sealed class SpriteAtlasFileImporter : IFileImporter
 {
     public const string AtlasAssetType = "Diligent.Sprites.Pipeline.SpriteAtlasAsset";
 
-    private const string TextureAssetType = "Diligent.Textures.Pipeline.TextureAsset";
+    private const string TextureAssetType = "Diligent.Texture.Pipeline.TextureAsset";
 
     public string Label => "Sprite Atlas";
 

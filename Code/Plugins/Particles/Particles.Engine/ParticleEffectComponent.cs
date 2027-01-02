@@ -8,7 +8,7 @@ using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.Resource;
 using Diligent.RHI;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// Attaches a particle effect to an entity.

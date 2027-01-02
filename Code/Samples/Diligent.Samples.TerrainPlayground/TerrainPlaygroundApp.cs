@@ -13,7 +13,7 @@ using Diligent.Resource;
 using Diligent.Runtime;
 using Diligent.Runtime.Client;
 using Diligent.Samples.Common;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Shaders;
 using Imgui;
 using Terrain;

@@ -8,7 +8,7 @@ using Diligent.Physics.Pipeline;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
 using Diligent.Runtime;
-using Diligent.Scenes;
+using Diligent.Scene;
 using PhysicsJolt;
 using Xunit;
 

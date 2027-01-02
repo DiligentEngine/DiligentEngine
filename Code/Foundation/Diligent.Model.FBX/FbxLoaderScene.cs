@@ -1,7 +1,7 @@
 namespace Diligent.Model.FBX;
 
 using Diligent.Core;
-using Diligent.Models;
+using Diligent.Model;
 using Ufbx;
 using static Ufbx.UfbxNative;
 
@@ -10,7 +10,7 @@ public sealed unsafe partial class FbxLoader
 {
     // ------------------------------------------------------------------ nodes
 
-    private void LoadNodes(Diligent.Models.Model model)
+    private void LoadNodes(Diligent.Model.Model model)
     {
         // Bones first, parents after: a node's parent can appear later in the file.
         for (int i = 0; i < (int)m_scene->nodes.count; i++)
@@ -60,7 +60,7 @@ public sealed unsafe partial class FbxLoader
 
     // ------------------------------------------------------------------ skins
 
-    private void LoadSkins(Diligent.Models.Model model)
+    private void LoadSkins(Diligent.Model.Model model)
     {
         for (int i = 0; i < (int)m_scene->skin_deformers.count; i++)
         {
@@ -117,7 +117,7 @@ public sealed unsafe partial class FbxLoader
 
     // ------------------------------------------------------------- animations
 
-    private void LoadAnimations(Diligent.Models.Model model)
+    private void LoadAnimations(Diligent.Model.Model model)
     {
         for (int i = 0; i < (int)m_scene->anim_stacks.count; i++)
         {

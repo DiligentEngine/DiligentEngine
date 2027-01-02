@@ -7,7 +7,7 @@ using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Image.IO;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.Pipeline.Core;
 using Diligent.Resource;
 using Diligent.VFS;

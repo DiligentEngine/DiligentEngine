@@ -8,7 +8,7 @@ using Diligent.Audio;
 using Diligent.Audio.Resource;
 using Diligent.Engine.Composition;
 using Diligent.Runtime;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Audio.Engine: the Engine part of the engine's official audio package, loaded by every host whose
 /// project enables it. Its load registers the cooked clip's, cue's and bus layout's types in every

@@ -20,10 +20,10 @@ using Diligent.Materials.Resource;
 using Diligent.Resource;
 using Diligent.RHI;
 using Diligent.Runtime.Client;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Shaders;
 using Diligent.Shaders.Resource;
-using Diligent.Textures.Resource;
+using Diligent.Texture.Resource;
 
 /// The material page, on the preview pages' markup (Data/Editor/PreviewPage.xml): the material on a
 /// preview shape lit by a sun and the default sky (its clock running, so a shader that moves with

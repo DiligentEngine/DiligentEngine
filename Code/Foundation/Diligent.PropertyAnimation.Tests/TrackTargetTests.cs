@@ -1,7 +1,7 @@
 namespace Diligent.PropertyAnimation.Tests;
 
 using Diligent.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// A scene component with animatable properties, for the track targets.

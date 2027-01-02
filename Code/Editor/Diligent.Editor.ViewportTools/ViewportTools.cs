@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Shell;
 
 /// The host's GPU pick seam, the render subsystem's RequestPick over the page's viewport key: a tool

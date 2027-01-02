@@ -14,7 +14,7 @@
     <ProjectReference Include="..\..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
     <ProjectReference Include="..\..\..\Foundation\Diligent.Geometry.Resource\Diligent.Geometry.Resource.csproj" />
     <ProjectReference Include="..\..\..\Foundation\Diligent.Materials.Resource\Diligent.Materials.Resource.csproj" />
-    <ProjectReference Include="..\..\..\Foundation\Diligent.Textures.Resource\Diligent.Textures.Resource.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Texture.Resource\Diligent.Texture.Resource.csproj" />
     <ProjectReference Include="..\..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 

@@ -1,6 +1,6 @@
 using Diligent.Behavior;
 using Diligent.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// Bobber: bobs its entity up and down about where it stood when it started, a whole bob `period`

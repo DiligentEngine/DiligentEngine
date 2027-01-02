@@ -10,7 +10,7 @@ using Diligent.Physics.Resource;
 using Diligent.Resource;
 using Diligent.Runtime;
 using Diligent.Runtime.Client;
-using Diligent.Scenes.Resource;
+using Diligent.Scene.Resource;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
@@ -55,10 +55,10 @@ public sealed class ProjectFolderResourcesTests
             // A prefab, authored and never cooked.
             Guid prefab;
             {
-                using Diligent.Scenes.Scene template = new Diligent.Scenes.Scene("crate");
+                using Diligent.Scene.Scene template = new Diligent.Scene.Scene("crate");
                 _ = template.CreateEntity("Crate");
                 Instance instance = sources.RootGroup.CreateInstance("crate",
-                    "Diligent.Scenes.Resource.PrefabDocument")!;
+                    "Diligent.Scene.Resource.PrefabDocument")!;
                 Assert.True(SceneStorage.SavePrefab(template, instance).IsOk);
                 prefab = instance.Id;
             }

@@ -7,7 +7,7 @@ using Diligent.Core.Logging;
 using Diligent.Physics;
 using Diligent.Physics.Resource;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// What a described body points into: heightfield samples and the rim of a holed heightfield. It

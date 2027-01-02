@@ -2,7 +2,7 @@ namespace Diligent.GUI;
 
 using System.Collections.Generic;
 using Diligent.Core;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.VG;
 
 // Drawing a node and its subtree: its box under what it draws itself, then its children back to

@@ -4,7 +4,7 @@ using Diligent.Core;
 using Diligent.Render;
 using Diligent.RHI;
 using Diligent.RHI.Null;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.VFS;
 using Xunit;
 

@@ -7,7 +7,7 @@ using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// State machine driven skeletal animation: a graph player over a shared skeleton and graph

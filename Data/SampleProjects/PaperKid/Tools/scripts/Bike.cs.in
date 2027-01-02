@@ -8,8 +8,8 @@ using Diligent.Engine.Audio;
 using Diligent.Engine.Behavior;
 using Diligent.Engine.Input;
 using Diligent.Engine.Physics;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using Random = Diligent.Core.Random;
 using static Diligent.Core.Math;
 

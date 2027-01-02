@@ -2,7 +2,7 @@ namespace Terrain;
 
 using Diligent.Core;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// What a brush ray found: the vegetation footprint under the cursor, where on it, and the

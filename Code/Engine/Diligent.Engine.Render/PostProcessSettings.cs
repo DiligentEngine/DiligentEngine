@@ -5,7 +5,7 @@ using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Render;
 using Diligent.Resource;
-using Diligent.Textures.Resource;
+using Diligent.Texture.Resource;
 
 /// The authored LOOK of a scene: exposure, tonemap, bloom, occlusion, reflections and how the
 /// antialiasing looks (which one runs is the quality level's).

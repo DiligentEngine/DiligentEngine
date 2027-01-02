@@ -2,7 +2,7 @@ namespace Diligent.Behavior;
 
 using System;
 using Diligent.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// What kind of value a behaviour message carries, or a behaviour property holds.
 public enum BehaviorValueKind : byte

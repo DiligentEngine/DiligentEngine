@@ -7,8 +7,8 @@ using Diligent.Core.Logging;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using static Diligent.Core.Math;
 using static Diligent.Core.Serialization.Serializing;
 

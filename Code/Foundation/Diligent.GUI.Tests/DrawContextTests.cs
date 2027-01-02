@@ -20,7 +20,7 @@ public class DrawContextTests
         public PictureRegion? AtlasRegion(Diligent.VG.SVG.SVGDocument document, uint width,
             uint height, bool mask) => null;
 
-        public Diligent.Imaging.ImageData? Baked(Diligent.VG.SVG.SVGDocument document, uint width,
+        public Diligent.Image.ImageData? Baked(Diligent.VG.SVG.SVGDocument document, uint width,
             uint height) => null;
     }
 

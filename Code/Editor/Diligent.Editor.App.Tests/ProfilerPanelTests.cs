@@ -5,12 +5,12 @@ using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Editor.Core;
 using Diligent.GUI;
-using Diligent.Profiling;
-using Diligent.Profiling.Capture;
-using Diligent.Profiling.GUI;
+using Diligent.Profiler;
+using Diligent.Profiler.Capture;
+using Diligent.Profiler.GUI;
 using Xunit;
 using Panel = Diligent.GUI.Panel;
-using Profiler = Diligent.Profiling.Profiler;
+using Profiler = Diligent.Profiler.Profiler;
 
 /// The editor's Profiler page over its markup (Data/Editor/Profiler.xml), on a case's own store:
 /// Record arms it and copies settled frames into the page's recording, following the newest until

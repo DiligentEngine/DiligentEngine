@@ -1,7 +1,7 @@
 namespace Diligent.Engine.Spline;
 
 using System;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// The domain's scene composition install.
 public static class SplineScene

@@ -1,8 +1,8 @@
 using System;
 using Diligent.Core;
 using Diligent.Behavior;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 
 /// Paper: a thrown newspaper. Entering any trigger, it tells that trigger's entity it arrived
 /// ("PaperArrived"); only a subscriber's delivery zone answers, so nothing here needs to know

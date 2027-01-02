@@ -2,7 +2,7 @@ namespace Diligent.Engine.Physics;
 
 using System.Runtime.CompilerServices;
 using Diligent.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// The pool of characters.
 public class CharacterComponentManager : SerializableComponentManager<CharacterComponent>,

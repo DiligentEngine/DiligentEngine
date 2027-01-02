@@ -27,7 +27,7 @@
     <ProjectReference Include="..\..\Plugins\Physics\Physics.Engine\Physics.Engine.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Heightfield\Diligent.Heightfield.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Textures.Resource\Diligent.Textures.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Texture.Resource\Diligent.Texture.Resource.csproj" />
   </ItemGroup>
 
 </Project>

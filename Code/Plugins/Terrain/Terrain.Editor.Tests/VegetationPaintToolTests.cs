@@ -3,7 +3,7 @@ namespace Terrain.Tests;
 using System;
 using Diligent.Editor.Core;
 using Diligent.Editor.ViewportTools;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// The vegetation brush over a headless scene: a stroke paints the chosen plane along the

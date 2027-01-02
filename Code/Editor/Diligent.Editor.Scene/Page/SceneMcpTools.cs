@@ -17,7 +17,7 @@ using Diligent.Input;
 using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 using CorePath = Diligent.Core.IO.Path;
 
@@ -204,7 +204,7 @@ public static class SceneMcpTools
 
     /// The manager holding `component` for the entity: by serialization id ("light") or by the
     /// component type's name ("LightComponent").
-    public static ComponentManagerBase? FindComponentManager(Diligent.Scenes.Scene scene,
+    public static ComponentManagerBase? FindComponentManager(Diligent.Scene.Scene scene,
         EntityHandle entity, string component)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -230,7 +230,7 @@ public static class SceneMcpTools
 
     /// The entity as the agent sees it: identity, hierarchy, transform, and every component the
     /// scene holds for it with its reflected fields.
-    public static JsonValue EntityJson(Diligent.Scenes.Scene scene, EntityHandle handle,
+    public static JsonValue EntityJson(Diligent.Scene.Scene scene, EntityHandle handle,
         BehaviorClassCatalog? classes = null)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -1656,7 +1656,7 @@ public static class SceneMcpTools
 
         outError = string.Empty;
 
-        Diligent.Scenes.Scene? scene = pie.RunningScene;
+        Diligent.Scene.Scene? scene = pie.RunningScene;
         if (!pie.IsRunning || (scene == null))
         {
             outError = $"PIE instance '{pie.PieId}' is not running a scene (pie_state says where "
@@ -1694,7 +1694,7 @@ public static class SceneMcpTools
     /// property path. A behaviour is compiled C# here and its tunables are its own bindings, which
     /// the instance exposes as BehaviorProperties; what is authored is what this writes.
     private static JsonValue BehaviorsJson(BehaviorComponent component,
-        Diligent.Scenes.Scene scene, BehaviorClassCatalog classes)
+        Diligent.Scene.Scene scene, BehaviorClassCatalog classes)
     {
         JsonValue list = JsonValue.MakeArray();
         if (component.Behaviors == null)

@@ -2,7 +2,7 @@ namespace Diligent.GUI;
 
 using System;
 using Diligent.Core;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.VG.SVG;
 
 // IPictureBaker: the seam the GUI asks for a vector picture through, drawn once at the size it

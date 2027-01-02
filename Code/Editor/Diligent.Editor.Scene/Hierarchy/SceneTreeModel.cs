@@ -4,8 +4,8 @@ using System;
 using System.Collections.Generic;
 using Diligent.Editor.Core;
 using Diligent.GUI;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using ItemId = System.UInt64;
 
 // The scene as its hierarchy shows it, a GUI tree model built from the live scene, for the
@@ -51,7 +51,7 @@ public class SceneTreeModel : IModel
     /// The rows from `scene`, its own row reading `sceneName` by `sceneIcon`, the entities by
     /// `icons`' type icons (null: none), only what `filter` keeps (empty: all). It does not tell
     /// the view: the owner opens what it wants open, then calls Reset.
-    public void Build(Diligent.Scenes.Scene scene, string sceneName, string sceneIcon,
+    public void Build(Diligent.Scene.Scene scene, string sceneName, string sceneIcon,
         EditorIcons? icons, string filter)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -182,7 +182,7 @@ public class SceneTreeModel : IModel
 
     // === Underneath ===
 
-    private void AddEntity(Diligent.Scenes.Scene scene, EntityHandle e, int parent)
+    private void AddEntity(Diligent.Scene.Scene scene, EntityHandle e, int parent)
     {
         int node = m_rows.Count;
         Row row = new Row
@@ -225,7 +225,7 @@ public class SceneTreeModel : IModel
 
     /// An entity by its first component that has an icon of its own; a plain entity by the generic
     /// one.
-    private void IconOf(Diligent.Scenes.Scene scene, EntityHandle e, Row row)
+    private void IconOf(Diligent.Scene.Scene scene, EntityHandle e, Row row)
     {
         if (m_icons == null)
         {
@@ -251,7 +251,7 @@ public class SceneTreeModel : IModel
         }
     }
 
-    private bool SubtreeMatches(Diligent.Scenes.Scene scene, EntityHandle e)
+    private bool SubtreeMatches(Diligent.Scene.Scene scene, EntityHandle e)
     {
         if ((m_filter.Length == 0)
             || SearchFilter.NameOrGuidMatches(scene.GetEntityName(e), scene.GetEntityId(e),

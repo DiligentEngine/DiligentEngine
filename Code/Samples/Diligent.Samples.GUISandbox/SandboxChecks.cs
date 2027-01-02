@@ -10,7 +10,7 @@ using Diligent.Core.Logging;
 using Diligent.GUI;
 using Diligent.GUI.Testing;
 using Diligent.Image.IO;
-using Diligent.Imaging;
+using Diligent.Image;
 using CoreIO = Diligent.Core.IO;
 using CoreMath = Diligent.Core.Math;
 
@@ -781,7 +781,7 @@ public partial class GUISandboxApp
         string name = string.Create(CultureInfo.InvariantCulture, $"{id}.{m_backendName}");
         string picturePath = string.Create(
             CultureInfo.InvariantCulture, $"{m_imageOut}/{name}.png");
-        Diligent.Imaging.Image picture = new Diligent.Imaging.Image();
+        Diligent.Image.Image picture = new Diligent.Image.Image();
 
         // A frame first, uncaptured, when a picture is waiting to be baked: the capture shows the
         // page as every frame after its first does.
@@ -827,7 +827,7 @@ public partial class GUISandboxApp
         }
 
         string referencePath = CoreIO.FileSystem.FileExists(own) ? own : shared;
-        Diligent.Imaging.Image reference = new Diligent.Imaging.Image();
+        Diligent.Image.Image reference = new Diligent.Image.Image();
         if (!CoreIO.FileSystem.FileExists(referencePath)
             || ImageIO.LoadImage(referencePath, reference).IsError)
         {
@@ -839,7 +839,7 @@ public partial class GUISandboxApp
         }
 
         ImageData rgba = reference.ConvertFormat(PixelFormat.RGBA8);
-        Diligent.Imaging.Image diff = new Diligent.Imaging.Image();
+        Diligent.Image.Image diff = new Diligent.Image.Image();
         ImageComparison result = Diligent.GUI.Testing.Pictures.CompareImages(
             picture, rgba, 8, 0.001, diff);
         if (result.Matches)

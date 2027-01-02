@@ -4,8 +4,8 @@ using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
@@ -19,7 +19,7 @@ public sealed class SpawnContentFixture : IDisposable
 {
     /// The type name an instance stores. Spelled out, because that string IS the format: a reader
     /// resolves the primary by hashing it.
-    public const string PrefabTypeName = "Diligent.Scenes.Resource.PrefabDocument";
+    public const string PrefabTypeName = "Diligent.Scene.Resource.PrefabDocument";
 
     private readonly string m_root;
 

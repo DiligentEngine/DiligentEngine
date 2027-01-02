@@ -1,6 +1,6 @@
 namespace Diligent.ModelImporter.Tests;
 
-using Diligent.Models;
+using Diligent.Model;
 using Diligent.RHI;
 using Xunit;
 
@@ -25,7 +25,7 @@ public sealed class SamplerModeTests
     [Fact]
     public void AMaterialTakesItsBaseColourTexturesSampler()
     {
-        Models.Model model = new Models.Model();
+        Model model = new Model();
         TextureSampler sampler = TextureSampler.Create();
         sampler.WrapS = TextureWrap.ClampToEdge;
         sampler.WrapT = TextureWrap.MirroredRepeat;

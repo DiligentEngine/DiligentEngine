@@ -2,7 +2,7 @@ namespace Diligent.Engine.DefaultApp.Tests;
 
 using Diligent.Core.IO;
 using Diligent.Engine.Run;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.Run;
 using RunId = System.UInt64;
 using Diligent.VFS;

@@ -3,9 +3,9 @@ namespace Terrain;
 using System;
 using System.Collections.Generic;
 using Diligent.Engine.Render;
-using Diligent.Engine.Scenes;
+using Diligent.Engine.Scene;
 using Diligent.Runtime;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// The application level vegetation broker: it registers each scene's layer manager as that
 /// scene's render data provider.

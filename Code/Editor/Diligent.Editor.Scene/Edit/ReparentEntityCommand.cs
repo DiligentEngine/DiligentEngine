@@ -3,7 +3,7 @@ namespace Diligent.Editor.Scene;
 using System;
 using Diligent.Core;
 using Diligent.Editor.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Reparents an entity, keeping it where it is in the world. Undo restores the exact old local
 /// transform and sibling slot rather than decomposing a world matrix back, so a reparent-undo round
@@ -29,7 +29,7 @@ public sealed class ReparentEntityCommand : EditorCommand
 
     public override bool Execute()
     {
-        Diligent.Scenes.Scene scene = m_ctx.Scene;
+        Diligent.Scene.Scene scene = m_ctx.Scene;
         EntityHandle e = m_ctx.Resolve(m_entity);
         if (!e.IsAssigned)
         {
@@ -74,7 +74,7 @@ public sealed class ReparentEntityCommand : EditorCommand
             return;
         }
 
-        Diligent.Scenes.Scene scene = m_ctx.Scene;
+        Diligent.Scene.Scene scene = m_ctx.Scene;
         scene.SetParent(e, m_ctx.Resolve(m_oldParent));
 
         EntityHandle before = m_ctx.Resolve(m_oldNextSibling);

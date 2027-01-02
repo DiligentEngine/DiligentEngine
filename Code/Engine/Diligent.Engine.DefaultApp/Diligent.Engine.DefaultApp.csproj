@@ -27,8 +27,8 @@
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Engine.Composition\Diligent.Engine.Composition.csproj" />
     <ProjectReference Include="..\Diligent.Engine.Project\Diligent.Engine.Project.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Profiling.Capture\Diligent.Profiling.Capture.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Profiling.GUI\Diligent.Profiling.GUI.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Profiler.Capture\Diligent.Profiler.Capture.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Profiler.GUI\Diligent.Profiler.GUI.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.RHI.Capture\Diligent.RHI.Capture.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Client\Diligent.Runtime.Client.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Settings\Diligent.Settings.csproj" />

@@ -8,7 +8,7 @@ using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Materials;
 using Diligent.Materials.PipelineCache;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.RHI;
 using Diligent.Shaders;
 using ShaderStage = Diligent.RHI.ShaderStage;

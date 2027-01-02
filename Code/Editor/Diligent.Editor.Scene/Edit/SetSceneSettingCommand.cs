@@ -4,7 +4,7 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using Diligent.Core.Reflection;
 using Diligent.Editor.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Sets one reflected field of a system's settings block. Merges like a scrub: consecutive sets of
 /// one field are one undo step.

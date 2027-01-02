@@ -19,7 +19,7 @@ public class MemberAccessGeneratorTests
         using System;
         using Diligent.Core.Reflection;
 
-        namespace Diligent.Scenes
+        namespace Diligent.Scene
         {
             public class ComponentManager<T>
             {
@@ -48,7 +48,7 @@ public class MemberAccessGeneratorTests
                 public int Hidden => m_hidden;
             }
 
-            public sealed class SpinnerManager : Diligent.Scenes.ComponentManager<Spinner>
+            public sealed class SpinnerManager : Diligent.Scene.ComponentManager<Spinner>
             {
             }
 
@@ -70,7 +70,7 @@ public class MemberAccessGeneratorTests
 
             public static class Uses
             {
-                public static object Make() => new Diligent.Scenes.ComponentManager<Direct>();
+                public static object Make() => new Diligent.Scene.ComponentManager<Direct>();
             }
 
             [NeedsAccessors]

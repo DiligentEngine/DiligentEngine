@@ -38,13 +38,13 @@
     <ProjectReference Include="..\..\Foundation\Diligent.Http.Client\Diligent.Http.Client.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Zip\Diligent.Zip.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Image.IO\Diligent.Image.IO.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Imaging\Diligent.Imaging.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Image\Diligent.Image.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Json\Diligent.Json.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Mcp\Diligent.Mcp.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Mcp.Http\Diligent.Mcp.Http.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Profiling\Diligent.Profiling.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Profiling.Capture\Diligent.Profiling.Capture.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Profiling.GUI\Diligent.Profiling.GUI.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Profiler\Diligent.Profiler.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Profiler.Capture\Diligent.Profiler.Capture.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Profiler.GUI\Diligent.Profiler.GUI.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.RHI\Diligent.RHI.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.RHI.Capture\Diligent.RHI.Capture.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
@@ -54,7 +54,7 @@
     <ProjectReference Include="..\..\Engine\Diligent.Engine.DefaultApp\Diligent.Engine.DefaultApp.csproj" />
     <ProjectReference Include="..\..\Engine\Diligent.Engine.Project\Diligent.Engine.Project.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Fonts.Resource\Diligent.Fonts.Resource.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scene\Diligent.Scene.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Graphics\Diligent.Graphics.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.GUI.Hosting\Diligent.GUI.Hosting.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Fonts.HarfBuzz\Diligent.Fonts.HarfBuzz.csproj" />

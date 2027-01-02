@@ -3,7 +3,7 @@ namespace Diligent.Editor.Scene;
 using Diligent.Core;
 using Diligent.Engine.Render;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// The picture in picture preview of a scene camera: which camera shows, and how a camera component

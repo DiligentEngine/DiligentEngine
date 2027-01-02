@@ -2,7 +2,7 @@ namespace Diligent.Engine.Physics;
 
 using System.Runtime.CompilerServices;
 using Diligent.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// The pool of extra collider shapes. It measures its entities as the body pool does.
 public class ColliderComponentManager : ResourceBindingComponentManager<ColliderComponent>,

@@ -8,7 +8,7 @@ using Diligent.Fonts.Coverage.Baker;
 using Diligent.Fonts.Resource;
 using Diligent.Fonts.TrueType;
 using Diligent.Image.IO;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.RHI.TestSupport;
 using Xunit;
 using Path = Diligent.VG.Path;
@@ -146,7 +146,7 @@ public sealed class BakedFontProbeTests
             return;
         }
 
-        Imaging.Image image = new Imaging.Image(Size, Size, PixelFormat.RGBA8,
+        Image image = new Image(Size, Size, PixelFormat.RGBA8,
             pixels.Rgba);
         _ = ImageIO.SaveImage(image, name, ImageFileFormat.PNG);
     }

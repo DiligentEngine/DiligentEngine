@@ -3,7 +3,7 @@ namespace Diligent.Sprites.Resource;
 using System;
 using Diligent.Content;
 using Diligent.Resource;
-using Diligent.Textures.Resource;
+using Diligent.Texture.Resource;
 
 /// Builds a cooked atlas, binding its sheet's texture through the manager.
 ///

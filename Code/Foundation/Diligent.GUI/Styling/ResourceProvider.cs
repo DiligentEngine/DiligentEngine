@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using System.Globalization;
 using System.Text;
 using Diligent.Core;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.VG.SVG;
 
 // ResourceProvider: the seam the CSS engine loads an asset through, for a sheet that names one

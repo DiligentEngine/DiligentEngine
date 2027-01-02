@@ -9,7 +9,7 @@ using Diligent.Resource;
 using Diligent.RHI.Null;
 using Diligent.Sprites;
 using Diligent.Sprites.Resource;
-using Diligent.Textures.Resource;
+using Diligent.Texture.Resource;
 using Diligent.VFS;
 using Diligent.VG.Resource;
 using Xunit;
@@ -151,7 +151,7 @@ public sealed class GuiTestProject : IDisposable
     public Guid Texture(string name, uint width, uint height)
     {
         Instance instance = m_database.RootGroup.CreateInstance(name,
-            "Diligent.Textures.Resource.RenderTextureResource")!;
+            "Diligent.Texture.Resource.RenderTextureResource")!;
         RenderTextureResource record = new RenderTextureResource
         {
             Width = width,

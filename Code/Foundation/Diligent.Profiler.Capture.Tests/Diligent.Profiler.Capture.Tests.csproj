@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The capture recorder and the Chrome trace export, against a real profiler and against a
+       capture read back off a stream. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Profiler.Capture.Tests</RootNamespace>
+    <AssemblyName>Diligent.Profiler.Capture.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-off" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Profiler.Capture\Diligent.Profiler.Capture.csproj" />
+  </ItemGroup>
+
+</Project>

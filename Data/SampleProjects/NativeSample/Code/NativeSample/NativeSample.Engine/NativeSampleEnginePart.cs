@@ -5,7 +5,7 @@ using System.Runtime.CompilerServices;
 using Diligent.Core.Logging;
 using Diligent.Engine.Composition;
 using Diligent.Runtime;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 namespace NativeSample;
 

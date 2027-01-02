@@ -3,7 +3,7 @@ namespace Diligent.Net.Replication;
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// A stable, server assigned handle for a replicated entity. Wire carried; nought is unassigned.

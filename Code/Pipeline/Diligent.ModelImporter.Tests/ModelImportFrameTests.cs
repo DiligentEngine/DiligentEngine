@@ -1,7 +1,7 @@
 namespace Diligent.ModelImporter.Tests;
 
 using Diligent.Core;
-using Diligent.Models;
+using Diligent.Model;
 using Diligent.Pipeline.Importer;
 using Xunit;
 using static Diligent.Core.Math;
@@ -14,7 +14,7 @@ public sealed class ModelImportFrameTests
     [Fact]
     public void ScaleAndUpAxisMoveEachRootNodeAndTheKeysThatMoveItAChildKeepsItsOwn()
     {
-        Models.Model model = new Models.Model();
+        Model model = new Model();
         ModelBone root = new ModelBone
         {
             Name = "Root",

@@ -6,7 +6,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Image.IO;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.RHI.TestSupport;
 using Diligent.RHI.Vulkan;
 using Diligent.RHI.WebGPU;
@@ -316,14 +316,14 @@ public unsafe class ScreenshotTests
         queue!.Submit(buffers, fence, 1);
         Assert.True(fence!.Wait(1), $"{name}: the fence signalled");
 
-        Imaging.Image written = new Imaging.Image();
+        Image written = new Image();
         Assert.True(capture.Complete(device, written).IsOk, $"{name}: completed and written");
         Assert.False(capture.Recorded);
         Assert.Equal(w, written.Width);
         Assert.Equal(h, written.Height);
 
         // The file, through the loader: the same pixels in RGBA order whatever the surface.
-        Imaging.Image loaded = new Imaging.Image();
+        Image loaded = new Image();
         Assert.True(ImageIO.LoadImage(path, loaded).IsOk, $"{name}: the PNG loads back");
         Assert.Equal(w, loaded.Width);
         Assert.Equal(h, loaded.Height);

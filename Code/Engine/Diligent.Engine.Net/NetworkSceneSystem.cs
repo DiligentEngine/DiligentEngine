@@ -1,7 +1,7 @@
 namespace Diligent.Engine.Net;
 
 using Diligent.Net.Manager;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// The per scene replication driver, ticked on the scene's FIXED lane.
 ///

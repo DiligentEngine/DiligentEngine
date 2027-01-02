@@ -113,17 +113,17 @@ public class EditorSplashTests
         string data = TestPaths.DataRoot();
         Assert.NotEqual(string.Empty, data);
 
-        Imaging.Image one = new Imaging.Image();
+        Diligent.Image.Image one = new Diligent.Image.Image();
         Assert.True(EditorSplash.LoadLogo(data, 1.0f, one));
         Assert.Equal(390u, one.Width);
         Assert.Equal(95u, one.Height);
 
-        Imaging.Image two = new Imaging.Image();
+        Diligent.Image.Image two = new Diligent.Image.Image();
         Assert.True(EditorSplash.LoadLogo(data, 2.0f, two));
         Assert.Equal(780u, two.Width);
         Assert.Equal(190u, two.Height);
 
-        Imaging.Image between = new Imaging.Image();
+        Diligent.Image.Image between = new Diligent.Image.Image();
         Assert.True(EditorSplash.LoadLogo(data, 1.75f, between));
         Assert.Equal(683u, between.Width);
         Assert.Equal(166u, between.Height);
@@ -138,7 +138,7 @@ public class EditorSplashTests
 
         Assert.True(opaque);
 
-        Imaging.Image none = new Imaging.Image();
+        Diligent.Image.Image none = new Diligent.Image.Image();
         Assert.False(EditorSplash.LoadLogo("/nowhere", 1.0f, none));
     }
 

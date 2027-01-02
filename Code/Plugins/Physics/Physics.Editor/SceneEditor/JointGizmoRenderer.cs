@@ -5,7 +5,7 @@ using Diligent.Core;
 using Diligent.Editor.Scene;
 using Diligent.Engine.Physics;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Physics;
 using static Diligent.Core.Math;
 using static Diligent.Editor.Scene.GizmoDrawHelpers;

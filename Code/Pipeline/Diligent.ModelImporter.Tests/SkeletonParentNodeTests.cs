@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Animation.Resource;
 using Diligent.Core;
-using Diligent.Models;
+using Diligent.Model;
 using Xunit;
 
 /// The node a skeleton hangs from, which the prefab puts skinned meshes under at identity: it must
@@ -15,7 +15,7 @@ public sealed class SkeletonParentNodeTests
     [Fact]
     public void TheSkeletonsParentNodeIsTheSkinsRootJointsParent()
     {
-        Models.Model model = new Models.Model();
+        Model model = new Model();
         int scene = Bone(model, "Scene", -1);
         int armature = Bone(model, "Armature", scene);
         int hips = Bone(model, "Hips", armature);
@@ -51,7 +51,7 @@ public sealed class SkeletonParentNodeTests
     {
         foreach (bool helperIsBone in new[] { true, false })
         {
-            Models.Model model = new Models.Model();
+            Model model = new Model();
             int root = Bone(model, "300024", -1, false);
             int dummy = Bone(model, "Dummy001", root, helperIsBone);
             int spine = Bone(model, "Bone001", dummy, true);
@@ -124,7 +124,7 @@ public sealed class SkeletonParentNodeTests
     [Fact]
     public void ABoneBetweenTwoJointsThatNoVertexIsBoundToJoinsTheSkeletonItsAnimationPlayed()
     {
-        Models.Model model = new Models.Model();
+        Model model = new Model();
         int pelvis = Bone(model, "RigPelvis", -1, true);
         int spine1 = Bone(model, "RigSpine1", pelvis, true);
         int spine2 = Bone(model, "RigSpine2", spine1, true);
@@ -184,7 +184,7 @@ public sealed class SkeletonParentNodeTests
     [Fact]
     public void TheNodeAnUnskinnedMeshHangsUnderJoinsTheSkeletonItsAnimationPlayed()
     {
-        Models.Model model = new Models.Model();
+        Model model = new Model();
         for (int i = 0; i < 4; i++)
         {
             // No joints or weights: unskinned.
@@ -246,7 +246,7 @@ public sealed class SkeletonParentNodeTests
         Assert.True(clip.TrackBone[0] == 2, "the prop's swing is a track of the pose");
     }
 
-    private static int Bone(Models.Model model, string name, int parent, bool isBone = false,
+    private static int Bone(Model model, string name, int parent, bool isBone = false,
         int mesh = -1)
     {
         ModelBone bone = new ModelBone
@@ -259,7 +259,7 @@ public sealed class SkeletonParentNodeTests
         return model.AddBone(bone);
     }
 
-    private static List<int> Joints(Models.Model model, ModelSkin skin)
+    private static List<int> Joints(Model model, ModelSkin skin)
     {
         List<int> joints = [];
         AnimConvert.SkeletonJoints(model, skin, joints);

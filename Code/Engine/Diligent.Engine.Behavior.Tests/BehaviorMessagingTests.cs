@@ -2,7 +2,7 @@ namespace Diligent.Engine.Behavior.Tests;
 
 using Diligent.Behavior;
 using Diligent.Behavior.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// What a behaviour hears: messages sent to its entity, events published on its scene's bus, and

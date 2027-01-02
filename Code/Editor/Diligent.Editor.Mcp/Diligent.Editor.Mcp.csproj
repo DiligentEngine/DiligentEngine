@@ -27,9 +27,9 @@
     <ProjectReference Include="..\..\Foundation\Diligent.PropertyAnimation\Diligent.PropertyAnimation.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Sequencing\Diligent.Sequencing.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scene\Diligent.Scene.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scene.Resource\Diligent.Scene.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Sequence\Diligent.Sequence.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Settings\Diligent.Settings.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Shaders\Diligent.Shaders.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
@@ -39,7 +39,7 @@
     <ProjectReference Include="..\..\Pipeline\Diligent.Pipeline.Cook\Diligent.Pipeline.Cook.csproj" />
     <ProjectReference Include="..\..\Pipeline\Diligent.Pipeline.Importer\Diligent.Pipeline.Importer.csproj" />
     <ProjectReference Include="..\..\Pipeline\Diligent.Pipeline.Registration\Diligent.Pipeline.Registration.csproj" />
-    <ProjectReference Include="..\..\Pipeline\Diligent.Sequencing.Pipeline\Diligent.Sequencing.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.Sequence.Pipeline\Diligent.Sequence.Pipeline.csproj" />
     <ProjectReference Include="..\..\Pipeline\Diligent.Sprites.Pipeline\Diligent.Sprites.Pipeline.csproj" />
     <ProjectReference Include="..\..\Pipeline\Diligent.Shaders.Pipeline\Diligent.Shaders.Pipeline.csproj" />
     <ProjectReference Include="..\Diligent.Editor.Project\Diligent.Editor.Project.csproj" />

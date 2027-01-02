@@ -5,8 +5,8 @@ using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-using Diligent.Scenes;
-using Diligent.Textures.Resource;
+using Diligent.Scene;
+using Diligent.Texture.Resource;
 using static Diligent.Core.Math;
 using static Diligent.Core.Serialization.Serializing;
 

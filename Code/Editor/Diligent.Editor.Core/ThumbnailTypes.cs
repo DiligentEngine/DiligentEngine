@@ -6,7 +6,7 @@ using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.VFS;
 
 /// A shared behaviour debugger breakpoint: a code page's gutter toggles them per source file and
@@ -144,7 +144,7 @@ public interface IThumbnailGenerator
     Result Prepare(Instance instance, IFileSystem sources, ThumbnailPrepared outPrepared);
 
     /// LIGHT worker: the thumbnail pixels from the prepared payload.
-    Result Generate(ReadOnlySpan<byte> payload, Imaging.Image outImage);
+    Result Generate(ReadOnlySpan<byte> payload, Diligent.Image.Image outImage);
 }
 
 /// A GPU thumbnail producer: populates an offscreen preview scene for one asset; the STAGE in the

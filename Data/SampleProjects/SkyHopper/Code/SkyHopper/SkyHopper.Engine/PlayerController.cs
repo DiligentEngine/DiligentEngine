@@ -7,8 +7,8 @@ using Diligent.Engine.Audio;
 using Diligent.Engine.Behavior;
 using Diligent.Engine.Input;
 using Diligent.Engine.Physics;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 
 /// PlayerController: the player's movement, jump, facing and animation.
 ///

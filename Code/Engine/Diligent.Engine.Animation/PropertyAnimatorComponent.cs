@@ -7,7 +7,7 @@ using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.PropertyAnimation;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// Plays ONE property animation clip on its entity, whose tracks drive reflected properties on

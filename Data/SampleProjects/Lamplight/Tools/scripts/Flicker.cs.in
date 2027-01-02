@@ -1,7 +1,7 @@
 using Diligent.Core;
 using Diligent.Behavior;
 using Diligent.Engine.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// Flicker: a flame's light that will not hold still. Its intensity wanders round what it was

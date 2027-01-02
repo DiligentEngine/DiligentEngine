@@ -4,8 +4,8 @@ using System;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using Xunit;
 using static Diligent.Engine.Render.Tests.Near;
 

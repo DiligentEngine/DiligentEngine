@@ -4,8 +4,8 @@ using Diligent.Core;
 using Diligent.Behavior;
 using Diligent.Engine.Audio;
 using Diligent.Engine.Behavior;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using static Diligent.Core.Math;
 
 /// Gem: a pickup off the safe line. It spins and bobs, and when the rider comes within reach it is

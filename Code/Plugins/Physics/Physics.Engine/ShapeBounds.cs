@@ -3,7 +3,7 @@ namespace Diligent.Engine.Physics;
 using Diligent.Core;
 using Diligent.Physics;
 using Diligent.Physics.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// What a body's or a collider's shape fills, for the managers measuring their entities for the

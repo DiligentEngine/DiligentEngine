@@ -30,7 +30,7 @@
     <ProjectReference Include="..\Diligent.Fonts.DistanceField.Baker\Diligent.Fonts.DistanceField.Baker.csproj" />
     <ProjectReference Include="..\Diligent.Fonts.Resource\Diligent.Fonts.Resource.csproj" />
     <ProjectReference Include="..\Diligent.Fonts.TrueType\Diligent.Fonts.TrueType.csproj" />
-    <ProjectReference Include="..\Diligent.Imaging\Diligent.Imaging.csproj" />
+    <ProjectReference Include="..\Diligent.Image\Diligent.Image.csproj" />
     <ProjectReference Include="..\Diligent.Image.IO\Diligent.Image.IO.csproj" />
     <ProjectReference Include="..\Diligent.VG.Renderer\Diligent.VG.Renderer.csproj" />
   </ItemGroup>

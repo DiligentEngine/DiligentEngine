@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Geometry;
-using Diligent.Models;
+using Diligent.Model;
 
 /// A loaded model's mesh into the cooked geometry sources.
 ///

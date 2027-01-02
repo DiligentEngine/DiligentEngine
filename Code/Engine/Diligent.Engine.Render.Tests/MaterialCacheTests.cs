@@ -5,7 +5,7 @@ using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.Render;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// The per submesh material cache, which extraction refreshes from the refs EVERY frame.

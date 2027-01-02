@@ -18,9 +18,9 @@ public class ThumbnailDownscaleTests
     public void ALinearSourceIsEncodedAndAveragedInLinearLight()
     {
         uint size = ThumbnailService.ThumbnailSize * ThumbnailStage.Supersample;
-        Diligent.Imaging.Image tile = new Diligent.Imaging.Image(
+        Diligent.Image.Image tile = new Diligent.Image.Image(
             ThumbnailService.ThumbnailSize, ThumbnailService.ThumbnailSize,
-            Diligent.Imaging.PixelFormat.RGBA8);
+            Diligent.Image.PixelFormat.RGBA8);
 
         // Linear half grey, half alpha: the colour encodes (0.5 is 188), the coverage does not.
         byte[] texels = Source(size, (x, c) => HalfHalf);

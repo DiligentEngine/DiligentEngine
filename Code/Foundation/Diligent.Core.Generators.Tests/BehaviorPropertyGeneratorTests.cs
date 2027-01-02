@@ -35,7 +35,7 @@ public class BehaviorPropertyGeneratorTests
             public sealed class Lamp { public sealed class Wick { } }
         }
 
-        namespace Diligent.Scenes
+        namespace Diligent.Scene
         {
             public struct EntityHandle { }
             public struct EntityRef { }
@@ -144,7 +144,7 @@ public class BehaviorPropertyGeneratorTests
         AssertRefused("DLG0010", "[References]",
             "public class A : EntityBehavior { [BehaviorProperty] public Guid B; }");
         AssertRefused("DLG0010", "EntityHandle",
-            "public class A : EntityBehavior { [BehaviorProperty] public Diligent.Scenes.EntityRef B; }");
+            "public class A : EntityBehavior { [BehaviorProperty] public Diligent.Scene.EntityRef B; }");
     }
 
     [Fact]

@@ -2,7 +2,7 @@ using Diligent.Core;
 using Diligent.Behavior;
 using Diligent.Engine.Audio;
 using Diligent.Engine.Behavior;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Pebble: a thrown stone (Thief throws it). Its first hard landing clacks and makes a Noise there,
 /// loud enough to draw a guard who hears it (Guard) away to look. Gone a while after.

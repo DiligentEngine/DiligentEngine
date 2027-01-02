@@ -15,7 +15,7 @@ using Diligent.Fonts.TrueType;
 using Diligent.Graphics;
 using Diligent.RHI;
 using Diligent.GUI;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.Runtime.Client;
 using Diligent.VFS;
 using CorePath = Diligent.Core.IO.Path;

@@ -3,7 +3,7 @@ namespace Diligent.ModelImporter;
 using System;
 using Diligent.Content;
 using Diligent.Core;
-using Diligent.Models;
+using Diligent.Model;
 
 /// Loading a model file and cooking it in one call.
 ///
@@ -19,7 +19,7 @@ public static class ModelLoadAndCook
     public static Result<Guid, ModelLoadResult> LoadAndCook(string path, ContentDatabase outDb,
         string namePrefix)
     {
-        Models.Model model = new Models.Model();
+        Model model = new Model();
         ModelLoadResult loaded = ModelFileLoad.Load(path, model);
         if (loaded != ModelLoadResult.Ok)
         {

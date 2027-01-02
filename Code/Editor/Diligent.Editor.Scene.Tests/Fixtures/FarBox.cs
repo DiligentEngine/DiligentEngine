@@ -1,7 +1,7 @@
 namespace Diligent.Editor.Scene.Tests;
 
 using Diligent.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Measures every entity as one box far from the origin, as a render or physics domain answers:
 /// content a view must look away from the origin to show.
@@ -12,7 +12,7 @@ public sealed class FarBox : SceneSystem, ISceneEntityBounds
 
     public override ISceneEntityBounds AsEntityBounds => this;
 
-    public bool EntityBounds(Diligent.Scenes.Scene scene, EntityHandle entity, out AABB outBounds)
+    public bool EntityBounds(Diligent.Scene.Scene scene, EntityHandle entity, out AABB outBounds)
     {
         outBounds = Box;
         return true;

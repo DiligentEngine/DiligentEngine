@@ -4,7 +4,7 @@ using System;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Graphics;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.RHI;
 using Diligent.VG;
 using Diligent.VG.Renderer;

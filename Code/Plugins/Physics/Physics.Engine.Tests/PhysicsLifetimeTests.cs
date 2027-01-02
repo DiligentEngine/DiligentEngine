@@ -2,7 +2,7 @@ namespace Diligent.Engine.Physics.Tests;
 
 using Diligent.Core;
 using Diligent.Physics;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// What a physics component held leaves the world when the component goes, its entity destroyed or

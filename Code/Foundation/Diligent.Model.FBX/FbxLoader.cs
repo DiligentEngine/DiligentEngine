@@ -4,8 +4,8 @@ using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.IO;
-using Diligent.Models;
-using Diligent.Models.IO;
+using Diligent.Model;
+using Diligent.Model.IO;
 using Ufbx;
 using static Diligent.Core.Math;
 using static Ufbx.UfbxNative;
@@ -50,7 +50,7 @@ public sealed unsafe partial class FbxLoader : IModelLoader, IDisposable
         => extension.Equals(".fbx", StringComparison.OrdinalIgnoreCase)
         || extension.Equals(".obj", StringComparison.OrdinalIgnoreCase);
 
-    public ModelLoadResult Load(string path, Diligent.Models.Model model)
+    public ModelLoadResult Load(string path, Diligent.Model.Model model)
     {
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(model);

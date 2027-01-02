@@ -3,7 +3,7 @@ namespace Diligent.GUI.Testing.Tests;
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-using Diligent.Imaging;
+using Diligent.Image;
 using Xunit;
 
 /// What the tester's tests share.
@@ -40,7 +40,7 @@ internal static class TesterFixtures
             < epsilon * (1.0 + System.Math.Max(System.Math.Abs(a), System.Math.Abs(b)));
 
     /// A 100 by 100 RGBA8 picture of `shade` (opaque), the red of its first `changed` pixels `to`.
-    public static Diligent.Imaging.Image Picture(byte shade, int changed, byte to)
+    public static Diligent.Image.Image Picture(byte shade, int changed, byte to)
     {
         byte[] rgba = new byte[100 * 100 * 4];
         for (int i = 0; i < rgba.Length; i++)
@@ -53,7 +53,7 @@ internal static class TesterFixtures
             rgba[p * 4] = to;
         }
 
-        return new Diligent.Imaging.Image(100, 100, PixelFormat.RGBA8, rgba);
+        return new Diligent.Image.Image(100, 100, PixelFormat.RGBA8, rgba);
     }
 }
 
@@ -239,7 +239,7 @@ public class TesterTests
     [Fact]
     public void APictureMatchesItsReferenceWithinAToleranceOnAllButAShareOfItsPixels()
     {
-        Diligent.Imaging.Image reference = TesterFixtures.Picture(100, 0, 0);
+        Diligent.Image.Image reference = TesterFixtures.Picture(100, 0, 0);
 
         // Every channel within 8.
         Assert.True(
@@ -253,7 +253,7 @@ public class TesterTests
         Assert.True(
             Pictures.CompareImages(TesterFixtures.Picture(100, 10, 200), reference).Matches);
 
-        Diligent.Imaging.Image diff = new Diligent.Imaging.Image();
+        Diligent.Image.Image diff = new Diligent.Image.Image();
 
         // 11: past it.
         ImageComparison far = Pictures.CompareImages(
@@ -266,7 +266,7 @@ public class TesterTests
         Assert.Equal(255, diff.GetPixel(0, 0).R);
         Assert.Equal(diff.GetPixel(50, 50).R, diff.GetPixel(50, 50).G);
         Assert.False(Pictures.CompareImages(
-            new Diligent.Imaging.Image(10, 10, PixelFormat.RGBA8), reference).SameSize);
+            new Diligent.Image.Image(10, 10, PixelFormat.RGBA8), reference).SameSize);
     }
 
     [Fact]
@@ -398,9 +398,9 @@ public class TesterTests
     [Fact]
     public void AnEqualPictureMatchesWithAnAllGreyDiffAndOneNotRgba8IsNotTheSameSize()
     {
-        Diligent.Imaging.Image reference = TesterFixtures.Picture(100, 0, 0);
-        Diligent.Imaging.Image same = TesterFixtures.Picture(100, 0, 0);
-        Diligent.Imaging.Image diff = new Diligent.Imaging.Image();
+        Diligent.Image.Image reference = TesterFixtures.Picture(100, 0, 0);
+        Diligent.Image.Image same = TesterFixtures.Picture(100, 0, 0);
+        Diligent.Image.Image diff = new Diligent.Image.Image();
         ImageComparison equal = Pictures.CompareImages(same, reference, 8, 0.001, diff);
         Assert.True(equal.SameSize);
         Assert.True(equal.Matches);
@@ -416,7 +416,7 @@ public class TesterTests
         Assert.Equal(73, grey.G);
         Assert.Equal(73, grey.B);
         Assert.Equal(255, grey.A);
-        Diligent.Imaging.Image rgb = new Diligent.Imaging.Image(100, 100, PixelFormat.RGB8);
+        Diligent.Image.Image rgb = new Diligent.Image.Image(100, 100, PixelFormat.RGB8);
         Assert.False(Pictures.CompareImages(rgb, reference).SameSize);
         Assert.False(Pictures.CompareImages(rgb, reference).Matches);
     }

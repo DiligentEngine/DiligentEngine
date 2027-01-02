@@ -8,7 +8,7 @@ using Diligent.Engine.Physics;
 using Diligent.Engine.Render;
 using Diligent.Physics;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// The physics gizmos the scene editor draws under Show Colliders: a rigid body's shape, a
@@ -60,7 +60,7 @@ public class PhysicsGizmoTests
     [Fact]
     public void ALightDrawsOnlyWhenSelectedAndAColliderRegardless()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         LightComponentManager lights = scene.AddSystem<LightComponentManager>();
         RigidBodyComponentManager bodies = scene.AddSystem<RigidBodyComponentManager>();
         EntityHandle e = scene.CreateEntity("Lamp");
@@ -94,7 +94,7 @@ public class PhysicsGizmoTests
     [Fact]
     public void PhysicsColliderGizmoDrawsABoxOnlyWhenShowCollidersIsOn()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         RigidBodyComponentManager bodies = scene.AddSystem<RigidBodyComponentManager>();
         EntityHandle e = scene.CreateEntity("Box");
         ref RigidBodyComponent body = ref bodies.Add(e);
@@ -121,7 +121,7 @@ public class PhysicsGizmoTests
     [Fact]
     public void JointGizmoIsGatedAnchorOnlyForANilTargetAndAHingeAddsTheAxis()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         JointComponentManager joints = scene.AddSystem<JointComponentManager>();
         EntityHandle e = scene.CreateEntity("Jointed");
         _ = joints.Add(e);
@@ -162,7 +162,7 @@ public class PhysicsGizmoTests
     [Fact]
     public void CharacterCapsuleDrawsOnlyWhenShowCollidersIsOn()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         CharacterComponentManager characters = scene.AddSystem<CharacterComponentManager>();
         EntityHandle e = scene.CreateEntity("Hero");
 
@@ -190,7 +190,7 @@ public class PhysicsGizmoTests
     [Fact]
     public void ChildColliderDrawsItsWireframeOnlyWhenShowCollidersIsOn()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         ColliderComponentManager colliders = scene.AddSystem<ColliderComponentManager>();
         EntityHandle parent = scene.CreateEntity("Body");
         EntityHandle child = scene.CreateEntity("Fist");
@@ -221,7 +221,7 @@ public class PhysicsGizmoTests
     [Fact]
     public void AnInactiveEntitysColliderDrawsDimmedGrayNotSkipped()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         RigidBodyComponentManager bodies = scene.AddSystem<RigidBodyComponentManager>();
         EntityHandle e = scene.CreateEntity("Box");
         ref RigidBodyComponent body = ref bodies.Add(e);
@@ -272,7 +272,7 @@ public class PhysicsGizmoTests
     [Fact]
     public void TheCapsuleColliderDrawsCapSpheresAndSideLinesNotABox()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         RigidBodyComponentManager bodies = scene.AddSystem<RigidBodyComponentManager>();
         EntityHandle e = scene.CreateEntity("Cap");
         ref RigidBodyComponent body = ref bodies.Add(e);
@@ -317,7 +317,7 @@ public class PhysicsGizmoTests
     [Fact]
     public void DrawSceneDrawsEachColliderOnceAndNoneWithShowCollidersOff()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         RigidBodyComponentManager bodies = scene.AddSystem<RigidBodyComponentManager>();
         List<EntityHandle> boxes = [];
         for (int i = 0; i < 3; i++)

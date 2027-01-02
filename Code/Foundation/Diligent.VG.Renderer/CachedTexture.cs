@@ -1,7 +1,7 @@
 namespace Diligent.VG.Renderer;
 
 using System.Collections.Generic;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.RHI;
 
 /// One source image's GPU side.

@@ -8,8 +8,8 @@ using Diligent.Animation.Pipeline;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Geometry.Pipeline;
-using Diligent.Models;
-using Diligent.Models.Resource;
+using Diligent.Model;
+using Diligent.Model.Resource;
 using Diligent.Pipeline.Core;
 using static Diligent.Core.Math;
 
@@ -49,7 +49,7 @@ public static class ModelCook
     /// window's preview cooks the model the importer read). `cancel` (none: never) is checked
     /// between textures, clips and meshes: once cancelled it returns ErrorCode.Cancelled, what it
     /// made so far left in outDb for its owner to discard.
-    public static Result<Guid> Cook(Models.Model model, ContentDatabase outDb, string namePrefix,
+    public static Result<Guid> Cook(Model model, ContentDatabase outDb, string namePrefix,
         CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(model);
@@ -111,7 +111,7 @@ public static class ModelCook
 
         string manifestName = root.UniqueInstanceName($"{namePrefix}.model");
         Instance? manifestInstance = root.CreateInstance(manifestName,
-            "Diligent.Models.Resource.ModelManifestSource");
+            "Diligent.Model.Resource.ModelManifestSource");
         if (manifestInstance == null)
         {
             return Result<Guid>.Fail(ErrorCode.Unknown);
@@ -126,7 +126,7 @@ public static class ModelCook
         return Result<Guid>.Ok(manifestInstance.Id);
     }
 
-    private static Result CookSkeletonAndAnimations(Models.Model model, Group root, string namePrefix,
+    private static Result CookSkeletonAndAnimations(Model model, Group root, string namePrefix,
         Dictionary<int, int> boneToJoint, ModelManifestSource manifest, CancellationToken cancel)
     {
         ModelSkin skin = model.Skins[0];
@@ -197,7 +197,7 @@ public static class ModelCook
         return Result.Ok;
     }
 
-    private static Result CookMeshes(Models.Model model, Group root, string namePrefix, bool hasSkin,
+    private static Result CookMeshes(Model model, Group root, string namePrefix, bool hasSkin,
         ModelManifestSource manifest, CancellationToken cancel)
     {
         StaticMeshAssetBuilder staticBuilder = new StaticMeshAssetBuilder();
@@ -264,7 +264,7 @@ public static class ModelCook
         return Result.Ok;
     }
 
-    private static void CookNodes(Models.Model model, ModelManifestSource manifest)
+    private static void CookNodes(Model model, ModelManifestSource manifest)
     {
         ReadOnlySpan<ModelBone> bones = model.Bones;
         for (int i = 0; i < bones.Length; i++)

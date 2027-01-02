@@ -3,7 +3,7 @@ namespace Diligent.Model.GLTF.Tests;
 using System.Collections.Generic;
 using System.IO;
 using Diligent.Core;
-using Diligent.Models;
+using Diligent.Model;
 using Xunit;
 using static Diligent.Core.Math;
 using static Diligent.Model.GLTF.Tests.GltfFixtures;
@@ -74,7 +74,7 @@ public sealed unsafe class GltfWideIndexTests
         WriteBuffer(BufferPath);
         try
         {
-            Diligent.Models.Model model = new Diligent.Models.Model();
+            Diligent.Model.Model model = new Diligent.Model.Model();
             using GltfLoader loader = new GltfLoader();
             Assert.Equal(ModelLoadResult.Ok, loader.Load(DocumentPath, model));
 

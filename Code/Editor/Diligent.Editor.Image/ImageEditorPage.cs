@@ -6,7 +6,7 @@ using Diligent.Core.Logging;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Image.IO;
-using Diligent.Imaging.Pipeline;
+using Diligent.Image.Pipeline;
 
 /// The image page, on the image pages' markup (Data/Editor/ImagePage.xml): the decoded source in
 /// the picture, which zooms, pans, shows a channel and reads the pixel under the pointer, beside
@@ -50,7 +50,7 @@ public sealed class ImageEditorPage : AssetObjectPage
         }
 
         string path = Context.Project.SourceFile(asset.FileName.Value);
-        Imaging.Image source = new Imaging.Image();
+        Diligent.Image.Image source = new Diligent.Image.Image();
         if (!ImageIO.LoadImage(path, source).IsOk || (source.Width == 0) || (source.Height == 0))
         {
             GlobalLogger.Log(LogLevel.Warning,
@@ -67,6 +67,6 @@ public sealed class ImageEditorPage : AssetObjectPage
             $"{source.PixelData.Length / 1024} KiB"));
 
         // The display is 8-bit: converted through the image library (floats clamp).
-        m_preview?.Show(source.ConvertFormat(Imaging.PixelFormat.RGBA8));
+        m_preview?.Show(source.ConvertFormat(Diligent.Image.PixelFormat.RGBA8));
     }
 }

@@ -109,10 +109,10 @@ public sealed class ProjectManagerView
     private readonly ProjectManagerServices m_services;
 
     /// What the pictures show: kept while the view lives.
-    private readonly List<Imaging.Image> m_pictures = [];
+    private readonly List<Diligent.Image.Image> m_pictures = [];
 
     /// Each sample's picture, by the catalog's order; null until it arrives.
-    private readonly List<Imaging.Image?> m_samplePictures = [];
+    private readonly List<Diligent.Image.Image?> m_samplePictures = [];
 
     private readonly Node? m_content;
 
@@ -981,7 +981,7 @@ public sealed class ProjectManagerView
     /// editor folder. False, said in the status line, when it does not read or save.
     public bool SetThumbnailFromImage(string projectPath, string image)
     {
-        Imaging.Image picture = new Imaging.Image();
+        Diligent.Image.Image picture = new Diligent.Image.Image();
         if (ImageIO.LoadImage(image, picture).IsError)
         {
             SetStatus("That image could not be read.");
@@ -1436,7 +1436,7 @@ public sealed class ProjectManagerView
                     return;
                 }
 
-                Imaging.Image image = new Imaging.Image();
+                Diligent.Image.Image image = new Diligent.Image.Image();
                 if (ImageIO.LoadImageFromMemory(
                     System.Runtime.InteropServices.CollectionsMarshal.AsSpan(response.Body),
                     image).IsError)
@@ -1619,7 +1619,7 @@ public sealed class ProjectManagerView
         SampleInfo sample = m_catalog.Samples[index];
         Panel card = new Panel();
         card.AddClass("manager-sample");
-        Imaging.Image? image = (index < m_samplePictures.Count)
+        Diligent.Image.Image? image = (index < m_samplePictures.Count)
             ? m_samplePictures[index]
             : null;
         if (image != null)

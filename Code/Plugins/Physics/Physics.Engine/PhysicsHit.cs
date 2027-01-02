@@ -2,7 +2,7 @@ namespace Diligent.Engine.Physics;
 
 using System;
 using Diligent.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// What a scene level physics query answers.
 ///

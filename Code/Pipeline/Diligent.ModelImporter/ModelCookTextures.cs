@@ -6,10 +6,10 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using Diligent.Content;
 using Diligent.Image.IO;
-using Diligent.Imaging;
-using Diligent.Models;
+using Diligent.Image;
+using Diligent.Model;
 using Diligent.RHI;
-using Diligent.Textures.Resource;
+using Diligent.Texture.Resource;
 
 /// Cooking a model's textures straight into the output database.
 ///
@@ -29,7 +29,7 @@ internal static class ModelCookTextures
     ///
     /// The list stays parallel to the model's own, index for index, because every material refers to
     /// its textures by that index.
-    public static void Cook(Models.Model model, Group root, string namePrefix, List<Guid> outGuids,
+    public static void Cook(Model model, Group root, string namePrefix, List<Guid> outGuids,
         CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(model);
@@ -40,7 +40,7 @@ internal static class ModelCookTextures
         ModelTextureClassify.LinearTextures(model, linear);
 
         ReadOnlySpan<ModelTexture> textures = model.Textures;
-        Imaging.Image decoded = new Imaging.Image();
+        Image decoded = new Image();
         for (int i = 0; i < textures.Length; i++)
         {
             if (cancel.IsCancellationRequested)
@@ -92,7 +92,7 @@ internal static class ModelCookTextures
             string name = root.UniqueInstanceName($"{namePrefix}.{textureName}");
 
             Instance? instance = root.CreateInstance(name,
-                "Diligent.Textures.Resource.TextureResource");
+                "Diligent.Texture.Resource.TextureResource");
             if ((instance == null) || !instance.WriteObject(record).IsOk)
             {
                 outGuids.Add(Guid.Empty);
@@ -105,7 +105,7 @@ internal static class ModelCookTextures
 
     /// Cooks one BAKED packed metal and roughness texture and returns its identity, or an empty one
     /// when there was nothing to bake.
-    public static Guid CookPacked(Models.Model model, Group root, string namePrefix, int roughnessIndex,
+    public static Guid CookPacked(Model model, Group root, string namePrefix, int roughnessIndex,
         int metalnessIndex)
     {
         ArgumentNullException.ThrowIfNull(root);
@@ -131,7 +131,7 @@ internal static class ModelCookTextures
 
         string name = $"{namePrefix}.mr.packed.{roughnessIndex}.{metalnessIndex}";
         Instance? instance = root.CreateInstance(name,
-            "Diligent.Textures.Resource.TextureResource");
+            "Diligent.Texture.Resource.TextureResource");
         if (instance == null)
         {
             return Guid.Empty;

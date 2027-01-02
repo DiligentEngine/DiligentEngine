@@ -15,7 +15,7 @@
     <ProjectReference Include="..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Heightfield\Diligent.Heightfield.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Heightfield.Resource\Diligent.Heightfield.Resource.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Imaging\Diligent.Imaging.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Image\Diligent.Image.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Image.IO\Diligent.Image.IO.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
     <ProjectReference Include="..\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />

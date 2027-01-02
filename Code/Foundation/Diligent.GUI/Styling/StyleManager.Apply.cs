@@ -2,7 +2,7 @@ namespace Diligent.GUI;
 
 using System;
 using System.Collections.Generic;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using System.Diagnostics;
 
 // The restyle pass: which widgets it visits, and what applying one does.

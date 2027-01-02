@@ -4,16 +4,16 @@ using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Logging;
-using Diligent.Engine.Scenes;
+using Diligent.Engine.Scene;
 using Diligent.Materials;
 using Diligent.Materials.PipelineCache;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.Render;
 using Diligent.RenderGraph;
 using Diligent.Resource;
 using Diligent.RHI;
 using Diligent.Runtime;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 // Both the RHI and the resource system have a ResourceState, and this file means the RHI's: a
 // texture's layout, not whether an asset has loaded.
@@ -21,7 +21,7 @@ using ResourceState = Diligent.RHI.ResourceState;
 using Diligent.Shaders;
 using Diligent.VFS;
 using static Diligent.Core.Hashing;
-using static Diligent.Profiling.GlobalProfiler;
+using static Diligent.Profiler.GlobalProfiler;
 
 /// The application level renderer: it owns the frame, the renderer registry and the per scene
 /// snapshots, and draws what extraction produced.

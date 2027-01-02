@@ -6,9 +6,9 @@ using System.Runtime.CompilerServices;
 using Diligent.Animation;
 using Diligent.Engine.Render;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
-using static Diligent.Profiling.GlobalProfiler;
+using static Diligent.Profiler.GlobalProfiler;
 
 /// Ticks every skeletal animation in the animation phase, before extraction: advance each
 /// player and evaluate its pose, recording which meshes it poses; drawing asks for a mesh's

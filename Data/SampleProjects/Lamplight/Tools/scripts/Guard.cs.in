@@ -6,7 +6,7 @@ using Diligent.Engine.GUI;
 using Diligent.Engine.Physics;
 using Diligent.Engine.Render;
 using Diligent.GUI;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Navigation;
 using static Diligent.Core.Math;
 

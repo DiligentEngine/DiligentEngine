@@ -11,7 +11,7 @@ using Diligent.Engine.Behavior;
 using Diligent.Engine.Composition;
 using Diligent.Json;
 using Diligent.Mcp;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// The live editing tools over a real EditorContext holding a headless scene page whose scene
@@ -30,7 +30,7 @@ public class SceneMcpEditToolsTests
         McpServer server = new McpServer();
         SceneMcpTools.Register(server, context);
         EditorCommandStack commands = page.Commands;
-        Diligent.Scenes.Scene scene = page.EditContext.Scene;
+        Diligent.Scene.Scene scene = page.EditContext.Scene;
 
         // An entity, placed: one undo step for the create and its transform together.
         Answer made = Call(server, "entity_create",
@@ -249,7 +249,7 @@ public class SceneMcpEditToolsTests
         Justification = "A test page's scene lives as long as the page; the suite drops both.")]
     private sealed class EditablePage : EditorPage, ISceneEditorPage
     {
-        private readonly Diligent.Scenes.Scene m_scene = new Diligent.Scenes.Scene("level");
+        private readonly Diligent.Scene.Scene m_scene = new Diligent.Scene.Scene("level");
         private readonly SceneEditContext m_edit;
         private readonly ViewportCapture m_capture = new ViewportCapture();
 

@@ -7,7 +7,7 @@ using Diligent.Core.Reflection;
 using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.Resource;
-using Diligent.Textures.Resource;
+using Diligent.Texture.Resource;
 using static Diligent.Core.Math;
 
 /// One emitter's worth of particles: the timing, the modules, the streams and the per frame

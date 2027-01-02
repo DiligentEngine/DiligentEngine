@@ -3,7 +3,7 @@ namespace Diligent.Graphics.Tests;
 using System;
 using Diligent.Core;
 using Diligent.Graphics.Null;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.RHI;
 
 // NullSwapChain's fault hooks.

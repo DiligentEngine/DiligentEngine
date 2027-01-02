@@ -33,7 +33,7 @@ public class TerrainPageTests
             page.TerrainRows!.FindInfo("heightfield")!.ReferenceType);
         Assert.Equal(typeof(SplatWeights), page.TerrainRows.FindInfo("weights")!.ReferenceType);
         Assert.True(page.TerrainRows.GetValue("castShadows", 0).AsBool);
-        Assert.Equal(typeof(Diligent.Textures.Resource.Texture),
+        Assert.Equal(typeof(Diligent.Texture.Resource.Texture),
             page.BaseRows!.FindInfo("albedo")!.ReferenceType);
 
         PropertyInfo? list = page.LayerRows!.FindInfo("layers");

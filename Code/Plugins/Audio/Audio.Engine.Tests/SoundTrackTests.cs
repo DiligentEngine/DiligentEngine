@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Diligent.Audio;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
-using Diligent.Sequencing;
+using Diligent.Sequence;
 using Xunit;
 using static Diligent.Core.Math;
 

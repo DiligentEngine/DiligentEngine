@@ -5,15 +5,15 @@ using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Editor.Core;
 using Diligent.Engine.Render;
-using Diligent.Engine.Scenes;
+using Diligent.Engine.Scene;
 using Diligent.Graphics;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.Render;
 using Diligent.Resource;
 using Diligent.RHI;
 using ResourceState = Diligent.RHI.ResourceState;
 using Diligent.Runtime.Client;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 public enum ThumbnailStageState : byte
@@ -123,7 +123,7 @@ public sealed class ThumbnailStage : IDisposable
     ///
     /// THE SOURCE IS A SPAN, where the Beef took the mapped pointer: the mapping's own bytes, read
     /// as a span of the rows the stride describes.
-    public static void Downscale(ReadOnlySpan<byte> src, uint srcRowBytes, Imaging.Image tile)
+    public static void Downscale(ReadOnlySpan<byte> src, uint srcRowBytes, Image tile)
     {
         ArgumentNullException.ThrowIfNull(tile);
         Span<byte> dst = tile.PixelData;
@@ -270,7 +270,7 @@ public sealed class ThumbnailStage : IDisposable
             Span<byte> mapped = Mapped(m_device!, m_readback);
             if (!mapped.IsEmpty)
             {
-                Imaging.Image pixels = new Imaging.Image(TileSize, TileSize, PixelFormat.RGBA8);
+                Image pixels = new Image(TileSize, TileSize, PixelFormat.RGBA8);
                 Downscale(mapped, RenderSize * 8, pixels);
                 m_device!.Unmap(m_readback);
                 ReleaseJobScene();
@@ -504,7 +504,7 @@ public sealed class ThumbnailStage : IDisposable
         // A FAILED RESULT STILL CARRIES AN IMAGE here, an empty one, where the Beef passed null: the
         // service never reads the pixels of a result that failed, and its parameter not being
         // nullable says that the published path always has them.
-        m_service.AcceptSceneResult(m_job.Id, new Imaging.Image(), false);
+        m_service.AcceptSceneResult(m_job.Id, new Image(), false);
         m_job = default;
         m_state = ThumbnailStageState.Idle;
     }

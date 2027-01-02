@@ -1,6 +1,6 @@
 namespace Diligent.Fonts;
 
-using Diligent.Imaging;
+using Diligent.Image;
 
 /// Where drawing and UI code gets its fonts, without knowing how they are loaded or cached.
 ///

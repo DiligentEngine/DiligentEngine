@@ -1,7 +1,7 @@
 using Diligent.Behavior;
 using Diligent.Core;
 using Diligent.Engine.Behavior;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Exit: the way out of a level (a trigger volume). The thief walking in says so (Escaped); the
 /// game (Lamplight) ends the level if he carries the target, or tells him to find it.

@@ -5,8 +5,8 @@ using Diligent.Animation;
 using Diligent.Core.Serialization;
 using Diligent.Engine.Render;
 using Diligent.Resource;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using Xunit;
 using static Diligent.Engine.Animation.Tests.Near;
 

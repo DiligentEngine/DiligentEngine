@@ -3,13 +3,13 @@ namespace Diligent.Editor.Texture.Tests;
 using System.Collections.Generic;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.RHI;
-using Diligent.Textures;
-using Diligent.Textures.Compression;
-using Diligent.Textures.Pipeline;
+using Diligent.Texture;
+using Diligent.Texture.Compression;
+using Diligent.Texture.Pipeline;
 using Xunit;
-using SourceUsage = Diligent.Textures.Compression.TextureUsage;
+using SourceUsage = Diligent.Texture.Compression.TextureUsage;
 
 /// The texture editor's registration, the asset's snapshot, derivations and thumbnail.
 public class TextureEditorTests
@@ -169,7 +169,7 @@ public class TextureEditorTests
         }
 
         TextureThumbnailGenerator generator = new TextureThumbnailGenerator();
-        Imaging.Image tile = new Imaging.Image();
+        Image tile = new Image();
         Assert.True(generator.Generate([.. payload], tile).IsOk);
 
         uint size = ThumbnailService.ThumbnailSize;
@@ -201,7 +201,7 @@ public class TextureEditorTests
     [Fact]
     public void HdrSourcesPreviewAsClampedRgba8()
     {
-        Imaging.Image hdr = new Imaging.Image(2, 1, PixelFormat.RGBA32F);
+        Image hdr = new Image(2, 1, PixelFormat.RGBA32F);
         System.Span<float> f =
             System.Runtime.InteropServices.MemoryMarshal.Cast<byte, float>(hdr.PixelData);
         f[0] = 2.0f;
@@ -213,7 +213,7 @@ public class TextureEditorTests
         f[6] = 0.25f;
         f[7] = 1.0f;
 
-        Imaging.Image? preview = TexturePreview.From(hdr);
+        Image? preview = TexturePreview.From(hdr);
         Assert.NotNull(preview);
 
         System.Span<byte> px = preview.PixelData;
@@ -226,10 +226,10 @@ public class TextureEditorTests
         Assert.Equal(64, px[6]);
 
         // Another format converted; an empty one shows nothing.
-        Imaging.Image odd = new Imaging.Image(2, 2, PixelFormat.R8);
-        Imaging.Image? converted = TexturePreview.From(odd);
+        Image odd = new Image(2, 2, PixelFormat.R8);
+        Image? converted = TexturePreview.From(odd);
         Assert.NotNull(converted);
         Assert.Equal(PixelFormat.RGBA8, converted.Format);
-        Assert.Null(TexturePreview.From(new Imaging.Image()));
+        Assert.Null(TexturePreview.From(new Image()));
     }
 }

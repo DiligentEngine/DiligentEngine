@@ -8,7 +8,7 @@ using Diligent.Audio;
 using Diligent.Engine.Composition;
 using Diligent.Engine.Domain;
 using Diligent.Runtime;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// The audio plugins' Engine parts: what a project that enables them gets, what audio refuses

@@ -67,7 +67,7 @@ public class ProjectSettingsTests
         PropertyInfo? scene = bag.FindInfo("defaultSceneId");
         Assert.NotNull(scene);
         Assert.Equal(PropertyKind.Reference, scene.Kind);
-        Assert.Equal(typeof(Scenes.Resource.SceneDocument), scene.ReferenceType);
+        Assert.Equal(typeof(Diligent.Scene.Resource.SceneDocument), scene.ReferenceType);
         Assert.Equal("Startup", scene.Category);
         Assert.True(bed.TextIs("defaultSceneId", bed.Scene.ToString()));
         Assert.True(bed.IsSlot(scene), "its slot");
@@ -562,7 +562,7 @@ public class ProjectSettingsTests
             Project = project;
 
             Instance? scene = Project.SourceDb.RootGroup.CreateInstance("Level",
-                typeof(Scenes.Resource.SceneDocument).FullName!);
+                typeof(Diligent.Scene.Resource.SceneDocument).FullName!);
             Assert.NotNull(scene);
             Scene = scene.Id;
             ScenePath = scene.GetPath();

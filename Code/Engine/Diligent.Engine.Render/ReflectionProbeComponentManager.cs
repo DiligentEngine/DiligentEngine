@@ -1,6 +1,6 @@
 namespace Diligent.Engine.Render;
 
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// The pool of reflection probes.
 public sealed class ReflectionProbeComponentManager

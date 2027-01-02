@@ -5,7 +5,7 @@ using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.Engine.Render;
 using Diligent.Geometry;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 using static Diligent.Editor.Scene.Tests.GizmoFixture;
 
@@ -16,7 +16,7 @@ public class GizmoVertexSnapTests
     [Fact]
     public void VertexSnapPutsThePivotOnTheVertexUnderTheCursor()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         MeshComponentManager meshes = scene.AddSystem<MeshComponentManager>();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);

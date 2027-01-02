@@ -1,7 +1,7 @@
 namespace Navigation;
 
 using System.Collections.Generic;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// The pool of navigation agents.
 public sealed class NavAgentComponentManager : SerializableComponentManager<NavAgentComponent>

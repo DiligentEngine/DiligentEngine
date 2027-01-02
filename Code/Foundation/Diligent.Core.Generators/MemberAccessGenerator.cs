@@ -723,7 +723,7 @@ public sealed class MemberAccessGenerator : IIncrementalGenerator
 
     private static bool IsComponentManager(INamedTypeSymbol type) =>
         (type.Name == "ComponentManager") && (type.Arity == 1)
-            && (type.ContainingNamespace?.ToDisplayString() == "Diligent.Scenes");
+            && (type.ContainingNamespace?.ToDisplayString() == "Diligent.Scene");
 
     /// The public instance fields a name resolves to, a class's inherited ones after its own, as
     /// a reflected lookup of public fields found them.

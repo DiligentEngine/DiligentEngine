@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Fonts;
-using Diligent.Imaging;
+using Diligent.Image;
 using Xunit;
 
 /// The inline formatter's arithmetic, over layouts built by hand: where a caret stands, which

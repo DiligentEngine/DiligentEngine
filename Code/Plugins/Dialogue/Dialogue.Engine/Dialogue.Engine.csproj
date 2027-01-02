@@ -21,7 +21,7 @@
     <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Animation\Diligent.Engine.Animation.csproj" />
     <ProjectReference Include="..\..\Audio\Audio.Engine\Audio.Engine.csproj" />
     <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
-    <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Sequencing\Diligent.Engine.Sequencing.csproj" />
+    <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Sequence\Diligent.Engine.Sequence.csproj" />
     <ProjectReference Include="..\..\..\Engine\Diligent.Engine.GUI\Diligent.Engine.GUI.csproj" />
     <ProjectReference Include="..\..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
     <ProjectReference Include="..\..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />

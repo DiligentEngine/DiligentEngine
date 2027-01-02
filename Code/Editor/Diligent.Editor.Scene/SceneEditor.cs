@@ -6,7 +6,7 @@ using Diligent.Content;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Runtime.Client;
-using Diligent.Scenes.Resource;
+using Diligent.Scene.Resource;
 
 /// Opens a scene or prefab document in a SceneEditorPage: the same page, saving as the document it
 /// opened.

@@ -7,9 +7,9 @@ using Diligent.Core.Serialization;
 using Diligent.Render;
 using Diligent.RHI;
 using Diligent.RHI.Null;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
-using Diligent.Textures.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
+using Diligent.Texture.Resource;
 using Xunit;
 using static Diligent.Core.Math;
 

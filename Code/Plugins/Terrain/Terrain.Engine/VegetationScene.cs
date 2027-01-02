@@ -1,7 +1,7 @@
 namespace Terrain;
 
 using System;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// THE vegetation manager set for a scene.
 ///

@@ -2,7 +2,7 @@ using Diligent.Core;
 using Diligent.Behavior;
 using Diligent.Engine.Behavior;
 using Diligent.Engine.Physics;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// Gap: judges a jump over a crevasse. On an entity at the crevasse's lip, facing down the course

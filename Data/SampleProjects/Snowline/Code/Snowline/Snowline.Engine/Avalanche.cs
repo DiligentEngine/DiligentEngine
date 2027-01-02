@@ -4,7 +4,7 @@ using Diligent.Engine.Audio;
 using Diligent.Engine.Behavior;
 using Diligent.Engine.Input;
 using Diligent.Engine.Spline;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Particles;
 
 /// Avalanche: chases the rider down the last stretch. On an entity following the course line (a

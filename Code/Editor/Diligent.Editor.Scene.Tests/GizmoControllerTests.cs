@@ -15,7 +15,7 @@ public class GizmoControllerTests
     [Fact]
     public void ADragSessionIsExactlyOneUndoEntryRestoringTheStart()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
         GizmoController ctl = new GizmoController(edit);
@@ -63,7 +63,7 @@ public class GizmoControllerTests
     [Fact]
     public void SelectHidesTheHandlesUntilAModeSnapSnapsEveryDragAsCtrlDoesOne()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
         GizmoController ctl = new GizmoController(edit);
@@ -109,7 +109,7 @@ public class GizmoControllerTests
     [Fact]
     public void WorldDragsConvertIntoARotatedParentsSpace()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
         GizmoController ctl = new GizmoController(edit);
@@ -149,7 +149,7 @@ public class GizmoControllerTests
     [Fact]
     public void ModeKeysSpaceToggleAndScaleForcingLocal()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
         GizmoController ctl = new GizmoController(edit);
@@ -204,7 +204,7 @@ public class GizmoControllerTests
     [Fact]
     public void PoseTracksSelectionEvenWhileThePointerIsOffTheViewport()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
         GizmoController ctl = new GizmoController(edit);
@@ -260,7 +260,7 @@ public class GizmoControllerTests
     [Fact]
     public void APointerlessUpdateFollowsAnEntityTheSimulationMoves()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
         GizmoController ctl = new GizmoController(edit);
@@ -290,7 +290,7 @@ public class GizmoControllerTests
     [Fact]
     public void ADragMovesEverySelectedEntityOnceAsOneUndoEntry()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
         GizmoController ctl = new GizmoController(edit);
@@ -334,7 +334,7 @@ public class GizmoControllerTests
     [Fact]
     public void ScalingAMirroredEntityKeepsItMirrored()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
         GizmoController ctl = new GizmoController(edit);

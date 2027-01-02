@@ -1,7 +1,7 @@
 using System;
 using Diligent.Behavior;
 using Diligent.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Random = Diligent.Core.Random;
 
 /// FollowCamera: a platformer camera, behind and above the player at a fixed offset, springing

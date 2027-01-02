@@ -6,17 +6,17 @@ using System.Runtime.InteropServices;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Image.DDS;
-using Diligent.Imaging;
-using Diligent.Models;
+using Diligent.Image;
+using Diligent.Model;
 using Diligent.Pipeline.Cook;
 using Diligent.Pipeline.Importer;
 using Diligent.RHI;
-using Diligent.Textures.Pipeline;
-using Diligent.Textures.Resource;
+using Diligent.Texture.Pipeline;
+using Diligent.Texture.Resource;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.Math;
-using SourceUsage = Diligent.Textures.Compression.TextureUsage;
+using SourceUsage = Diligent.Texture.Compression.TextureUsage;
 
 /// A model whose textures are GPU ready containers: the loader leaves them ON DISK, the import makes
 /// file backed assets at the model relative path, and the cook passes the block compressed levels
@@ -45,7 +45,7 @@ public sealed class ModelDdsImportTests
         // The loader leaves both files undecoded and remembers where they are, and it takes the DDS
         // the extension names rather than the PNG the `source` does.
         {
-            Models.Model loaded = new Models.Model();
+            Model loaded = new Model();
             Assert.Equal(ModelLoadResult.Ok, ModelFileLoad.Load(dropped, loaded));
             Assert.Equal(2, loaded.Textures.Length);
             Assert.True(loaded.Textures[0].Data.IsEmpty);

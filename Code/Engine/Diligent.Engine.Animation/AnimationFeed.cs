@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
 using Diligent.Engine.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// What the animation managers share: naming the meshes a player poses.

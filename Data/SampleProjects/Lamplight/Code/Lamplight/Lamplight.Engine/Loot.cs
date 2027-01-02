@@ -2,7 +2,7 @@ using Diligent.Core;
 using Diligent.Behavior;
 using Diligent.Engine.Audio;
 using Diligent.Engine.Behavior;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// Loot: something to take. Walked over, it is taken (a Loot event with its value, a chime, and it

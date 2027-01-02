@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Fonts;
-using Diligent.Imaging;
+using Diligent.Image;
 using static Diligent.Core.Hashing;
 using static Diligent.Core.Math;
 using static Diligent.Fonts.TextUtil;

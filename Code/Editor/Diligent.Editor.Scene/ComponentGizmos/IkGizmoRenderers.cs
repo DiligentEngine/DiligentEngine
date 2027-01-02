@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Diligent.Animation;
 using Diligent.Core;
 using Diligent.Engine.Animation;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// Inverse kinematics on the selected entity: the solve itself while the scene runs, else the chain

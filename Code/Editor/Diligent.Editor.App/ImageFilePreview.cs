@@ -7,7 +7,7 @@ using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.GUI;
 using Diligent.Image.IO;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.Pipeline.Importer;
 
 // The import window's preview of a picture file: the image pages' ImagePreview over a bar of its own
@@ -136,7 +136,7 @@ public sealed class ImageFilePreview : IImportPreview
     /// On the worker: the picture at `file` into `decoded`, as RGBA8, and its facts.
     private static void Decode(string file, Decoded decoded)
     {
-        Imaging.Image shown = new Imaging.Image();
+        Diligent.Image.Image shown = new Diligent.Image.Image();
         if (ImageIO.LoadImage(file, shown).IsError || (shown.Width == 0)
             || (shown.Height == 0))
         {
@@ -179,7 +179,7 @@ public sealed class ImageFilePreview : IImportPreview
     }
 
     /// Whether any pixel of an RGBA8 picture is less than opaque.
-    private static bool UsesAlpha(Imaging.Image pixels)
+    private static bool UsesAlpha(Diligent.Image.Image pixels)
     {
         Span<byte> bytes = pixels.PixelData;
         for (int i = 3; i < bytes.Length; i += 4)
@@ -215,7 +215,7 @@ public sealed class ImageFilePreview : IImportPreview
     private sealed class Decoded
     {
         /// RGBA8, shown as is; Show takes it.
-        public Imaging.Image? Pixels;
+        public Diligent.Image.Image? Pixels;
 
         public bool Ok;
 

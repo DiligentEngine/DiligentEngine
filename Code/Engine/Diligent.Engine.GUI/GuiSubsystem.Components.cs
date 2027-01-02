@@ -5,7 +5,7 @@ using Diligent.Core;
 using Diligent.GUI;
 using Diligent.GUI.Resources;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// The components live: each canvas, billboard and world panel's tree in line with its component
 /// every frame (BeginFrame), in its scene's root or a root of its own for a texture; the billboards

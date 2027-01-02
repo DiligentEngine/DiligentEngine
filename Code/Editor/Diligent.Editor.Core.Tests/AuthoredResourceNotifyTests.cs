@@ -5,8 +5,8 @@ using Diligent.Content;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Xml.Serialization.XmlFormat;
@@ -16,7 +16,7 @@ using IoPath = System.IO.Path;
 /// evicts it, so a spawn never comes from what is no longer on disk.
 public sealed class AuthoredResourceNotifyTests
 {
-    private const string PrefabType = "Diligent.Scenes.Resource.PrefabDocument";
+    private const string PrefabType = "Diligent.Scene.Resource.PrefabDocument";
 
     [Fact]
     public void AChangeTheContextIsToldOfReloadsTheLoadedPrefab()
@@ -55,7 +55,7 @@ public sealed class AuthoredResourceNotifyTests
 
         // A deleted record of a type no factory here reads as authored is left to its cook.
         _ = bed.Context.NotifyAssetDeleted(crate, "crate",
-            "Diligent.Scenes.Resource.SceneDocument");
+            "Diligent.Scene.Resource.SceneDocument");
 
         // Not a prefab's deletion: kept.
         Assert.Equal(ResourceState.Ready, proxy.State);

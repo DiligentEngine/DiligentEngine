@@ -3,7 +3,7 @@ namespace Diligent.GUI.Hosting.Tests;
 using System;
 using Diligent.Core;
 using Diligent.GUI;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.RHI;
 using Diligent.VG;
 using Diligent.VG.Renderer;

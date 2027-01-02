@@ -8,7 +8,7 @@ using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Engine.Input;
 using Diligent.Engine.Render;
-using Diligent.Engine.Scenes;
+using Diligent.Engine.Scene;
 using Diligent.Fonts;
 using Diligent.Fonts.Bidi;
 using Diligent.Fonts.HarfBuzz;
@@ -21,9 +21,9 @@ using Diligent.Resource;
 using Diligent.Run;
 using Diligent.Runtime;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.VFS;
-using static Diligent.Profiling.GlobalProfiler;
+using static Diligent.Profiler.GlobalProfiler;
 
 /// The engine's GUI on Diligent.GUI: every game's interface.
 ///

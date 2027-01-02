@@ -2,7 +2,7 @@ using Diligent.Core;
 using Diligent.Behavior;
 using Diligent.Engine.Audio;
 using Diligent.Engine.Behavior;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Alarm: the upper floor's bell. When a guard gives chase (Spotted), it rings, and every guard on
 /// the floor hears it and comes to where the thief was seen (a Noise there, loud enough for the

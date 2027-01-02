@@ -284,7 +284,7 @@ public static class Dds
 
     /// Level nought of layer nought as an Image, which is what a generic image loader hands back
     /// for a DDS.
-    public static Result LoadDdsAsImage(ReadOnlySpan<byte> bytes, Imaging.Image outImage)
+    public static Result LoadDdsAsImage(ReadOnlySpan<byte> bytes, Diligent.Image.Image outImage)
     {
         DdsImage dds = new DdsImage();
         if (LoadDds(bytes, dds).TryGetError(out ErrorCode error))

@@ -4,8 +4,8 @@ using System;
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core.Serialization;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
@@ -35,7 +35,7 @@ public class DialogueLevelsTests
             _ = village.CreateEntity("Keeper");
             _ = village.CreateEntity("Gate");
             Instance? level = db.RootGroup!.CreateInstance("village",
-                "Diligent.Scenes.Resource.SceneDocument");
+                "Diligent.Scene.Resource.SceneDocument");
             Assert.NotNull(level);
             Assert.True(SceneStorage.SaveScene(village, level).IsOk);
 

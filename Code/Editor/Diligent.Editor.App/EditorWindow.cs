@@ -9,7 +9,7 @@ using Diligent.Editor.Look;
 using Diligent.Fonts.TrueType;
 using Diligent.Graphics;
 using Diligent.GUI;
-using Diligent.Profiling.GUI;
+using Diligent.Profiler.GUI;
 using Diligent.RHI;
 using Diligent.Runtime.Client;
 using Diligent.VFS;

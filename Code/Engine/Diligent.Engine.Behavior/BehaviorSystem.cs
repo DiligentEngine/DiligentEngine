@@ -8,8 +8,8 @@ using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Messaging;
 using Diligent.Resource;
-using Diligent.Scenes;
-using static Diligent.Profiling.GlobalProfiler;
+using Diligent.Scene;
+using static Diligent.Profiler.GlobalProfiler;
 
 /// A scene's behaviours: the Level, then every entity's, ticked in the order they were attached,
 /// with the messages they send each other delivered at the top of a tick and the scene's bus events

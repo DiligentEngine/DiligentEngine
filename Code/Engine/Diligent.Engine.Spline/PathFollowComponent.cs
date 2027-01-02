@@ -2,7 +2,7 @@ namespace Diligent.Engine.Spline;
 
 using Diligent.Core;
 using Diligent.Core.Serialization;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// Moves its entity along ANOTHER entity's spline at a constant speed.

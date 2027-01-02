@@ -2,7 +2,7 @@ namespace Diligent.Core.Tests;
 
 using System;
 using System.Reflection;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// The reflection marks, applied to a probe and read back.

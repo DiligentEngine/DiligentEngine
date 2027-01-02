@@ -6,10 +6,10 @@ using System.Runtime.InteropServices;
 using Diligent.Audio;
 using Diligent.Core;
 using Diligent.Core.Logging;
-using static Diligent.Profiling.GlobalProfiler;
+using static Diligent.Profiler.GlobalProfiler;
 using Diligent.Resource;
 using Diligent.Run;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// The per scene audio runtime.

@@ -4,8 +4,8 @@ using System;
 using Diligent.Editor.Core;
 using Diligent.Engine.Animation;
 using Diligent.Engine.Behavior;
-using Diligent.Engine.Sequencing;
-using Diligent.Scenes;
+using Diligent.Engine.Sequence;
+using Diligent.Scene;
 
 // The inspector's extras for the engine's own components and settings blocks, registered by type
 // into the inspector's registry by SceneEditor.Register:

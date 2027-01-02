@@ -6,7 +6,7 @@ using Diligent.Engine.GUI;
 using Diligent.Engine.Input;
 using Diligent.GUI;
 using Diligent.GUI.Resources;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Gallery: the camera's behaviour, the lesson list beside the view, a free flight through the
 /// hall, and a glide to a lesson when its row is clicked.

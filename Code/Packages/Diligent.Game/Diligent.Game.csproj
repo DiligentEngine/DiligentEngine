@@ -17,8 +17,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Behavior\Diligent.Behavior.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scene\Diligent.Scene.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scene.Resource\Diligent.Scene.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Run\Diligent.Run.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />

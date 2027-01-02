@@ -3,7 +3,7 @@ namespace Diligent.Editor.Texture;
 using System;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
-using Diligent.Textures.Pipeline;
+using Diligent.Texture.Pipeline;
 
 /// The texture editor's composition: the asset serializables, its page and its thumbnail generator
 /// when the context has a thumbnail service.

@@ -1,7 +1,7 @@
 namespace Diligent.Editor.Scene.Tests;
 
 using Diligent.Core.Serialization;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// A serializable component, so a destroy or remove undo restores it from its bytes.

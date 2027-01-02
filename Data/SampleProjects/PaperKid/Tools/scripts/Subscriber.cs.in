@@ -5,8 +5,8 @@ using Diligent.Behavior;
 using Diligent.Engine.Audio;
 using Diligent.Engine.Behavior;
 using Diligent.Engine.Input;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using Random = Diligent.Core.Random;
 
 /// Subscriber: a house that takes the paper. On the delivery zone in front of its porch (a static

@@ -3,7 +3,7 @@ namespace Diligent.Engine.Behavior.Tests;
 using System;
 using Diligent.Behavior;
 using Diligent.Behavior.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// An entity's behaviours: made on the first simulated tick, started once, told their edges, ticked

@@ -14,8 +14,8 @@ using Diligent.Input;
 using Diligent.Input.Pipeline;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 
 /// A dialogue file: a `.dialogue` text in the project's sources, which the cook parses and checks,
 /// and the cast and dialogue assets its conversations name, which several files may share.

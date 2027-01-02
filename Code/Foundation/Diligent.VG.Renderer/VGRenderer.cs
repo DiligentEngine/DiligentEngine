@@ -5,9 +5,9 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Core.Logging;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.RHI;
-using Diligent.Textures;
+using Diligent.Texture;
 using static Diligent.Core.Math;
 
 /// Draws a batch through the RHI.

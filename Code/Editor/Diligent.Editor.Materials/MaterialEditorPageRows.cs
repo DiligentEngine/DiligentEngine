@@ -10,7 +10,7 @@ using Diligent.Materials;
 using Diligent.Materials.Resource;
 using Diligent.Shaders;
 using Diligent.Shaders.Resource;
-using Diligent.Textures.Resource;
+using Diligent.Texture.Resource;
 using MaterialAsset = Diligent.Materials.Pipeline.MaterialAsset;
 
 /// The rows, laid out from the material's shader table in three sections: the material's (its

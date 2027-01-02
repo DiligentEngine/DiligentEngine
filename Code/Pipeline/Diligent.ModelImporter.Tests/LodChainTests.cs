@@ -3,7 +3,7 @@ namespace Diligent.ModelImporter.Tests;
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Geometry;
-using Diligent.Models;
+using Diligent.Model;
 using Xunit;
 using static Diligent.Core.Math;
 

@@ -401,7 +401,7 @@ public class GamePageTests
 
         // A scene with no scene stream: it does not load.
         Instance? broken = bed.Project.SourceDb.RootGroup.CreateInstance("Broken",
-            "Diligent.Scenes.Resource.SceneDocument");
+            "Diligent.Scene.Resource.SceneDocument");
         Assert.NotNull(broken);
         bed.Project.Settings.DefaultSceneId = broken.Id;
 
@@ -465,7 +465,7 @@ public class GamePageTests
         {
             if (withScenes)
             {
-                _ = Host.Subsystems.AddSubsystem<Diligent.Engine.Scenes.SceneSubsystem>();
+                _ = Host.Subsystems.AddSubsystem<Diligent.Engine.Scene.SceneSubsystem>();
             }
 
             Dir = CorePath.Join(FileSystem.CurrentDirectory, folder);

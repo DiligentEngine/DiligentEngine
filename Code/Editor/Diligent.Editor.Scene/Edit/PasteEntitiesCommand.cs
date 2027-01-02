@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Editor.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Recreates captured records under a parent with FRESH guids, minted on the first Execute and
 /// reused by every redo. The records' original ids serve only to relink parents.
@@ -37,7 +37,7 @@ public sealed class PasteEntitiesCommand : EditorCommand
             return false;
         }
 
-        Diligent.Scenes.Scene scene = m_ctx.Scene;
+        Diligent.Scene.Scene scene = m_ctx.Scene;
         if (m_newIds.Count == 0)
         {
             foreach (SubtreeRecord record in m_records)

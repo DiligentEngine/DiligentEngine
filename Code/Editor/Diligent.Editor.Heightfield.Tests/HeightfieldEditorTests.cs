@@ -75,7 +75,7 @@ public class HeightfieldEditorTests
         }
 
         HeightfieldThumbnailGenerator generator = new HeightfieldThumbnailGenerator();
-        Imaging.Image tile = new Imaging.Image();
+        Diligent.Image.Image tile = new Diligent.Image.Image();
         Assert.True(generator.Generate([.. payload], tile).IsOk);
         Assert.Equal(ThumbnailService.ThumbnailSize, tile.Width);
 
@@ -98,7 +98,7 @@ public class HeightfieldEditorTests
         payload.Add(0);
 
         HeightfieldThumbnailGenerator generator = new HeightfieldThumbnailGenerator();
-        Imaging.Image tile = new Imaging.Image();
+        Diligent.Image.Image tile = new Diligent.Image.Image();
         Assert.True(generator.Generate([.. payload], tile).IsError);
     }
 }

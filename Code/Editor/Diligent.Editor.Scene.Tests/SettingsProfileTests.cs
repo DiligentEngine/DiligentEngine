@@ -11,7 +11,7 @@ using Diligent.Engine.Render;
 using Diligent.GUI;
 using Diligent.Render;
 using Diligent.Render.Pipeline;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 
@@ -112,7 +112,7 @@ public class SettingsProfileTests
                 }
             };
 
-            using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene("Level");
+            using Diligent.Scene.Scene scene = new Diligent.Scene.Scene("Level");
             EnvironmentSystem env = scene.AddSystem<EnvironmentSystem>();
             env.Environment.AmbientIntensity = 0.3f;
             env.Environment.Turbidity = 5.0f;
@@ -215,7 +215,7 @@ public class SettingsProfileTests
     [Fact]
     public void ASceneIsFramedByWhatItsSystemsMeasure()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene("bounds");
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene("bounds");
         Assert.False(SceneLoading.SceneWorldBounds(scene, out _));
 
         BoxMeasure measure = scene.AddSystem<BoxMeasure>();
@@ -242,7 +242,7 @@ public class SettingsProfileTests
 
         public override ISceneEntityBounds AsEntityBounds => this;
 
-        public bool EntityBounds(Diligent.Scenes.Scene scene, EntityHandle entity,
+        public bool EntityBounds(Diligent.Scene.Scene scene, EntityHandle entity,
             out AABB outBounds)
         {
             outBounds = new AABB();
@@ -268,7 +268,7 @@ public class SettingsProfileTests
     {
         internal ProfiledScene()
         {
-            Scene = new Diligent.Scenes.Scene("Level");
+            Scene = new Diligent.Scene.Scene("Level");
             Env = Scene.AddSystem<EnvironmentSystem>();
             Env.Environment.AmbientIntensity = 0.25f;
             Profile.Values.AmbientIntensity = 0.9f;
@@ -278,7 +278,7 @@ public class SettingsProfileTests
             Edit = new SceneEditContext(Scene, Commands);
         }
 
-        public Diligent.Scenes.Scene Scene { get; }
+        public Diligent.Scene.Scene Scene { get; }
 
         public EnvironmentSystem Env { get; }
 

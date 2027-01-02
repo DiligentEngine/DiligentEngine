@@ -28,7 +28,7 @@ public sealed class ViewportCaptureRecorder
     /// The PNG being written, and the request it belongs to: a newer request's state is not the
     /// older write's to settle.
     private Task<Result>? m_writing;
-    private Imaging.Image? m_written;
+    private Diligent.Image.Image? m_written;
     private ulong m_writingRequest;
     private ulong m_request;
 
@@ -133,7 +133,7 @@ public sealed class ViewportCaptureRecorder
 
     private void Read(IDevice device)
     {
-        Imaging.Image image = new Imaging.Image();
+        Diligent.Image.Image image = new Diligent.Image.Image();
         if (!m_screenshot.ReadPixels(device, image).IsOk)
         {
             m_state.State = ViewportCaptureState.Failed;

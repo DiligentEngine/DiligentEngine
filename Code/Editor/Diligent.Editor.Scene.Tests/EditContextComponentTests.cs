@@ -17,7 +17,7 @@ public class EditContextComponentTests
     [Fact]
     public void ComponentPropertyCommandsMergeAndUndo()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         WidgetManager widgets = scene.AddSystem<WidgetManager>();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
@@ -69,7 +69,7 @@ public class EditContextComponentTests
     [Fact]
     public void APropertyOfTheWrongTypeIsRefused()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         WidgetManager widgets = scene.AddSystem<WidgetManager>();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
@@ -88,7 +88,7 @@ public class EditContextComponentTests
     [Fact]
     public void RemoveComponentUndoViaTheSerializationBlob()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         HealthManager health = scene.AddSystem<HealthManager>();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
@@ -107,7 +107,7 @@ public class EditContextComponentTests
     [Fact]
     public void SceneSettingEditsAreUndoableCommandsAndMergeLikeScrubs()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene("s");
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene("s");
         WindSystem wind = scene.AddSystem<WindSystem>();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
@@ -131,7 +131,7 @@ public class EditContextComponentTests
     [Fact]
     public void ASettingsBlockAppliesWholeAndUndoesToTheCapturedBytes()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene("s");
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene("s");
         WindSystem wind = scene.AddSystem<WindSystem>();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);

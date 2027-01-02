@@ -3,7 +3,7 @@ namespace Diligent.ModelImporter;
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using Diligent.Models;
+using Diligent.Model;
 
 /// Baking a packed metal and roughness texture out of the separate grayscale maps some formats
 /// carry.
@@ -18,7 +18,7 @@ public static class PackedMetallicRoughness
     ///
     /// A missing map bakes as full, which is the identity the factor then scales. The sizes may
     /// differ, so the output takes the larger and samples the smaller nearest.
-    public static void Bake(Models.Model model, int roughnessIndex, int metalnessIndex,
+    public static void Bake(Model model, int roughnessIndex, int metalnessIndex,
         List<byte> outPixels, out uint outWidth, out uint outHeight)
     {
         ArgumentNullException.ThrowIfNull(model);
@@ -60,7 +60,7 @@ public static class PackedMetallicRoughness
         outHeight = height;
     }
 
-    private static ModelTexture? Fetch(Models.Model model, int index)
+    private static ModelTexture? Fetch(Model model, int index)
     {
         if ((index < 0) || (index >= model.Textures.Length))
         {

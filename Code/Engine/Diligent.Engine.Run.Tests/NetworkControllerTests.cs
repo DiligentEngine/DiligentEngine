@@ -3,7 +3,7 @@ namespace Diligent.Engine.Run.Tests;
 using System.Threading;
 using Diligent.Engine.Net;
 using Diligent.Net.Manager;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// A run's networking: the role lifecycle, which scene a fresh endpoint replicates, and the edges

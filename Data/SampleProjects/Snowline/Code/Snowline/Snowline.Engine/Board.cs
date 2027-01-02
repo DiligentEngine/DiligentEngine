@@ -8,8 +8,8 @@ using Diligent.Engine.Behavior;
 using Diligent.Engine.Input;
 using Diligent.Engine.Physics;
 using Diligent.Engine.Spline;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using Particles;
 using static Diligent.Core.Math;
 

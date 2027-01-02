@@ -3,7 +3,7 @@ namespace Diligent.ModelImporter;
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using Diligent.Models;
+using Diligent.Model;
 using static Diligent.Core.Math;
 
 /// Working out what each of a model's textures is FOR, which decides how it is cooked.
@@ -17,7 +17,7 @@ internal static class ModelTextureClassify
     ///
     /// A texture referenced BOTH ways classifies as linear, which is rare and is the safer of the
     /// two mistakes: correctness of data beats correctness of colour.
-    public static void LinearTextures(Models.Model model, List<bool> outLinear)
+    public static void LinearTextures(Model model, List<bool> outLinear)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(outLinear);
@@ -52,7 +52,7 @@ internal static class ModelTextureClassify
     ///
     /// That is the usage a file backed texture asset carries; the other linear slots, the packed or
     /// separate metal and roughness ones and occlusion, are data masks instead.
-    public static void NormalTextures(Models.Model model, List<bool> outNormal)
+    public static void NormalTextures(Model model, List<bool> outNormal)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(outNormal);
@@ -113,7 +113,7 @@ internal static class ModelTextureClassify
 
     /// Per texture, what the materials taking it as their base colour need of its alpha
     /// (TextureAlphaUses), parallel to the model's textures.
-    public static void ClassifyBaseColorAlpha(Models.Model model, List<TextureAlphaUses> outUses)
+    public static void ClassifyBaseColorAlpha(Model model, List<TextureAlphaUses> outUses)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(outUses);

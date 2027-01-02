@@ -4,7 +4,7 @@ using System;
 using System.Text;
 using Diligent.Editor.Core;
 using Diligent.GUI;
-using Diligent.Scenes;
+using Diligent.Scene;
 using ItemId = System.UInt64;
 
 // An entity slot's pick (the mock's entity-picker.xml): the scene as its hierarchy shows it, the
@@ -156,7 +156,7 @@ public sealed class EntityPickerWindow
         Build();
         if (m_hint != null)
         {
-            Diligent.Scenes.Scene scene = m_edit.Scene;
+            Diligent.Scene.Scene scene = m_edit.Scene;
             EntityHandle current = (m_request.Current == Guid.Empty)
                 ? new EntityHandle()
                 : scene.FindEntity(m_request.Current);
@@ -308,7 +308,7 @@ public sealed class EntityPickerWindow
     // match open, else the way to the current entity; the current entity lit when shown.
     private void Build()
     {
-        Diligent.Scenes.Scene scene = m_edit.Scene;
+        Diligent.Scene.Scene scene = m_edit.Scene;
         m_model.Build(scene, (m_services.SceneName != null) ? m_services.SceneName() : scene.Name,
             m_services.SceneIcon, m_services.Icons, m_query);
 
@@ -385,7 +385,7 @@ public sealed class EntityPickerWindow
     // The first entity, in the tree's order, whose own name or guid the search finds.
     private Guid FirstMatch()
     {
-        Diligent.Scenes.Scene scene = m_edit.Scene;
+        Diligent.Scene.Scene scene = m_edit.Scene;
         foreach (SceneTreeModel.Row row in m_model.Rows)
         {
             if (row.Entity == Guid.Empty)

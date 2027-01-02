@@ -6,7 +6,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Geometry;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.RHI;
 
 /// MeshRenderer: the shared skinning pool, its staging ring and its device mirror.

@@ -13,7 +13,7 @@ using Diligent.Geometry;
 using Diligent.GUI;
 using Diligent.Render;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 // What the animation pages' previews share: a skeleton drawn as its bones (a line from each to its

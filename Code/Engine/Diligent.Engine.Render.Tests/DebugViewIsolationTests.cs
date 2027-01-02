@@ -3,7 +3,7 @@ namespace Diligent.Engine.Render.Tests;
 using Diligent.Core;
 using Diligent.Render;
 using Diligent.RHI.Null;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// Per view gizmos stay in their own view, and a keyed view still draws its scene's list.

@@ -25,7 +25,7 @@ public class AudioEditorTests
         Assert.True(AudioCodec.EncodeWav(samples, 1, Rate, wav));
 
         AudioClipThumbnailGenerator generator = new AudioClipThumbnailGenerator();
-        Imaging.Image tile = new Imaging.Image();
+        Diligent.Image.Image tile = new Diligent.Image.Image();
         Assert.True(generator.Generate([.. wav], tile).IsOk);
         Assert.Equal(ThumbnailService.ThumbnailSize, tile.Width);
 
@@ -91,7 +91,7 @@ public class AudioEditorTests
         Assert.False(none.Start(clip, new AudioPlayParams()));
     }
 
-    private static int BarHeight(Imaging.Image tile, int x)
+    private static int BarHeight(Diligent.Image.Image tile, int x)
     {
         System.Span<byte> px = tile.PixelData;
         int rows = 0;

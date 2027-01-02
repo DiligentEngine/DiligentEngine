@@ -37,7 +37,7 @@ default_suites=(
   Diligent.VFS.Tests
   Diligent.VFS.Zip.Tests
   Diligent.Content.Tests
-  Diligent.Scenes.Tests
+  Diligent.Scene.Tests
 )
 
 suites=(); filter=""; build=1

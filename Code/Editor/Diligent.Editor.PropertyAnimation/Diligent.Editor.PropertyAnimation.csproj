@@ -15,7 +15,7 @@
     <ProjectReference Include="..\..\Foundation\Diligent.PropertyAnimation\Diligent.PropertyAnimation.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.PropertyAnimation.Resource\Diligent.PropertyAnimation.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.GUI.Toolkit\Diligent.GUI.Toolkit.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scene\Diligent.Scene.csproj" />
   </ItemGroup>
 
 </Project>

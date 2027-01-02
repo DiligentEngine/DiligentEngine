@@ -3,7 +3,7 @@ namespace Diligent.Engine.Animation.Tests;
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// What a clip animates in these tests: a vector and a scalar, so a track can be pointed at

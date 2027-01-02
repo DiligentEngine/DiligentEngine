@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.Editor.ViewportTools;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 using static Diligent.Core.Math;
 using static Diligent.Editor.Scene.Tests.GizmoFixture;
@@ -17,7 +17,7 @@ public class SelectToolTests
     [Fact]
     public void IdentityAndDefaultAvailability()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
         SelectTransformTool tool = new SelectTransformTool(edit);
@@ -30,7 +30,7 @@ public class SelectToolTests
     [Fact]
     public void ClickPicksTheNearestEntityCtrlTogglesEmptySpaceClears()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
         SelectTransformTool tool = new SelectTransformTool(edit);
@@ -70,7 +70,7 @@ public class SelectToolTests
     [Fact]
     public void AGizmoDragConsumesThePointerIsOneUndoEntryAndSuppressesPicking()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
         SelectTransformTool tool = new SelectTransformTool(edit);
@@ -110,7 +110,7 @@ public class SelectToolTests
     [Fact]
     public void EditingLockedBlocksDragsButSelectionPickingStillWorks()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
         SelectTransformTool tool = new SelectTransformTool(edit);
@@ -139,7 +139,7 @@ public class SelectToolTests
     [Fact]
     public void OnDeactivateEndsAnInFlightDragWithNoHalfAppliedGroup()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
         SelectTransformTool tool = new SelectTransformTool(edit);
@@ -172,7 +172,7 @@ public class SelectToolTests
     [Fact]
     public void WithAPickerAClickAsksTheGpuAndAppliesTheAnswer()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
         SelectTransformTool tool = new SelectTransformTool(edit);
@@ -208,7 +208,7 @@ public class SelectToolTests
     [Fact]
     public void AGpuMissFallsBackToTheCpuPickCtrlRidesAlongNewestClickWins()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
         SelectTransformTool tool = new SelectTransformTool(edit);
@@ -277,7 +277,7 @@ public class SelectToolTests
     [Fact]
     public void NoPixelOrARefusingPickerPicksOnTheCpuAtOnce()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
         SelectTransformTool tool = new SelectTransformTool(edit);
@@ -317,7 +317,7 @@ public class SelectToolTests
     [Fact]
     public void ADragPastTheThresholdBecomesAMarqueeAndTheClickIsUndone()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
         SelectTransformTool tool = new SelectTransformTool(edit);
@@ -388,7 +388,7 @@ public class SelectToolTests
     [Fact]
     public void CtrlMarqueeAddsAndThePressClickIsRestored()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
         SelectTransformTool tool = new SelectTransformTool(edit);
@@ -440,7 +440,7 @@ public class SelectToolTests
     [Fact]
     public void WithoutAPickerTheMarqueeSelectsTheOriginsProjectingInsideIt()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
 
@@ -498,7 +498,7 @@ public class SelectToolTests
     [Fact]
     public void UnderAnOrthographicViewTheMarqueeProjectsOriginsWithoutPerspective()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
 
@@ -581,7 +581,7 @@ public class SelectToolTests
         py = (int)((0.5f - ((Dot(d, new Float3(0, 1, 0)) / (z * tanY)) * 0.5f)) * 360.0f);
     }
 
-    private static void PlaceAt(SceneEditContext edit, Diligent.Scenes.Scene scene, Guid id,
+    private static void PlaceAt(SceneEditContext edit, Diligent.Scene.Scene scene, Guid id,
         Float3 position)
     {
         Transform t = new Transform

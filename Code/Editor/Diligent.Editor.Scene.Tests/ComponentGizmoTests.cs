@@ -5,7 +5,7 @@ using Diligent.Core;
 using Diligent.Engine.Animation;
 using Diligent.Engine.Render;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// The component gizmo registry, its providers, and the built-in renderers' shapes.
@@ -40,7 +40,7 @@ public class ComponentGizmoTests
     [Fact]
     public void CameraProbeAndDecalGizmosDrawTheirShapes()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         CameraComponentManager cameras = scene.AddSystem<CameraComponentManager>();
         ReflectionProbeComponentManager probes =
             scene.AddSystem<ReflectionProbeComponentManager>();
@@ -91,7 +91,7 @@ public class ComponentGizmoTests
         skeleton.BuildChildIndices();
         skeleton.ComputeInverseBindPoses();
 
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         _ = scene.AddSystem<MeshComponentManager>();
         AnimationScene.AddAnimationSceneManagers(scene);
 

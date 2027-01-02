@@ -13,7 +13,7 @@ using Diligent.Render;
 using Diligent.RHI;
 using Diligent.Run;
 using Diligent.Runtime.Client;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Shell;
 using static Diligent.Core.Math;
 using GuiViewport = Diligent.GUI.Viewport;
@@ -343,7 +343,7 @@ public sealed class SceneViewport
 
     /// Adds this frame's view of `scene` (inside the renderer's bracket): nothing while hidden or
     /// with no renderer. `debugView` null on a clean capture's frame.
-    public void Render(ref FrameContext frame, Diligent.Scenes.Scene scene,
+    public void Render(ref FrameContext frame, Diligent.Scene.Scene scene,
         ViewPostOverride? post, ViewDebugView? debugView)
     {
         RenderSubsystem? render = m_services.Render;
@@ -426,7 +426,7 @@ public sealed class SceneViewport
 
     /// Frames `entities`, each with everything under it, as the scene's systems measure them (a
     /// small box at an entity's place when nothing does); false when none resolves.
-    public bool Frame(Diligent.Scenes.Scene scene, ReadOnlySpan<Guid> entities, bool ease)
+    public bool Frame(Diligent.Scene.Scene scene, ReadOnlySpan<Guid> entities, bool ease)
     {
         ArgumentNullException.ThrowIfNull(scene);
 

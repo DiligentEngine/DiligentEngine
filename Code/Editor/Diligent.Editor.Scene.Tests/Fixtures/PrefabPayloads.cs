@@ -2,8 +2,8 @@ namespace Diligent.Editor.Scene.Tests;
 
 using System.Collections.Generic;
 using Diligent.Core.IO;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using Xunit;
 
 /// Prefab payloads a test spawns from.
@@ -12,7 +12,7 @@ internal static class PrefabPayloads
     /// A one entity template with an optional health amount as prefab bytes.
     public static List<byte> Capture(string name, int? amount)
     {
-        using Diligent.Scenes.Scene author = new Diligent.Scenes.Scene("author");
+        using Diligent.Scene.Scene author = new Diligent.Scene.Scene("author");
         HealthManager health = author.AddSystem<HealthManager>();
         EntityHandle root = author.CreateEntity(name);
         if (amount.HasValue)

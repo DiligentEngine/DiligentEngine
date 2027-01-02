@@ -1,6 +1,6 @@
 using Diligent.Core;
 using Diligent.Behavior;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Random = Diligent.Core.Random;
 using static Diligent.Core.Math;
 

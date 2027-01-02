@@ -6,7 +6,7 @@ using Diligent.Engine.Input;
 using Diligent.Engine.Render;
 using Diligent.GUI;
 using Diligent.Materials;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Lamp: an oil lamp the thief can put out and light again. In reach, the HUD says which, and the
 /// Interact control does it. Out, its light is off and its flame and chimney stop glowing (their

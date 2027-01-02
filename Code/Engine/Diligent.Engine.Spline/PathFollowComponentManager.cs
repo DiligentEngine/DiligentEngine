@@ -2,7 +2,7 @@ namespace Diligent.Engine.Spline;
 
 using System;
 using Diligent.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Spline;
 using static Diligent.Core.Math;
 

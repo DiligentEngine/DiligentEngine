@@ -19,10 +19,10 @@
     <ProjectReference Include="..\Diligent.Geometry.Pipeline\Diligent.Geometry.Pipeline.csproj" />
     <ProjectReference Include="..\Diligent.Animation.Pipeline\Diligent.Animation.Pipeline.csproj" />
     <ProjectReference Include="..\Diligent.Materials.Pipeline\Diligent.Materials.Pipeline.csproj" />
-    <ProjectReference Include="..\Diligent.Textures.Pipeline\Diligent.Textures.Pipeline.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Models\Diligent.Models.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Models.IO\Diligent.Models.IO.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Models.Resource\Diligent.Models.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.Texture.Pipeline\Diligent.Texture.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Model\Diligent.Model.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Model.IO\Diligent.Model.IO.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Model.Resource\Diligent.Model.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Model.GLTF\Diligent.Model.GLTF.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Model.FBX\Diligent.Model.FBX.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Image.IO\Diligent.Image.IO.csproj" />

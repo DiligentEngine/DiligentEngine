@@ -2,7 +2,7 @@ namespace Diligent.Engine.Render;
 
 using System;
 using Diligent.Render;
-using Diligent.Textures.Resource;
+using Diligent.Texture.Resource;
 using static Diligent.Core.Math;
 
 /// Turning a scene's AUTHORED look into the renderer's per view configuration.

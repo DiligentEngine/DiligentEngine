@@ -8,7 +8,7 @@ using Diligent.Editor.Core;
 using Diligent.Engine.Behavior;
 using Diligent.Resource;
 using Diligent.Run;
-using Diligent.Scenes.Resource;
+using Diligent.Scene.Resource;
 
 /// A scene page's run: its Simulate's behaviours, screens and sounds. It holds a behaviour host and
 /// nothing a game has besides (no input map, save, network or `Run` service), as Simulate has none
@@ -76,7 +76,7 @@ public sealed class SceneSimulation
 
     /// Snapshots `scene` and runs it, `commands` locked; false when it runs already or the snapshot
     /// failed (said in the log).
-    public bool Start(Diligent.Scenes.Scene scene, EditorCommandStack commands)
+    public bool Start(Diligent.Scene.Scene scene, EditorCommandStack commands)
     {
         ArgumentNullException.ThrowIfNull(scene);
         ArgumentNullException.ThrowIfNull(commands);
@@ -106,7 +106,7 @@ public sealed class SceneSimulation
 
     /// Builds the scene as it was when Simulate started into `into`, an empty scene (a save during
     /// Simulate writes that, not what the run changed). NotFound when not running.
-    public Result RestoreStartInto(Diligent.Scenes.Scene into)
+    public Result RestoreStartInto(Diligent.Scene.Scene into)
     {
         if (!m_running || (m_snapshot == null))
         {
@@ -118,7 +118,7 @@ public sealed class SceneSimulation
 
     /// Holds or resumes a running simulation (the per frame freeze, not the start and stop callbacks
     /// the systems get on the big transitions); the run pauses with it.
-    public void Pause(Diligent.Scenes.Scene scene, bool paused)
+    public void Pause(Diligent.Scene.Scene scene, bool paused)
     {
         ArgumentNullException.ThrowIfNull(scene);
 
@@ -135,7 +135,7 @@ public sealed class SceneSimulation
     /// Stops and restores the snapshot into `scene`, its resources resolved through `resources`
     /// (null: none), `commands` unlocked. The run's session ends last, after the scene's behaviours
     /// have stopped, taking down what they left on screen and playing.
-    public void Stop(Diligent.Scenes.Scene scene, EditorCommandStack commands,
+    public void Stop(Diligent.Scene.Scene scene, EditorCommandStack commands,
         ResourceManager? resources)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -167,7 +167,7 @@ public sealed class SceneSimulation
 
     /// A page closing with its scene running: the scene stops and the session ends, with no restore
     /// (the scene is going).
-    public void Abandon(Diligent.Scenes.Scene scene)
+    public void Abandon(Diligent.Scene.Scene scene)
     {
         ArgumentNullException.ThrowIfNull(scene);
 

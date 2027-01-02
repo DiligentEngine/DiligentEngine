@@ -8,8 +8,8 @@ using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-using Diligent.Scenes;
-using Diligent.Sequencing;
+using Diligent.Scene;
+using Diligent.Sequence;
 using static Diligent.Core.Math;
 using static Diligent.Core.Serialization.Serializing;
 

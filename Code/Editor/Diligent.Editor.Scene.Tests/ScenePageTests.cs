@@ -19,8 +19,8 @@ using Diligent.Engine.Behavior;
 using Diligent.Engine.Composition;
 using Diligent.Engine.Physics;
 using Diligent.Engine.Render;
-using Diligent.Engine.Scenes;
-using Diligent.Engine.Sequencing;
+using Diligent.Engine.Scene;
+using Diligent.Engine.Sequence;
 using Diligent.Graphics;
 using Diligent.GUI;
 using Diligent.PropertyAnimation;
@@ -28,10 +28,10 @@ using Diligent.PropertyAnimation.Pipeline;
 using Diligent.Run;
 using Diligent.Runtime;
 using Diligent.Runtime.Client;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
-using Diligent.Sequencing.Pipeline;
-using Diligent.Sequencing.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
+using Diligent.Sequence.Pipeline;
+using Diligent.Sequence.Resource;
 using Diligent.Shell;
 using Diligent.VFS;
 using Xunit;
@@ -151,7 +151,7 @@ public class ScenePageTests
         Assert.True(page.Save().IsOk);
         Assert.True(Abs(page.LiveScene.GetLocalTransform(crate).Position.X - 5.0f) < 1e-3f);
 
-        using (Diligent.Scenes.Scene stored = new Diligent.Scenes.Scene("stored"))
+        using (Diligent.Scene.Scene stored = new Diligent.Scene.Scene("stored"))
         {
             Assert.True(SceneStorage.LoadScene(bed.Level, stored).IsOk);
             Assert.True(Abs(stored.GetLocalTransform(stored.FindEntity(bed.Crate)).Position.X)
@@ -283,7 +283,7 @@ public class ScenePageTests
         Assert.True(page.Save().IsOk);
         Assert.False(page.IsDirty, "the edits are saved; the run is not an edit");
 
-        using (Diligent.Scenes.Scene stored = new Diligent.Scenes.Scene("stored"))
+        using (Diligent.Scene.Scene stored = new Diligent.Scene.Scene("stored"))
         {
             Assert.True(SceneStorage.LoadScene(bed.Level, stored).IsOk);
             Assert.True(stored.FindEntity(barrel).IsAssigned);
@@ -590,7 +590,7 @@ public class ScenePageTests
 
         // Clean: what came from outside is read in, the history before it gone.
         Guid lamp;
-        using (Diligent.Scenes.Scene pulled = new Diligent.Scenes.Scene("pulled"))
+        using (Diligent.Scene.Scene pulled = new Diligent.Scene.Scene("pulled"))
         {
             lamp = pulled.GetEntityId(pulled.CreateEntity("Lamp"));
             Assert.True(SceneStorage.SaveScene(pulled,
@@ -609,7 +609,7 @@ public class ScenePageTests
         // Dirty: its edits kept, the user warned.
         Guid mine = page.EditContext.CreateEntity("Mine");
         Assert.True(page.IsDirty);
-        using (Diligent.Scenes.Scene again = new Diligent.Scenes.Scene("pulled again"))
+        using (Diligent.Scene.Scene again = new Diligent.Scene.Scene("pulled again"))
         {
             _ = again.CreateEntity("Lamp");
             _ = again.CreateEntity("Post");
@@ -658,7 +658,7 @@ public class ScenePageTests
         Instance? back = bed.Project.SourceDb.GetInstance(levelId);
         Assert.NotNull(back);
         Assert.Equal("Level", back.Name);
-        using (Diligent.Scenes.Scene stored = new Diligent.Scenes.Scene("stored"))
+        using (Diligent.Scene.Scene stored = new Diligent.Scene.Scene("stored"))
         {
             Assert.True(SceneStorage.LoadScene(back, stored).IsOk);
             Assert.True(stored.FindEntity(bed.Crate).IsAssigned);
@@ -756,7 +756,7 @@ public class ScenePageTests
     {
         Assert.NotNull(prefab);
 
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene("spawned");
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene("spawned");
         IStream payload = prefab.OpenPayload();
         try
         {
@@ -983,7 +983,7 @@ public class ScenePageTests
     {
         PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_prefab_drop");
-        using (Diligent.Scenes.Scene authored = new Diligent.Scenes.Scene("barrel"))
+        using (Diligent.Scene.Scene authored = new Diligent.Scene.Scene("barrel"))
         {
             // The prefab needs content: one root.
             _ = authored.CreateEntity("Barrel");
@@ -1261,7 +1261,7 @@ public class ScenePageTests
         Assert.True(inspector.AddComponent("LightComponent"));
         page.OnUpdate(bed.Host, 1.0f / 60.0f);
 
-        Diligent.Scenes.Scene scene = page.LiveScene!;
+        Diligent.Scene.Scene scene = page.LiveScene!;
         Commit(page, bed, inspector.PathOf("Transform", "Position.x"), 4.0);
         Assert.Equal(4.0f, scene.GetLocalTransform(scene.FindEntity(bed.Crate)).Position.X);
 
@@ -1309,7 +1309,7 @@ public class ScenePageTests
         Assert.False(Waiting(shown),
             "the inspector found nothing new, so nothing is laid out again");
 
-        Diligent.Scenes.Scene scene = page.LiveScene!;
+        Diligent.Scene.Scene scene = page.LiveScene!;
         EntityHandle crate = scene.FindEntity(bed.Crate);
         Transform moved = scene.GetLocalTransform(crate);
 
@@ -1510,7 +1510,7 @@ public class ScenePageTests
         SceneEditorPage page = bed.Open(bed.Level);
         SceneInspectorView inspector = page.Inspector!;
         SceneEditContext edit = page.EditContext;
-        Diligent.Scenes.Scene scene = page.LiveScene!;
+        Diligent.Scene.Scene scene = page.LiveScene!;
 
         Guid rider = edit.CreateEntity("Rider");
         Guid leg = edit.CreateEntity("LegIk", rider);
@@ -1754,7 +1754,7 @@ public class ScenePageTests
         _ = page.EditContext.CreateEntity("Barrel");
         Assert.True(page.Save().IsOk);
         Assert.True(Abs(page.LiveScene.GetLocalTransform(crate).Position.X - 5.0f) < 1e-3f);
-        using (Diligent.Scenes.Scene stored = new Diligent.Scenes.Scene("stored"))
+        using (Diligent.Scene.Scene stored = new Diligent.Scene.Scene("stored"))
         {
             Assert.True(SceneStorage.LoadScene(bed.Level, stored).IsOk);
             Assert.True(Abs(stored.GetLocalTransform(stored.FindEntity(bed.Crate)).Position.X)
@@ -1872,7 +1872,7 @@ public class ScenePageTests
         page.OnUpdate(bed.Host, 1.0f / 60.0f);
         Assert.True(inspector.CanPasteComponent);
 
-        Diligent.Scenes.Scene scene = page.LiveScene!;
+        Diligent.Scene.Scene scene = page.LiveScene!;
         ComponentManagerBase? manager = edit.FindManager(typeof(InstanceMemberComponent));
         Assert.NotNull(manager);
         Assert.False(manager.HasComponent(scene.FindEntity(lamp)));
@@ -2417,7 +2417,7 @@ public class ScenePageTests
         Assert.False(rows[2].Visible);
         Assert.True(rows[3].ReadOnly);
         Assert.Equal(PropertyKind.Group, rows[4].Kind);
-        Assert.Equal(typeof(Diligent.Scenes.Resource.PrefabResource), rows[5].ReferenceType);
+        Assert.Equal(typeof(Diligent.Scene.Resource.PrefabResource), rows[5].ReferenceType);
 
         // A Float4 that is no colour: four parts, each its own.
         List<Diligent.GUI.PropertyInfo> parts = [];
@@ -3074,7 +3074,7 @@ public class ScenePageTests
         Assert.Equal(SceneCameraPreview.PictureWidth, preview.PictureSize.X);
         Assert.Equal(109.0f, preview.PictureSize.Y);
 
-        Diligent.Scenes.Scene scene = page.LiveScene!;
+        Diligent.Scene.Scene scene = page.LiveScene!;
         CameraComponentManager? cameras = scene.GetSystem<CameraComponentManager>();
         Assert.NotNull(cameras);
         cameras.Edit(scene.FindEntity(eye)).Aspect = 1.0f;
@@ -3270,7 +3270,7 @@ public class ScenePageTests
         using Bed bed = new Bed("scratch_scene_page_prefab_flows");
         SceneEditorPage page = bed.Open(bed.Level);
         SceneEditContext edit = page.EditContext;
-        Diligent.Scenes.Scene scene = page.LiveScene!;
+        Diligent.Scene.Scene scene = page.LiveScene!;
         Guid boxEntity = edit.CreateEntity("Box");
         _ = edit.CreateEntity("Lid", boxEntity);
 
@@ -3405,7 +3405,7 @@ public class ScenePageTests
         // Saving writes the scene's settings as they are, not as posed.
         _ = page.EditContext.CreateEntity("Barrel");
         Assert.True(page.Save().IsOk);
-        using (Diligent.Scenes.Scene stored = new Diligent.Scenes.Scene("stored"))
+        using (Diligent.Scene.Scene stored = new Diligent.Scene.Scene("stored"))
         {
             EngineSceneComposition.Build().Instantiate(stored);
             Assert.True(SceneStorage.LoadScene(bed.Level, stored).IsOk);
@@ -3471,7 +3471,7 @@ public class ScenePageTests
     }
 
     /// The scene's ambient as the page's scene has it.
-    private static float Ambient(Diligent.Scenes.Scene scene)
+    private static float Ambient(Diligent.Scene.Scene scene)
     {
         TrackTarget target = new TrackTarget();
         TrackTargets.Resolve(scene, PropertyTargetSources.Settings, "environment",
@@ -3480,7 +3480,7 @@ public class ScenePageTests
     }
 
     /// The entity of that name, or an unassigned handle.
-    private static EntityHandle Named(Diligent.Scenes.Scene scene, string name)
+    private static EntityHandle Named(Diligent.Scene.Scene scene, string name)
     {
         EntityHandle found = EntityHandle.Invalid;
         scene.ForEachEntity(e =>
@@ -3893,7 +3893,7 @@ public class ScenePageTests
             Barrel = barrel;
             Broken = broken;
 
-            using (Diligent.Scenes.Scene authored = new Diligent.Scenes.Scene("authored"))
+            using (Diligent.Scene.Scene authored = new Diligent.Scene.Scene("authored"))
             {
                 EntityHandle crate = authored.CreateEntity("Crate");
                 Crate = authored.GetEntityId(crate);

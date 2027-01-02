@@ -12,8 +12,8 @@
     <ProjectReference Include="..\Diligent.Editor.App\Diligent.Editor.App.csproj" />
     <!-- The asset it opens, the compression policy its "cooks to" reads, and the decoder its
          picture and its thumbnail go through. -->
-    <ProjectReference Include="..\..\Pipeline\Diligent.Textures.Pipeline\Diligent.Textures.Pipeline.csproj" />
-    <ProjectReference Include="..\..\Pipeline\Diligent.Textures.Compression\Diligent.Textures.Compression.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.Texture.Pipeline\Diligent.Texture.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.Texture.Compression\Diligent.Texture.Compression.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Image.IO\Diligent.Image.IO.csproj" />
   </ItemGroup>
 

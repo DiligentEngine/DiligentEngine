@@ -1,7 +1,7 @@
 namespace Diligent.Engine.Physics;
 
 using Diligent.Physics;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// THE physics manager set for a scene.
 ///

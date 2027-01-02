@@ -2,7 +2,7 @@ using Diligent.Core;
 using Diligent.Behavior;
 using Diligent.Engine.Behavior;
 using Diligent.Engine.Physics;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// Gate: a slalom gate, two poles (each with its flag on a hinge) the rider passes between. When

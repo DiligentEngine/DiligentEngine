@@ -5,8 +5,8 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Diligent.Core;
 using Diligent.Fonts;
-using Diligent.Imaging;
-using Diligent.Profiling;
+using Diligent.Image;
+using Diligent.Profiler;
 using Diligent.VG;
 using Diligent.VG.SVG;
 

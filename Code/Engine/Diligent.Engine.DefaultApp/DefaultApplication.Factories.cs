@@ -8,7 +8,7 @@ using Diligent.Resource;
 using Diligent.RHI;
 using Diligent.Graphics;
 using Diligent.Runtime.Client;
-using Diligent.Scenes.Resource;
+using Diligent.Scene.Resource;
 using Diligent.Shaders;
 
 /// The batteries: every cooked product type the engine understands, and a factory for each,

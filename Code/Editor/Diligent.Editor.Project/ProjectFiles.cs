@@ -6,7 +6,7 @@ using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
-using Diligent.Scenes.Resource;
+using Diligent.Scene.Resource;
 using Diligent.VFS;
 
 /// A project's export presets: the root of &lt;project&gt;/export_presets.xml.

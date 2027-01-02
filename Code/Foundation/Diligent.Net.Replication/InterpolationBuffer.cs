@@ -249,7 +249,7 @@ public static class ReplicationScene
 {
     /// THE net manager set for a scene, injected by the network subsystem at runtime and by
     /// headless scene consumers alike.
-    public static void AddNetworkSceneManagers(Scenes.Scene scene)
+    public static void AddNetworkSceneManagers(Diligent.Scene.Scene scene)
     {
         ArgumentNullException.ThrowIfNull(scene);
 
@@ -259,13 +259,13 @@ public static class ReplicationScene
 
     /// Server: copy each entity's live LOCAL transform INTO its NetworkedTransform, so the capture
     /// that follows sends the authoritative pose. Call before CaptureDelta or CaptureSnapshot.
-    public static void CaptureEntityTransforms(Scenes.Scene scene)
+    public static void CaptureEntityTransforms(Diligent.Scene.Scene scene)
     {
         ArgumentNullException.ThrowIfNull(scene);
 
         NetworkedTransformComponentManager? manager =
             scene.GetSystem<NetworkedTransformComponentManager>();
-        manager?.ForEachEdit((ref NetworkedTransform component, Scenes.EntityHandle entity) =>
+        manager?.ForEachEdit((ref NetworkedTransform component, Diligent.Scene.EntityHandle entity) =>
         {
             // An effectively inactive entity's replicated state FREEZES. It stays in snapshots,
             // because existence and identity are not simulation, and the flag itself is not
@@ -284,13 +284,13 @@ public static class ReplicationScene
 
     /// Client: write each NetworkedTransform, already interpolated by SampleInterpolation, BACK
     /// onto its entity's LOCAL transform, so the visual follows the replicated pose.
-    public static void ApplyEntityTransforms(Scenes.Scene scene)
+    public static void ApplyEntityTransforms(Diligent.Scene.Scene scene)
     {
         ArgumentNullException.ThrowIfNull(scene);
 
         NetworkedTransformComponentManager? manager =
             scene.GetSystem<NetworkedTransformComponentManager>();
-        manager?.ForEach((in NetworkedTransform component, Scenes.EntityHandle entity) =>
+        manager?.ForEach((in NetworkedTransform component, Diligent.Scene.EntityHandle entity) =>
         {
             // Frozen locally too: the flag is scene data on both sides.
             if (!scene.IsEffectivelyActive(entity))

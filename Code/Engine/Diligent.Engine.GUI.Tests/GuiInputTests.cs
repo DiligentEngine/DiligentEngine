@@ -3,7 +3,7 @@ namespace Diligent.Engine.GUI.Tests;
 using Diligent.Core;
 using Diligent.GUI;
 using Diligent.Input;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// The input: where it goes (the root whose GUI is under the pointer, else the screens a game

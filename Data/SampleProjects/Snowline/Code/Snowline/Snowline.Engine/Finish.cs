@@ -1,7 +1,7 @@
 using Diligent.Core;
 using Diligent.Behavior;
 using Diligent.Engine.Behavior;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// Finish: the finish line. When the rider crosses it down the course, "RunFinished". It holds the

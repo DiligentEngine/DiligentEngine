@@ -1,7 +1,7 @@
 namespace Diligent.Engine.Animation.Tests;
 
 using System;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// The meshes an animator manager poses, recorded afresh each frame: their version moves when one

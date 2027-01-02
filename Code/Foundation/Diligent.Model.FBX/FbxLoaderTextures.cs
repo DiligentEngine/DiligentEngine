@@ -4,8 +4,8 @@ using System;
 using Diligent.Core.IO;
 using Diligent.Image.DDS;
 using Diligent.Image.IO;
-using Diligent.Imaging;
-using Diligent.Models;
+using Diligent.Image;
+using Diligent.Model;
 using Ufbx;
 
 /// Textures: their images, where those images actually live, and what their alpha says about
@@ -14,7 +14,7 @@ public sealed unsafe partial class FbxLoader
 {
     // --------------------------------------------------------------- textures
 
-    private void LoadTextures(Diligent.Models.Model model)
+    private void LoadTextures(Diligent.Model.Model model)
     {
         for (int i = 0; i < (int)m_scene->textures.count; i++)
         {
@@ -37,7 +37,7 @@ public sealed unsafe partial class FbxLoader
             if ((source->content.size > 0) && (source->content.data is not null))
             {
                 // Carried inside the file, which is how a single file FBX ships.
-                Imaging.Image embedded = new Imaging.Image();
+                Image embedded = new Image();
                 if (ImageIO.LoadImageFromMemory(
                     new ReadOnlySpan<byte>(source->content.data, (int)source->content.size),
                     embedded).IsOk)
@@ -134,7 +134,7 @@ public sealed unsafe partial class FbxLoader
         }
         else
         {
-            Imaging.Image image = new Imaging.Image();
+            Image image = new Image();
             if (!ImageIO.LoadImage(path, image).IsOk)
             {
                 return false;
@@ -149,7 +149,7 @@ public sealed unsafe partial class FbxLoader
         return true;
     }
 
-    private static void StoreImageData(Imaging.Image image, ModelTexture texture)
+    private static void StoreImageData(Image image, ModelTexture texture)
     {
         texture.Width = (int)image.Width;
         texture.Height = (int)image.Height;
@@ -187,7 +187,7 @@ public sealed unsafe partial class FbxLoader
     /// indistinguishable from the material alone. Scanning the alpha channel is what other engines
     /// do too, and getting it wrong means either sorting everything (slow) or drawing foliage as
     /// opaque rectangles (visibly wrong).
-    private static void DetectAlphaFromTextures(Diligent.Models.Model model)
+    private static void DetectAlphaFromTextures(Diligent.Model.Model model)
     {
         foreach (ModelMaterial material in model.Materials)
         {

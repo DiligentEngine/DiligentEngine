@@ -5,14 +5,14 @@ using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Engine.Composition;
-using Diligent.Imaging;
-using Diligent.Models.Resource;
+using Diligent.Image;
+using Diligent.Model.Resource;
 using Diligent.ModelImporter;
 using Diligent.Pipeline.Core;
 using Diligent.Resource;
 using Diligent.RHI;
-using Diligent.Textures.Pipeline;
-using Diligent.Textures.Resource;
+using Diligent.Texture.Pipeline;
+using Diligent.Texture.Resource;
 using Diligent.VFS;
 using static Diligent.Core.IO.FileSystem;
 
@@ -75,7 +75,7 @@ public sealed class ContentStack : IDisposable
             return null;
         }
 
-        Result<Guid, Diligent.Models.ModelLoadResult> cooked =
+        Result<Guid, Diligent.Model.ModelLoadResult> cooked =
             ModelLoadAndCook.LoadAndCook(path, m_database, namePrefix);
         if (!cooked.TryGetValue(out Guid modelId))
         {
@@ -106,7 +106,7 @@ public sealed class ContentStack : IDisposable
         TextureImporter.Import2D(fileName, ImageColorSpace.Srgb, asset);
 
         Instance? instance = m_database.RootGroup.CreateInstance(instanceName,
-            "Diligent.Textures.Resource.TextureResource");
+            "Diligent.Texture.Resource.TextureResource");
         if (instance == null)
         {
             return null;

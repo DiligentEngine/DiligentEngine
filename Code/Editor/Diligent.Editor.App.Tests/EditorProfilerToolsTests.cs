@@ -5,10 +5,10 @@ using System.Globalization;
 using Diligent.Core.IO;
 using Diligent.Json;
 using Diligent.Mcp;
-using Diligent.Profiling;
-using Diligent.Profiling.Capture;
+using Diligent.Profiler;
+using Diligent.Profiler.Capture;
 using Xunit;
-using Profiler = Diligent.Profiling.Profiler;
+using Profiler = Diligent.Profiler.Profiler;
 
 /// profiler_capture over a test's own profiler and recorder: it waits for the capture, then
 /// answers a summary of the file written, and says why when it cannot.

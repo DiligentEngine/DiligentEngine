@@ -2,7 +2,7 @@ namespace Terrain;
 
 using System;
 using System.Collections.Generic;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// The palette the splat panel shows: the first terrain in the scene with layers wins.
 public sealed class LayerSet

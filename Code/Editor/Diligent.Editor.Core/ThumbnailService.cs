@@ -235,7 +235,7 @@ public sealed class ThumbnailService
     /// The stage finished, or failed, the active job: published exactly like a CPU generate, the PNG
     /// on the light lane, the entry, OnThumbnailReady. A failure caches a negative so Get stops
     /// rescheduling until Invalidate.
-    public void AcceptSceneResult(Guid id, Imaging.Image pixels, bool ok)
+    public void AcceptSceneResult(Guid id, Diligent.Image.Image pixels, bool ok)
     {
         ArgumentNullException.ThrowIfNull(pixels);
 
@@ -272,7 +272,7 @@ public sealed class ThumbnailService
         TaskPool? tasks = m_tasks;
         if ((hash != 0) && (tasks != null))
         {
-            Imaging.Image file = new Imaging.Image(pixels.Width, pixels.Height, pixels.Format,
+            Diligent.Image.Image file = new Diligent.Image.Image(pixels.Width, pixels.Height, pixels.Format,
                 pixels.PixelData);
             file.SetColorSpace(pixels.ColorSpace);
             string path = CachePathFor(id, hash);
@@ -689,7 +689,7 @@ public sealed class ThumbnailService
         public bool StaleDiskFile;
 
         /// The worker's output; handed to the drawable on success.
-        public Imaging.Image Pixels { get; } = new Imaging.Image();
+        public Diligent.Image.Image Pixels { get; } = new Diligent.Image.Image();
 
         public List<byte> Payload { get; } = [];
 

@@ -4,7 +4,7 @@ using System;
 using System.Linq;
 using Diligent.Core;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// A behaviour's [BehaviorProperty] fields: every type one may be, read and written where it is
@@ -165,7 +165,7 @@ public sealed class BehaviorPropertyFieldTests
         [BehaviorProperty]
         public Ref<object> Clip;
 
-        [BehaviorProperty, References("Diligent.Scenes.Resource.Prefab")]
+        [BehaviorProperty, References("Diligent.Scene.Resource.Prefab")]
         public Guid Prefab;
 
         /// Not a property.

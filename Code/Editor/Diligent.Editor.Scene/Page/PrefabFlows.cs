@@ -7,10 +7,10 @@ using Diligent.Content;
 using Diligent.Core.IO;
 using Diligent.Editor.Core;
 using Diligent.Editor.Project;
-using Diligent.Engine.Scenes;
+using Diligent.Engine.Scene;
 using Diligent.Resource;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 
 // The scene page's prefab flows, which write assets and ask first before they change one: a prefab
 // made from an entity and what is under it (under "Prefabs/", named after the entity, the original
@@ -54,12 +54,12 @@ public sealed class PrefabFlows
 
     private SceneEditContext Edit => m_services.Edit!;
 
-    private Diligent.Scenes.Scene Scene => m_services.Edit!.Scene;
+    private Diligent.Scene.Scene Scene => m_services.Edit!.Scene;
 
     private EditorProject? Project => m_services.Context?.Project;
 
     /// Why the scene, as the prefab `prefabId`, may not be saved; empty when it may.
-    public static string SaveRefusal(Diligent.Scenes.Scene scene, Guid prefabId)
+    public static string SaveRefusal(Diligent.Scene.Scene scene, Guid prefabId)
     {
         ArgumentNullException.ThrowIfNull(scene);
 
@@ -114,7 +114,7 @@ public sealed class PrefabFlows
     public void CreateFromEntity(Guid entityId)
     {
         EditorProject? project = Project;
-        Diligent.Scenes.Scene scene = Scene;
+        Diligent.Scene.Scene scene = Scene;
         if (project == null)
         {
             return;
@@ -172,7 +172,7 @@ public sealed class PrefabFlows
     public void Apply(Guid rootId)
     {
         EditorProject? project = Project;
-        Diligent.Scenes.Scene scene = Scene;
+        Diligent.Scene.Scene scene = Scene;
         PrefabInstanceState? state = scene.FindPrefabInstanceByRoot(rootId);
         if ((project == null) || (state == null) || (m_services.Confirm == null))
         {
@@ -203,7 +203,7 @@ public sealed class PrefabFlows
     public void ApplyNow(Guid rootId)
     {
         EditorProject? project = Project;
-        Diligent.Scenes.Scene scene = Scene;
+        Diligent.Scene.Scene scene = Scene;
         PrefabInstanceState? state = scene.FindPrefabInstanceByRoot(rootId);
         if ((project == null) || (state == null))
         {
@@ -264,7 +264,7 @@ public sealed class PrefabFlows
     /// Asks, then discards the instance's overrides.
     public void Revert(Guid rootId)
     {
-        Diligent.Scenes.Scene scene = Scene;
+        Diligent.Scene.Scene scene = Scene;
         if ((Project == null) || (scene.FindPrefabInstanceByRoot(rootId) == null)
             || (m_services.Confirm == null))
         {
@@ -282,7 +282,7 @@ public sealed class PrefabFlows
     public void RevertNow(Guid rootId)
     {
         EditorProject? project = Project;
-        Diligent.Scenes.Scene scene = Scene;
+        Diligent.Scene.Scene scene = Scene;
         PrefabInstanceState? state = scene.FindPrefabInstanceByRoot(rootId);
         if ((project == null) || (state == null))
         {
@@ -418,12 +418,12 @@ public sealed class PrefabFlows
 
     /// Every open scene's instances of `prefabId` from `payload`, but `skip`'s.
     private void RebuildInstances(Guid prefabId, List<byte> payload,
-        Diligent.Scenes.Scene? skip)
+        Diligent.Scene.Scene? skip)
     {
         EditorContext context = Context;
         ScenePrefabs.PayloadResolver? resolver = Edit.PrefabResolver;
 
-        void Rebuild(Diligent.Scenes.Scene scene)
+        void Rebuild(Diligent.Scene.Scene scene)
         {
             if (scene == skip)
             {

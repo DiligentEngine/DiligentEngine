@@ -27,7 +27,7 @@ using Panel = Diligent.GUI.Panel;
 /// panel shows it while a project is open, the welcome after.
 public class ProjectHomeTests
 {
-    private const string SceneType = "Diligent.Scenes.Resource.SceneDocument";
+    private const string SceneType = "Diligent.Scene.Resource.SceneDocument";
 
     [Fact]
     public void TheSummaryTheButtonsAndTheScenesAsCardsThatOpenThem()
@@ -247,7 +247,7 @@ public class ProjectHomeTests
             // A thumbnail written: the picture shows it at the next refresh.
             string thumbnail = ProjectScaffold.ThumbnailPath(project.Directory);
             _ = FileSystem.CreateDirectory(new string(CorePath.Parent(thumbnail)));
-            Imaging.Image picture = new Imaging.Image(4, 4, Imaging.PixelFormat.RGBA8);
+            Diligent.Image.Image picture = new Diligent.Image.Image(4, 4, Diligent.Image.PixelFormat.RGBA8);
             Assert.True(ImageIO.SaveImage(picture, thumbnail, ImageFileFormat.PNG).IsOk);
             home.Refresh();
             Assert.Equal(1, slot.ChildCount);

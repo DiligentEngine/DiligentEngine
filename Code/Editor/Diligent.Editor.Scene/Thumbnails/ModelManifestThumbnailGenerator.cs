@@ -10,12 +10,12 @@ using Diligent.Editor.Core;
 using Diligent.Engine.Animation;
 using Diligent.Engine.Render;
 using Diligent.Materials;
-using Diligent.Models.Resource;
+using Diligent.Model.Resource;
 using Diligent.ModelImporter;
 using Diligent.Resource;
-using Diligent.Scenes;
-using Diligent.Scenes.Pipeline;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Pipeline;
+using Diligent.Scene.Resource;
 
 /// A model manifest rebuilt as its node tree on a private stage, each node's mesh bound by id with
 /// its own materials, and a rigged model's animator with no clip so its skinned meshes draw in the
@@ -36,7 +36,7 @@ public sealed class ModelManifestThumbnailGenerator : ISceneThumbnailGenerator
 
     public bool NeedsPrivateScene => true;
 
-    public ThumbnailStageStep Stage(Guid id, Diligent.Scenes.Scene scene,
+    public ThumbnailStageStep Stage(Guid id, Diligent.Scene.Scene scene,
         ResourceManager resources, ref ThumbnailFraming outFraming)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -141,5 +141,5 @@ public sealed class ModelManifestThumbnailGenerator : ISceneThumbnailGenerator
     }
 
     /// The scene is per job.
-    public void Unstage(Diligent.Scenes.Scene scene) => m_spawned = false;
+    public void Unstage(Diligent.Scene.Scene scene) => m_spawned = false;
 }

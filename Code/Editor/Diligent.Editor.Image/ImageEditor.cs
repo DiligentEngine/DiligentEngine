@@ -3,7 +3,7 @@ namespace Diligent.Editor.Image;
 using System;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
-using Diligent.Imaging.Pipeline;
+using Diligent.Image.Pipeline;
 
 /// The image editor's composition: the asset serializables and its page.
 public static class ImageEditor

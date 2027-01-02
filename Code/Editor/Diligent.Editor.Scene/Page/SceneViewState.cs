@@ -148,7 +148,7 @@ public static class SceneViewState
 
     /// The saved selection's ids still in `scene`, appended to `outLive`: one deleted since, or
     /// spawned by a Simulate and selected at close, never comes back as a ghost.
-    public static void LiveSelection(SceneViewPref? pref, Diligent.Scenes.Scene scene,
+    public static void LiveSelection(SceneViewPref? pref, Diligent.Scene.Scene scene,
         List<Guid> outLive)
     {
         ArgumentNullException.ThrowIfNull(scene);

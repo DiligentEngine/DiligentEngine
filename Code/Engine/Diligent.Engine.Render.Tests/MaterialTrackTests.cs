@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Materials;
 using Diligent.PropertyAnimation;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// Property tracks on an entity's mesh material: the `material` source finds a property by the

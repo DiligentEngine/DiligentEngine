@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core;
 using Diligent.GUI;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.RHI;
 using CoreMath = Diligent.Core.Math;
 using DockNodeId = System.UInt32;

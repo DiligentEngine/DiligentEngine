@@ -6,7 +6,7 @@ using Diligent.Engine.Animation;
 using Diligent.Engine.Physics;
 using Diligent.Engine.Render;
 using Diligent.Physics;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 using Math = Diligent.Core.Math;
 

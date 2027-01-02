@@ -5,7 +5,7 @@ using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.Materials.PipelineCache;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.RenderGraph;
 using Diligent.RHI;
 using Diligent.RHI.TestSupport;

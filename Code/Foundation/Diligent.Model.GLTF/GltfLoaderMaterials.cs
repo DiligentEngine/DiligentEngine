@@ -7,8 +7,8 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Image.DDS;
 using Diligent.Image.IO;
-using Diligent.Imaging;
-using Diligent.Models;
+using Diligent.Image;
+using Diligent.Model;
 using static Cgltf.CgltfNative;
 
 /// Materials, textures, samplers and the images behind them.
@@ -16,7 +16,7 @@ public sealed unsafe partial class GltfLoader
 {
     // -------------------------------------------------------------- materials
 
-    private void LoadMaterials(Diligent.Models.Model model)
+    private void LoadMaterials(Diligent.Model.Model model)
     {
         for (nuint i = 0; i < m_data->materials_count; i++)
         {
@@ -166,7 +166,7 @@ public sealed unsafe partial class GltfLoader
         _ => TextureMagFilter.Nearest,
     };
 
-    private void LoadTextures(Diligent.Models.Model model)
+    private void LoadTextures(Diligent.Model.Model model)
     {
         for (nuint i = 0; i < m_data->textures_count; i++)
         {
@@ -255,7 +255,7 @@ public sealed unsafe partial class GltfLoader
             {
                 // A base64 payload carried inline, which is how a single file glTF ships its
                 // images.
-                Imaging.Image decoded = new Imaging.Image();
+                Image decoded = new Image();
                 if (LoadImageFromDataUri(image->uri, decoded))
                 {
                     StoreImageData(decoded, texture);
@@ -273,7 +273,7 @@ public sealed unsafe partial class GltfLoader
                 }
                 else
                 {
-                    Imaging.Image external = new Imaging.Image();
+                    Image external = new Image();
                     if (ImageIO.LoadImage(imagePath, external).IsOk)
                     {
                         StoreImageData(external, texture);
@@ -288,7 +288,7 @@ public sealed unsafe partial class GltfLoader
             int size = (int)image->buffer_view->size;
             if ((bufferData is not null) && (size > 0))
             {
-                Imaging.Image embedded = new Imaging.Image();
+                Image embedded = new Image();
                 if (ImageIO.LoadImageFromMemory(new ReadOnlySpan<byte>(bufferData, size),
                     embedded).IsOk)
                 {
@@ -311,7 +311,7 @@ public sealed unsafe partial class GltfLoader
         _ => TexturePixelFormat.Unknown,
     };
 
-    private static void StoreImageData(Imaging.Image image, ModelTexture texture)
+    private static void StoreImageData(Image image, ModelTexture texture)
     {
         texture.Width = (int)image.Width;
         texture.Height = (int)image.Height;
@@ -362,7 +362,7 @@ public sealed unsafe partial class GltfLoader
     ///
     /// cgltf's own base64 decoder is used rather than a second one, so a payload it can read here
     /// is one it could read anywhere else in the file.
-    private static bool LoadImageFromDataUri(byte* dataUri, Imaging.Image outImage)
+    private static bool LoadImageFromDataUri(byte* dataUri, Image outImage)
     {
         // The shape is data:image/png;base64,<payload>, and only the payload matters.
         ReadOnlySpan<byte> text = MemoryMarshal.CreateReadOnlySpanFromNullTerminated(dataUri);

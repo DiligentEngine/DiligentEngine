@@ -4,7 +4,7 @@ using System;
 using Diligent.Content;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
-using Diligent.Imaging.Pipeline;
+using Diligent.Image.Pipeline;
 
 /// Opens an ImageAsset in the image page; a page asks for its services when it is made.
 public sealed class ImageEditorPageFactory : IEditorPageFactory

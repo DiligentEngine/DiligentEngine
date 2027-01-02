@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Diligent.Editor.Core;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// A particle effect on an emitter entity, prewarmed so the shot shows it mid burst.
 public sealed class ParticleThumbnailGenerator : ISceneThumbnailGenerator

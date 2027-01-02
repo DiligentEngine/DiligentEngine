@@ -10,7 +10,7 @@ using Diligent.Engine.Physics;
 using Diligent.Geometry;
 using Diligent.Physics;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Shell;
 using static Diligent.Core.Math;
 

@@ -1,7 +1,7 @@
 using Diligent.Core;
 using Diligent.Behavior;
 using Diligent.Engine.Input;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// CameraRig: the camera above and behind the player, turned a quarter at a time (TurnLeft and

@@ -10,14 +10,14 @@ using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.GUI;
-using Diligent.Scenes;
-using Diligent.Sequencing;
-using Diligent.Sequencing.Pipeline;
-using Diligent.Sequencing.Resource;
+using Diligent.Scene;
+using Diligent.Sequence;
+using Diligent.Sequence.Pipeline;
+using Diligent.Sequence.Resource;
 using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-using SequenceData = Diligent.Sequencing.Sequence;
+using SequenceData = Diligent.Sequence.Sequence;
 
 /// The sequence panel over its markup (Data/Editor/SequencePanel.xml), a scratch project's sequence
 /// and a scene: the state with no sequence and the name of one opened; a part cast from the

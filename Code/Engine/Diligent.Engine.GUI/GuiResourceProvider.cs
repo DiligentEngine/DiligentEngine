@@ -7,13 +7,13 @@ using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.GUI;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.GUI.Resources;
 using Diligent.Resource;
 using Diligent.RHI;
 using Diligent.Sprites;
 using Diligent.Sprites.Resource;
-using Diligent.Textures.Resource;
+using Diligent.Texture.Resource;
 using Diligent.VG.Resource;
 using Diligent.VG.SVG;
 

@@ -10,10 +10,10 @@ using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Geometry;
 using Diligent.Materials.Resource;
-using Diligent.Models;
-using Diligent.Models.Resource;
+using Diligent.Model;
+using Diligent.Model.Resource;
 using Diligent.Resource;
-using Diligent.Textures.Resource;
+using Diligent.Texture.Resource;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
@@ -41,7 +41,7 @@ public sealed class ModelCookTests
     {
         using Fixture fixture = new Fixture("scratch_model_cook");
 
-        Models.Model model = new Models.Model();
+        Model model = new Model();
         ModelFixture.Character(model);
 
         Result<Guid> cooked = ModelCook.Cook(model, fixture.Database, "Character",
@@ -97,7 +97,7 @@ public sealed class ModelCookTests
     {
         using Fixture fixture = new Fixture("scratch_model_cook_names");
 
-        Models.Model model = new Models.Model();
+        Model model = new Model();
         ModelFixture.Character(model);
 
         // The occlusion texture has no file, so its cooked name is its own: give the first mesh and
@@ -124,7 +124,7 @@ public sealed class ModelCookTests
         // And the texture kept its instance, a texture still.
         Instance? texture = fixture.Database.RootGroup.GetInstance($"Character.{shared}");
         Assert.NotNull(texture);
-        Assert.Equal("Diligent.Textures.Resource.TextureResource", texture.TypeName);
+        Assert.Equal("Diligent.Texture.Resource.TextureResource", texture.TypeName);
     }
 
     /// Each mesh keeps its material slots, the materials its submeshes index.
@@ -146,7 +146,7 @@ public sealed class ModelCookTests
             "Samples/Models/QuaterniusCharacter/glTF/Character.gltf");
 
         using Fixture fixture = new Fixture("scratch_model_slots");
-        Models.Model model = new Models.Model();
+        Model model = new Model();
         Assert.True(ModelFileLoad.Load(path, model) == ModelLoadResult.Ok,
             "the character loaded");
         Result<Guid> cooked = ModelCook.Cook(model, fixture.Database, "Character",
@@ -190,7 +190,7 @@ public sealed class ModelCookTests
     public void ToldToStopItReturnsCancelledAndMakesNoModelUntoldItCooks()
     {
         using Fixture fixture = new Fixture("scratch_model_cook_cancel");
-        Models.Model model = new Models.Model();
+        Model model = new Model();
         ModelFixture.Character(model);
         AABB bounds = model.Bounds;
 

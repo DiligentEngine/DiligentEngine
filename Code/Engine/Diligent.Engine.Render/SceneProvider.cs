@@ -1,7 +1,7 @@
 namespace Diligent.Engine.Render;
 
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// A render data provider bound to ONE scene.
 ///

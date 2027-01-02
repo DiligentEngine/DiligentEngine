@@ -19,19 +19,19 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
-    <ProjectReference Include="..\..\Engine\Diligent.Engine.Scenes\Diligent.Engine.Scenes.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Scene\Diligent.Engine.Scene.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Graphics\Diligent.Graphics.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.GUI\Diligent.GUI.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.GUI.Hosting\Diligent.GUI.Hosting.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.GUI.Viewport\Diligent.GUI.Viewport.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Imaging\Diligent.Imaging.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Image\Diligent.Image.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Render\Diligent.Render.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Render.Api\Diligent.Render.Api.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.RHI\Diligent.RHI.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Client\Diligent.Runtime.Client.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scene\Diligent.Scene.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Shell\Diligent.Shell.csproj" />
     <ProjectReference Include="..\Diligent.Editor.Camera\Diligent.Editor.Camera.csproj" />
     <ProjectReference Include="..\Diligent.Editor.Core\Diligent.Editor.Core.csproj" />

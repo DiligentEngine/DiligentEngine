@@ -2,7 +2,7 @@ namespace Diligent.Integration.Composition;
 
 using Diligent.Engine.Behavior;
 using Diligent.Engine.Composition;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// The update order across the domains, on a scene composed as a game composes it: the scene's

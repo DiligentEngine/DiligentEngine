@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Editor.ViewportTools;
 using Diligent.Geometry;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// A headless scene with one terrain carrying a vegetation component and a mask.
 ///

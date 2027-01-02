@@ -10,7 +10,7 @@ using Diligent.Engine.Physics;
 using Diligent.Physics;
 using Diligent.Engine.Render;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;

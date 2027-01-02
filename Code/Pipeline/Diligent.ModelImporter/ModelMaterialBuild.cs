@@ -6,7 +6,7 @@ using Diligent.Core;
 using Diligent.Materials;
 using Diligent.Materials.Pipeline;
 using Diligent.Materials.Resource;
-using Diligent.Models;
+using Diligent.Model;
 using Diligent.RHI;
 using static Diligent.Core.Math;
 
@@ -24,7 +24,7 @@ internal static class ModelMaterialBuild
     /// alone, each with its normal and emissive maps; Unlit its colour and map. Then the authored
     /// pipeline state and the samplers. Every texture the material reads is wired into its source,
     /// so a material picked on its own draws fully textured.
-    public static void Build(Models.Model model, ModelMaterial material, string name,
+    public static void Build(Model model, ModelMaterial material, string name,
         List<Guid> textureGuids, Func<int, int, Guid>? packedMetallicRoughness,
         MaterialAsset asset)
     {

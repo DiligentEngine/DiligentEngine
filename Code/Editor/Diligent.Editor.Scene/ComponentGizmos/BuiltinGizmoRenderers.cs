@@ -4,7 +4,7 @@ using System;
 using Diligent.Engine.Render;
 using Diligent.Engine.Spline;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Spline;
 using static Diligent.Core.Math;
 using static Diligent.Editor.Scene.GizmoDrawHelpers;

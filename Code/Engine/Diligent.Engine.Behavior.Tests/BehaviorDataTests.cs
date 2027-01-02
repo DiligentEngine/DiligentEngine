@@ -6,7 +6,7 @@ using Diligent.Behavior;
 using Diligent.Behavior.Resource;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// What the authored side of a behaviour carries: the values applied to a fresh object, the

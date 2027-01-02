@@ -8,11 +8,11 @@ using Diligent.Core.IO;
 using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.PropertyAnimation;
-using Diligent.Scenes;
-using Diligent.Sequencing;
-using Diligent.Sequencing.Pipeline;
+using Diligent.Scene;
+using Diligent.Sequence;
+using Diligent.Sequence.Pipeline;
 using Xunit;
-using SequenceData = Diligent.Sequencing.Sequence;
+using SequenceData = Diligent.Sequence.Sequence;
 
 /// The sequence panel's UI-free half: the document over a scratch project (its edits, gestures,
 /// history, unsaved mark and save, each change rebuilding the tracks it holds), and the preview

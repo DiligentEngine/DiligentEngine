@@ -199,7 +199,7 @@ public sealed class FontAssetCookTests
 
             // A distance field carries DISTANCES, not colour, so decoding it as sRGB would bend
             // every edge it describes.
-            Assert.Equal(Imaging.ImageColorSpace.Linear, entry.AtlasImage.ColorSpace);
+            Assert.Equal(Diligent.Image.ImageColorSpace.Linear, entry.AtlasImage.ColorSpace);
         }
         finally
         {

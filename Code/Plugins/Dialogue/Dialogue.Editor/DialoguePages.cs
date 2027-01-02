@@ -15,7 +15,7 @@ using Diligent.Editor.Scene;
 using Diligent.GUI;
 using Diligent.Run;
 using Diligent.Runtime.Client;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// A page over an asset that is a list of items, each edited apart. The items are a list beside the
 /// grid, by name; the list's bar adds an item and removes the chosen one, and its search keeps the

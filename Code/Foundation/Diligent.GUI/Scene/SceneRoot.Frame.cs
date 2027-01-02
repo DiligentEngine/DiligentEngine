@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using Diligent.Fonts;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.VG;
 
 // Whether a frame is needed, drawing one, and what it changed.

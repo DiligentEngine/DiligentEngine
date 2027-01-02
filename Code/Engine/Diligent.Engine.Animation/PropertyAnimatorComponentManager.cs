@@ -2,9 +2,9 @@ namespace Diligent.Engine.Animation;
 
 using Diligent.Core.Logging;
 using Diligent.PropertyAnimation;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
-using static Diligent.Profiling.GlobalProfiler;
+using static Diligent.Profiler.GlobalProfiler;
 
 /// Ticks every property animator in the animation phase, before extraction: advance the clock
 /// under the loop mode, then write each track's sampled value through its binding.

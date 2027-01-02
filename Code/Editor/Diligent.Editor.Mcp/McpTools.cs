@@ -8,7 +8,7 @@ using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.Json;
 using Diligent.Pipeline.Core;
-using Diligent.Scenes.Resource;
+using Diligent.Scene.Resource;
 
 /// The small helpers every editor tool shares: argument reads, the guid spelling, the group walk,
 /// the two document type names, and the refusal an agent sees for a tool that needs a project when

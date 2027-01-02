@@ -3,7 +3,7 @@ namespace Diligent.Model.GLTF.Tests;
 using System;
 using System.IO;
 using Diligent.Core;
-using Diligent.Models;
+using Diligent.Model;
 using Xunit;
 using static Diligent.Core.Math;
 using static Diligent.Model.GLTF.Tests.GltfFixtures;
@@ -27,7 +27,7 @@ public sealed unsafe class GltfLoaderTests
     [Fact]
     public void AMissingFileIsReportedRatherThanCrashing()
     {
-        Diligent.Models.Model model = new Diligent.Models.Model();
+        Diligent.Model.Model model = new Diligent.Model.Model();
         using GltfLoader loader = new GltfLoader();
         Assert.Equal(ModelLoadResult.FileNotFound, loader.Load("no-such-model.gltf", model));
     }
@@ -39,7 +39,7 @@ public sealed unsafe class GltfLoaderTests
         File.WriteAllText(path, "this is not glTF at all");
         try
         {
-            Diligent.Models.Model model = new Diligent.Models.Model();
+            Diligent.Model.Model model = new Diligent.Model.Model();
             using GltfLoader loader = new GltfLoader();
             Assert.Equal(ModelLoadResult.ParseError, loader.Load(path, model));
         }
@@ -81,7 +81,7 @@ public sealed unsafe class GltfLoaderTests
     private static ModelLoadResult LoadWithCount(string path, string template, string count)
     {
         File.WriteAllText(path, template.Replace("COUNT", count, StringComparison.Ordinal));
-        Diligent.Models.Model model = new Diligent.Models.Model();
+        Diligent.Model.Model model = new Diligent.Model.Model();
         using GltfLoader loader = new GltfLoader();
         return loader.Load(path, model);
     }
@@ -387,9 +387,9 @@ public sealed unsafe class GltfLoaderTests
         {
             using GltfLoader loader = new GltfLoader();
 
-            Diligent.Models.Model first = new Diligent.Models.Model();
+            Diligent.Model.Model first = new Diligent.Model.Model();
             Assert.Equal(ModelLoadResult.Ok, loader.Load(path, first));
-            Diligent.Models.Model second = new Diligent.Models.Model();
+            Diligent.Model.Model second = new Diligent.Model.Model();
             Assert.Equal(ModelLoadResult.Ok, loader.Load(path, second));
 
             Assert.Equal(first.Bones.Length, second.Bones.Length);

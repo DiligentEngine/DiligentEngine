@@ -6,7 +6,7 @@ using Diligent.Core.Logging;
 using Diligent.Resource;
 using Diligent.Shaders;
 using Diligent.Shaders.Resource;
-using Diligent.Textures.Resource;
+using Diligent.Texture.Resource;
 
 /// Builds an authored material source into a runtime material.
 ///

@@ -149,7 +149,7 @@ public sealed class EditorWindowCapture
                 waited = true;
             }
 
-            Imaging.Image written = new Imaging.Image();
+            Diligent.Image.Image written = new Diligent.Image.Image();
             bool saved = slot.Capture.Complete(device, written).IsOk;
             slot.Shot.State = saved ? WindowCaptureState.Written : WindowCaptureState.Failed;
             slot.Shot.Width = written.Width;

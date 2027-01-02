@@ -250,9 +250,9 @@ public class EditorSessionTests
 
         // A prefab reference's picker offers prefab documents.
         List<Type> accepted = [];
-        bench.Context.SourceAssetTypesOf(typeof(Scenes.Resource.PrefabResource), accepted);
+        bench.Context.SourceAssetTypesOf(typeof(Diligent.Scene.Resource.PrefabResource), accepted);
         Assert.Single(accepted);
-        Assert.Equal(typeof(Scenes.Resource.PrefabDocument), accepted[0]);
+        Assert.Equal(typeof(Diligent.Scene.Resource.PrefabDocument), accepted[0]);
 
         // The thumbnails are configured: a miss on an unknown id caches a negative.
         Assert.Null(bench.Thumbnails.Get(Guid.NewGuid()));

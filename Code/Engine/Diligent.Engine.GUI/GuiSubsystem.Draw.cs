@@ -7,7 +7,7 @@ using Diligent.Core.Logging;
 using Diligent.GUI;
 using Diligent.Render;
 using Diligent.RHI;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Math = Diligent.Core.Math;
 
 /// The two overlay roles through GUI.Hosting's GuiPassRenderer, the GPU bring-up, and an editor's

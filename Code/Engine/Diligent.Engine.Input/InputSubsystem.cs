@@ -4,7 +4,7 @@ using System;
 using Diligent.Input;
 using Diligent.Run;
 using Diligent.Runtime;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Shell;
 
 /// The runtime hookup: it owns the action runtime and the device source, and evaluates it and every

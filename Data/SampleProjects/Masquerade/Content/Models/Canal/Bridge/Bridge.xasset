@@ -10,7 +10,7 @@
 		<object>
 			<string name="fileName">Models/Canal/Bridge/Bridge.glb</string>
 			<array name="dataVersions" count="1">
-				<u64 name="type">6498421922803685230</u64>
+				<u64 name="type">2500086076670868057</u64>
 				<u32 name="version">4</u32>
 			</array>
 			<object>

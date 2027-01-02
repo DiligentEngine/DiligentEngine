@@ -1,7 +1,7 @@
 using Diligent.Core;
 using Diligent.Behavior;
 using Diligent.Engine.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// CutawayWall: a wall piece that gets out of the camera's way. It fades while the line from the
 /// camera to the thief crosses it (along the floor, the piece widened by `margin` either side so

@@ -4,7 +4,7 @@ using System;
 using Diligent.Animation.Pipeline;
 using Diligent.Content;
 using Diligent.Core;
-using Diligent.Models;
+using Diligent.Model;
 using Diligent.Pipeline.Importer;
 using Xunit;
 using static Diligent.Core.Math;
@@ -146,7 +146,7 @@ public sealed class RootMotionImportTests
         Assert.False(importer.SettingIsPerPart("Scale"));
     }
 
-    private static void Prepare(Models.Model model, bool withRun)
+    private static void Prepare(Model model, bool withRun)
     {
         ModelBone armature = new ModelBone
         {

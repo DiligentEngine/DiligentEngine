@@ -19,7 +19,7 @@
     <ProjectReference Include="..\Terrain.Foundation\Terrain.Foundation.csproj" />
     <ProjectReference Include="..\..\..\Foundation\Diligent.Image.IO\Diligent.Image.IO.csproj" />
     <ProjectReference Include="..\..\..\Pipeline\Diligent.Pipeline.Importer\Diligent.Pipeline.Importer.csproj" />
-    <ProjectReference Include="..\..\..\Pipeline\Diligent.Textures.Pipeline\Diligent.Textures.Pipeline.csproj" />
+    <ProjectReference Include="..\..\..\Pipeline\Diligent.Texture.Pipeline\Diligent.Texture.Pipeline.csproj" />
     <ProjectReference Include="..\..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
     <ProjectReference Include="..\..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>

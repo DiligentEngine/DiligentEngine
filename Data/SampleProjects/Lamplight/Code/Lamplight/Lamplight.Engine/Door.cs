@@ -5,7 +5,7 @@ using Diligent.Engine.Behavior;
 using Diligent.Engine.GUI;
 using Diligent.Engine.Input;
 using Diligent.GUI;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// Door: a door on its hinge (this entity, at the hinge edge; the leaf and its kinematic collider

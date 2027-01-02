@@ -92,7 +92,7 @@ public class FontEditorTests
         Assert.NotEmpty(ttf);
 
         FontThumbnailGenerator generator = new FontThumbnailGenerator();
-        Imaging.Image tile = new Imaging.Image();
+        Diligent.Image.Image tile = new Diligent.Image.Image();
         Assert.True(generator.Generate([.. ttf], tile).IsOk);
         Assert.Equal(ThumbnailService.ThumbnailSize, tile.Width);
 
@@ -133,7 +133,7 @@ public class FontEditorTests
     {
         byte[] junk = new byte[32];
         FontThumbnailGenerator generator = new FontThumbnailGenerator();
-        Imaging.Image tile = new Imaging.Image();
+        Diligent.Image.Image tile = new Diligent.Image.Image();
         Assert.True(generator.Generate(junk, tile).IsError);
 
         // An invalid request bakes nothing, and keeps its generation.

@@ -4,7 +4,7 @@ using System;
 using Diligent.Core;
 using Diligent.Editor.Scene;
 using Diligent.Engine.Physics;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Physics;
 
 /// A rigid body's collider, gated by Show Colliders: green for dynamic, blue for the rest, yellow

@@ -10,12 +10,12 @@ using Diligent.Engine.GUI;
 using Diligent.Engine.Input;
 using Diligent.Engine.Net;
 using Diligent.Engine.Render;
-using Diligent.Engine.Sequencing;
+using Diligent.Engine.Sequence;
 using Diligent.Engine.Spline;
 using Diligent.Heightfield.Resource;
 using Diligent.Resource;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 
 /// THE engine composition root: the one list of domains in the tree, and every facet answered from
 /// it. A domain is declared once, in its own library, with every facet it contributes
@@ -180,8 +180,8 @@ public static class EngineComposition
         }
     }
 
-    /// The prefabs domain's catalogs: the scene types no engine library owns (Diligent.Scenes'
-    /// EntityRef, which an inspector renders a picker for, and Scenes.Resource's SceneRef).
+    /// The prefabs domain's catalogs: the scene types no engine library owns (Diligent.Scene'
+    /// EntityRef, which an inspector renders a picker for, and Scene.Resource's SceneRef).
     private static void RegisterPrefabReflection(TypeCatalog catalog)
     {
         SceneReflection.RegisterAll(catalog);

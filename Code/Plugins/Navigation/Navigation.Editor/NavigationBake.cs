@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Logging;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// The "Bake Navigation" flow: the scene's static geometry touching a zone's box (what its

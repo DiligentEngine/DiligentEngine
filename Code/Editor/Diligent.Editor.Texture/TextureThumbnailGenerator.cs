@@ -7,8 +7,8 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Editor.Core;
 using Diligent.Image.IO;
-using Diligent.Imaging;
-using Diligent.Textures.Pipeline;
+using Diligent.Image;
+using Diligent.Texture.Pipeline;
 using Diligent.VFS;
 
 /// A texture's thumbnail: the source image, or the embedded pixels, box filtered into the tile,
@@ -41,7 +41,7 @@ public sealed class TextureThumbnailGenerator : IThumbnailGenerator
 
     /// The source fit into the tile, centred; the letterbox stays transparent and any translucent
     /// texel composites over a checker so alpha reads at a glance.
-    public static Result DownscaleIntoTile(Imaging.Image source, Imaging.Image outImage)
+    public static Result DownscaleIntoTile(Image source, Image outImage)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(outImage);
@@ -162,9 +162,9 @@ public sealed class TextureThumbnailGenerator : IThumbnailGenerator
         return Result.Fail(ErrorCode.NotFound);
     }
 
-    public Result Generate(ReadOnlySpan<byte> payload, Imaging.Image outImage)
+    public Result Generate(ReadOnlySpan<byte> payload, Image outImage)
     {
-        Imaging.Image source = new Imaging.Image();
+        Image source = new Image();
         if ((payload.Length > RawHeader) && (payload[0] == (byte)'R')
             && (payload[1] == (byte)'A') && (payload[2] == (byte)'W')
             && (payload[3] == (byte)'8'))

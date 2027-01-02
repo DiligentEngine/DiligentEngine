@@ -1,6 +1,6 @@
 namespace Diligent.ModelImporter.Tests;
 
-using Diligent.Models;
+using Diligent.Model;
 using Xunit;
 
 /// What an import calls the things it creates.

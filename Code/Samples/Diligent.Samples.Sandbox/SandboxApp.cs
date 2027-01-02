@@ -10,19 +10,19 @@ using Diligent.Engine.DefaultApp;
 using Diligent.Engine.Render;
 using Diligent.Geometry;
 using Diligent.Graphics;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.Image.IO;
 using Diligent.Materials;
-using Diligent.Models.Resource;
+using Diligent.Model.Resource;
 using Diligent.Render;
 using Diligent.RHI;
 using Diligent.Runtime;
 using Diligent.Runtime.Client;
 using Diligent.Samples.Common;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Shell;
-using Diligent.Textures.Pipeline;
-using Diligent.Textures.Resource;
+using Diligent.Texture.Pipeline;
+using Diligent.Texture.Resource;
 using Imgui;
 using Particles;
 
@@ -347,7 +347,7 @@ public sealed class SandboxApp : DefaultApplication
 
         if (SampleContent.FindFile(SandboxPaths.HdrSky, out string hdrPath))
         {
-            Imaging.Image image = new Imaging.Image();
+            Image image = new Image();
             if (ImageIO.LoadImage(hdrPath, image).IsOk
                 && (image.Format == PixelFormat.RGBA32F))
             {

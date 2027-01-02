@@ -1,7 +1,7 @@
 namespace Diligent.ModelImporter;
 
 using System;
-using Diligent.Models;
+using Diligent.Model;
 using Diligent.RHI;
 
 /// Which sampler a material should use.
@@ -22,7 +22,7 @@ public static class ModelSamplerModes
     ///
     /// The base colour is tried first, since it is the one a person notices tiling wrong. A
     /// material naming no sampler at all repeats, which is the format's own default.
-    public static void For(Models.Model model, ModelMaterial material, out AddressMode outU,
+    public static void For(Model model, ModelMaterial material, out AddressMode outU,
         out AddressMode outV)
     {
         ArgumentNullException.ThrowIfNull(model);

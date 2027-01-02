@@ -3,13 +3,13 @@ namespace Diligent.Engine.DefaultApp.Tests;
 using System.Collections.Generic;
 using Diligent.Engine.GUI;
 using Diligent.Engine.Run;
-using Diligent.Engine.Scenes;
+using Diligent.Engine.Scene;
 using Diligent.Fonts.Resource;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.Resource;
 using Diligent.Runtime;
-using Diligent.Scenes;
-using Diligent.Textures.Resource;
+using Diligent.Scene;
+using Diligent.Texture.Resource;
 using Xunit;
 
 /// Every game has the engine's GUI: registered on the host's context, resolving guids through the

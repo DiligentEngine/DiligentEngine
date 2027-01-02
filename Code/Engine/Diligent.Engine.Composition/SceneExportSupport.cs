@@ -5,8 +5,8 @@ using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core.IO;
 using Diligent.Resource;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 
 /// What an export needs from the full scene composition, for every host that exports: the scene
 /// streams transcoded to the binary wire, and a scene's direct references. Both load over EVERY

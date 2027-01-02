@@ -8,5 +8,5 @@ namespace Diligent.ModelImporter;
 /// out on the main thread then reads from this instead of the file.
 public sealed class LoadedModel
 {
-    public Models.Model Model { get; } = new Models.Model();
+    public Diligent.Model.Model Model { get; } = new Diligent.Model.Model();
 }

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Diligent.Behavior;
 using Diligent.Behavior.Resource;
 using Diligent.Run;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// A scene with the behaviour managers, a host of its own, and classes registered by hand.

@@ -1,7 +1,7 @@
 using System;
 using Diligent.Behavior;
 using Diligent.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Mover: moves an entity back and forth and spins it, a saw sliding along its track or a spiky
 /// ball swinging across a bridge. The motion is a smooth swing (a sine) from where it was placed,

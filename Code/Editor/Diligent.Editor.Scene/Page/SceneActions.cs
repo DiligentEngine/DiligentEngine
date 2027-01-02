@@ -4,8 +4,8 @@ using System;
 using System.Collections.Generic;
 using Diligent.Editor.Camera;
 using Diligent.Editor.Core;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 
 /// The ids, in one place: the toolbar and the hierarchy name what they show by these.
 public static class SceneActionIds

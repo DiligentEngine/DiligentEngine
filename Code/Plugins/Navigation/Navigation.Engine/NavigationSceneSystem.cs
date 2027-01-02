@@ -6,9 +6,9 @@ using System.Runtime.CompilerServices;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
-using static Diligent.Profiling.GlobalProfiler;
+using static Diligent.Profiler.GlobalProfiler;
 
 /// The per scene navigation runtime.
 ///

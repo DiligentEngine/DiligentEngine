@@ -8,9 +8,7 @@ using Diligent.Core.Logging;
 using Diligent.Input;
 using Diligent.Settings;
 
-// `Settings` names BOTH the namespace and the type in it, and inside this namespace the bare name
-// resolves to the namespace. The same hazard as `Imaging.Image` and `Models.Model`, handled the
-// same way the port handles `SeekOrigin`: an alias, so the type is named once.
+// The store type, named apart from the namespace it shares its name with.
 using SettingsStore = Diligent.Settings.Settings;
 
 using static Diligent.Core.IO.FileSystem;

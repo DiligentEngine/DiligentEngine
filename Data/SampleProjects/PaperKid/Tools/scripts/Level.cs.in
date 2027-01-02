@@ -6,7 +6,7 @@ using Diligent.Engine.Audio;
 using Diligent.Engine.Behavior;
 using Diligent.Engine.GUI;
 using Diligent.GUI;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Level: a block's rules and numbers, the countdown, the papers, the deliveries toward the quota.
 /// The block's scene sets the numbers on this behaviour's properties, so each block carries its

@@ -2,7 +2,7 @@ namespace Diligent.Model.FBX.Tests;
 
 using System.IO;
 using Diligent.Core;
-using Diligent.Models;
+using Diligent.Model;
 using Xunit;
 using static Diligent.Core.Math;
 
@@ -29,9 +29,9 @@ public sealed unsafe class FbxLoaderTests
 
     private static bool Near(float a, float b, float tolerance = 0.001f) => Abs(a - b) <= tolerance;
 
-    private static Diligent.Models.Model LoadObj(ObjFixture fixture)
+    private static Diligent.Model.Model LoadObj(ObjFixture fixture)
     {
-        Diligent.Models.Model model = new Diligent.Models.Model();
+        Diligent.Model.Model model = new Diligent.Model.Model();
         using FbxLoader loader = new FbxLoader();
         Assert.Equal(ModelLoadResult.Ok, loader.Load(fixture.Path, model));
         return model;
@@ -51,7 +51,7 @@ public sealed unsafe class FbxLoaderTests
     [Fact]
     public void AMissingFileIsReportedRatherThanCrashing()
     {
-        Diligent.Models.Model model = new Diligent.Models.Model();
+        Diligent.Model.Model model = new Diligent.Model.Model();
         using FbxLoader loader = new FbxLoader();
         Assert.Equal(ModelLoadResult.FileNotFound, loader.Load("no-such-model.obj", model));
     }
@@ -62,7 +62,7 @@ public sealed unsafe class FbxLoaderTests
     public void AQuadIsTriangulated()
     {
         using ObjFixture fixture = new ObjFixture("quad", Quad);
-        Diligent.Models.Model model = LoadObj(fixture);
+        Diligent.Model.Model model = LoadObj(fixture);
 
         Assert.Equal(1, model.Meshes.Length);
         ModelMesh mesh = model.Meshes[0];
@@ -77,7 +77,7 @@ public sealed unsafe class FbxLoaderTests
     public void EveryIndexIsInsideTheVertexBuffer()
     {
         using ObjFixture fixture = new ObjFixture("range", Quad);
-        Diligent.Models.Model model = LoadObj(fixture);
+        Diligent.Model.Model model = LoadObj(fixture);
 
         ModelMesh mesh = model.Meshes[0];
         Assert.False(mesh.Use32BitIndices, "far under the short limit");
@@ -109,7 +109,7 @@ public sealed unsafe class FbxLoaderTests
             f 2//1 5//1 6//1 3//1
             """;
         using ObjFixture fixture = new ObjFixture("weld", Shared);
-        Diligent.Models.Model model = LoadObj(fixture);
+        Diligent.Model.Model model = LoadObj(fixture);
 
         ModelMesh mesh = model.Meshes[0];
 
@@ -138,7 +138,7 @@ public sealed unsafe class FbxLoaderTests
             f 2//2 5//2 6//2 3//2
             """;
         using ObjFixture fixture = new ObjFixture("crease", Creased);
-        Diligent.Models.Model model = LoadObj(fixture);
+        Diligent.Model.Model model = LoadObj(fixture);
 
         // The shared edge carries two different normals, so nothing welds across it: four corners
         // per quad, eight in all.
@@ -158,7 +158,7 @@ public sealed unsafe class FbxLoaderTests
             f 1 2 3
             """;
         using ObjFixture fixture = new ObjFixture("bare", Bare);
-        Diligent.Models.Model model = LoadObj(fixture);
+        Diligent.Model.Model model = LoadObj(fixture);
 
         ModelMesh mesh = model.Meshes[0];
         int colorOffset = mesh.OffsetOf(VertexSemantic.Color);
@@ -200,7 +200,7 @@ public sealed unsafe class FbxLoaderTests
             f 1/1/1 2/2/1 3/3/1
             """;
         using ObjFixture fixture = new ObjFixture("uv", Asymmetric);
-        Diligent.Models.Model model = LoadObj(fixture);
+        Diligent.Model.Model model = LoadObj(fixture);
 
         ModelMesh mesh = model.Meshes[0];
         int uvOffset = mesh.OffsetOf(VertexSemantic.TexCoord);
@@ -222,7 +222,7 @@ public sealed unsafe class FbxLoaderTests
     public void NodesReferenceTheirMesh()
     {
         using ObjFixture fixture = new ObjFixture("nodes", Quad);
-        Diligent.Models.Model model = LoadObj(fixture);
+        Diligent.Model.Model model = LoadObj(fixture);
 
         Assert.True(model.Bones.Length > 0);
         bool sawMesh = false;
@@ -244,7 +244,7 @@ public sealed unsafe class FbxLoaderTests
     public void TheUpAxisIsAlreadyConverted()
     {
         using ObjFixture fixture = new ObjFixture("axis", Quad);
-        Diligent.Models.Model model = LoadObj(fixture);
+        Diligent.Model.Model model = LoadObj(fixture);
         Assert.Equal(CoordinateAxis.PositiveY, model.OriginalUpAxis);
     }
 
@@ -256,9 +256,9 @@ public sealed unsafe class FbxLoaderTests
         using ObjFixture fixture = new ObjFixture("reuse", Quad);
         using FbxLoader loader = new FbxLoader();
 
-        Diligent.Models.Model first = new Diligent.Models.Model();
+        Diligent.Model.Model first = new Diligent.Model.Model();
         Assert.Equal(ModelLoadResult.Ok, loader.Load(fixture.Path, first));
-        Diligent.Models.Model second = new Diligent.Models.Model();
+        Diligent.Model.Model second = new Diligent.Model.Model();
         Assert.Equal(ModelLoadResult.Ok, loader.Load(fixture.Path, second));
 
         Assert.Equal(first.Meshes.Length, second.Meshes.Length);
@@ -274,7 +274,7 @@ public sealed unsafe class FbxLoaderTests
         File.WriteAllText(path, "this is not a model at all");
         try
         {
-            Diligent.Models.Model model = new Diligent.Models.Model();
+            Diligent.Model.Model model = new Diligent.Model.Model();
             using FbxLoader loader = new FbxLoader();
             Assert.NotEqual(ModelLoadResult.Ok, loader.Load(path, model));
         }

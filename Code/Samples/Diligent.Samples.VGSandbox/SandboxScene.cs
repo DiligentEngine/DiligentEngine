@@ -8,7 +8,7 @@ using Diligent.Fonts.TrueType;
 using Diligent.VG;
 using Diligent.VG.SVG;
 using CoreMath = Diligent.Core.Math;
-using SampleImage = Diligent.Imaging.Image;
+using SampleImage = Diligent.Image.Image;
 
 /// Everything the sandbox draws, and the content it draws with.
 ///

@@ -4,7 +4,7 @@ using System;
 using Diligent.Core;
 using Diligent.Editor.Scene;
 using Diligent.Engine.Physics;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Editor.Scene.GizmoDrawHelpers;
 
 /// A character's upright capsule, gated by Show Colliders.

@@ -2,7 +2,7 @@ namespace Diligent.Engine.Physics.Tests;
 
 using Diligent.Core;
 using Diligent.Physics;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 using static Diligent.Core.Math;
 

@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.GUI;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.RHI;
 using Diligent.VG.Renderer;
 using Diligent.VG.SVG;

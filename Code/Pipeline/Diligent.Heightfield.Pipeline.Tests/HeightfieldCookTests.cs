@@ -104,7 +104,7 @@ public sealed class HeightfieldCookTests
 
             // A grey ramp rising along +X. The loader promotes eight bit samples to sixteen.
             {
-                Imaging.Image source = new Imaging.Image(8, 8, Imaging.PixelFormat.R8);
+                Diligent.Image.Image source = new Diligent.Image.Image(8, 8, Diligent.Image.PixelFormat.R8);
                 for (uint y = 0; y < 8; y++)
                 {
                     for (uint x = 0; x < 8; x++)

@@ -12,7 +12,7 @@ using Diligent.Pipeline.Core;
 using Diligent.Run;
 using Diligent.Runtime;
 using Diligent.Runtime.Client;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Shell;
 using Dialogue;
 using Xunit;

@@ -3,10 +3,10 @@ namespace Navigation;
 using System;
 using System.Collections.Generic;
 using Diligent.Engine.Render;
-using Diligent.Engine.Scenes;
+using Diligent.Engine.Scene;
 using Diligent.Runtime;
-using Diligent.Scenes;
-using static Diligent.Profiling.GlobalProfiler;
+using Diligent.Scene;
+using static Diligent.Profiler.GlobalProfiler;
 
 /// The application level navigation broker.
 ///

@@ -8,10 +8,10 @@ using Diligent.Core.Serialization;
 using Diligent.Render;
 using Diligent.Resource;
 using Diligent.RHI;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Sprites;
 using Diligent.Sprites.Resource;
-using Diligent.Textures.Resource;
+using Diligent.Texture.Resource;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
@@ -54,7 +54,7 @@ public sealed class SpriteAtlasExtractTests
                 (stream, mode) => new BinarySerializerContext(stream, mode), "asset",
                 serializables);
             Instance sheet = database.RootGroup.CreateInstance("hero_sheet",
-                "Diligent.Textures.Resource.TextureResource")!;
+                "Diligent.Texture.Resource.TextureResource")!;
             Assert.True(sheet.WriteObject(new TextureResource()).IsOk);
 
             // The sheet's size left to its texture; a 32 by 48 picture trimmed to 20 by 30.

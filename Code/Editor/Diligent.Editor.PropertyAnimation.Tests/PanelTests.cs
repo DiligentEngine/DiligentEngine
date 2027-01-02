@@ -11,7 +11,7 @@ using Diligent.Editor.Project;
 using Diligent.GUI;
 using Diligent.PropertyAnimation;
 using Diligent.PropertyAnimation.Pipeline;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;

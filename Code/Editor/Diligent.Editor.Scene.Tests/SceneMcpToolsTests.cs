@@ -17,7 +17,7 @@ using Diligent.Materials;
 using Diligent.Mcp;
 using Diligent.Net.Replication;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// The scene editor's MCP tools over a real EditorContext holding pages that implement
@@ -177,7 +177,7 @@ public class SceneMcpToolsTests
         HeadlessScenePage page =
             (HeadlessScenePage)context.AdoptPage(new HeadlessScenePage("Bistro", sceneId))!;
         SceneEditContext edit = page.EditContext;
-        Diligent.Scenes.Scene scene = edit.Scene;
+        Diligent.Scene.Scene scene = edit.Scene;
         LightComponentManager lights = scene.AddSystem<LightComponentManager>();
         MeshComponentManager meshes = scene.AddSystem<MeshComponentManager>();
 
@@ -275,7 +275,7 @@ public class SceneMcpToolsTests
         HeadlessScenePage page =
             (HeadlessScenePage)context.AdoptPage(new HeadlessScenePage("Bistro", sceneId))!;
         SceneEditContext edit = page.EditContext;
-        Diligent.Scenes.Scene scene = edit.Scene;
+        Diligent.Scene.Scene scene = edit.Scene;
         LightComponentManager lights = scene.AddSystem<LightComponentManager>();
         MeshComponentManager meshes = scene.AddSystem<MeshComponentManager>();
 
@@ -395,7 +395,7 @@ public class SceneMcpToolsTests
         HeadlessScenePage page =
             (HeadlessScenePage)context.AdoptPage(new HeadlessScenePage("Bistro", sceneId))!;
         SceneEditContext edit = page.EditContext;
-        Diligent.Scenes.Scene scene = edit.Scene;
+        Diligent.Scene.Scene scene = edit.Scene;
         AudioSourceComponentManager sources = scene.AddSystem<AudioSourceComponentManager>();
         NetworkedTransformComponentManager transforms =
             scene.AddSystem<NetworkedTransformComponentManager>();
@@ -491,7 +491,7 @@ public class SceneMcpToolsTests
         HeadlessScenePage page =
             (HeadlessScenePage)context.AdoptPage(new HeadlessScenePage("Bistro", sceneId))!;
         SceneEditContext edit = page.EditContext;
-        Diligent.Scenes.Scene scene = edit.Scene;
+        Diligent.Scene.Scene scene = edit.Scene;
         MeshComponentManager meshes = scene.AddSystem<MeshComponentManager>();
         SkeletalAnimationComponentManager animations =
             scene.AddSystem<SkeletalAnimationComponentManager>();
@@ -670,7 +670,7 @@ public class SceneMcpToolsTests
         Assert.Equal(SceneMcpTools.SceneLiveToolCount, server.ToolCount);
         context.SetActivePage(page);
 
-        Diligent.Scenes.Scene scene = page.EditContext.Scene;
+        Diligent.Scene.Scene scene = page.EditContext.Scene;
         Guid table = scene.GetEntityId(scene.CreateEntity("Table"));
         Guid lamp = scene.GetEntityId(scene.CreateEntity("Lamp"));
 
@@ -991,7 +991,7 @@ public class SceneMcpToolsTests
     private sealed class HeadlessScenePage : EditorPage, ISceneEditorPage
     {
         private readonly string m_title;
-        private readonly Diligent.Scenes.Scene m_scene = new Diligent.Scenes.Scene("headless");
+        private readonly Diligent.Scene.Scene m_scene = new Diligent.Scene.Scene("headless");
         private readonly SceneEditContext m_edit;
         private bool m_simulating;
 
@@ -1183,7 +1183,7 @@ public class SceneMcpToolsTests
 
         internal HeadlessGameScenePage(string id) => m_id = id;
 
-        public Diligent.Scenes.Scene Level { get; } = new Diligent.Scenes.Scene("Level1");
+        public Diligent.Scene.Scene Level { get; } = new Diligent.Scene.Scene("Level1");
 
         public override string Title => "Game";
 
@@ -1191,7 +1191,7 @@ public class SceneMcpToolsTests
 
         public bool IsRunning => Running;
 
-        public Diligent.Scenes.Scene? RunningScene => Running ? Level : null;
+        public Diligent.Scene.Scene? RunningScene => Running ? Level : null;
 
         public override Result Save() => Result.Ok;
     }

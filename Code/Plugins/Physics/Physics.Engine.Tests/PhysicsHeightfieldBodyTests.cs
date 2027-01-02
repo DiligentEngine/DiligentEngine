@@ -6,7 +6,7 @@ using Diligent.Engine.Domain;
 using Diligent.Heightfield.Resource;
 using Diligent.Physics;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 using static Diligent.Core.Math;
 

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// Drawing what a scene's navigation actually holds.

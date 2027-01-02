@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-using Diligent.Models.Resource;
+using Diligent.Model.Resource;
 using Diligent.Physics.Pipeline;
 using Diligent.Pipeline.Importer;
 using Diligent.Xml;

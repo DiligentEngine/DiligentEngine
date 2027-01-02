@@ -77,7 +77,7 @@ public class CollisionShapeEditorTests
     public void StagingWithoutTheRenderManagersFails()
     {
         CollisionThumbnailGenerator generator = new CollisionThumbnailGenerator();
-        using Diligent.Scenes.Scene stage = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene stage = new Diligent.Scene.Scene();
         ThumbnailFraming framing = new ThumbnailFraming();
         Assert.Equal(ThumbnailStageStep.Failed,
             generator.Stage(Guid.Empty, stage, null!, ref framing));

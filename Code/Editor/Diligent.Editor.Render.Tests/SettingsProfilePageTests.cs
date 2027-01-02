@@ -27,7 +27,7 @@ public class SettingsProfilePageTests
     [Fact]
     public void TheProfilePagesPreviewTakesTheProfilesValues()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene("profile.preview");
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene("profile.preview");
         EnvironmentSystem env = scene.AddSystem<EnvironmentSystem>();
         PostProcessSystem post = scene.AddSystem<PostProcessSystem>();
         Guid kept = Guid.NewGuid();
@@ -47,7 +47,7 @@ public class SettingsProfilePageTests
         Assert.True(ProfilePreview.ApplyToScene(look, scene, null));
         Assert.True(Near(post.Post.ExposureEV, 1.25f));
 
-        using Diligent.Scenes.Scene empty = new Diligent.Scenes.Scene("empty");
+        using Diligent.Scene.Scene empty = new Diligent.Scene.Scene("empty");
         Assert.False(ProfilePreview.ApplyToScene(look, empty, null), "no block to take them");
     }
 
@@ -56,8 +56,8 @@ public class SettingsProfilePageTests
     [Fact]
     public void APreviewSceneWhoseBlockUsesAProfileShowsTheEditedValues()
     {
-        using Diligent.Scenes.Scene scene =
-            new Diligent.Scenes.Scene("profile.preview.sourced");
+        using Diligent.Scene.Scene scene =
+            new Diligent.Scene.Scene("profile.preview.sourced");
         EnvironmentSystem env = scene.AddSystem<EnvironmentSystem>();
         env.UseSettingsProfile(Guid.NewGuid());
         Assert.Equal(SettingsSource.Profile, env.Environment.Source);

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// Drives a TransformGizmo over the primary selected entity and turns its drags into transform
@@ -158,7 +158,7 @@ public sealed class GizmoController
             return false;
         }
 
-        Diligent.Scenes.Scene scene = m_edit.Scene;
+        Diligent.Scene.Scene scene = m_edit.Scene;
         m_gizmo.SetCamera(input.CameraPosition, input.CameraForward, input.OrthoHeight > 0.0f);
 
         Float4x4 world = scene.ComposeWorldMatrix(entity);
@@ -285,7 +285,7 @@ public sealed class GizmoController
     /// and their descendants'.
     private Float3? FindSnapVertex(GizmoRay ray)
     {
-        Diligent.Scenes.Scene scene = m_edit.Scene;
+        Diligent.Scene.Scene scene = m_edit.Scene;
 
         // Never onto what moves: the dragged entities and everything under them.
         bool Accept(EntityHandle candidate)

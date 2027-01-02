@@ -4,8 +4,8 @@ using System;
 using System.Runtime.CompilerServices;
 using Diligent.Animation;
 using Diligent.Engine.Animation;
-using Diligent.Models.Resource;
-using Diligent.Scenes;
+using Diligent.Model.Resource;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 // The animation bar's state, kept apart from the window (the import window's model preview).

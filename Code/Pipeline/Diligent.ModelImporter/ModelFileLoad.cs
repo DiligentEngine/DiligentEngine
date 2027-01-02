@@ -3,8 +3,8 @@ namespace Diligent.ModelImporter;
 using System;
 using Diligent.Model.FBX;
 using Diligent.Model.GLTF;
-using Diligent.Models;
-using Diligent.Models.IO;
+using Diligent.Model;
+using Diligent.Model.IO;
 
 /// Loading a model file through every format this library knows.
 ///
@@ -16,7 +16,7 @@ using Diligent.Models.IO;
 public static class ModelFileLoad
 {
     /// Loads the file, leaving the model's bounds calculated on success.
-    public static ModelLoadResult Load(string path, Models.Model outModel)
+    public static ModelLoadResult Load(string path, Model outModel)
     {
         ArgumentNullException.ThrowIfNull(path);
 

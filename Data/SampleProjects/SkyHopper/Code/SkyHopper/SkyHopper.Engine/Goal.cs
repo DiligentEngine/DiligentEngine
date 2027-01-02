@@ -2,8 +2,8 @@ using System;
 using Diligent.Behavior;
 using Diligent.Core;
 using Diligent.Engine.Behavior;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 
 /// Goal: the level's end. The player reaching the flag emits "GoalReached", once.
 public sealed class Goal : EntityBehavior

@@ -8,7 +8,7 @@ using Diligent.Core.Serialization;
 using Diligent.Physics;
 using Diligent.Physics.Resource;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;

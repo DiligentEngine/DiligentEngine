@@ -9,7 +9,7 @@ using Diligent.Core.Serialization;
 using Diligent.Engine.Composition;
 using Diligent.Materials;
 using Diligent.ModelImporter;
-using Diligent.Models.Resource;
+using Diligent.Model.Resource;
 using Diligent.Resource;
 using Diligent.RHI;
 using Diligent.VFS;
@@ -82,7 +82,7 @@ public sealed class CookedModel : IDisposable
             return false;
         }
 
-        Result<Guid, Diligent.Models.ModelLoadResult> cooked =
+        Result<Guid, Diligent.Model.ModelLoadResult> cooked =
             ModelLoadAndCook.LoadAndCook(path, m_database, namePrefix);
         if (!cooked.TryGetValue(out Guid modelId))
         {

@@ -3,7 +3,7 @@ namespace Diligent.Graphics;
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.RHI;
 using Diligent.Shell;
 

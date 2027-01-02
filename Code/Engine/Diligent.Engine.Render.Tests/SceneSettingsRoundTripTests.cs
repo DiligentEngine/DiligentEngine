@@ -2,8 +2,8 @@ namespace Diligent.Engine.Render.Tests;
 
 using Diligent.Core.Serialization;
 using Diligent.Render;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using Xunit;
 using static Diligent.Engine.Render.Tests.Near;
 

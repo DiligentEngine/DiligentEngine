@@ -10,7 +10,7 @@ using Diligent.Editor.Project;
 using Diligent.GUI;
 using Diligent.Heightfield.Pipeline;
 using Diligent.Image.IO;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
@@ -102,7 +102,7 @@ public class HeightfieldPageTests
             Project = project;
             Context.SetProject(Project);
 
-            Imaging.Image map = new Imaging.Image(3, 1, PixelFormat.R8, [64, 192, 128]);
+            Diligent.Image.Image map = new Diligent.Image.Image(3, 1, PixelFormat.R8, [64, 192, 128]);
             Assert.True(ImageIO.SaveImage(map,
                 CorePath.Join(Project.SourcesRoot(), "ridge.png"), ImageFileFormat.PNG).IsOk);
 

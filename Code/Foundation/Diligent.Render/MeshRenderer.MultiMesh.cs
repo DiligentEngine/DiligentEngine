@@ -7,7 +7,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Materials;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.RHI;
 
 /// MeshRenderer: the instanced SETS (crowds, vegetation), their persistent per region buffers and

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A cooked model put into a scene as entities, outside any project's prefabs: what a host that
+       cooks a model file at run time does with it. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Engine.Model</RootNamespace>
+    <AssemblyName>Diligent.Engine.Model</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Engine.Animation\Diligent.Engine.Animation.csproj" />
+    <ProjectReference Include="..\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Model.Resource\Diligent.Model.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scene\Diligent.Scene.csproj" />
+  </ItemGroup>
+
+</Project>

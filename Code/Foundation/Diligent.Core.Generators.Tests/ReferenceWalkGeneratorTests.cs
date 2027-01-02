@@ -34,7 +34,7 @@ public class ReferenceWalkGeneratorTests
             }
         }
 
-        namespace Diligent.Scenes
+        namespace Diligent.Scene
         {
             public struct EntityRef
             {
@@ -63,13 +63,13 @@ public class ReferenceWalkGeneratorTests
             public struct Animator
             {
                 public Diligent.Resource.Ref<Mesh> Skeleton;
-                public Diligent.Scenes.EntityRef Target;
-                public List<Diligent.Scenes.EntityRef>? Meshes;
+                public Diligent.Scene.EntityRef Target;
+                public List<Diligent.Scene.EntityRef>? Meshes;
                 public Diligent.Resource.SceneRef Next;
                 public int Count;
 
                 [Hidden]
-                public List<Diligent.Scenes.EntityRef>? Cache;
+                public List<Diligent.Scene.EntityRef>? Cache;
             }
 
             public struct Plain
@@ -117,26 +117,26 @@ public class ReferenceWalkGeneratorTests
             public struct Row
             {
                 public string Name;
-                public Diligent.Scenes.EntityRef Entity;
+                public Diligent.Scene.EntityRef Entity;
             }
 
             public struct Rig
             {
-                private Diligent.Scenes.EntityRef m_root;
-                public readonly Diligent.Scenes.EntityRef Fixed;
+                private Diligent.Scene.EntityRef m_root;
+                public readonly Diligent.Scene.EntityRef Fixed;
                 public Diligent.Resource.Ref<Mesh> Mesh;
                 public Row Single;
                 public List<Row> Rows;
-                public List<Diligent.Scenes.EntityRef> Meshes;
+                public List<Diligent.Scene.EntityRef> Meshes;
 
                 public Rig(Guid id)
                 {
-                    m_root = new Diligent.Scenes.EntityRef { Id = id };
-                    Fixed = new Diligent.Scenes.EntityRef { Id = id };
+                    m_root = new Diligent.Scene.EntityRef { Id = id };
+                    Fixed = new Diligent.Scene.EntityRef { Id = id };
                     Mesh = new Diligent.Resource.Ref<Mesh> { Id = id };
-                    Single = new Row { Name = "single", Entity = new Diligent.Scenes.EntityRef { Id = id } };
-                    Rows = [new Row { Name = "row", Entity = new Diligent.Scenes.EntityRef { Id = id } }];
-                    Meshes = [new Diligent.Scenes.EntityRef { Id = id }];
+                    Single = new Row { Name = "single", Entity = new Diligent.Scene.EntityRef { Id = id } };
+                    Rows = [new Row { Name = "row", Entity = new Diligent.Scene.EntityRef { Id = id } }];
+                    Meshes = [new Diligent.Scene.EntityRef { Id = id }];
                 }
 
                 public Guid[] Ids() =>
@@ -147,22 +147,22 @@ public class ReferenceWalkGeneratorTests
 
             public class Base
             {
-                public Diligent.Scenes.EntityRef Owner;
+                public Diligent.Scene.EntityRef Owner;
             }
 
             public sealed class Derived : Base
             {
-                public Diligent.Scenes.EntityRef Other;
+                public Diligent.Scene.EntityRef Other;
             }
 
             public class Cast
             {
-                public Diligent.Scenes.EntityRef Stage;
+                public Diligent.Scene.EntityRef Stage;
             }
 
             public sealed class Actor : Cast
             {
-                public Diligent.Scenes.EntityRef Who;
+                public Diligent.Scene.EntityRef Who;
             }
 
             public sealed class Sequence
@@ -209,7 +209,7 @@ public class ReferenceWalkGeneratorTests
             {
                 private struct Hidden
                 {
-                    public Diligent.Scenes.EntityRef Target;
+                    public Diligent.Scene.EntityRef Target;
                 }
             }
             """);

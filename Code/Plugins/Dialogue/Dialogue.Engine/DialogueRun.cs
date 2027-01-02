@@ -13,15 +13,15 @@ using Diligent.Engine.Behavior;
 using Diligent.Engine.GUI;
 using Diligent.Engine.Render;
 using Diligent.Engine.Run;
-using Diligent.Engine.Sequencing;
+using Diligent.Engine.Sequence;
 using Diligent.GUI;
 using Diligent.GUI.Resources;
 using Diligent.Input;
 using Diligent.Content;
 using Diligent.Resource;
 using Diligent.Run;
-using Diligent.Scenes;
-using Diligent.Sequencing.Resource;
+using Diligent.Scene;
+using Diligent.Sequence.Resource;
 
 /// The run's own host for its runner: dialogue files and casts loaded through the application's
 /// resources (each held while the run lives), flags and the resume record in the run's save,
@@ -377,7 +377,7 @@ public sealed class DialogueRunHost : IDialogueHost
                 else
                 {
                     SequenceSystem? system = scene.GetSystem<SequenceSystem>();
-                    Diligent.Sequencing.SequencePlay? play = system?.Find(m_staged[i].Play);
+                    Diligent.Sequence.SequencePlay? play = system?.Find(m_staged[i].Play);
                     going = (play != null) && !play.IsFinished;
                 }
             }
@@ -652,7 +652,7 @@ public sealed class DialogueRunHost : IDialogueHost
         // Each of its bindings named for a speaker is that speaker's entity; one named for no
         // speaker is the level entity of its name (a prop the scene moves: a cart, a door).
         List<(string Name, EntityHandle Entity)> filled = [];
-        foreach (Diligent.Sequencing.SequenceBinding binding in sequence.Sequence.Bindings)
+        foreach (Diligent.Sequence.SequenceBinding binding in sequence.Sequence.Bindings)
         {
             DialogueSpeaker? speaker = cast?.Find(binding.Name);
             EntityHandle entity = ((speaker != null) || IsBound(binding.Name))
@@ -665,7 +665,7 @@ public sealed class DialogueRunHost : IDialogueHost
         }
 
         uint play = system.Play(sequence, staged.Asset,
-            Diligent.Sequencing.SequenceFinish.Release, EntityHandle.Invalid,
+            Diligent.Sequence.SequenceFinish.Release, EntityHandle.Invalid,
             m_holds.TryGetValue(staged.Asset, out ResourceHold? hold) ? hold.Handle : null,
             running =>
             {

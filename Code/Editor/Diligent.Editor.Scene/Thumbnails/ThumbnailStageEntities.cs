@@ -7,7 +7,7 @@ using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.Engine.Animation;
 using Diligent.Engine.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Hashing;
 using static Diligent.Core.Math;
 
@@ -20,7 +20,7 @@ public sealed class ThumbnailStageEntities
 
     /// The display entity's mesh component, creating both entities on first use; a NULL REF (as the
     /// Beef answered a null pointer) when the stage lacks the managers.
-    public ref MeshComponent Ensure(Diligent.Scenes.Scene stage, string name)
+    public ref MeshComponent Ensure(Diligent.Scene.Scene stage, string name)
     {
         ArgumentNullException.ThrowIfNull(stage);
 
@@ -54,7 +54,7 @@ public sealed class ThumbnailStageEntities
         return ref meshes.Edit(Display);
     }
 
-    public void Deactivate(Diligent.Scenes.Scene stage)
+    public void Deactivate(Diligent.Scene.Scene stage)
     {
         ArgumentNullException.ThrowIfNull(stage);
 

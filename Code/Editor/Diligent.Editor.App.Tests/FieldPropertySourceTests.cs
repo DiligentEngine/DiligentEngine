@@ -10,7 +10,7 @@ using Diligent.Core.Serialization;
 using Diligent.Editor.Mcp;
 using Diligent.GUI;
 using Diligent.Json;
-using Diligent.Scenes.Resource;
+using Diligent.Scene.Resource;
 using Xunit;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
 

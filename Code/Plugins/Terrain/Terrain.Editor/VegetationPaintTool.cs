@@ -7,7 +7,7 @@ using Diligent.Editor.Core;
 using Diligent.Editor.ViewportTools;
 using Diligent.Render;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Shell;
 
 /// The vegetation brush: paints density into one plane of the terrain's mask, erases it

@@ -15,8 +15,8 @@
     <ProjectReference Include="..\Diligent.Net.Replication\Diligent.Net.Replication.csproj" />
     <ProjectReference Include="..\Diligent.Net.Tls\Diligent.Net.Tls.csproj" />
     <ProjectReference Include="..\Diligent.Net.WebSocket\Diligent.Net.WebSocket.csproj" />
-    <ProjectReference Include="..\Diligent.Profiling\Diligent.Profiling.csproj" />
-    <ProjectReference Include="..\Diligent.Scenes\Diligent.Scenes.csproj" />
+    <ProjectReference Include="..\Diligent.Profiler\Diligent.Profiler.csproj" />
+    <ProjectReference Include="..\Diligent.Scene\Diligent.Scene.csproj" />
   </ItemGroup>
 
 </Project>

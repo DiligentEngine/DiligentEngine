@@ -5,7 +5,7 @@ using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Render;
 using Diligent.Resource;
-using Diligent.Textures.Resource;
+using Diligent.Texture.Resource;
 
 /// The scene's environment: what lights it from all around, and what the sky looks like.
 ///

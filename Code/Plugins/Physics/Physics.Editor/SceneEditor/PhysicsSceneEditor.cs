@@ -6,7 +6,7 @@ using System.Text;
 using Diligent.Editor.Scene;
 using Diligent.Engine.Physics;
 using Diligent.Physics;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// What physics adds to the scene editor, registered through the editor's gizmo providers and
 /// inspector extras so the scene editor names no physics:
@@ -32,7 +32,7 @@ public static class PhysicsSceneEditor
     private static bool s_registered;
 
     /// What one entity's component of a kind is that the backend cannot run, appended.
-    public delegate void UnsupportedCheck(Diligent.Scenes.Scene scene, EntityHandle e,
+    public delegate void UnsupportedCheck(Diligent.Scene.Scene scene, EntityHandle e,
         string backend, PhysicsFeatures features, StringBuilder outWhy);
 
     /// Registers what physics adds to the scene editor (idempotent): the gizmo provider and the

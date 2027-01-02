@@ -12,8 +12,8 @@ using Diligent.Editor.Project;
 using Diligent.Engine.Composition;
 using Diligent.Json;
 using Diligent.Mcp;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 
 /// What validating a scene stream found: whether it parsed, the reason when not, the warnings the
 /// reader raised on the way (a genuinely unknown component type, a duplicate entity id), and the

@@ -1,0 +1,168 @@
+namespace Diligent.Scene;
+
+using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using Diligent.Core.Reflection;
+using Diligent.Core.Serialization;
+using Diligent.Resource;
+
+/// A component pool whose components PERSIST.
+///
+/// Serialization is opt in: subclass this rather than ComponentManager when the components should
+/// be saved, and a manager that says nothing simply is not written.
+///
+/// The identity on disk comes from the component's own [SerializableComponent] attribute, not from
+/// this manager: the id describes the TYPE, and stating it here would let two managers of the same
+/// component disagree about what it is called.
+///
+/// The payload is reached through ISerializable, which the constraint here requires: the component
+/// states how it is stored rather than a free Serialize being found by lookup.
+public class SerializableComponentManager<T> : ComponentManager<T>
+    where T : struct, ISerializable
+{
+    private readonly ulong m_typeIdHash;
+    private readonly uint m_dataVersion;
+
+    /// The oldest stored version a legacy reader accepts; nought is the current one alone.
+    private readonly uint m_minReadDataVersion;
+
+    /// Reads the component's [SerializableComponent] ONCE PER POOL and keeps the three values.
+    ///
+    /// The Beef did this at COMPILE time, with `[Comptime]` emitting the literals into the
+    /// constructor. Here the attribute is made by generated code too: a component's attributes
+    /// are registered beside its field accessors (TypeAttributeTable, MemberAccessGenerator), so the
+    /// pool reads them without reflection. What is lost is the compile time catch: a concrete
+    /// pool whose component forgot its attribute throws when it is first constructed rather than
+    /// failing to build, which an engine start, a test run or a cook all reach immediately.
+    ///
+    /// THROWN rather than logged, as the Beef fatalled rather than warning: a pool that cannot
+    /// name itself cannot route a record back on load, so every component it holds would be
+    /// silently unreadable.
+    public SerializableComponentManager()
+    {
+        SerializableComponentAttribute? identity =
+            TypeAttributeTable.Get<SerializableComponentAttribute>(typeof(T));
+        if (identity == null)
+        {
+            throw new InvalidOperationException(
+                $"{typeof(T)} is stored by a SerializableComponentManager but carries no "
+                + "[SerializableComponent] attribute, or none was generated for it");
+        }
+
+        SerializationTypeId = identity.StoredTypeId;
+        m_typeIdHash = TypeId.Of(identity.StoredTypeId);
+        m_dataVersion = identity.DataVersion;
+        m_minReadDataVersion = identity.MinReadDataVersion;
+    }
+
+    public override bool IsSerializable => true;
+
+    public override string SerializationTypeId { get; }
+
+    /// The ids its components name by an id reference (a field naming a scene): nothing binds them,
+    /// so a pruned export learns of them here and keeps what they name. Read by each component's
+    /// generated walk (ReferenceWalk), nested structs and lists included.
+    public override void CollectUnboundReferences(List<Guid> outIds)
+    {
+        ArgumentNullException.ThrowIfNull(outIds);
+
+        IdReferences named = new IdReferences(outIds);
+        ForEachUnmarked((ref T component, EntityHandle owner) =>
+            ReferenceWalk.Walk(ref component, named));
+    }
+
+    /// Takes each id reference's id it is shown, nil ones left out.
+    private sealed class IdReferences : IReferenceVisitor
+    {
+        private readonly List<Guid> m_ids;
+
+        public IdReferences(List<Guid> ids) => m_ids = ids;
+
+        public void Resource(ref Guid id)
+        {
+        }
+
+        public void Entity(ref Guid id)
+        {
+        }
+
+        public void IdReference(ref Guid id)
+        {
+            if (id != Guid.Empty)
+            {
+                m_ids.Add(id);
+            }
+        }
+    }
+
+    public override void WriteComponent(ISerializer ar, EntityHandle entity)
+    {
+        // A save reads; Serialize takes the value by reference.
+        ref T component = ref Find(entity);
+        if (Unsafe.IsNullRef(ref component))
+        {
+            return;
+        }
+
+        VersionedPayload.Begin(ar, m_typeIdHash, m_dataVersion);
+        component.Serialize(ar);
+        VersionedPayload.End(ar);
+    }
+
+    public override void ReadComponent(ISerializer ar, EntityHandle entity)
+    {
+        ArgumentNullException.ThrowIfNull(ar);
+
+        // OVERWRITE when it is already there. A duplicate record, which is what a corrupt save
+        // recovered by the loader produces, has to consume its payload rather than trip the
+        // one-per-entity guard in Add and leave the stream mid record.
+        ref T component = ref Edit(entity);
+        if (Unsafe.IsNullRef(ref component))
+        {
+            component = ref Add(entity);
+        }
+
+        // A refused payload is not read: it is in another layout, and reading it as this one only
+        // walks garbage into the component.
+        VersionedPayload.Begin(ar, m_typeIdHash, m_dataVersion, m_minReadDataVersion);
+        if (ar.IsPayloadOk)
+        {
+            component.Serialize(ar);
+        }
+
+        VersionedPayload.End(ar);
+    }
+}
+
+/// A serializable pool whose components hold resource references.
+///
+/// Subclass this rather than SerializableComponentManager when the component implements
+/// IComponentResources, and the post load bind happens for every one of them without a line of
+/// per manager code.
+///
+/// The manager the scene was resolved with is kept, so a runtime swap of a reference (a script
+/// changing a clip by id) binds through the same one. Before the first resolve there is none, and
+/// a swap sets the identity only; the resolve, when it comes, binds it.
+public class ResourceBindingComponentManager<T> : SerializableComponentManager<T>
+    where T : struct, ISerializable, IComponentResources
+{
+    /// BORROWED, from the last resolve. Null until then.
+    public ResourceManager? Resources { get; private set; }
+
+    public override void ResolveResources(ResourceManager manager)
+    {
+        Resources = manager;
+        ForEachEdit((ref T component, EntityHandle owner) => component.ResolveResources(manager));
+    }
+
+    public override void ResolveEntityResources(EntityHandle entity, ResourceManager manager)
+    {
+        Resources = manager;
+        ref T component = ref Edit(entity);
+        if (!Unsafe.IsNullRef(ref component))
+        {
+            component.ResolveResources(manager);
+        }
+    }
+}

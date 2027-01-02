@@ -3,7 +3,7 @@ namespace Diligent.Editor.Scene.Tests;
 using System;
 using Diligent.Core;
 using Diligent.Editor.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// Prefab instances through the edit context: spawn, replace, and revert to baseline.
@@ -12,7 +12,7 @@ public class EditContextPrefabTests
     [Fact]
     public void SpawnPrefabInstanceIsUndoableAndRedoRecreatesTheSameGuids()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene("level");
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene("level");
         HealthManager health = scene.AddSystem<HealthManager>();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
@@ -44,7 +44,7 @@ public class EditContextPrefabTests
     [Fact]
     public void ReplaceEntityWithPrefabInstanceIsOneUndoStep()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene("level");
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene("level");
         _ = scene.AddSystem<HealthManager>();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
@@ -87,7 +87,7 @@ public class EditContextPrefabTests
     [Fact]
     public void RevertComponentToPrefabBaselineIsUndoable()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene("level");
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene("level");
         HealthManager health = scene.AddSystem<HealthManager>();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);

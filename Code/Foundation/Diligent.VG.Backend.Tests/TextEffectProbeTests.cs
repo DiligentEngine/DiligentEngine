@@ -5,7 +5,7 @@ using Diligent.Core;
 using Diligent.Fonts;
 using Diligent.Fonts.DistanceField.Baker;
 using Diligent.Fonts.TrueType;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.RHI.TestSupport;
 using Xunit;
 

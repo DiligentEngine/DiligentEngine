@@ -160,8 +160,8 @@ public partial class SceneRoot : Node
     /// before drawing; Update runs it too.
     public new uint UpdateLayout()
     {
-        using (Diligent.Profiling.ProfileScopeToken profiled =
-            Diligent.Profiling.GlobalProfiler.ProfileScope("GUI.Layout"))
+        using (Diligent.Profiler.ProfileScopeToken profiled =
+            Diligent.Profiler.GlobalProfiler.ProfileScope("GUI.Layout"))
         {
             long started = System.Diagnostics.Stopwatch.GetTimestamp();
             m_lastLayoutCount = base.UpdateLayout();

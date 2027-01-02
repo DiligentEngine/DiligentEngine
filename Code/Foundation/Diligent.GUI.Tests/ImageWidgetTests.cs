@@ -1,7 +1,7 @@
 namespace Diligent.GUI.Tests;
 
 using Diligent.Core;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.VG;
 using Xunit;
 

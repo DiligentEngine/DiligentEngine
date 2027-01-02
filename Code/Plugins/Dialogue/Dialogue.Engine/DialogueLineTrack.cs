@@ -7,8 +7,8 @@ using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.Run;
-using Diligent.Scenes;
-using Diligent.Sequencing;
+using Diligent.Scene;
+using Diligent.Sequence;
 using static Diligent.Core.Serialization.Serializing;
 
 /// One line on the timeline: a speaker of the track's cast, a mood, and its text, written here or

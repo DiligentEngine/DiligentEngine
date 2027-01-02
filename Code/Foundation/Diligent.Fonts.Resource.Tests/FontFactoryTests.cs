@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.Resource;
 using Xunit;
 

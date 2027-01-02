@@ -1,9 +1,9 @@
 <root>
 	<string name="guid">3ef52df5-727c-4a0a-a8f8-a8780e5ed934</string>
-	<string name="typeName">Diligent.Textures.Pipeline.TextureAsset</string>
+	<string name="typeName">Diligent.Texture.Pipeline.TextureAsset</string>
 	<string name="source">UI/Thumbs/Meadow.png</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">821314968875824832</u64>
+		<u64 name="type">17094303050248077773</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">

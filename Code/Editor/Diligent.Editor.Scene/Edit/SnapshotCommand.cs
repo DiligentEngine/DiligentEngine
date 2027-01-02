@@ -3,7 +3,7 @@ namespace Diligent.Editor.Scene;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using Diligent.Editor.Core;
-using Diligent.Scenes.Resource;
+using Diligent.Scene.Resource;
 
 /// A change no finer command describes (reverting a prefab instance, applying one to its prefab),
 /// run as one step between two snapshots of the whole scene: Undo restores the one before, Redo the
@@ -37,7 +37,7 @@ public sealed class SnapshotCommand : EditorCommand
 
     public override bool Execute()
     {
-        Diligent.Scenes.Scene scene = m_ctx.Scene;
+        Diligent.Scene.Scene scene = m_ctx.Scene;
         if (m_after != null)
         {
             // Redo.

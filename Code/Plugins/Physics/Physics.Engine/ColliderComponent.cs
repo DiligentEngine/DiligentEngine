@@ -7,7 +7,7 @@ using Diligent.Core.Serialization;
 using Diligent.Physics;
 using Diligent.Physics.Resource;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// An EXTRA shape on a descendant entity, folded into its ancestor body's compound when the scene

@@ -10,7 +10,7 @@ using Diligent.Editor.Core;
 using Diligent.Fonts.DistanceField.Baker;
 using Diligent.Fonts.Pipeline;
 using Diligent.GUI;
-using Diligent.Imaging;
+using Diligent.Image;
 
 /// The font page, on the image pages' markup (Data/Editor/ImagePage.xml): the baked atlas in the
 /// picture, beside the asset's fields and, in a section of its own, the raster ramp's sizes as one
@@ -289,7 +289,7 @@ public sealed class FontEditorPage : AssetObjectPage
             $"{m_previewGlyphs} at {(int)m_previewSize} px"));
         SetFact("Atlas", string.Create(CultureInfo.InvariantCulture,
             $"{baked.Width} x {baked.Height}"));
-        m_preview?.Show(new Imaging.Image(baked.Width, baked.Height, PixelFormat.RGBA8,
+        m_preview?.Show(new Diligent.Image.Image(baked.Width, baked.Height, PixelFormat.RGBA8,
             baked.PixelData));
     }
 }

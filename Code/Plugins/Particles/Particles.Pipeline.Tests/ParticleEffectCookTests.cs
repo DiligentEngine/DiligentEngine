@@ -10,7 +10,7 @@ using Diligent.Materials;
 using Diligent.Pipeline.Core;
 using Diligent.Resource;
 using Diligent.RHI;
-using Diligent.Textures.Resource;
+using Diligent.Texture.Resource;
 using Diligent.VFS;
 using Diligent.Xml.Serialization;
 using Xunit;
@@ -24,7 +24,7 @@ using static Diligent.Core.IO.FileSystem;
 public class ParticleEffectCookTests
 {
     private const string EffectType = "Particles.ParticleEffectResource";
-    private const string TextureType = "Diligent.Textures.Resource.TextureResource";
+    private const string TextureType = "Diligent.Texture.Resource.TextureResource";
 
     [Fact]
     public void AnAuthoredEffectCooksLoadsBackAndSimulates()

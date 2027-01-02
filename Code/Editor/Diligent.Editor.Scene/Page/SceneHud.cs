@@ -1040,7 +1040,7 @@ public sealed class SceneHud
             if ((edit != null) && !edit.EntitySelection.IsEmpty)
             {
                 Selection<Guid> selection = edit.EntitySelection;
-                Scenes.EntityHandle e = edit.Resolve(selection.Primary);
+                Diligent.Scene.EntityHandle e = edit.Resolve(selection.Primary);
                 if (e.IsAssigned)
                 {
                     string name = edit.Scene.GetEntityName(e);

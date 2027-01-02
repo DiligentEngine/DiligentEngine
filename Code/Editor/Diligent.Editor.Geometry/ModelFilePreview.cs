@@ -13,18 +13,18 @@ using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Editor.ModelPreview;
 using Diligent.Editor.Preview;
-using Diligent.Engine.Models;
+using Diligent.Engine.Model;
 using Diligent.Engine.Render;
 using Diligent.Graphics;
 using Diligent.GUI;
 using Diligent.ModelImporter;
-using Diligent.Models;
+using Diligent.Model;
 using Diligent.Pipeline.Importer;
 using Diligent.Resource;
 using Diligent.RHI;
 using Diligent.Runtime.Client;
-using Diligent.Scenes;
-using ImageData = Diligent.Imaging.Image;
+using Diligent.Scene;
+using ImageData = Diligent.Image.Image;
 using ImageIO = Diligent.Image.IO.ImageIO;
 using ItemId = System.UInt64;
 using Label = Diligent.GUI.Label;
@@ -106,7 +106,7 @@ public sealed class ModelFilePreview : IImportPreview, IImportPreviewFrames, IIm
 
     /// The model as read, for a texture part's picture: the importer's (borrowed: the window stops
     /// this before it changes or frees it), or the preview's own read.
-    private readonly Models.Model? m_imported;
+    private readonly Model? m_imported;
     private Read? m_ownRead;
 
     /// A texture part's picture, in place of the model's view, made the first time.
@@ -139,7 +139,7 @@ public sealed class ModelFilePreview : IImportPreview, IImportPreviewFrames, IIm
     /// `options` (the file's import settings, which outlive this) say what the import leaves out:
     /// materials left out draw the default.
     public ModelFilePreview(string path, string cacheRoot, TaskPool tasks,
-        AssetPageServices services, Models.Model? imported = null, ImportOptions? options = null)
+        AssetPageServices services, Model? imported = null, ImportOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(tasks);
         ArgumentNullException.ThrowIfNull(services);
@@ -468,7 +468,7 @@ public sealed class ModelFilePreview : IImportPreview, IImportPreviewFrames, IIm
         light.CastsShadows = true;
     }
 
-    private void Start(string cacheRoot, TaskPool tasks, Models.Model? imported)
+    private void Start(string cacheRoot, TaskPool tasks, Model? imported)
     {
         m_message.Text = string.Create(CultureInfo.InvariantCulture,
             $"Reading {ImportPaths.FileNameOf(m_path)}...");
@@ -518,7 +518,7 @@ public sealed class ModelFilePreview : IImportPreview, IImportPreviewFrames, IIm
             context =>
             {
                 ModelStats stats = result.Stats!;
-                Models.Model? model = imported;
+                Model? model = imported;
                 if (model == null)
                 {
                     result.Outcome = OpenModel.LoadFile(m_path, false, result.Model, stats);
@@ -938,11 +938,11 @@ public sealed class ModelFilePreview : IImportPreview, IImportPreviewFrames, IIm
             else if (entry.Kind == ImportResourceKind.Texture)
             {
                 ResourceHandle? found = m_open.FindPart(entry.SourceName,
-                    typeof(Diligent.Textures.Resource.Texture));
+                    typeof(Diligent.Texture.Resource.Texture));
                 if (found != null)
                 {
                     texturesFound++;
-                    if ((found.Product is Diligent.Textures.Resource.Texture texture)
+                    if ((found.Product is Diligent.Texture.Resource.Texture texture)
                         && texture.View.IsValid)
                     {
                         droppedTextures.Add(texture.View);
@@ -1077,13 +1077,13 @@ public sealed class ModelFilePreview : IImportPreview, IImportPreviewFrames, IIm
 
     /// The model as read (the importer's, or the preview's own read), or null when neither is here
     /// (the model came from the preview's cache with nothing read).
-    private Models.Model? ModelAsRead => m_imported ?? m_ownRead?.Model;
+    private Model? ModelAsRead => m_imported ?? m_ownRead?.Model;
 
     /// The picture of texture part `name` (the plan's name for it), from the model as read: its
     /// decoded pixels, or the file beside the model it names. False when there is none to show.
     private bool ShowTexture(string name)
     {
-        Models.Model? model = ModelAsRead;
+        Model? model = ModelAsRead;
         if (model == null)
         {
             return false;
@@ -1104,7 +1104,7 @@ public sealed class ModelFilePreview : IImportPreview, IImportPreviewFrames, IIm
             {
                 // A copy.
                 pixels = new ImageData((uint)texture.Width, (uint)texture.Height,
-                    Imaging.PixelFormat.RGBA8, texture.Data);
+                    Diligent.Image.PixelFormat.RGBA8, texture.Data);
             }
             else if (texture.SourceFile.Length != 0)
             {
@@ -1115,9 +1115,9 @@ public sealed class ModelFilePreview : IImportPreview, IImportPreviewFrames, IIm
                     return false;
                 }
 
-                pixels = (source.Format == Imaging.PixelFormat.RGBA8)
+                pixels = (source.Format == Diligent.Image.PixelFormat.RGBA8)
                     ? source
-                    : source.ConvertFormat(Imaging.PixelFormat.RGBA8);
+                    : source.ConvertFormat(Diligent.Image.PixelFormat.RGBA8);
             }
             else
             {
@@ -1325,7 +1325,7 @@ public sealed class ModelFilePreview : IImportPreview, IImportPreviewFrames, IIm
     /// is back.
     private sealed class Read
     {
-        public Models.Model Model { get; } = new Models.Model();
+        public Model Model { get; } = new Model();
 
         /// Handed to OpenModel.Bind, which takes it.
         public ModelStats? Stats { get; set; } = new ModelStats();

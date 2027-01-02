@@ -13,7 +13,7 @@ using Diligent.Heightfield;
 using Diligent.Materials;
 using Diligent.Render;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.Serialization.Serializing;

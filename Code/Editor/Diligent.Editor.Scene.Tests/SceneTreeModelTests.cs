@@ -14,7 +14,7 @@ public class SceneTreeModelTests
     [Fact]
     public void TheScenesRowOnTopItsEntitiesUnderItEachFoundBack()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
         Guid town = edit.CreateEntity("Town");
@@ -82,7 +82,7 @@ public class SceneTreeModelTests
     [Fact]
     public void ASearchKeepsAMatchWithWhatHoldsIt()
     {
-        using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene();
+        using Diligent.Scene.Scene scene = new Diligent.Scene.Scene();
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
         Guid town = edit.CreateEntity("Town");

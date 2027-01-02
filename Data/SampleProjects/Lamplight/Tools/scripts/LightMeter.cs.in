@@ -3,7 +3,7 @@ using Diligent.Behavior;
 using Diligent.Engine.GUI;
 using Diligent.Engine.Render;
 using Diligent.GUI;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// LightMeter: how lit the thief is, on the HUD. The light reaching the chest (the renderer's own

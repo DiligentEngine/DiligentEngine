@@ -8,8 +8,8 @@ using Diligent.Behavior.Resource;
 using Diligent.Content;
 using Diligent.Engine.Behavior;
 using Diligent.Engine.Composition;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 
 /// A behaviour class a scene, a prefab or the project names that would not run: where it is named
 /// and why.

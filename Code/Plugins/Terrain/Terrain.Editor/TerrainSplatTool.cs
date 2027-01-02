@@ -7,7 +7,7 @@ using Diligent.Editor.Core;
 using Diligent.Editor.ViewportTools;
 using Diligent.Render;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Shell;
 using static Diligent.Core.Math;
 

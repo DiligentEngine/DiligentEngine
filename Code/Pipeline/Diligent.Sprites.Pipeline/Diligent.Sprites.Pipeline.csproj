@@ -19,7 +19,7 @@
     <ProjectReference Include="..\..\Foundation\Diligent.Xml\Diligent.Xml.csproj" />
     <ProjectReference Include="..\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
     <ProjectReference Include="..\Diligent.Pipeline.Importer\Diligent.Pipeline.Importer.csproj" />
-    <ProjectReference Include="..\Diligent.Textures.Pipeline\Diligent.Textures.Pipeline.csproj" />
+    <ProjectReference Include="..\Diligent.Texture.Pipeline\Diligent.Texture.Pipeline.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -2,7 +2,7 @@ namespace Diligent.ModelImporter;
 
 using System;
 using System.Collections.Generic;
-using Diligent.Models;
+using Diligent.Model;
 
 /// Collapsing authored level of detail meshes into the mesh they are levels of.
 ///
@@ -16,7 +16,7 @@ internal static class ModelLodFold
     ///
     /// `outFoldsInto` holds the base mesh index a suffixed mesh belongs to, or MINUS ONE for a mesh
     /// of its own. `outLevels` holds, per base, the mesh indices it absorbs in suffix order.
-    public static void Compute(Models.Model model, List<int> outFoldsInto, List<List<int>> outLevels)
+    public static void Compute(Model model, List<int> outFoldsInto, List<List<int>> outLevels)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(outFoldsInto);

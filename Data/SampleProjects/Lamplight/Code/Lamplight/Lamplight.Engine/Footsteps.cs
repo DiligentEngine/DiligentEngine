@@ -7,7 +7,7 @@ using Diligent.Engine.Behavior;
 using Diligent.Engine.Input;
 using Diligent.Engine.Physics;
 using Diligent.Physics.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
 
 /// Footsteps: the thief's steps. One each stride (the clips' strides, blender/thief.py), the sound

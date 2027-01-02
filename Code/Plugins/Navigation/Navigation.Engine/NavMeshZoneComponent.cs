@@ -4,7 +4,7 @@ using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// A navigation zone: the region a navmesh was baked over, the profile it was baked with, and

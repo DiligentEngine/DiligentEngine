@@ -7,8 +7,8 @@ using Diligent.Core.Serialization;
 using Diligent.Engine.Net;
 using Diligent.Net.Replication;
 using Diligent.Resource;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
@@ -38,7 +38,7 @@ public sealed class NetworkSpawnTests
             using Scene template = new Scene("Guest");
             _ = template.CreateEntity("Guest");
             Instance instance = database.RootGroup.CreateInstance("Guest",
-                "Diligent.Scenes.Resource.PrefabDocument")!;
+                "Diligent.Scene.Resource.PrefabDocument")!;
             Assert.True(SceneStorage.SavePrefab(template, instance).IsOk);
             Guid guest = instance.Id;
 

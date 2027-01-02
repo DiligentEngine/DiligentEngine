@@ -1,7 +1,7 @@
 namespace Diligent.Engine.Physics.Tests;
 
 using Diligent.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// A caller's velocity and held force on a body: SetVelocity moves it now (or once a body spawned

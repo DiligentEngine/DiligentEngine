@@ -2,7 +2,7 @@ namespace Diligent.Engine.GUI;
 
 using Diligent.GUI;
 using Diligent.RHI;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.VG.Renderer;
 
 /// A texture a canvas or a panel draws into: the sampled texture, and the multisampled colour and

@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core.IO;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.Image.IO;
 using Diligent.VFS;
 using Diligent.VG.SVG;
@@ -112,7 +112,7 @@ public class VfsResourceProviderTests
             255, 255, 0, 255, 0, 255, 255, 255, 255, 0, 255, 255,
         ];
 
-        Imaging.Image src = new Imaging.Image(3, 2, PixelFormat.RGBA8, pixels);
+        Diligent.Image.Image src = new Diligent.Image.Image(3, 2, PixelFormat.RGBA8, pixels);
         string file = "scratch_gui_vfs_roundtrip.bmp";
         try
         {
@@ -205,7 +205,7 @@ public class VfsResourceProviderTests
 
         // A real image arrives under the same path: the provider decodes it now.
         byte[] pixel = [10, 20, 30, 255];
-        Imaging.Image src = new Imaging.Image(1, 1, PixelFormat.RGBA8, pixel);
+        Diligent.Image.Image src = new Diligent.Image.Image(1, 1, PixelFormat.RGBA8, pixel);
         string file = "scratch_gui_vfs_retry.bmp";
         try
         {

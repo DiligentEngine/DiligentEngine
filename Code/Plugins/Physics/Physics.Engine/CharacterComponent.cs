@@ -5,7 +5,7 @@ using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Physics;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// A walking capsule: kinematic, with slope, step and stair handling, and it PUSHES the dynamic

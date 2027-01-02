@@ -3,7 +3,7 @@ namespace Terrain.Tests;
 using System;
 using System.Collections.Generic;
 using Diligent.Editor.Core;
-using Diligent.Imaging;
+using Diligent.Image;
 using Xunit;
 
 /// The splatmap thumbnail: the raw payload path, one hue per dominant slot.

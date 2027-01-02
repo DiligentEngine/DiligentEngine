@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Behavior;
 using Diligent.Engine.Run;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Settings;
 using static Diligent.Core.Math;
 

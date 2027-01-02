@@ -2,7 +2,7 @@ namespace Diligent.GUI.Tests;
 
 using System;
 using Diligent.Core;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.VG;
 
 /// A drawable that counts how it is drawn, and with what tint; 10 by 10.

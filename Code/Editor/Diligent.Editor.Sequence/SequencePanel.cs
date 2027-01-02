@@ -13,11 +13,11 @@ using Diligent.Editor.Core;
 using Diligent.Editor.PropertyAnimation;
 using Diligent.GUI;
 using Diligent.PropertyAnimation;
-using Diligent.Scenes;
-using Diligent.Sequencing;
+using Diligent.Scene;
+using Diligent.Sequence;
 using Action = System.Action;
 using PropertyValue = Diligent.PropertyAnimation.PropertyValue;
-using SequenceData = Diligent.Sequencing.Sequence;
+using SequenceData = Diligent.Sequence.Sequence;
 
 /// A track Track offers: a kind, and for a property track the property it animates.
 public sealed class SequenceTrackOffer

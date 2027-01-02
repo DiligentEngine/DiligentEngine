@@ -5,7 +5,7 @@ using System.Diagnostics;
 using System.Globalization;
 using Diligent.Core;
 using Diligent.Core.IO;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.RHI;
 using Diligent.RHI.Capture;
 using Diligent.RHI.Validation;
@@ -505,7 +505,7 @@ public abstract class SampleApp : IDisposable
         }
 
         Device!.WaitIdle();
-        Imaging.Image written = new Imaging.Image();
+        Image written = new Image();
         if (m_screenshot.Complete(Device, written).IsOk)
         {
             Console.WriteLine(string.Create(CultureInfo.InvariantCulture,

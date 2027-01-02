@@ -4,7 +4,7 @@ using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.PropertyAnimation;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 using static Diligent.Engine.Animation.Tests.Near;
 

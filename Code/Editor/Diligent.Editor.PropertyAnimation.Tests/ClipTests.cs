@@ -11,7 +11,7 @@ using Diligent.Editor.Project;
 using Diligent.GUI;
 using Diligent.PropertyAnimation;
 using Diligent.PropertyAnimation.Pipeline;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 using PropertyValue = Diligent.PropertyAnimation.PropertyValue;
 

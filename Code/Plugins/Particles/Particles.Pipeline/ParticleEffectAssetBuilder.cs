@@ -118,7 +118,7 @@ public sealed class ParticleEffectAssetBuilder : IAssetBuilder
             }
 
             effect.GetSystem(system)!.TextureRef =
-                new Ref<Diligent.Textures.Resource.Texture>(referenced.Id);
+                new Ref<Diligent.Texture.Resource.Texture>(referenced.Id);
         }
 
         return context.Output.WriteObject(cooked);

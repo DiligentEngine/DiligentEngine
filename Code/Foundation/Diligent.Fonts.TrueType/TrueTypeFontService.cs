@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.IO;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.VFS;
 
 /// A font service over real TrueType and OpenType files.

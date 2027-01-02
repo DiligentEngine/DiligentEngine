@@ -6,7 +6,7 @@ using Diligent.Engine.Domain;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
 using Diligent.Runtime;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// The particles plugin's parts: what a project that enables it gets from the Engine part and

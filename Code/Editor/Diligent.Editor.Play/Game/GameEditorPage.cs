@@ -13,14 +13,14 @@ using Diligent.Engine.DefaultApp;
 using Diligent.Engine.Input;
 using Diligent.Engine.Render;
 using Diligent.Engine.Run;
-using Diligent.Engine.Scenes;
+using Diligent.Engine.Scene;
 using Diligent.Graphics;
 using Diligent.GUI;
 using Diligent.Input;
 using Diligent.Render;
 using Diligent.RHI;
 using Diligent.Runtime.Client;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Shell;
 
 /// What the Game tab asks of the editor.
@@ -85,7 +85,7 @@ public sealed partial class GameEditorPage : UIEditorPage, IPieInstancePage, IGa
     private ApplicationRun? m_applicationRun;
     private readonly SceneSubsystem? m_scenes;
     private readonly RenderSubsystem? m_render;
-    private Diligent.Scenes.Scene? m_scene;
+    private Diligent.Scene.Scene? m_scene;
     private readonly InputSubsystem? m_input;
     private readonly IInputManager? m_shellInput;
 
@@ -215,11 +215,11 @@ public sealed partial class GameEditorPage : UIEditorPage, IPieInstancePage, IGa
 
     public bool IsRunning => m_running;
 
-    public Diligent.Scenes.Scene? RunningScene => m_scene;
+    public Diligent.Scene.Scene? RunningScene => m_scene;
 
     /// The running scene's key, which binds this tab's input source to it; None with no scene.
-    private Diligent.Scenes.SceneKey RunningSceneKey =>
-        (m_scene != null) ? m_scene.Key : Diligent.Scenes.SceneKey.None;
+    private Diligent.Scene.SceneKey RunningSceneKey =>
+        (m_scene != null) ? m_scene.Key : Diligent.Scene.SceneKey.None;
 
     public string PieId => m_pieId;
 

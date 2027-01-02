@@ -2,7 +2,7 @@ namespace Diligent.RenderGraph;
 
 using System;
 using Diligent.Core;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.RHI;
 
 /// Times GPU work recorded outside any render graph as one named pass of the profiler's frame: a

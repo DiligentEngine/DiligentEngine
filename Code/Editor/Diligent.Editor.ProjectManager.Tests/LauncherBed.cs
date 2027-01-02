@@ -209,7 +209,7 @@ internal sealed class LauncherBed : IDisposable
     /// A small RGBA picture written as `name` under the scratch root.
     internal string WritePicture(string name)
     {
-        Imaging.Image picture = new Imaging.Image(16, 9, Imaging.PixelFormat.RGBA8);
+        Diligent.Image.Image picture = new Diligent.Image.Image(16, 9, Diligent.Image.PixelFormat.RGBA8);
 
         string path = CorePath.Join(Root, name);
         Assert.True(ImageIO.SaveImage(picture, path, ImageFileFormat.PNG).IsOk);

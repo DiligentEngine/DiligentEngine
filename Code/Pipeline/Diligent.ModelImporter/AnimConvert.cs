@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using Diligent.Animation;
 using Diligent.Animation.Resource;
 using Diligent.Core;
-using Diligent.Models;
+using Diligent.Model;
 
 /// A loaded model's skin and animations into the cooked animation sources.
 ///
@@ -30,7 +30,7 @@ internal static class AnimConvert
     /// make it a bone), and no vertex is bound to it, so without it the clip's prop channels were
     /// dropped and the weapon's bone attachment rode the pelvis. Each is appended after the skin's
     /// joints, so no vertex's joint index moves.
-    public static void SkeletonJoints(Models.Model model, ModelSkin skin, List<int> outJoints)
+    public static void SkeletonJoints(Model model, ModelSkin skin, List<int> outJoints)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(skin);
@@ -153,13 +153,13 @@ internal static class AnimConvert
 
     /// The model node the skeleton hangs from: the node above its joints (SkeletonJoints), minus one
     /// the scene root, minus two no joints. Its channels are the clip's model tracks.
-    public static int SkeletonParentNode(Models.Model model, ReadOnlySpan<int> joints) =>
+    public static int SkeletonParentNode(Model model, ReadOnlySpan<int> joints) =>
         JointsParentNode(model, joints);
 
     /// The model node the joints `joints` hang from: the parent of their first root (a joint whose
     /// parent is not among them), minus one when that root has no parent, minus two with no joints.
     /// Several roots under different nodes take the first root's: the skeleton has one model space.
-    public static int JointsParentNode(Models.Model model, ReadOnlySpan<int> joints)
+    public static int JointsParentNode(Model model, ReadOnlySpan<int> joints)
     {
         ArgumentNullException.ThrowIfNull(model);
 
@@ -196,7 +196,7 @@ internal static class AnimConvert
     /// order, with each local bind pose taken from the model's bone, the inverse bind from the skin
     /// (identity for a bone the skin's joints hang from: no vertex is bound to it), and the parent
     /// remapped into joint space.
-    public static void SkeletonFromModel(Models.Model model, ModelSkin skin, ReadOnlySpan<int> joints,
+    public static void SkeletonFromModel(Model model, ModelSkin skin, ReadOnlySpan<int> joints,
         Dictionary<int, int> boneToJoint, SkeletonSource outSource)
     {
         ArgumentNullException.ThrowIfNull(model);

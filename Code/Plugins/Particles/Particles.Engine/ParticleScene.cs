@@ -1,6 +1,6 @@
 namespace Particles;
 
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// THE particle manager set for a scene.
 ///

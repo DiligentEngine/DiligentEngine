@@ -7,7 +7,7 @@ using Diligent.Engine.Run;
 using Diligent.Resource;
 using Diligent.Run;
 using Diligent.Runtime;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// A scene manager a plugin contributes.

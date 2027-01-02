@@ -5,7 +5,7 @@ using Diligent.Engine.Composition;
 using Diligent.Engine.Physics;
 using Diligent.Physics;
 using Diligent.Physics.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// What loading the physics plugins does to an editor, for the scene editor's tests: the Jolt
 /// backend registered (physics_jolt's Engine part), physics' types, its domain and its managers

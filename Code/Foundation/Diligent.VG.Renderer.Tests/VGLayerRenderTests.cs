@@ -1,7 +1,7 @@
 namespace Diligent.VG.Renderer.Tests;
 
 using Diligent.Core;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.RHI;
 using Xunit;
 

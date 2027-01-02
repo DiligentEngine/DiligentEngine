@@ -10,7 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Engine.Domain\Diligent.Engine.Domain.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scene\Diligent.Scene.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Spline\Diligent.Spline.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>

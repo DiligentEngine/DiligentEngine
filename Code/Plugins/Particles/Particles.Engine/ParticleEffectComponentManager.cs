@@ -10,9 +10,9 @@ using Diligent.Materials;
 using Diligent.Render;
 using Diligent.Resource;
 using Diligent.RHI;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
-using static Diligent.Profiling.GlobalProfiler;
+using static Diligent.Profiler.GlobalProfiler;
 
 /// The pool of particle effects, which is both a scene system and a render data provider.
 ///
@@ -442,7 +442,7 @@ public sealed class ParticleEffectComponentManager
         if (resource != null)
         {
             ParticleSystem? system = resource.Effect.GetSystem(systemIndex);
-            Diligent.Textures.Resource.Texture? texture = system?.TextureRef.Get;
+            Diligent.Texture.Resource.Texture? texture = system?.TextureRef.Get;
             if (texture != null)
             {
                 return texture.View;

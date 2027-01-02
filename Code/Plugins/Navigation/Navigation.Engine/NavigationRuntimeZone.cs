@@ -2,7 +2,7 @@ namespace Navigation;
 
 using System;
 using Diligent.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// One live zone: its crowd, its query, and the frame it was baked in.
 ///

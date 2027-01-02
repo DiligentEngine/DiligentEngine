@@ -1,7 +1,7 @@
 namespace Diligent.Runtime.Client.Tests;
 
 using System;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.RHI;
 using Diligent.RHI.Null;
 using Xunit;

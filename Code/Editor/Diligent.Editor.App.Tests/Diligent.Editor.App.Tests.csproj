@@ -42,7 +42,7 @@
     <!-- Project Settings' own rows: MSAA's levels, and the source asset types a setting names
          (a scene, a font). -->
     <ProjectReference Include="..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scene.Resource\Diligent.Scene.Resource.csproj" />
     <ProjectReference Include="..\..\Pipeline\Diligent.Fonts.Pipeline\Diligent.Fonts.Pipeline.csproj" />
     <!-- The editor-wide actions' resource report, over a scratch project's cooked database. -->
     <ProjectReference Include="..\..\Pipeline\Diligent.Geometry.Pipeline\Diligent.Geometry.Pipeline.csproj" />

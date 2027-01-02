@@ -1,5 +1,5 @@
 using Diligent.Behavior;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// TimedLife: removes its entity a while after it appears, which is what a one shot effect's
 /// prefab carries so whoever spawns it can forget it.

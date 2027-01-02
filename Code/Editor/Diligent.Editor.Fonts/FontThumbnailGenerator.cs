@@ -9,7 +9,7 @@ using Diligent.Editor.Core;
 using Diligent.Fonts;
 using Diligent.Fonts.Coverage.Baker;
 using Diligent.Fonts.Pipeline;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.VFS;
 
 /// A font's thumbnail: "Ag" at 72px from the source bytes, centred on the tile ground.
@@ -44,7 +44,7 @@ public sealed class FontThumbnailGenerator : IThumbnailGenerator
         return Result.Ok;
     }
 
-    public Result Generate(ReadOnlySpan<byte> payload, Imaging.Image outImage)
+    public Result Generate(ReadOnlySpan<byte> payload, Image outImage)
     {
         ArgumentNullException.ThrowIfNull(outImage);
 

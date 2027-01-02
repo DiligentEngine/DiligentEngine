@@ -7,11 +7,11 @@ using Diligent.Engine.Animation;
 using Diligent.Engine.Behavior;
 using Diligent.Engine.GUI;
 using Diligent.Engine.Render;
-using Diligent.Engine.Sequencing;
+using Diligent.Engine.Sequence;
 using Diligent.Engine.Spline;
 using Diligent.Net.Replication;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using Xunit;
 
 /// The scene surface composition root: one per domain module list whose install entries ARE the

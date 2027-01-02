@@ -9,7 +9,7 @@ using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.Render;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Serialization.Serializing;
 
 /// What to draw at an entity: a mesh, and the materials to draw it with.
@@ -126,7 +126,7 @@ public struct MeshComponent : ISerializable, IComponentResources
 
     /// NULLABLE elements, as the Beef's span of materials was: a model whose mesh names a material
     /// slot nothing resolves passes a null there, and that slot binds an EMPTY reference rather
-    /// than shifting the ones after it (Diligent.Engine.Models does exactly this).
+    /// than shifting the ones after it (Diligent.Engine.Model does exactly this).
     public void SetMaterials(ReadOnlySpan<Material?> list)
     {
         if (Materials == null)

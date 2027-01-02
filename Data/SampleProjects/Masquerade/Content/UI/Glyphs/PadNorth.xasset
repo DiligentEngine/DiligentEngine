@@ -1,9 +1,9 @@
 <root>
 	<string name="guid">8a39cf76-3af7-4a3b-89ef-c686eca1be03</string>
-	<string name="typeName">Diligent.Textures.Pipeline.TextureAsset</string>
+	<string name="typeName">Diligent.Texture.Pipeline.TextureAsset</string>
 	<string name="source">UI/Glyphs/PadNorth.png</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">821314968875824832</u64>
+		<u64 name="type">17094303050248077773</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">

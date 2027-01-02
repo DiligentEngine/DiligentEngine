@@ -4,7 +4,7 @@ using System;
 using Diligent.Content;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
-using Diligent.Textures.Pipeline;
+using Diligent.Texture.Pipeline;
 
 /// Opens a TextureAsset in the texture page; a page asks for its services when it is made.
 public sealed class TextureEditorPageFactory : IEditorPageFactory

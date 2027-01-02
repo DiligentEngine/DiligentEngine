@@ -2,7 +2,7 @@ namespace Diligent.GUI;
 
 using System;
 using Diligent.Core;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.RHI;
 using Diligent.VG;
 using Diligent.VG.Renderer;

@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.PropertyAnimation;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// A clip previewed on an entity of a scene: what Add Track offers on it, its targets read, and the
 /// entity posed by the clip at a time, what it held first kept and put back when the preview ends.

@@ -39,7 +39,7 @@ public sealed class ProjectHomeView
     private readonly EditorCookService? m_cook;
 
     /// What the picture shows: kept while the view lives.
-    private readonly List<Imaging.Image> m_pictures = [];
+    private readonly List<Diligent.Image.Image> m_pictures = [];
 
     private readonly Node? m_content;
 

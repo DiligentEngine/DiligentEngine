@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using Diligent.Core.Logging;
 using Diligent.Fonts.TrueType;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.Resource;
 
 /// Resolves (family, size) over bound Font PRODUCTS.

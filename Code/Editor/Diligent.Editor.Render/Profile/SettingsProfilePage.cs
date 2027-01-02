@@ -19,8 +19,8 @@ using Diligent.GUI;
 using Diligent.Materials;
 using Diligent.Render.Pipeline;
 using Diligent.Runtime.Client;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using static Diligent.Core.Math;
 using SettingsStore = Diligent.Settings.Settings;
 
@@ -399,7 +399,7 @@ public sealed class SettingsProfilePage : AssetObjectPage
 
         // A profile's values are the preview scene's block's; a quality level is drawn at instead
         // (OnUpdate), the scene's own blocks kept.
-        Diligent.Scenes.Scene? scene = Preview?.Scene;
+        Diligent.Scene.Scene? scene = Preview?.Scene;
         if ((scene != null) && (Profile is SettingsProfileAsset profile))
         {
             _ = ProfilePreview.PreviewInScene(profile, scene, Context.Resources);
@@ -446,7 +446,7 @@ public sealed class SettingsProfilePage : AssetObjectPage
         m_previewMeshes.Clear();
         m_previewMaterials.Clear();
 
-        Diligent.Scenes.Scene? scene = preview.ResetScene();
+        Diligent.Scene.Scene? scene = preview.ResetScene();
         if (scene == null)
         {
             return;
@@ -525,7 +525,7 @@ public sealed class SettingsProfilePage : AssetObjectPage
 
     private void BuildPreviewScene()
     {
-        Diligent.Scenes.Scene? scene = Preview?.Scene;
+        Diligent.Scene.Scene? scene = Preview?.Scene;
         MeshComponentManager? meshes = scene?.GetSystem<MeshComponentManager>();
         if ((scene == null) || (meshes == null))
         {
@@ -583,7 +583,7 @@ public sealed class SettingsProfilePage : AssetObjectPage
     /// go.
     private void ClearPreviewOverrides()
     {
-        Diligent.Scenes.Scene? scene = Preview?.Scene;
+        Diligent.Scene.Scene? scene = Preview?.Scene;
         MeshComponentManager? meshes = scene?.GetSystem<MeshComponentManager>();
         if (meshes == null)
         {

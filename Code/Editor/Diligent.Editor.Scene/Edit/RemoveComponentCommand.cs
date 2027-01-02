@@ -7,8 +7,8 @@ using Diligent.Core.IO;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Editor.Core;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 
 /// Removes a component, keeping enough to bring it back exactly: its serialized bytes when the
 /// manager has them, otherwise a snapshot of every reflected field.

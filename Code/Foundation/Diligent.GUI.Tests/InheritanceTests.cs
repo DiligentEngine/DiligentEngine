@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Fonts;
-using Diligent.Imaging;
+using Diligent.Image;
 using Xunit;
 
 /// A face that answers to the family and size it was made for.

@@ -14,7 +14,7 @@ using Diligent.Materials;
 using Diligent.Materials.Pipeline;
 using Diligent.Materials.Resource;
 using Diligent.Runtime.Client;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Shaders;
 using Diligent.Shaders.Pipeline;
 using Diligent.Shaders.Resource;

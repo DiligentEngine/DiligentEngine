@@ -4,13 +4,13 @@ using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Engine.Input;
-using Diligent.Engine.Scenes;
+using Diligent.Engine.Scene;
 using Diligent.GUI;
 using Diligent.GUI.Resources;
 using Diligent.Input;
 using Diligent.Run;
 using Diligent.Runtime;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.VFS;
 
 /// A run of its own, for the run screen tests (an ApplicationRun is the real one).

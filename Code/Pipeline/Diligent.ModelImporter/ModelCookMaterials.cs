@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Materials.Pipeline;
-using Diligent.Models;
+using Diligent.Model;
 using Diligent.Pipeline.Core;
 
 /// Cooking a model's materials into the output database.
@@ -14,7 +14,7 @@ internal static class ModelCookMaterials
     ///
     /// The lists stay parallel to the model's own, an empty identity marking one that failed,
     /// because a mesh refers to its material by index.
-    public static void Cook(Models.Model model, Group root, string namePrefix, List<Guid> textureGuids,
+    public static void Cook(Model model, Group root, string namePrefix, List<Guid> textureGuids,
         List<Guid> outMaterialGuids, List<Guid> outAlbedoGuids)
     {
         ArgumentNullException.ThrowIfNull(model);
@@ -69,7 +69,7 @@ internal static class ModelCookMaterials
 
     /// A format's separate metal and rough maps baked into one packed texture product, once a pair
     /// (materials in one model often share the same pair).
-    private static Guid PackedProduct(Models.Model model, Group root, string namePrefix,
+    private static Guid PackedProduct(Model model, Group root, string namePrefix,
         Dictionary<ulong, Guid> bakedPacked, int roughIndex, int metalIndex)
     {
         ulong key = ((ulong)(uint)roughIndex << 32) | (uint)metalIndex;

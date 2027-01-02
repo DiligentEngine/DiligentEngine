@@ -3,7 +3,7 @@ namespace Diligent.RenderGraph;
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Diligent.RHI;
 
 /// The render graph's half of the profiler. Each executed pass is timed by a pair of GPU

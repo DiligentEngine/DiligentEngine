@@ -9,12 +9,12 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.Engine.Composition;
-using Diligent.Models;
+using Diligent.Model;
 using Diligent.Model.FBX;
 using Diligent.Model.GLTF;
 using Diligent.ModelImporter;
-using Diligent.Models.IO;
-using Diligent.Models.Resource;
+using Diligent.Model.IO;
+using Diligent.Model.Resource;
 using Diligent.RHI;
 using Diligent.Resource;
 using Diligent.VFS;
@@ -150,7 +150,7 @@ public sealed class OpenModel : IDisposable
     /// when asked. This is the slow part of an open and is safe on any thread: it makes its own
     /// loaders rather than using the registry's. Opened on success.
     public static ModelOpenOutcome LoadFile(string path, bool looseTextures,
-        Models.Model outModel, ModelStats outStats)
+        Model outModel, ModelStats outStats)
     {
         ArgumentNullException.ThrowIfNull(path);
         if (!FileSystem.FileExists(path))
@@ -200,7 +200,7 @@ public sealed class OpenModel : IDisposable
     /// cache (Begin made it and binds nothing until Bind). Stops when `cancel` is cancelled and
     /// clears the folder of what it made, so the next open cooks afresh; the OpenModel that cancelled
     /// it is going, and binds nothing from it. Opened on success, `outGuid` the model to Bind.
-    public static ModelOpenOutcome Cook(ModelCache cache, Models.Model model, ModelStats stats,
+    public static ModelOpenOutcome Cook(ModelCache cache, Model model, ModelStats stats,
         out Guid outGuid, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(cache);
@@ -250,7 +250,7 @@ public sealed class OpenModel : IDisposable
             return outcome;
         }
 
-        Models.Model model = new Models.Model();
+        Model model = new Model();
         ModelStats stats = new ModelStats();
         ModelOpenOutcome loaded = LoadFile(path, m_looseTextures, model, stats);
         if (loaded != ModelOpenOutcome.Opened)
@@ -325,7 +325,7 @@ public sealed class OpenModel : IDisposable
     /// The last step, after Begin returned NeedsFile: cooks `model` (as LoadFile read it) into the
     /// cache, writes its record, and binds it. Cook and Bind are the same two halves, for a window
     /// that cooks on a worker.
-    public ModelOpenOutcome Finish(Models.Model model, ModelStats stats)
+    public ModelOpenOutcome Finish(Model model, ModelStats stats)
     {
         if (m_cache == null)
         {

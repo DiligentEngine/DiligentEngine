@@ -11,9 +11,9 @@ using Diligent.Core.Serialization;
 using Diligent.Physics;
 using Diligent.Physics.Resource;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using static Diligent.Core.Math;
-using static Diligent.Profiling.GlobalProfiler;
+using static Diligent.Profiler.GlobalProfiler;
 
 /// The per scene physics runtime.
 ///

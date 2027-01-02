@@ -7,7 +7,7 @@ using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Image.IO;
-using Diligent.Imaging;
+using Diligent.Image;
 using Diligent.Pipeline.Core;
 
 /// Cooks painted or imported splat weights into their record and two streams.

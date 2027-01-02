@@ -3,7 +3,7 @@ namespace Diligent.Editor.Scene;
 using System;
 using Diligent.Core;
 using Diligent.Editor.Core;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Sets an entity's local transform. Consecutive sets on one entity merge, so a gizmo drag is one
 /// undo step back to where the drag STARTED.

@@ -3,7 +3,7 @@ namespace Diligent.Editor.Scene;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-using Diligent.Scenes;
+using Diligent.Scene;
 using SettingsStore = Diligent.Settings.Settings;
 
 /// What the camera preview should do this frame.

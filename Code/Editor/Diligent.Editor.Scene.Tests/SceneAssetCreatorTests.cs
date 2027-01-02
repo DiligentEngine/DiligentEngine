@@ -8,14 +8,14 @@ using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.Engine.Render;
 using Diligent.Pipeline.Core;
-using Diligent.Scenes;
-using Diligent.Scenes.Pipeline;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Pipeline;
+using Diligent.Scene.Resource;
 using Xunit;
 using static Diligent.Core.Math;
 using CorePath = Diligent.Core.IO.Path;
 
-/// The scene and prefab creators (Scenes.Pipeline) over a real project.
+/// The scene and prefab creators (Scene.Pipeline) over a real project.
 public class SceneAssetCreatorTests
 {
     [Fact]
@@ -64,7 +64,7 @@ public class SceneAssetCreatorTests
             IStream? payload = prefab.ReadData("scene");
             Assert.NotNull(payload);
 
-            using Diligent.Scenes.Scene level = new Diligent.Scenes.Scene("level");
+            using Diligent.Scene.Scene level = new Diligent.Scene.Scene("level");
             EntityHandle root = PrefabSpawn.Spawn(level, payload, prefab.Id);
             Assert.True(root.IsAssigned);
             Assert.Equal("Prefab", level.GetEntityName(root));
@@ -97,7 +97,7 @@ public class SceneAssetCreatorTests
                 project.SourceDb.RootGroup, null).TargetOr("Scenes"));
             Assert.NotNull(instance);
 
-            using Diligent.Scenes.Scene loaded = new Diligent.Scenes.Scene();
+            using Diligent.Scene.Scene loaded = new Diligent.Scene.Scene();
             LightComponentManager lights = loaded.AddSystem<LightComponentManager>();
             Assert.True(SceneStorage.LoadScene(instance, loaded).IsOk);
 

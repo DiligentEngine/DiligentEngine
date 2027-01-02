@@ -1,9 +1,9 @@
 <root>
 	<string name="guid">dd2865e9-97ad-40e2-9038-87838839fa1f</string>
-	<string name="typeName">Diligent.Textures.Pipeline.TextureAsset</string>
+	<string name="typeName">Diligent.Texture.Pipeline.TextureAsset</string>
 	<string name="source">Textures/HeatHaze_mask.png</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">821314968875824832</u64>
+		<u64 name="type">17094303050248077773</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">

@@ -1,7 +1,7 @@
 using Diligent.Core;
 using Diligent.Behavior;
 using Diligent.Engine.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// TrackMark: one stretch of the board's track in the snow (Prefabs/TrackMark, effects.py). It
 /// lies as it was dropped, fades over the end of its life and removes itself, so the track behind

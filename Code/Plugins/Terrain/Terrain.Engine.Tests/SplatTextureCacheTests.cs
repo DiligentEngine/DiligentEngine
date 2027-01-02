@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Heightfield;
 using Diligent.Render;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// The GPU splat caches: the weight and index texture PAIR per painted raster, the palette

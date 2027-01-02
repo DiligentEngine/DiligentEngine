@@ -2,7 +2,7 @@ namespace Diligent.Model.GLTF.Tests;
 
 using System;
 using System.IO;
-using Diligent.Models;
+using Diligent.Model;
 
 /// The glTF documents the cases are run against.
 ///
@@ -33,7 +33,7 @@ internal static class GltfFixtures
     public static bool Near(float a, float b, float tolerance = 0.001f)
         => System.Math.Abs(a - b) <= tolerance;
 
-    public static ModelBone? FindBone(Diligent.Models.Model model, string name)
+    public static ModelBone? FindBone(Diligent.Model.Model model, string name)
     {
         foreach (ModelBone bone in model.Bones)
         {
@@ -46,7 +46,7 @@ internal static class GltfFixtures
         return null;
     }
 
-    public static ModelMesh? FindMesh(Diligent.Models.Model model, string name)
+    public static ModelMesh? FindMesh(Diligent.Model.Model model, string name)
     {
         foreach (ModelMesh mesh in model.Meshes)
         {
@@ -63,12 +63,12 @@ internal static class GltfFixtures
     ///
     /// The Beef needed a BRACED defer here, because `defer a.B().C()` evaluates a.B() at once; a
     /// C# try/finally has no such trap.
-    public static void WithDocument(string name, Action<Diligent.Models.Model> body)
+    public static void WithDocument(string name, Action<Diligent.Model.Model> body)
     {
         File.WriteAllText(name, Document);
         try
         {
-            Diligent.Models.Model model = new Diligent.Models.Model();
+            Diligent.Model.Model model = new Diligent.Model.Model();
             using GltfLoader loader = new GltfLoader();
             Xunit.Assert.Equal(ModelLoadResult.Ok, loader.Load(name, model));
             body(model);

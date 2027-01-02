@@ -12,8 +12,8 @@ using Diligent.Materials.Resource;
 using Diligent.Resource;
 using Diligent.Shaders.Resource;
 using Diligent.RHI;
-using Diligent.Scenes;
-using Diligent.Textures.Resource;
+using Diligent.Scene;
+using Diligent.Texture.Resource;
 using MaterialAsset = Diligent.Materials.Pipeline.MaterialAsset;
 using static Diligent.Core.Math;
 

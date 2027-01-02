@@ -2,7 +2,7 @@ namespace Diligent.Model.FBX.Tests;
 
 using System.Collections.Generic;
 using System.IO;
-using Diligent.Models;
+using Diligent.Model;
 using Xunit;
 using static Diligent.Core.Math;
 
@@ -37,20 +37,20 @@ public sealed class FbxMaterialTests
 
     private static bool Near(float a, float b, float tolerance = 0.01f) => Abs(a - b) <= tolerance;
 
-    private static Diligent.Models.Model LoadObj(ObjFixture fixture)
+    private static Diligent.Model.Model LoadObj(ObjFixture fixture)
     {
-        Diligent.Models.Model model = new Diligent.Models.Model();
+        Diligent.Model.Model model = new Diligent.Model.Model();
         using FbxLoader loader = new FbxLoader();
         Assert.Equal(ModelLoadResult.Ok, loader.Load(fixture.Path, model));
         return model;
     }
 
-    private static Diligent.Models.Model LoadDocument(string path, string document)
+    private static Diligent.Model.Model LoadDocument(string path, string document)
     {
         File.WriteAllText(path, document);
         try
         {
-            Diligent.Models.Model model = new Diligent.Models.Model();
+            Diligent.Model.Model model = new Diligent.Model.Model();
             using FbxLoader loader = new FbxLoader();
             Assert.Equal(ModelLoadResult.Ok, loader.Load(path, model));
             return model;
@@ -66,7 +66,7 @@ public sealed class FbxMaterialTests
     public void MaterialsBecomePartsThatNameThem()
     {
         using ObjFixture fixture = new ObjFixture("mats", TwoMaterials, MaterialLibrary);
-        Diligent.Models.Model model = LoadObj(fixture);
+        Diligent.Model.Model model = LoadObj(fixture);
 
         Assert.Equal(2, model.Materials.Length);
         ModelMesh mesh = model.Meshes[0];
@@ -99,7 +99,7 @@ public sealed class FbxMaterialTests
     public void ALegacyMaterialMapsOntoThePbrFields()
     {
         using ObjFixture fixture = new ObjFixture("legacy", TwoMaterials, MaterialLibrary);
-        Diligent.Models.Model model = LoadObj(fixture);
+        Diligent.Model.Model model = LoadObj(fixture);
 
         bool sawRed = false;
         bool sawBlue = false;
@@ -141,7 +141,7 @@ public sealed class FbxMaterialTests
             f 1 2 3
             """;
         using ObjFixture fixture = new ObjFixture("nomat", Plain);
-        Diligent.Models.Model model = LoadObj(fixture);
+        Diligent.Model.Model model = LoadObj(fixture);
 
         ModelMesh mesh = model.Meshes[0];
         Assert.Equal(1, mesh.Parts.Length);
@@ -157,7 +157,7 @@ public sealed class FbxMaterialTests
     {
         // The mtllib line is written, the .mtl is not: the loader goes looking and misses.
         using ObjFixture fixture = new ObjFixture("nolib", TwoMaterials, MaterialLibrary, false);
-        Diligent.Models.Model model = new Diligent.Models.Model();
+        Diligent.Model.Model model = new Diligent.Model.Model();
         using FbxLoader loader = new FbxLoader();
 
         Assert.Equal(ModelLoadResult.Ok, loader.Load(fixture.Path, model));
@@ -173,7 +173,7 @@ public sealed class FbxMaterialTests
         using ObjFixture fixture = new ObjFixture("grey",
             "o quad\nv 0 0 0\nv 1 0 0\nv 0 1 0\nusemtl grey\nf 1 2 3\n",
             "newmtl grey\nKd 0.2140 0.2140 0.2140\n");
-        Diligent.Models.Model model = LoadObj(fixture);
+        Diligent.Model.Model model = LoadObj(fixture);
 
         Assert.True(model.Materials.Length >= 1);
         Diligent.Core.Float4 grey = model.Materials[0].BaseColorFactor;
@@ -187,7 +187,7 @@ public sealed class FbxMaterialTests
     [Fact]
     public void ALegacyMaterialsColourIgnoresItsDiffuseFactor()
     {
-        Diligent.Models.Model model = LoadDocument("scratch_fbx_factor.fbx", """
+        Diligent.Model.Model model = LoadDocument("scratch_fbx_factor.fbx", """
             ; FBX 7.4.0 project file
             FBXHeaderExtension:  {
                 FBXHeaderVersion: 1003
@@ -218,7 +218,7 @@ public sealed class FbxMaterialTests
     [Fact]
     public void APhongMaterialKeepsItsHighlightALambertOneIsDiffuseAlone()
     {
-        Diligent.Models.Model model = LoadDocument("scratch_fbx_phong.fbx", """
+        Diligent.Model.Model model = LoadDocument("scratch_fbx_phong.fbx", """
             ; FBX 7.4.0 project file
             FBXHeaderExtension:  {
                 FBXHeaderVersion: 1003
@@ -280,7 +280,7 @@ public sealed class FbxMaterialTests
         {
             using ObjFixture fixture = new ObjFixture("classic", TwoMaterials,
                 "newmtl red\nKd 1 0 0\nKs 0.2140 0.2140 0.2140\nNs 50\n");
-            Diligent.Models.Model model = LoadObj(fixture);
+            Diligent.Model.Model model = LoadObj(fixture);
             Assert.True(model.Materials.Length >= 1);
             ModelMaterial red = model.Materials[0];
             Assert.Equal(ShadingModel.Phong, red.Shading);
@@ -291,7 +291,7 @@ public sealed class FbxMaterialTests
         {
             using ObjFixture fixture = new ObjFixture("pbrmtl", TwoMaterials,
                 "newmtl red\nKd 1 0 0\nPr 0.4\nPm 0.0\n");
-            Diligent.Models.Model model = LoadObj(fixture);
+            Diligent.Model.Model model = LoadObj(fixture);
             Assert.True(model.Materials.Length >= 1);
             Assert.Equal(ShadingModel.Pbr, model.Materials[0].Shading);
         }
@@ -300,7 +300,7 @@ public sealed class FbxMaterialTests
     [Fact]
     public void BlendersExportStaysPbrThoughItNamesEveryMaterialPhong()
     {
-        Diligent.Models.Model model = LoadDocument("scratch_fbx_blender.fbx", """
+        Diligent.Model.Model model = LoadDocument("scratch_fbx_blender.fbx", """
             ; FBX 7.4.0 project file
             FBXHeaderExtension:  {
                 FBXHeaderVersion: 1003

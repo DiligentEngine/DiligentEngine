@@ -197,12 +197,12 @@ public class ProjectFlowTests
             // Seeded straight into the source database, read back through the tools.
             Guid id = Guid.Parse("12345678-1234-1234-1234-1234567890ab");
             _ = session.Project!.SourceDb.RootGroup.CreateGroup("art")!
-                .CreateInstanceWithId(id, "hero", "Diligent.Textures.Pipeline.TextureAsset");
+                .CreateInstanceWithId(id, "hero", "Diligent.Texture.Pipeline.TextureAsset");
             JsonValue list = CallOk(server, "asset_list", Obj());
             Assert.Equal(1, list.Get("count")!.AsInt());
             JsonValue first = list.Get("assets")!.At(0)!;
             Assert.Equal("hero", first.Get("name")!.AsString());
-            Assert.Equal("Diligent.Textures.Pipeline.TextureAsset",
+            Assert.Equal("Diligent.Texture.Pipeline.TextureAsset",
                 first.Get("type")!.AsString());
             Assert.Equal("art", first.Get("group")!.AsString());
             JsonValue seen = CallOk(server, "asset_info",
@@ -264,11 +264,11 @@ public class ProjectFlowTests
             JsonValue imported = CallOk(server, "asset_import",
                 With(With(With(Obj(), "source", sourcePath), "importer", "Texture"), "group",
                     "art"));
-            Assert.Equal("Diligent.Textures.Pipeline.TextureAsset",
+            Assert.Equal("Diligent.Texture.Pipeline.TextureAsset",
                 imported.Get("type")!.AsString());
             Assert.Equal("mcp_write_pixel", imported.Get("name")!.AsString());
             Assert.Equal("Texture", imported.Get("importer")!.AsString());
-            Assert.Equal("Diligent.Textures.Pipeline",
+            Assert.Equal("Diligent.Texture.Pipeline",
                 imported.Get("typeNamespace")!.AsString());
             foreach (string timing in (string[])["deferredWrites", "prepareMs", "mainMs",
                 "flushMs"])
@@ -847,9 +847,9 @@ public class ProjectFlowTests
         [
             ("CameraComponent", "Diligent.Engine.Render", "Projection"),
             ("GuiCanvasComponent", "Diligent.Engine.GUI", "Document"),
-            ("EntityRef", "Diligent.Scenes", "Id"),
+            ("EntityRef", "Diligent.Scene", "Id"),
             ("ModelImportOptions", "Diligent.ModelImporter", "Scale"),
-            ("TextureImportOptions", "Diligent.Textures.Pipeline", "Compression"),
+            ("TextureImportOptions", "Diligent.Texture.Pipeline", "Compression"),
         ];
 
         foreach ((string Type, string Namespace, string Member) entry in expected)

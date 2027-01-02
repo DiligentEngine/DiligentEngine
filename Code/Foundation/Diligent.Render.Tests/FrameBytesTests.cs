@@ -6,7 +6,7 @@ using System.Runtime.CompilerServices;
 using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Materials;
-using Diligent.Profiling;
+using Diligent.Profiler;
 using Xunit;
 
 /// The bytes a frame writes for the GPU: the rings are mapped memory the device's counters never

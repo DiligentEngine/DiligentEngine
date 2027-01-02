@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Image.IO;
-using Diligent.Imaging;
+using Diligent.Image;
 using static Diligent.Core.Math;
 
 /// The backbuffer to PNG capture behind DefaultApplication.CaptureScreenshot, the F11 hotkey and
@@ -233,7 +233,7 @@ public sealed unsafe class ScreenshotCapture
     /// After the GPU has finished the recorded copy, which the caller waits for with a fence or
     /// WaitIdle: maps the readback, unpacks it into outImage as RGBA8 and writes the PNG at Path.
     /// Consumes the recording. The image is filled as well so a test can look at it.
-    public Result Complete(IDevice device, Imaging.Image outImage)
+    public Result Complete(IDevice device, Image outImage)
     {
         Result read = ReadPixels(device, outImage);
         return read.IsOk ? Save(outImage, Path) : read;
@@ -243,7 +243,7 @@ public sealed unsafe class ScreenshotCapture
     /// has finished the copy, and unpacks it into outImage as RGBA8, turned back to the window as
     /// it shows. Consumes the recording. Save writes the image, and need not run on the thread
     /// that owns the device.
-    public Result ReadPixels(IDevice device, Imaging.Image outImage)
+    public Result ReadPixels(IDevice device, Image outImage)
     {
         ArgumentNullException.ThrowIfNull(device);
         ArgumentNullException.ThrowIfNull(outImage);
@@ -288,7 +288,7 @@ public sealed unsafe class ScreenshotCapture
     }
 
     /// The second half of Complete: writes `image` as the PNG at `path`, and logs the outcome.
-    public static Result Save(Imaging.Image image, string path)
+    public static Result Save(Image image, string path)
     {
         ArgumentNullException.ThrowIfNull(image);
 

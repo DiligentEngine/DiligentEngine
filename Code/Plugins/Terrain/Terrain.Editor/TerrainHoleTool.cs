@@ -8,7 +8,7 @@ using Diligent.Editor.ViewportTools;
 using Diligent.Heightfield;
 using Diligent.Render;
 using Diligent.Resource;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Shell;
 
 /// The terrain hole brush: Cut removes the surface under the disc and Fill restores it.

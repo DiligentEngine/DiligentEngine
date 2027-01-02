@@ -1,7 +1,7 @@
 namespace Diligent.Fonts;
 
 using System;
-using Diligent.Imaging;
+using Diligent.Image;
 
 /// Turns an atlas's coverage buffer into an image a renderer can upload.
 public static class FontAtlasTexture

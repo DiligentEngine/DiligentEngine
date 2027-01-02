@@ -14,7 +14,7 @@
     <ProjectReference Include="..\..\Engine\Diligent.Engine.Spline\Diligent.Engine.Spline.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Render\Diligent.Render.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scene\Diligent.Scene.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Shell\Diligent.Shell.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Spline\Diligent.Spline.csproj" />
     <ProjectReference Include="..\Diligent.Editor.Core\Diligent.Editor.Core.csproj" />

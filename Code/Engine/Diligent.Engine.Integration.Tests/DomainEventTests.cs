@@ -8,7 +8,7 @@ using Diligent.Behavior.Resource;
 using Diligent.Engine.Animation;
 using Diligent.Engine.Physics;
 using Diligent.Physics;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Xunit;
 
 /// Counts the one-shots that ended, with the clip each named.

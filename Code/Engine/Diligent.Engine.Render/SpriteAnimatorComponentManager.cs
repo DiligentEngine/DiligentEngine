@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Diligent.Core.Logging;
-using Diligent.Scenes;
+using Diligent.Scene;
 using Diligent.Sprites;
 using Diligent.Sprites.Resource;
 

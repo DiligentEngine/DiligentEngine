@@ -2,7 +2,7 @@ using Diligent.Core;
 using Diligent.Behavior;
 using Diligent.Engine.Physics;
 using Diligent.Engine.Spline;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// Ghost: a medal's ghost rider. It rides the course line at the pace that crosses the finish at
 /// its medal's time, so a rider racing it knows where that medal stands. On the ghost's entity,

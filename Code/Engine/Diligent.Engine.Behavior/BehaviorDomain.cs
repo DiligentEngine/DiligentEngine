@@ -2,7 +2,7 @@ namespace Diligent.Engine.Behavior;
 
 using System;
 using Diligent.Engine.Domain;
-using Diligent.Scenes;
+using Diligent.Scene;
 
 /// The behaviour domain's declaration for the engine composition: its scene content and the
 /// catalog that describes its types. It brings no resource library: a behaviour class is code. Built on first use, so

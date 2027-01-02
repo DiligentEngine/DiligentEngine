@@ -5,8 +5,8 @@ using Diligent.Core;
 using Diligent.Engine.Audio;
 using Diligent.Engine.Behavior;
 using Diligent.Engine.Input;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 
 /// Pickup: something worth taking that is not a coin, a heart (a life) or a gem (a bonus). It
 /// spins and bobs like a coin, and when the player comes within reach it is taken: the event named

@@ -7,8 +7,8 @@ using Diligent.Content;
 using Diligent.Core.IO;
 using Diligent.Engine.Behavior;
 using Diligent.Engine.Composition;
-using Diligent.Scenes;
-using Diligent.Scenes.Resource;
+using Diligent.Scene;
+using Diligent.Scene.Resource;
 using Xunit;
 using IoPath = System.IO.Path;
 
