@@ -1,11 +1,10 @@
+namespace Diligent.Audio;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core.Logging;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Audio;
 
 /// The graph: bringing it up, tearing it down, decoding clips for it, and the effect chains.
 public sealed unsafe partial class AudioEngine

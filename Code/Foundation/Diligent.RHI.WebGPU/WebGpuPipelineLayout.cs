@@ -1,9 +1,9 @@
+namespace Diligent.RHI.WebGPU;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Wgpu;
-
-namespace Diligent.RHI.WebGPU;
 
 /// The bind group layouts a pipeline uses, and how its push constants get there.
 ///

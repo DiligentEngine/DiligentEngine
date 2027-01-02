@@ -1,10 +1,10 @@
+namespace Diligent.Core;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading;
-
-namespace Diligent.Core;
 
 /// A task's work, run on a worker: what it returns is the task's result.
 public delegate Result TaskWork(TaskContext context);

@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // The disclosure chevron: the triangle that says whether something is open, pointing right when
 // closed and down when open. An expander's header and a tree's rows draw the same one.

@@ -1,10 +1,10 @@
+namespace Diligent.VG.Tests;
+
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG.Tests;
 
 /// Analytic boxes (VGContext.DrawBox): one quad of box vertices per box, their fill and border
 /// from one signed distance in the box shader.

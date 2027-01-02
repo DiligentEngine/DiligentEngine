@@ -1,8 +1,8 @@
+namespace Diligent.Pipeline.Cook.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Pipeline.Cook.Tests;
 
 /// Declares whichever dependencies its asset names and cooks a constant, since the VALUE is not what
 /// a dependency case is about.

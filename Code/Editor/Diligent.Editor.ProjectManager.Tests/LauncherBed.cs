@@ -1,3 +1,5 @@
+namespace Diligent.Editor.ProjectManager.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -9,8 +11,6 @@ using Diligent.Shell;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.ProjectManager.Tests;
 
 /// The shell's dialogs as a case drives them: what Show in Folder was asked to show, and the one
 /// path a file or folder dialog answers (none: cancelled), at once as the null shell does.

@@ -1,3 +1,5 @@
+namespace Diligent.Mcp.Http.Tests;
+
 using System;
 using System.Globalization;
 using System.Text;
@@ -8,8 +10,6 @@ using Xunit;
 using HttpClient = Diligent.Http.HttpClient;
 using HttpRequest = Diligent.Http.HttpRequest;
 using HttpResponse = Diligent.Http.HttpResponse;
-
-namespace Diligent.Mcp.Http.Tests;
 
 /// The streamable HTTP binding over REAL loopback sockets.
 ///

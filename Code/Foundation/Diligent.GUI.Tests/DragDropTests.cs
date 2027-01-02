@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Drag and drop: a press past the threshold offers the drag up from the pressed node, a node owning
 /// its press ending the walk; every move, modifier change and requery asks the node under the

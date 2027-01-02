@@ -1,7 +1,7 @@
+namespace Diligent.Render.Tests;
+
 using System.Runtime.CompilerServices;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// The mesh shaders' layout contract.
 ///

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.ProjectManager.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -7,11 +9,8 @@ using Diligent.Core.IO;
 using Diligent.Editor.Project;
 using Xunit;
 using static Diligent.Xml.Serialization.XmlFormat;
-
 using CorePath = Diligent.Core.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.ProjectManager.Tests;
 
 /// Setup's lines from what a stand-in dotnet answers and what a scratch machine holds: the SDK
 /// against the .NET the listed editors build for, the web's workload, the Android SDK and NDK the

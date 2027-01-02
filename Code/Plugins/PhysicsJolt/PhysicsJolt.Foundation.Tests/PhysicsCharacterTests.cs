@@ -1,10 +1,9 @@
+namespace Diligent.Physics.Tests;
+
 using Diligent.Core;
 using Xunit;
-
 using static Diligent.Core.Math;
 using static Diligent.Physics.Tests.PhysicsFixture;
-
-namespace Diligent.Physics.Tests;
 
 /// The character controller: walking, climbing what it can step over, and shoving what it cannot.
 [Collection("Physics")]

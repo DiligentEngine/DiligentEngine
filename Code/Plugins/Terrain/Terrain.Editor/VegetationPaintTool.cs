@@ -1,3 +1,5 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -7,8 +9,6 @@ using Diligent.Render;
 using Diligent.Resource;
 using Diligent.Scenes;
 using Diligent.Shell;
-
-namespace Terrain;
 
 /// The vegetation brush: paints density into one plane of the terrain's mask, erases it
 /// back, or smooths a painted edge. Stamps are spaced along the drag by a fraction of the

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -12,10 +14,7 @@ using Diligent.Engine.Project;
 using Diligent.Pipeline.Core;
 using Diligent.Resource;
 using Diligent.VFS;
-
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.App;
 
 /// What an EditorExport works over. The services are borrowed for its life; the strings and the
 /// callbacks are its own.

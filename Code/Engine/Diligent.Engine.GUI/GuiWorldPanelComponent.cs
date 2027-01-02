@@ -1,3 +1,5 @@
+namespace Diligent.Engine.GUI;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
@@ -7,10 +9,7 @@ using Diligent.GUI.Resources;
 using Diligent.Resource;
 using Diligent.Scenes;
 using Diligent.RHI;
-
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.GUI;
 
 /// A GUI document on a quad in the world, in its entity's plane: a sign, a terminal.
 ///

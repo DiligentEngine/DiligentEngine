@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Mcp;
+
 using Diligent.Editor.Mcp;
 using Diligent.Json;
 using Diligent.Mcp;
@@ -6,8 +8,6 @@ using Diligent.Shaders.Pipeline;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Integration.Mcp.McpCalls;
-
-namespace Diligent.Integration.Mcp;
 
 /// shader_validate: the New Shader starter checks clean against the engine's shader library, with
 /// its properties and both stages' variants reported; a broken shader comes back with the file,

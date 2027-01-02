@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Animation;
+
 using System.Collections.Generic;
 using Diligent.Engine.Render;
 using Diligent.Engine.Scenes;
@@ -5,8 +7,6 @@ using Diligent.Render;
 using Diligent.Runtime;
 using Diligent.Scenes;
 using static Diligent.Profiling.GlobalProfiler;
-
-namespace Diligent.Engine.Animation;
 
 /// The application level animation subsystem.
 ///

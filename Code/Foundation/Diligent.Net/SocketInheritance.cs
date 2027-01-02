@@ -1,8 +1,8 @@
+namespace Diligent.Net;
+
 using System;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Net;
 
 /// Keeps a socket out of the processes this one starts.
 ///

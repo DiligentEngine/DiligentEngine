@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -13,8 +15,6 @@ using Diligent.Mcp;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
 using Xunit;
-
-namespace Diligent.Editor.App.Tests;
 
 /// A tiny data asset for the creation case; its content is beside the point.
 [Serialized]

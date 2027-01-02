@@ -1,8 +1,8 @@
+namespace Diligent.Scenes.Tests;
+
 using System;
 using System.Runtime.CompilerServices;
 using Xunit;
-
-namespace Diligent.Scenes.Tests;
 
 /// The sparse set pool: add, get, has and remove by entity, dense iteration, the swap remove that
 /// keeps it packed, generation staleness, and the manager driven lifecycle.

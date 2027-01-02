@@ -1,7 +1,7 @@
+namespace Diligent.Shell;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Shell;
 
 public interface IWindow
 {

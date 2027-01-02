@@ -1,3 +1,5 @@
+namespace Diligent.GUI.FuzzTests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -7,8 +9,6 @@ using Diligent.VFS;
 using Diligent.Xml;
 using Diligent.Xml.Serialization;
 using Xunit;
-
-namespace Diligent.GUI.FuzzTests;
 
 /// The fuzz targets as tests: each target takes every seed, then a seeded run of mutations of each,
 /// and must neither crash nor hang. A crash a long fuzzer run finds goes in as a seed

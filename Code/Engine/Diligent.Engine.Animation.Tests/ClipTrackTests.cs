@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Animation.Tests;
+
 using System;
 using Diligent.Animation;
 using Diligent.Core;
@@ -7,8 +9,6 @@ using Diligent.Scenes;
 using Diligent.Sequencing;
 using Xunit;
 using static Diligent.Engine.Animation.Tests.Near;
-
-namespace Diligent.Engine.Animation.Tests;
 
 /// A sequence's clip track: its sections play skeletal clips over the entity's own pose through the
 /// overlay, at the frame the playhead names (a seek lands on it), blended in and out, looped over a

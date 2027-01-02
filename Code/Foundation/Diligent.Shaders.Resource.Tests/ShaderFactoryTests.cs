@@ -1,5 +1,7 @@
-using System;
-using System.Collections.Generic;
+namespace Diligent.Shaders.Resource.Tests;
+
+using global::System;
+using global::System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Serialization;
@@ -9,8 +11,7 @@ using Diligent.RHI.Null;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Shaders.Resource.Tests;
+using ShaderStage = Diligent.Shaders.ShaderStage;
 
 /// Authoring a shader into a content database and loading it back as a runtime handle, through the
 /// whole stack rather than against a stand in.

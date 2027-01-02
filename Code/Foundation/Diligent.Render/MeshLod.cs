@@ -1,12 +1,11 @@
+namespace Diligent.Render;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Lod;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render;
 
 /// Choosing a mesh's level of detail for a view.
 ///

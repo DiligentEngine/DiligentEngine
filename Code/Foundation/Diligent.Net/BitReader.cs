@@ -1,7 +1,7 @@
+namespace Diligent.Net;
+
 using System;
 using System.Diagnostics;
-
-namespace Diligent.Net;
 
 /// Reads back what BitWriter wrote.
 ///

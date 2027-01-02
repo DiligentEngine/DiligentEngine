@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // The box's pieces read from a sheet: gradients, blend modes, border images, and a background
 // layer's size and position.

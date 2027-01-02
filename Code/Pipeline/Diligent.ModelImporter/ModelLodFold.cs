@@ -1,8 +1,8 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Models;
-
-namespace Diligent.ModelImporter;
 
 /// Collapsing authored level of detail meshes into the mesh they are levels of.
 ///

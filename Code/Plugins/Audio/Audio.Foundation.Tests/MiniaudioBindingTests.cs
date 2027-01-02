@@ -1,11 +1,10 @@
+namespace Diligent.Audio.Tests;
+
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using MiniAudio;
 using Xunit;
-
 using static MiniAudio.MiniAudioNative;
-
-namespace Diligent.Audio.Tests;
 
 /// The binding itself: that the native library links, and that a headless engine comes up.
 ///

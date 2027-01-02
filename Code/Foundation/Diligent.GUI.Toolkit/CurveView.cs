@@ -1,11 +1,11 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.VG;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // The curve view: a source's curves on one canvas, time across on a shared TimeAxis and value up on
 // a range of its own, drawn with Core's EvaluateCurve so what is edited is what plays. Mouse first:

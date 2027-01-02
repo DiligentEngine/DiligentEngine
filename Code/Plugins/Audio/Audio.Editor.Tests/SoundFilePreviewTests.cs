@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Audio.Tests;
+
 using System.Collections.Generic;
 using Diligent.Audio;
 using Diligent.Audio.Pipeline;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Xunit;
-
-namespace Diligent.Editor.Audio.Tests;
 
 /// The import window's preview of a sound file: read off the main thread, then its waveform and its
 /// facts (length, channels and rate, peak). Play needs an audio engine, which a test has none of,

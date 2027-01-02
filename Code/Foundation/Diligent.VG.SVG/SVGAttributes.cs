@@ -1,10 +1,10 @@
+namespace Diligent.VG.SVG;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Diligent.Core;
-
-namespace Diligent.VG.SVG;
 
 /// One tag's attributes, and the typed reads over them.
 ///

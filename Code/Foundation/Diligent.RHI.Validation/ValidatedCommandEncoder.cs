@@ -1,7 +1,7 @@
+namespace Diligent.RHI.Validation;
+
 using System;
 using System.Globalization;
-
-namespace Diligent.RHI.Validation;
 
 /// Watches a command encoder: its recording state, that passes are closed before it finishes,
 /// that debug labels balance, and what the copy and query calls are handed.

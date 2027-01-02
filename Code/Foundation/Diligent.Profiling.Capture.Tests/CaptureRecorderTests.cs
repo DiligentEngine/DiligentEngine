@@ -1,3 +1,5 @@
+namespace Diligent.Profiling.Capture.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,8 +10,6 @@ using Diligent.Json;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using FileMode = Diligent.Core.IO.FileMode;
-
-namespace Diligent.Profiling.Capture.Tests;
 
 /// The capture recorder: arms the profiler for the time asked, waits for the last frames' GPU
 /// passes, then writes a profile stream file and Chrome trace JSON beside it, and lets the

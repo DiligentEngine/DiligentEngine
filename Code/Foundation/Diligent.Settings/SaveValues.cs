@@ -1,9 +1,9 @@
+namespace Diligent.Settings;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Settings;
 
 public enum SaveValueKind : byte
 {

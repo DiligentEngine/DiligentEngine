@@ -1,7 +1,7 @@
+namespace Diligent.Audio;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Audio;
 
 /// A snapshot of one voice, for the tools and the tests: the state machine is observable rather
 /// than inferred from what can be heard.

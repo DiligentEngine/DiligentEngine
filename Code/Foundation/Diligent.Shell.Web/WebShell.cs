@@ -1,7 +1,7 @@
+namespace Diligent.Shell.Web;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Shell.Web;
 
 /// An IShell backed by a single HTML canvas, the browser counterpart of the SDL3 backend.
 ///

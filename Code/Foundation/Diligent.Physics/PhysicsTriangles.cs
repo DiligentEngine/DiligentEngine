@@ -1,10 +1,9 @@
+namespace Diligent.Physics;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Physics;
 
 /// The triangles of shapes, in no backend's terms: a primitive tessellated, a cooked shape's
 /// geometry, a heightfield's grid without its holes. The navigation bake reads level geometry

@@ -1,7 +1,7 @@
+namespace Diligent.Core.Logging;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Core.Logging;
 
 /// Fans one log call out to several loggers.
 ///

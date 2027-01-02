@@ -1,3 +1,5 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -7,8 +9,6 @@ using Diligent.RHI;
 using Diligent.VG;
 using Diligent.VG.Renderer;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // GuiHost: the GUI on the runtime's multi window graphics host (Diligent.Graphics).
 //

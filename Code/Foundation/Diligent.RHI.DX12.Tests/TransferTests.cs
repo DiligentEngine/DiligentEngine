@@ -1,8 +1,8 @@
+namespace Diligent.RHI.DX12.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.RHI.DX12.Tests;
 
 /// The upload paths, verified by reading the bytes back off the GPU.
 ///

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Fonts;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -9,8 +11,6 @@ using Diligent.Fonts.Coverage.Baker;
 using Diligent.Fonts.Pipeline;
 using Diligent.Imaging;
 using Diligent.VFS;
-
-namespace Diligent.Editor.Fonts;
 
 /// A font's thumbnail: "Ag" at 72px from the source bytes, centred on the tile ground.
 public sealed class FontThumbnailGenerator : IThumbnailGenerator

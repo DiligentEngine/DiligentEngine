@@ -1,11 +1,11 @@
+namespace Diligent.PropertyAnimation.Resource.Tests;
+
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Xunit;
-
-namespace Diligent.PropertyAnimation.Resource.Tests;
 
 /// The cooked clip's wire: flatten, serialize, read back, rebuild.
 public class PropertyAnimationClipSourceTests

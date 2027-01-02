@@ -1,3 +1,5 @@
+namespace Wgpu.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,8 +8,6 @@ using System.Runtime.CompilerServices;
 using Xunit;
 
 using static Wgpu.WgpuConstants;
-
-namespace Wgpu.Tests;
 
 /// The binding against the real wgpu-native, and the sweep that holds down the one hazard
 /// the port introduces.

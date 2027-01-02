@@ -1,10 +1,9 @@
+namespace Diligent.Audio;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Audio;
 
 /// Voices: starting one, and everything a caller does to one afterwards.
 public sealed unsafe partial class AudioEngine

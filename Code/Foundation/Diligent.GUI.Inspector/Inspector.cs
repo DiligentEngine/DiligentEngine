@@ -1,3 +1,5 @@
+namespace Diligent.GUI.Inspector;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,8 +8,6 @@ using Diligent.Core;
 using Diligent.Fonts;
 using Diligent.VG;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI.Inspector;
 
 // Inspector: the GUI's inspector, built from the GUI's own widgets in a root of its own on the
 // inspected GUI's context, which a host shows as a pane beside the root it inspects. The Elements

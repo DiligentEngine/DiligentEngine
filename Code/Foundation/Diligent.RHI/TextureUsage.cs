@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.RHI;
+
+using System;
 
 /// What a texture may be used for, declared at creation for the same reason as BufferUsage.
 [Flags]

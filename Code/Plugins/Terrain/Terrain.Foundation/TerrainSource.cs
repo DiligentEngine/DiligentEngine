@@ -1,8 +1,8 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
-namespace Terrain;
 
 /// The cooked terrain: the resources it REFERENCES, by identity, plus the per layer tiling.
 /// Nothing here is bulk.

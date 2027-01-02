@@ -1,10 +1,10 @@
+namespace Diligent.Audio.Pipeline.Tests;
+
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core.IO;
 using Diligent.Pipeline.Importer;
 using Xunit;
-
-namespace Diligent.Audio.Pipeline.Tests;
 
 /// What each of the audio import's settings says it will do to the sound at hand, from the facts its
 /// importer reads on a worker, or why it cannot apply.

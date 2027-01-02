@@ -1,8 +1,8 @@
+namespace Diligent.RenderGraph;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.RenderGraph;
 
 /// One resource the graph manages: what it is, what backs it, and what is known about its state.
 ///

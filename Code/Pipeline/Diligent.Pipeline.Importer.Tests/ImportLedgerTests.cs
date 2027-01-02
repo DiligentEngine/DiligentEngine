@@ -1,3 +1,5 @@
+namespace Diligent.Pipeline.Importer.Tests;
+
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
@@ -5,8 +7,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.Pipeline.Importer.Tests;
 
 /// The import ledger and the copy into the sources tree (the clash rule's file half): a second file
 /// of the same name from another folder never overwrites the first's copy, it takes "a.2.png"; the

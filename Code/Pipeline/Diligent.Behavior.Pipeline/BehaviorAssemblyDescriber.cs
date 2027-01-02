@@ -1,3 +1,5 @@
+namespace Diligent.Behavior.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -5,8 +7,6 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using Diligent.Behavior.Resource;
 using Diligent.Core.Logging;
-
-namespace Diligent.Behavior.Pipeline;
 
 /// Describes the behaviour classes in a game's built assembly.
 ///

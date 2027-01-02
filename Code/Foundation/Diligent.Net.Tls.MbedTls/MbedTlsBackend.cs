@@ -1,10 +1,9 @@
+namespace Diligent.Net.Tls.MbedTls;
+
 using System;
 using System.Globalization;
 using System.Text;
-
-using static MbedTls.MbedTlsNative;
-
-namespace Diligent.Net.Tls.MbedTls;
+using static global::MbedTls.MbedTlsNative;
 
 /// The Mbed TLS backend of the TLS seam: TLS 1.2 and 1.3, the client checking the server's name
 /// and chain against its trust, the server presenting its chain. The only project that

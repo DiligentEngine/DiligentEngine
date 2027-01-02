@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.RHI;
+
+using System.Collections.Generic;
 
 /// Ordering adapters so the best GPU comes first.
 ///

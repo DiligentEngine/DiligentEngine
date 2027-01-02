@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -8,10 +10,7 @@ using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
 using Diligent.VFS;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project;
 
 /// One file-backed asset as PlaceInGroupFolders reads it: the file it names, the folder its group
 /// asks for, and the files that move with it (a .gltf's sidecars).

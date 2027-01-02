@@ -1,3 +1,5 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -7,8 +9,6 @@ using Diligent.Fonts.HarfBuzz;
 using Diligent.Fonts.TrueType;
 using Diligent.VFS;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// What the text tests share: the bundled fonts, loaded through a TrueType font service from the
 /// data root, and doctest's Approx.

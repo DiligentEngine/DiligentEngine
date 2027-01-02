@@ -1,8 +1,8 @@
+namespace Diligent.Net.WebSocket;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Net.WebSocket;
 
 /// An incremental decoder for one side of a connection.
 ///

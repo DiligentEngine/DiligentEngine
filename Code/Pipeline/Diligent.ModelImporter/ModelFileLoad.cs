@@ -1,10 +1,10 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using Diligent.Model.FBX;
 using Diligent.Model.GLTF;
 using Diligent.Models;
 using Diligent.Models.IO;
-
-namespace Diligent.ModelImporter;
 
 /// Loading a model file through every format this library knows.
 ///

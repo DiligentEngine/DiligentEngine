@@ -1,7 +1,7 @@
+namespace Diligent.VG;
+
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.VG;
 
 /// One subpath reduced to a polyline.
 public sealed class FlattenedSubPath

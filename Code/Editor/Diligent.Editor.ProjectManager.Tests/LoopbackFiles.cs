@@ -1,10 +1,10 @@
+namespace Diligent.Editor.ProjectManager.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Net;
-
-namespace Diligent.Editor.ProjectManager.Tests;
 
 /// A loopback HTTP server for the cases, pumped on the case's thread: it answers each connection
 /// once with the file its path names (200, the bytes) or a 404, then closes.

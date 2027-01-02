@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.VG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 // Effects through VG: filter's blur and colour functions, backdrop-filter's blur, mix-blend-mode,
 // group opacity through

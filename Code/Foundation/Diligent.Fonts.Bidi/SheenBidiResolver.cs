@@ -1,11 +1,10 @@
-using System;
+namespace Diligent.Fonts.Bidi;
 
+using System;
 using static SheenBidi.SheenBidiNative;
 using SBCodepointSequence = SheenBidi.SBCodepointSequence;
 using SBLevel = SheenBidi.SBLevel;
 using SBStringEncoding = SheenBidi.SBStringEncoding;
-
-namespace Diligent.Fonts.Bidi;
 
 /// The Unicode bidirectional algorithm behind IBidiResolver: SheenBidi resolves a paragraph's
 /// levels from UTF-32, one level per character as clusters count them, making and releasing its

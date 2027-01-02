@@ -1,10 +1,10 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Editor.Project;
 using Diligent.GUI;
 using Diligent.Image.IO;
-
-namespace Diligent.Editor.App;
 
 /// The picture a project is shown by: the thumbnail the editor keeps in the project's editor folder
 /// (ProjectScaffold.ThumbnailPath), else the project's initial on a quiet tile. Its size and corners

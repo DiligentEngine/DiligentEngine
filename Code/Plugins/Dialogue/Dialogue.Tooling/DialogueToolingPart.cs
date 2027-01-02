@@ -1,3 +1,5 @@
+namespace Dialogue;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -13,8 +15,6 @@ using Diligent.Editor.Project;
 using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.Runtime;
-
-namespace Dialogue;
 
 /// Dialogue.Tooling: the Tooling part of the engine's official dialogue package, which the editor,
 /// the exporter and the MCP host load. It adds two MCP tools that every MCP host serves while the

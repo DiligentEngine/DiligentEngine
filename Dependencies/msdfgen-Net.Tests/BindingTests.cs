@@ -1,9 +1,9 @@
+namespace MsdfGen.Tests;
+
 using System;
 using Xunit;
 
 using static MsdfGen.MsdfGenNative;
-
-namespace MsdfGen.Tests;
 
 /// Drives the binding against the real msdfgen, on outlines built by hand.
 ///

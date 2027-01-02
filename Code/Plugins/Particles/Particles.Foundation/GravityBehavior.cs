@@ -1,8 +1,8 @@
+namespace Particles;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-
-namespace Particles;
 
 /// A constant acceleration. The multiplier scales Earth gravity, so one is what a falling
 /// thing does and a fraction is what dust does.

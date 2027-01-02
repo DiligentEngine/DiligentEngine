@@ -1,10 +1,10 @@
+namespace Diligent.Samples.GUISandbox;
+
 using System;
 using System.Collections.Generic;
 using Diligent.GUI;
 using Diligent.Xml;
 using Diligent.Xml.Serialization;
-
-namespace Diligent.Samples.GUISandbox;
 
 /// The Code page: GUI.Code's editor as a host uses it. A script in the sandbox's own AngelScript
 /// highlighted and folded by the editor's language definition (Data/Editor/Code, read through the

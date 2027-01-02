@@ -1,8 +1,8 @@
+namespace Diligent.RenderGraph.Tests;
+
 using System.Collections.Generic;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.RenderGraph.Tests;
 
 /// The subresource state tracker: the uniform fast path, divergence, and the collapse back.
 public class RGStateTrackerTests

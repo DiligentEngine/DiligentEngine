@@ -1,3 +1,5 @@
+namespace Diligent.Render.Backend.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Geometry;
@@ -7,8 +9,6 @@ using Diligent.Shaders;
 using Diligent.RHI;
 using Diligent.RHI.TestSupport;
 using Xunit;
-
-namespace Diligent.Render.Backend.Tests;
 
 /// A material's glow on real devices, in a scene with no light at all: one whose EmissiveColor
 /// is set and that has no emissive texture glows its colour (glTF: emission is factor times

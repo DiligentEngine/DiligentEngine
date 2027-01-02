@@ -1,9 +1,9 @@
+namespace Diligent.Scenes.Resource;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Resource;
-
-namespace Diligent.Scenes.Resource;
 
 /// Spawns prefabs into its scene at runtime, by id or by reference: what a script's Spawn
 /// reaches.

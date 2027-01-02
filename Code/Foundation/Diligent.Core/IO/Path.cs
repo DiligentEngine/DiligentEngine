@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Core.IO;
+
+using System;
 
 /// Path manipulation, on the forward slash.
 ///

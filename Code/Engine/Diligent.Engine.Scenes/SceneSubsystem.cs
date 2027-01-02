@@ -1,8 +1,8 @@
+namespace Diligent.Engine.Scenes;
+
 using System;
 using Diligent.Runtime;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.Scenes;
 
 /// The application level scene driver: it owns the registry and ticks every manager in it.
 ///

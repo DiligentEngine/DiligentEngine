@@ -1,9 +1,9 @@
+namespace Diligent.Materials.Resource;
+
 using System;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.Shaders;
-
-namespace Diligent.Materials.Resource;
 
 /// Registration for the material resource types.
 ///

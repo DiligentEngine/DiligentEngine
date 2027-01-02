@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Core;
+
+using System;
 
 /// The fixed timestep accumulator.
 ///

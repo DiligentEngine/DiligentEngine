@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A number field 120 by 24 at the root's top left beside a focusable panel, counting what it
 /// reports.

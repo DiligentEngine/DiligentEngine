@@ -1,3 +1,5 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -7,8 +9,7 @@ using Xunit;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
 using SeekOrigin = System.IO.SeekOrigin;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Core.Tests;
+using Math = Diligent.Core.Math;
 
 /// The registry, and the polymorphic load it exists for.
 ///

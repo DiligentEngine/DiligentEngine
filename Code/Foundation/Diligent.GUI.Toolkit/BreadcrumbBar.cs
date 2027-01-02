@@ -1,10 +1,10 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.VG;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // The breadcrumb bar: where a view is, as segments from its root to the current one, each carrying
 // its target (an id the application gets back), so the application keeps no table beside it. A

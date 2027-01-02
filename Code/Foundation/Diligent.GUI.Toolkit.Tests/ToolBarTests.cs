@@ -1,9 +1,9 @@
+namespace Diligent.GUI.ToolkitTests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
 using static Diligent.GUI.ToolkitTests.ToolkitFixtures;
-
-namespace Diligent.GUI.ToolkitTests;
 
 /// A tool bar `width` across and 28 tall in a root 800 by 600.
 public sealed class ToolBed

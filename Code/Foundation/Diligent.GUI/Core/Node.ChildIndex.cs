@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // Where each child's drawing reaches, so a container with many of them can answer "which of these
 // could touch this area" without asking every one. A long column visited thousands of children

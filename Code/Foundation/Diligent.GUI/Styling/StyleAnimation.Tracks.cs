@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Fonts;
-
-namespace Diligent.GUI;
 
 // What a moving property is made of: a key at an offset, and the track through those keys.
 //

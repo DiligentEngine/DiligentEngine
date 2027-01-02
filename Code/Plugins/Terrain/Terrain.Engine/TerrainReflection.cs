@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Terrain;
+
+using Diligent.Core.Reflection;
 
 /// The generated catalog of this part's reflected types: the vegetation layers, which the
 /// Beef marked [Reflect(.All)] for its inspector to walk.

@@ -1,3 +1,5 @@
+namespace Diligent.Engine.DefaultApp.Tests;
+
 using System.Collections.Generic;
 using Diligent.Engine.GUI;
 using Diligent.Engine.Run;
@@ -9,8 +11,6 @@ using Diligent.Runtime;
 using Diligent.Scenes;
 using Diligent.Textures.Resource;
 using Xunit;
-
-namespace Diligent.Engine.DefaultApp.Tests;
 
 /// Every game has the engine's GUI: registered on the host's context, resolving guids through the
 /// game's resource manager, and each run getting a screen tier of its own that goes when the run

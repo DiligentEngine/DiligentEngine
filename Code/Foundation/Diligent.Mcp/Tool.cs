@@ -1,6 +1,6 @@
-using Diligent.Json;
-
 namespace Diligent.Mcp;
+
+using Diligent.Json;
 
 /// A registered tool: its identity, the schema its arguments are checked against, and the handler
 /// that runs it.

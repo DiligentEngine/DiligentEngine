@@ -1,10 +1,10 @@
+namespace Diligent.Input.Pipeline;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Input.Resource;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Input.Pipeline;
 
 /// Cooks the authored map into its product, VALIDATING first: the editor's save and this cook go
 /// through the same check, so a map that saves is a map that cooks.

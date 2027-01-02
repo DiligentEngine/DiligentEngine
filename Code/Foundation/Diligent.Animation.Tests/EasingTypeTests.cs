@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Animation.Tests;
+
+using Xunit;
 
 /// The bridge from the serializable curve name to the maths.
 public class EasingTypeTests

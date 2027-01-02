@@ -1,11 +1,11 @@
+namespace Diligent.Profiling.Capture.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core.IO;
 using Diligent.Json;
 using Xunit;
-
-namespace Diligent.Profiling.Capture.Tests;
 
 /// The Chrome trace export: a source's frames as the JSON chrome://tracing and Perfetto open, a
 /// lane per thread plus the frames and the GPU, counters as counter tracks.

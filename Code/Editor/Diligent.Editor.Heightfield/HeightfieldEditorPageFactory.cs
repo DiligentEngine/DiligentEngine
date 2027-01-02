@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Heightfield;
+
 using System;
 using Diligent.Content;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Heightfield.Pipeline;
-
-namespace Diligent.Editor.Heightfield;
 
 /// Opens a HeightfieldAsset in the heightfield page; a page asks for its services when it is made.
 public sealed class HeightfieldEditorPageFactory : IEditorPageFactory

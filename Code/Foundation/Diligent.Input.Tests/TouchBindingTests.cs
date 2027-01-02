@@ -1,7 +1,7 @@
+namespace Diligent.Input.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Input.Tests;
 
 /// The touch sources, which are the only ones carrying per action state: a virtual stick has to
 /// remember which finger owns it and where that finger landed.

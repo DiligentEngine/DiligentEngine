@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Diligent.VG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// The tree renders through the DrawContext and VG seam. GPU-free (VGContext tessellates into a CPU
 /// vertex batch), so these assert geometry is produced and that visibility and alpha gate drawing.

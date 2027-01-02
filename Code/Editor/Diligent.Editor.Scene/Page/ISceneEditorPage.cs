@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using Diligent.Core;
 using Diligent.Editor.Camera;
 using Diligent.Editor.ViewportTools;
-
-namespace Diligent.Editor.Scene;
 
 /// Where a capture of the viewport stands.
 public enum ViewportCaptureState : byte

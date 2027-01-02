@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // The CSS properties the GUI knows, as one table instead of a chain of string compares: each
 // property's name, how its value parses into a typed StyleValue, and the shorthands that expand

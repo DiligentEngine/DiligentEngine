@@ -1,9 +1,9 @@
+namespace Diligent.Core;
+
 using System;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Core;
 
 /// 3D float vector: arithmetic, Dot/Cross/Length/Normalized, Min/Max, Lerp, component constants.
 /// Converts from Float2.

@@ -1,10 +1,10 @@
+namespace Diligent.RHI.Vulkan.Tests;
+
 using System;
 using System.Diagnostics;
 using Diligent.RHI;
 using Diligent.RHI.Vulkan;
 using Xunit;
-
-namespace Diligent.RHI.Vulkan.Tests;
 
 /// What the profiler needs from queries: a queue reads its timestamp and the profiler's clock
 /// together (calibrated timestamps), and a pipeline statistics query resolves to a record as

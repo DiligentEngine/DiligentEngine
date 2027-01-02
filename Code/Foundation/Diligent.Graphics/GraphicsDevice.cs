@@ -1,11 +1,11 @@
+namespace Diligent.Graphics;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.RHI;
 using Diligent.Shell;
-
-namespace Diligent.Graphics;
 
 /// The SHARED GPU: a backend, a logical device, a graphics queue, and the CPU's frame ring index.
 ///

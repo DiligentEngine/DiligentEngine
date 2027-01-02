@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A widget with a reflected property of its own, read by attribute selectors by its CSS name.
 [GuiReflect]

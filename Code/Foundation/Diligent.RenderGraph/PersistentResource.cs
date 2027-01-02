@@ -1,7 +1,7 @@
+namespace Diligent.RenderGraph;
+
 using System.Collections.Generic;
 using Diligent.RHI;
-
-namespace Diligent.RenderGraph;
 
 /// A resource that survives from one frame to the next, with its state tracked across them.
 ///

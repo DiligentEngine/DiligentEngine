@@ -1,3 +1,5 @@
+namespace Diligent.VG;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -8,8 +10,6 @@ using Diligent.Imaging;
 using static Diligent.Core.Hashing;
 using static Diligent.Core.Math;
 using static Diligent.Fonts.TextUtil;
-
-namespace Diligent.VG;
 
 /// The drawing surface: what a caller talks to, and what produces the batch a renderer consumes.
 ///

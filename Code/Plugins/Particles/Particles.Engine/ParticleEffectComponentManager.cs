@@ -1,3 +1,5 @@
+namespace Particles;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -11,8 +13,6 @@ using Diligent.RHI;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
 using static Diligent.Profiling.GlobalProfiler;
-
-namespace Particles;
 
 /// The pool of particle effects, which is both a scene system and a render data provider.
 ///

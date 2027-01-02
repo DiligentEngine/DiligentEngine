@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Audio.Resource;
+
+using Diligent.Core.Serialization;
 
 /// The cooked record for a clip: its probed shape and its import intent.
 ///

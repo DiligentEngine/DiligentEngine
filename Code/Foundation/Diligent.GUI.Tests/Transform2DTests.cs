@@ -1,8 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-
-namespace Diligent.GUI.Tests;
 
 /// Transform2D: eepp's Transform behaviour (translate, rotate, scale, combine, inverse,
 /// transformPoint), and ToMatrix feeding TransformPoint2D (the VG DrawContext convention)

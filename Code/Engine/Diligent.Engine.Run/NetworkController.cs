@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Run;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Logging;
@@ -8,8 +10,6 @@ using Diligent.Net.Tls;
 using Diligent.Net.WebSocket;
 using Diligent.Run;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.Run;
 
 /// A running game's networking, held OFF the run rather than inherited by it.
 ///

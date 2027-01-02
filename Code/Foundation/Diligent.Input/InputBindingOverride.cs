@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.Input;
+
+using System.Collections.Generic;
 
 /// One action's REPLACEMENT bindings, as a user chose them.
 ///

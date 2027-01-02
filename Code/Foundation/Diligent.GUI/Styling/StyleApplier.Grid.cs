@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // A sheet's lengths, track lists, grid placements and aspect ratios as layout takes them.
 //

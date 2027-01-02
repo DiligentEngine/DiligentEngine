@@ -1,11 +1,11 @@
+namespace Diligent.Geometry;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.Geometry;
 
 /// The engine's runtime mesh: a static vertex stream, an index buffer, submeshes, bounds, and the
 /// geometry operations that work purely on that stream.

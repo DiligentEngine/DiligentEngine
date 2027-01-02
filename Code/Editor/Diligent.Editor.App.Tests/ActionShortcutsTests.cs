@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System.Text;
 using Diligent.Core;
 using Diligent.Editor.Core;
@@ -5,8 +7,6 @@ using Diligent.GUI;
 using Xunit;
 using Button = Diligent.GUI.Button;
 using KeyCode = Diligent.GUI.KeyCode;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The keys generated from the action registry: one binding per effective chord and alternate
 /// (none for an action with no chord), run by the root through the registry (a disabled action

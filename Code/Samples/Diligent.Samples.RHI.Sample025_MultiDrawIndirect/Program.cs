@@ -1,10 +1,10 @@
+namespace Diligent.Samples.RHI.Sample025_MultiDrawIndirect;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample025_MultiDrawIndirect;
 
 /// One indexed indirect draw's arguments, laid out exactly as the GPU reads them.
 ///

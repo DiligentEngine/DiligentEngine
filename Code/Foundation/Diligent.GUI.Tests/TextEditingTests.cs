@@ -1,10 +1,10 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Fonts;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A view's lines for the model, recording what it was asked: every line is offsets 2 to 6, a move
 /// goes ten a line, and a goal not yet set becomes 5.

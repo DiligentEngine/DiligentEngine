@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Project.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Runtime;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using IoPath = System.IO.Path;
-
-namespace Diligent.Engine.Project.Tests;
 
 /// Where an enabled plugin's content is linked from, and whether it may be edited. An official
 /// plugin's is its package in a source checkout and the copy under the data root in an editor

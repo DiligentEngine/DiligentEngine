@@ -1,8 +1,8 @@
+namespace Diligent.RHI.Vulkan;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Evergine.Bindings.Vulkan;
-
-namespace Diligent.RHI.Vulkan;
 
 /// Hands out descriptor sets, growing by whole pools.
 ///

@@ -1,3 +1,5 @@
+namespace Diligent.Render.Backend.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -8,8 +10,6 @@ using Diligent.RHI;
 using Diligent.RHI.TestSupport;
 using Diligent.Shaders;
 using Xunit;
-
-namespace Diligent.Render.Backend.Tests;
 
 /// TAA under a moving camera, proven at the pixel on real devices through the full RenderFrame
 /// chain. Bright bars on a dark wall; the camera slides sideways exactly one pixel's width a

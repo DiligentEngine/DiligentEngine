@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.GUI;
+
+using Diligent.Core;
 
 // Where a node is and how big it is: the Transformable overrides, its size, its padding and
 // margin, and the transforms that put it and its children in the world.

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -9,8 +11,6 @@ using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.VFS;
 using Diligent.Engine.Project;
-
-namespace Diligent.Editor.App;
 
 // What can be done to the project's assets and groups: rename, duplicate, a move into another group,
 // delete, a new group, the export flag, cook. One place for each, so the assets browser's menus,

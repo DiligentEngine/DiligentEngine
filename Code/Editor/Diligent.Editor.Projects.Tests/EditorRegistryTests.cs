@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Projects.Tests;
+
 using System.Globalization;
 using System.Collections.Generic;
 using System.Text;
@@ -7,8 +9,6 @@ using Diligent.Engine.Project;
 using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Projects.Tests;
 
 /// What an editor folder says of itself (a packed one's editor.json, a checkout's version file and
 /// build), and editors.xml: listed, marked installed or not, unlisted, read again with a missing

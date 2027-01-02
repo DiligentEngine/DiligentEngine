@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Input;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Input;
 using Diligent.Shell;
-
-namespace Diligent.Engine.Input;
 
 /// The devices of another source with the MOUSE and the TOUCHES mapped into a fitted content
 /// space: a game drawn at a fixed render resolution and fitted into its window reads its pointer in

@@ -1,9 +1,9 @@
+namespace Particles;
+
 using System;
 using Diligent.Core.Serialization;
 using Diligent.Materials;
 using Diligent.Resource;
-
-namespace Particles;
 
 /// The cooked effect, which is BOTH the record and the runtime product: there is no GPU
 /// transform to do, so what is stored is what is played. A component makes its own instance

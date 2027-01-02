@@ -1,11 +1,11 @@
+namespace Diligent.Core.Tests;
+
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core.Logging;
 using Xunit;
 using Path = Diligent.Core.IO.Path;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Core.Tests;
 
 /// The Beef had no test for its file logger, which was fair while it was three lines over
 /// corlib's FileStream. This one is on Core's own IO, appends rather than truncating, and encodes

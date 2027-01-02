@@ -1,7 +1,7 @@
+namespace Particles;
+
 using System.Runtime.CompilerServices;
 using Diligent.Core;
-
-namespace Particles;
 
 /// What every module is handed: an initializer once per spawned particle, a behaviour once
 /// per frame.

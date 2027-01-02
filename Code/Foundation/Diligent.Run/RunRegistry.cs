@@ -1,7 +1,7 @@
+namespace Diligent.Run;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Run;
 
 /// IRunManager implemented once: the runs added to it, the focus, the subscribers. Each run added
 /// announces its transitions here, and they go to every subscriber in subscription order; a run's

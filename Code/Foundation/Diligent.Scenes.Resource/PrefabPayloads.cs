@@ -1,10 +1,10 @@
+namespace Diligent.Scenes.Resource;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Resource;
-
-namespace Diligent.Scenes.Resource;
 
 /// Prefab payloads from the loaded prefabs of a resource manager: what a runtime spawn and a
 /// scene load read, in place of the content database, with Resolver for the prefabs a payload

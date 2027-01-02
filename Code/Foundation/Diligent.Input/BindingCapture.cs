@@ -1,7 +1,7 @@
+namespace Diligent.Input;
+
 using System;
 using Diligent.Shell;
-
-namespace Diligent.Input;
 
 /// Listening for the next physical input, for a rebind screen.
 ///

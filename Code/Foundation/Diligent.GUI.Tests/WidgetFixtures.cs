@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Imaging;
 using Diligent.VG;
-
-namespace Diligent.GUI.Tests;
 
 /// A drawable that counts how it is drawn, and with what tint; 10 by 10.
 internal sealed class CountingDrawable : Drawable

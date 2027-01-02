@@ -1,9 +1,9 @@
+namespace Diligent.Editor.App;
+
 using Diligent.Editor.Core;
 using Diligent.Graphics;
 using Diligent.GUI;
 using Diligent.Runtime.Client;
-
-namespace Diligent.Editor.App;
 
 /// The UI-side extension of the headless EditorPage: a page that holds a GUI node, its content,
 /// docked as a closable centre tab by EditorApplication, and receives the app's frame hooks so it

@@ -1,8 +1,8 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Render;
 
 /// A pass's per-view state, one entry for each (view, frame in flight): a frame's views each get
 /// their own, however many a frame has (split screen, render-texture cameras, probe faces), and the

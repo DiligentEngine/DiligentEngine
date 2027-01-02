@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Behavior;
@@ -15,8 +17,6 @@ using Diligent.Scenes.Resource;
 using Diligent.Shell;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// The scene editor's services, registered without a page: the export's seams set (a scene's text
 /// source transcoded to the binary wire, its references scanned), and an import that is not a

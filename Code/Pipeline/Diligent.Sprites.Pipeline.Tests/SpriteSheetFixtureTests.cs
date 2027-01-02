@@ -1,9 +1,9 @@
+namespace Diligent.Sprites.Pipeline.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.VFS;
 using Xunit;
-
-namespace Diligent.Sprites.Pipeline.Tests;
 
 /// Real sheets (Data/Tests/SpriteSheets, CC0 from OpenDuelyst) read as their lists give them, and
 /// every frame of them kept exactly by the one-line form an atlas stores.

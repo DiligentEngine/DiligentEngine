@@ -1,7 +1,7 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using Xunit;
-
-namespace Diligent.Core.Tests;
 
 /// ByteSize: a size for a person, in KB below a megabyte and MB to a tenth above.
 public class ByteSizeTests

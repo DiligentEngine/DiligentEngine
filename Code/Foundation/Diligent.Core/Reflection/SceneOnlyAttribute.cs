@@ -1,7 +1,7 @@
+namespace Diligent.Core;
+
 using System;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Core;
 
 /// A settings block's member that belongs to the SCENE even while the block takes its values
 /// from a shared profile: the block's source and its profile reference.

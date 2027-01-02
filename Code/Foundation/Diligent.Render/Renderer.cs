@@ -1,8 +1,8 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// A per category drawer, which a mesh, sprite or particle subsystem implements and registers.
 ///

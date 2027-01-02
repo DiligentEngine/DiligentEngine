@@ -1,3 +1,5 @@
+namespace Diligent.Editor.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -11,8 +13,6 @@ using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.GUI.Tests;
 
 /// The GUI asset pages over their markup: a document's code checked as the cook checks it, its
 /// problems on their lines; a sheet previewed over markup of the page's own (first a little of

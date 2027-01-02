@@ -1,9 +1,9 @@
+namespace Terrain.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Terrain.Tests;
 
 /// The terrain page's headless half: the cooked terrain's facts, the undo snapshot round trip
 /// over every authored field, and the palette's structural verbs.

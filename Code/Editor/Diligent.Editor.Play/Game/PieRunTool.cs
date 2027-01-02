@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Play;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -15,8 +17,6 @@ using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.Scenes;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Play;
 
 /// pie_run, the playtest primitive: one call plays a device-level input timeline into one running
 /// PIE instance for a stretch of run time, and answers what happened: probe samples (entity fields

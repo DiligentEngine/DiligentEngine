@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Behavior.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Behavior;
@@ -5,8 +7,6 @@ using Diligent.Behavior.Resource;
 using Diligent.Run;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Engine.Behavior.Tests;
 
 /// A scene with the behaviour managers, a host of its own, and classes registered by hand.
 ///

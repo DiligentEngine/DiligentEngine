@@ -1,11 +1,11 @@
+namespace Particles;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Math;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Particles;
 
 /// Bounces particles off a small set of world planes, spheres and boxes.
 ///

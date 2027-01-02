@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Editor.Core;
 using Xunit;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// The component and settings verbs: add, remove, property edits by value, and the scene setting
 /// edits.

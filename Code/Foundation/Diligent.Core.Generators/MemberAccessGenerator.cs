@@ -1,3 +1,5 @@
+namespace Diligent.Core.Generators;
+
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -5,8 +7,6 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Operations;
-
-namespace Diligent.Core.Generators;
 
 /// Emits field accessors, a get and a set per public instance field, for the types a project's
 /// code reads or writes by NAME: a property track's path, a replicated field, a setting, an

@@ -1,9 +1,9 @@
+namespace Diligent.Shell;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Shell;
 
 public enum MouseStepKind : byte
 {

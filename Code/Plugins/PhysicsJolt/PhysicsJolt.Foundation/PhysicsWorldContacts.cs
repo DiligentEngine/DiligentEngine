@@ -1,13 +1,12 @@
+namespace Diligent.Physics;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using JoltC;
-
 using static Diligent.Core.Math;
 using static JoltC.JoltCNative;
-
-namespace Diligent.Physics;
 
 /// Contacts: buffered by the backend's worker threads during a step, settled after it.
 public sealed unsafe partial class PhysicsWorld

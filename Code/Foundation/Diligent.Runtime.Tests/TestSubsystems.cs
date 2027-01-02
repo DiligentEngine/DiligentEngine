@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.Runtime.Tests;
+
+using System.Collections.Generic;
 
 /// A shared log every test subsystem writes into, so ORDER can be asserted rather than just the
 /// fact that something happened.

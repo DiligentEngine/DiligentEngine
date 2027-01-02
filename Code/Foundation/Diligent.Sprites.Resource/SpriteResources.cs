@@ -1,7 +1,7 @@
+namespace Diligent.Sprites.Resource;
+
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Diligent.Sprites.Resource;
 
 /// Registration for the sprite atlas's resource types, and its resource module.
 [SerializableRegistry]

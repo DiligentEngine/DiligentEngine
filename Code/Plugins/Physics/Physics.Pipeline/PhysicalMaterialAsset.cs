@@ -1,8 +1,8 @@
+namespace Diligent.Physics.Pipeline;
+
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Physics.Pipeline;
 
 /// Authored surface properties.
 [Category("Physics")]

@@ -1,7 +1,7 @@
+namespace Diligent.Animation.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Animation.Tests;
 
 /// Sampling tracks and clips, and blending the poses that come out.
 public class AnimationSamplerTests

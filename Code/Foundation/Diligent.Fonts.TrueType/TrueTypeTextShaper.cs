@@ -1,9 +1,9 @@
+namespace Diligent.Fonts.TrueType;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Fonts.TrueType;
 
 /// The basic shaper: lays text out one glyph per character, with kerning and no substitutions.
 /// The questions an editable text control asks of a laid out line come from ClusterTextShaper,

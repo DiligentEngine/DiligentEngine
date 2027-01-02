@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -17,8 +19,6 @@ using static Diligent.Core.Math;
 using static Diligent.Xml.Serialization.XmlFormat;
 using CorePath = Diligent.Core.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// The scene thumbnail generators' registration and staging protocol, against a resource manager
 /// with nothing to give: what a missing asset looks like to a generator.

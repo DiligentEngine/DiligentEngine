@@ -1,6 +1,6 @@
-using Diligent.Imaging;
-
 namespace Diligent.Fonts.Resource;
+
+using Diligent.Imaging;
 
 /// One resolvable (family, size) in the service's table.
 internal sealed class ServiceEntry

@@ -1,7 +1,7 @@
+namespace Diligent.VG;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.VG;
 
 /// One step of a path, as iteration yields it.
 ///

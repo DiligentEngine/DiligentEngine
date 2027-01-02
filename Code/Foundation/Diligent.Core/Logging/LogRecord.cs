@@ -1,6 +1,6 @@
-using System.Runtime.CompilerServices;
-
 namespace Diligent.Core.Logging;
+
+using System.Runtime.CompilerServices;
 
 /// One retained log line.
 ///

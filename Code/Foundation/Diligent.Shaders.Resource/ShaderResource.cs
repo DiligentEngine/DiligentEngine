@@ -1,6 +1,7 @@
-using Diligent.RHI;
-
 namespace Diligent.Shaders.Resource;
+
+using Diligent.RHI;
+using ShaderStage = Diligent.Shaders.ShaderStage;
 
 /// The runtime handle for a shader: its name, and the system its variants live in.
 ///

@@ -1,11 +1,10 @@
+namespace Diligent.Physics.Resource.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Resource;
 using Xunit;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Physics.Resource.Tests;
 
 /// Cooked physics content built into what a collider and a rigid body bind.
 [Collection("PhysicsResource")]

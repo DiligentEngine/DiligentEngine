@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.IO;
@@ -10,10 +12,7 @@ using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using Diligent.VFS;
 using Xunit;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project.Tests;
 
 /// A project with a cube mesh a scene references, an unreferenced one beside it, the scene as the
 /// default, a mesh builder, a stand-in player publisher, an empty template registry (an Android

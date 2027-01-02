@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // What a layout keeps to itself: the checks every operation runs first, the changes they make, and
 // the normalizing that follows each.

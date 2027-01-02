@@ -1,8 +1,8 @@
+namespace Diligent.RHI.Null;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.RHI.Null;
 
 /// Accepts writes and drops them. Submitting SUCCEEDS, and the async form signals its fence at
 /// once, so a caller that waits on the upload makes progress instead of hanging.

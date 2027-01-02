@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Resources;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Diligent.GUI.Resources;
 
 // Cooked GUI documents and style sheets.
 //

@@ -1,9 +1,9 @@
+namespace Diligent.Audio.Pipeline;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Audio.Pipeline;
 
 /// Weighted clip variants with a little randomisation, so a repeated sound is not identical every
 /// time.

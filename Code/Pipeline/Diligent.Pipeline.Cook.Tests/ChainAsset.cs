@@ -1,8 +1,8 @@
+namespace Diligent.Pipeline.Cook.Tests;
+
 using System;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Pipeline.Cook.Tests;
 
 /// An asset that READS one instance and REFERENCES another, which is the whole point: the two kinds
 /// of dependency behave differently and a case needs both in one place to see it.

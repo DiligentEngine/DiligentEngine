@@ -1,10 +1,10 @@
+namespace Diligent.Profiling.Tests;
+
 using System;
 using System.Globalization;
 using System.Threading;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Profiling.Tests;
 
 /// The capture store: threads record the scopes they finish into rings of their own, the frame end
 /// gathers them into a frame record that refers to nothing in the process (names are ids, threads

@@ -1,3 +1,5 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -10,8 +12,6 @@ using Diligent.Models;
 using Diligent.Models.Resource;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
-
-namespace Diligent.ModelImporter;
 
 /// Imports a model file: the source file lands in the sources tree and everything inside it fans
 /// out as its own asset in a subgroup named after the file.

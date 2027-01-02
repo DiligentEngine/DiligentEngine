@@ -1,11 +1,10 @@
+namespace Diligent.Model.GLTF;
+
 using Cgltf;
 using Diligent.Core;
 using Diligent.Models;
-
 using static Cgltf.CgltfNative;
 using static Diligent.Core.Math;
-
-namespace Diligent.Model.GLTF;
 
 /// Meshes: one glTF mesh's primitives merged into one ModelMesh.
 public sealed unsafe partial class GltfLoader

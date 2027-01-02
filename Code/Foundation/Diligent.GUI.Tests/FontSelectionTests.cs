@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Fonts.TrueType;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// font-weight and font-style: a run's face is the family's of the nearest weight in CSS's order,
 /// its style matched first; bold and italic are synthesized only where no face has them. The faces

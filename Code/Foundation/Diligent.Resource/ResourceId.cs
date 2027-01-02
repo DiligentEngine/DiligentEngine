@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Resource;
+
+using System;
 
 /// A Guid that also says what it names.
 ///

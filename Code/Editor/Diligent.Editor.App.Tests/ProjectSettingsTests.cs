@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -15,8 +17,6 @@ using Diligent.Settings;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.App.Tests;
 
 /// A plugin's settings type, labelled as the project's settings are.
 [Serialized(1)]

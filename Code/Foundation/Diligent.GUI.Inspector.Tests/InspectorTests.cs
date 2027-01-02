@@ -1,10 +1,10 @@
+namespace Diligent.GUI.Inspector.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI.Inspector.Tests;
 
 /// The inspector: its tree follows the inspected one, its details show what a node is and where
 /// its styles came from, and picking walks out through what holds the node under the pointer and

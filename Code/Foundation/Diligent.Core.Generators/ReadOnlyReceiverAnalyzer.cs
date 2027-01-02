@@ -1,10 +1,10 @@
+namespace Diligent.Core.Generators;
+
 using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
-
-namespace Diligent.Core.Generators;
 
 /// Refuses a struct's writing method called through a reference that is for reading.
 ///

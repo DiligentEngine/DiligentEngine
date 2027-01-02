@@ -1,7 +1,7 @@
+namespace Diligent.Shell;
+
 using System;
 using System.Runtime.CompilerServices;
-
-namespace Diligent.Shell;
 
 /// One input state change, tagged with the window it came from.
 ///

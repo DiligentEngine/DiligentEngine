@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -7,11 +9,8 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Editor.Project;
 using Diligent.Engine.Project;
-
 using CorePath = Diligent.Core.IO.Path;
 using Process = Diligent.Core.Process;
-
-namespace Diligent.Editor.App;
 
 /// What Setup shows a line for.
 public enum SetupItem

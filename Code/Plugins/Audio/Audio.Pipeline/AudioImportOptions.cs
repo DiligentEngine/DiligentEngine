@@ -1,8 +1,8 @@
+namespace Diligent.Audio.Pipeline;
+
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Pipeline.Importer;
-
-namespace Diligent.Audio.Pipeline;
 
 /// What the import window offers for an audio file: its settings, reflected.
 ///

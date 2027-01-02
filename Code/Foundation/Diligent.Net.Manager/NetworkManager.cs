@@ -1,3 +1,5 @@
+namespace Diligent.Net.Manager;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -7,8 +9,6 @@ using Diligent.Net.Tls;
 using Diligent.Net.WebSocket;
 using Diligent.Profiling;
 using Diligent.Scenes;
-
-namespace Diligent.Net.Manager;
 
 /// A networked ENDPOINT: a live session and RPC table over a datagram socket, driven each
 /// fixed step, with the replication of one scene attached.

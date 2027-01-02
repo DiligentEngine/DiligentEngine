@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -10,8 +12,6 @@ using Diligent.Materials;
 using Diligent.Resource;
 using Diligent.Scenes.Resource;
 using static Diligent.Core.Hashing;
-
-namespace Diligent.Editor.Scene;
 
 /// A scene loaded into a private stage, viewed as its page last showed it (the editor camera the
 /// page saved when it closed), else in perspective from above, far enough back to hold its bounds.

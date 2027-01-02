@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.GUI;
+
+using System.Collections.Generic;
 
 // What a change to a node marks, and nothing more: the flags a style pass, a layout pass, a frame
 // and the accessibility bridge each read to find the work waiting for them. Every one of these

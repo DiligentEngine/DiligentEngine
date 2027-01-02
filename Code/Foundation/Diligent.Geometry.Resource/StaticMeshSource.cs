@@ -1,9 +1,9 @@
+namespace Diligent.Geometry;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Geometry;
 
 /// A cooked static mesh: the raw vertex stream, 32 bit indices, and the submesh table as PARALLEL
 /// ARRAYS.

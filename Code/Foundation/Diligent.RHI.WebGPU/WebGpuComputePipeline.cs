@@ -1,7 +1,7 @@
+namespace Diligent.RHI.WebGPU;
+
 using Diligent.Core;
 using Wgpu;
-
-namespace Diligent.RHI.WebGPU;
 
 /// A compute pipeline.
 public sealed unsafe class WebGpuComputePipeline : IComputePipeline

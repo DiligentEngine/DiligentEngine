@@ -1,11 +1,11 @@
+namespace Diligent.Engine.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.GUI;
 using Diligent.Render;
 using Diligent.RHI;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.GUI;
 
 /// The GUI's GPU side: the VG shaders from the data mount, the pass renderer that draws both
 /// tiers, what PrepareOverlay recorded for the screen tier and for which view, and the textures

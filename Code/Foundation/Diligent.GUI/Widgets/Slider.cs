@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // Slider: a draggable value over a range: a RangeWidget, so min, max, step, page, exponential and
 // the rest are its; horizontal or vertical (a vertical one's value grows upward). Pressing or

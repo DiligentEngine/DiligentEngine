@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // The reflected source's shapes, paths and rows: what a type is as the grid sees it, the place a
 // path names in one object, and the rows a group, a struct, a list or a compound shows.

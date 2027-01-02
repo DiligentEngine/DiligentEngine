@@ -1,3 +1,5 @@
+namespace Particles;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -7,8 +9,6 @@ using Diligent.Materials;
 using Diligent.Resource;
 using Diligent.Textures.Resource;
 using static Diligent.Core.Math;
-
-namespace Particles;
 
 /// One emitter's worth of particles: the timing, the modules, the streams and the per frame
 /// loop.

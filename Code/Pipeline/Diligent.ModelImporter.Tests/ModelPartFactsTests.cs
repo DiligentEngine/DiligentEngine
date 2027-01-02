@@ -1,10 +1,10 @@
+namespace Diligent.ModelImporter.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Pipeline.Importer;
 using Diligent.VFS;
 using Xunit;
-
-namespace Diligent.ModelImporter.Tests;
 
 /// A part's facts in the import window: read from the model the importer's worker read, a part
 /// matched to the model by the name its plan gives it; nothing without that read.

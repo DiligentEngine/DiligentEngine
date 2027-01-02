@@ -1,8 +1,8 @@
+namespace Diligent.Editor.TestSupport;
+
 using System;
 using System.Text;
 using Diligent.GUI;
-
-namespace Diligent.Editor.TestSupport;
 
 /// A clipboard the cases read back. The Beef called it LauncherClipboard, where the launcher's
 /// suite declared it; it is its own file here because several suites copy text.

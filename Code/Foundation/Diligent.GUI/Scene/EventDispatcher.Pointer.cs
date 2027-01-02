@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // Cancelling a press, and the wheel.
 //

@@ -1,9 +1,9 @@
+namespace Terrain;
+
 using System;
 using Diligent.Content;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
-
-namespace Terrain;
 
 /// The vegetation domain's New Asset creator: an empty mask for the Paint Vegetation brush to
 /// fill; its page raises the plane count when a second layer wants one.

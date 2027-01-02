@@ -1,3 +1,5 @@
+namespace Diligent.Textures.Pipeline.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -7,8 +9,6 @@ using Diligent.Xml;
 using Diligent.Xml.Serialization;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Textures.Pipeline.Tests;
 
 /// An alpha tested texture's mipmaps keep its cutoff's coverage, and the asset keeps the settings
 /// that ask for it.

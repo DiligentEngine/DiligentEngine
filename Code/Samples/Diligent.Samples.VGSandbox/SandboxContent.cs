@@ -1,6 +1,6 @@
-using Diligent.Samples.Common;
-
 namespace Diligent.Samples.VGSandbox;
+
+using Diligent.Samples.Common;
 
 /// Finds the repository's data next to wherever this was run from.
 ///

@@ -1,3 +1,5 @@
+namespace Diligent.Profiling.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,8 +7,6 @@ using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.GUI;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.Profiling.GUI;
 
 // The frames, side by side: the frame strip and the counters' plots under it, on one FrameAxis so
 // they show the same frames at the same places. The strip's bars are each frame's CPU time against

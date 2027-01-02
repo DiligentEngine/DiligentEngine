@@ -1,8 +1,8 @@
+namespace Diligent.RHI.Vulkan;
+
 using System.Buffers;
 using Diligent.Core;
 using Evergine.Bindings.Vulkan;
-
-namespace Diligent.RHI.Vulkan;
 
 /// One compiled SPIR-V module.
 public sealed unsafe class VulkanShaderModule : IShaderModule

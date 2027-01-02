@@ -1,8 +1,8 @@
+namespace Diligent.ModelImporter.Tests;
+
 using System.Collections.Generic;
 using Diligent.Models;
 using Xunit;
-
-namespace Diligent.ModelImporter.Tests;
 
 /// Baking a format's separate metalness and roughness maps into the one packed map the renderer
 /// samples.

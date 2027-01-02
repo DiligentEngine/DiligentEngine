@@ -1,9 +1,9 @@
+namespace Diligent.Materials.Tests;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Materials.Tests;
 
 /// Per use overrides, and the dirty notification that keeps the per frame pass proportional to
 /// what changed.

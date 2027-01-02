@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Engine.Composition.Tests;
+
+using Xunit;
 
 /// Every case here, in one collection so they do not run beside each other.
 ///

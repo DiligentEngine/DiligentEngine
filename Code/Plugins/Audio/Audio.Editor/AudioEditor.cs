@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Audio;
+
 using System;
 using Diligent.Audio.Pipeline;
 using Diligent.Content;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
-
-namespace Diligent.Editor.Audio;
 
 /// Opens an AudioClipAsset in the clip page; a page asks for its services when it is made.
 public sealed class AudioClipPageFactory : IEditorPageFactory

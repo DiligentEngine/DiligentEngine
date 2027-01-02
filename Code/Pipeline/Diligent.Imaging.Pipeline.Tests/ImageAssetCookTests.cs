@@ -1,3 +1,5 @@
+namespace Diligent.Imaging.Pipeline.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
@@ -8,8 +10,6 @@ using Diligent.Resource;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Imaging.Pipeline.Tests;
 
 /// The CPU image pipeline: a file on disk, cooked into a product, loaded back through the manager.
 /// No device anywhere, since a CPU image never touches one.

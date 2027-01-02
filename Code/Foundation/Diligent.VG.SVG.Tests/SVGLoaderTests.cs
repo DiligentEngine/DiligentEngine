@@ -1,9 +1,9 @@
+namespace Diligent.VG.SVG.Tests;
+
 using System.Text;
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG.SVG.Tests;
 
 /// Reading a document out of its text.
 public class SVGLoaderTests

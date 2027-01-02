@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Fonts.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -10,8 +12,6 @@ using Diligent.GUI;
 using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Fonts.Tests;
 
 /// The font page from the image pages' markup (Data/Editor/ImagePage.xml) over a font in a project:
 /// its atlas baked and shown with its facts; the ramp's sizes a row of its own, one undo step, text

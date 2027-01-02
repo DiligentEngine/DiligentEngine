@@ -1,9 +1,9 @@
+namespace Diligent.Fonts.TrueType.Tests;
+
 using System;
 using System.IO;
 using Diligent.Imaging;
 using Xunit;
-
-namespace Diligent.Fonts.TrueType.Tests;
 
 /// Resolving a family and a size against loaded faces.
 ///

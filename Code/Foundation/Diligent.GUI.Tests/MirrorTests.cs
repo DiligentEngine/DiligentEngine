@@ -1,11 +1,11 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.VG;
 using Xunit;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI.Tests;
 
 // The parts a widget places or draws itself mirror in right to left: a part at the inline start
 // moves to the other edge with its shape mirrored, and text aligned to its start goes with it.

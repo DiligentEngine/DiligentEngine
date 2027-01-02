@@ -1,10 +1,9 @@
+namespace Diligent.Model.FBX;
+
 using Diligent.Core;
 using Diligent.Models;
 using Ufbx;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Model.FBX;
 
 /// Materials: the PBR branch, the legacy Phong and Lambert branch, and the opacity rules.
 public sealed unsafe partial class FbxLoader

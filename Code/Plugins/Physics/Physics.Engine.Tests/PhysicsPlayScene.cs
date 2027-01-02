@@ -1,10 +1,10 @@
+namespace Diligent.Engine.Physics.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Physics;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Physics.Tests;
 
 /// A scene carrying the physics managers, which is what every case here is built from.
 ///

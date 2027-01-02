@@ -1,3 +1,5 @@
+namespace Diligent.Textures.Compression;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -5,8 +7,6 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.RHI;
 using static Diligent.Core.Math;
-
-namespace Diligent.Textures.Compression;
 
 /// The BC6H unsigned half float encoder.
 ///

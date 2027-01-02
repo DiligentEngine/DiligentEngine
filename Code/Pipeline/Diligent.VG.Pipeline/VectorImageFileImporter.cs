@@ -1,9 +1,9 @@
+namespace Diligent.VG.Pipeline;
+
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Pipeline.Importer;
-
-namespace Diligent.VG.Pipeline;
 
 /// Imports an `.svg` file as a vector image.
 ///

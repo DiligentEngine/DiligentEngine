@@ -1,9 +1,9 @@
+namespace Diligent.Shell;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Logging;
-
-namespace Diligent.Shell;
 
 /// The single owner of hover, focus and capture across a set of surfaces.
 ///

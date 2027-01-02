@@ -1,3 +1,5 @@
+namespace Diligent.Pipeline.Importer.Tests;
+
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
@@ -5,8 +7,6 @@ using Diligent.VFS;
 using Diligent.Xml.Serialization;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Pipeline.Importer.Tests;
 
 /// An asset as a file importer writes one, counting its payload's reads.
 ///

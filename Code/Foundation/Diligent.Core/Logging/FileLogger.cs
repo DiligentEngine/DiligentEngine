@@ -1,10 +1,10 @@
+namespace Diligent.Core.Logging;
+
 using System;
 using System.Buffers;
 using System.Text;
 using FileMode = Diligent.Core.IO.FileMode;
 using FileStream = Diligent.Core.IO.FileStream;
-
-namespace Diligent.Core.Logging;
 
 /// Appends lines to a file.
 ///

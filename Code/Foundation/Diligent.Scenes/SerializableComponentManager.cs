@@ -1,11 +1,11 @@
+namespace Diligent.Scenes;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Diligent.Scenes;
 
 /// A component pool whose components PERSIST.
 ///

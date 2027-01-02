@@ -1,8 +1,8 @@
+namespace Diligent.Engine.Net;
+
 using System;
 using Diligent.Net.Replication;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.Net;
 
 /// The engine level net module install.
 ///

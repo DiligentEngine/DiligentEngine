@@ -1,11 +1,11 @@
+namespace Diligent.Samples.RHI.Sample015_Queries;
+
 using System;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample015_Queries;
 
 /// GPU timestamps around a render pass, resolved and read back.
 ///

@@ -1,9 +1,9 @@
+namespace Particles;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Math;
-
-namespace Particles;
 
 /// Pushes particles straight out from the emitter, which is what an explosion does.
 [DisplayName("Radial Force")]

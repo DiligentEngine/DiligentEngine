@@ -1,8 +1,8 @@
+namespace Diligent.Render.Tests;
+
 using System.Collections.Generic;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// A pass's runs joined where they record the same commands.
 public sealed unsafe class InstancedDrawMergerTests

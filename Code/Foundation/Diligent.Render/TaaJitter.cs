@@ -1,8 +1,7 @@
-using Diligent.Core;
-
-using static Diligent.Core.Math;
-
 namespace Diligent.Render;
+
+using Diligent.Core;
+using static Diligent.Core.Math;
 
 /// The sub pixel jitter temporal antialiasing samples between.
 public static class TaaJitter

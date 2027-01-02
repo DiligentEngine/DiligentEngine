@@ -1,6 +1,6 @@
-using Windows.Win32.Graphics.Direct3D12;
-
 namespace Diligent.RHI.DX12;
+
+using Windows.Win32.Graphics.Direct3D12;
 
 /// What a render pass encoder needs, handed to it by the command encoder.
 ///

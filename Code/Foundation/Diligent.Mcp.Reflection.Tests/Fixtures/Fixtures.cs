@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Diligent.Mcp.Reflection.Tests.Alpha;
+
+using Diligent.Core.Reflection;
 
 /// A reflected fixture with data members, methods and a base, so type_info has something real to
 /// describe.

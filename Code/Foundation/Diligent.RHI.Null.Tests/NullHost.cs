@@ -1,7 +1,7 @@
+namespace Diligent.RHI.Null.Tests;
+
 using System;
 using Diligent.RHI;
-
-namespace Diligent.RHI.Null.Tests;
 
 /// A backend and a device on it, torn down together.
 ///

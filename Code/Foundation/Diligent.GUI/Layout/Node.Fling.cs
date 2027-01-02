@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.GUI;
+
+using Diligent.Core;
 
 // Flinging a scroller: the throw a finger leaves behind.
 //

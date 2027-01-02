@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // EditableLabel: a label that becomes a field in place, a layer's name or a file's in a list. A
 // double-click, or F2 while it is focused, edits it: a text field over its text, all of it

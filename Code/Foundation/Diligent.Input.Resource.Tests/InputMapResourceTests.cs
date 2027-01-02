@@ -1,7 +1,7 @@
+namespace Diligent.Input.Resource.Tests;
+
 using Diligent.Core.Serialization;
 using Xunit;
-
-namespace Diligent.Input.Resource.Tests;
 
 /// The cooked wrapper around a map: the envelope the resource adds, and the registration
 /// without which an instance reads its primary back as null.

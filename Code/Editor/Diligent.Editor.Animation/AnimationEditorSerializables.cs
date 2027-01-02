@@ -1,8 +1,8 @@
+namespace Diligent.Editor.Animation;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Editor.Animation;
 
 /// One clip's stored preview rig, keyed by the clip asset's guid: the skeleton it samples on and
 /// the skinned mesh drawn over the wireframe, either nil for none.

@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// EventDispatcher: hover enter/leave, click, focus (click and programmatic), key and text routing
 /// to the focus node, and interaction-ref cleanup. Input is injected as abstract events (the shell

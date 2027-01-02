@@ -1,11 +1,11 @@
+namespace Diligent.Http;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using System.Threading;
 using Diligent.Net;
-
-namespace Diligent.Http;
 
 /// A blocking one-shot HTTP client, for tests, local tooling and the acceptance loop.
 ///

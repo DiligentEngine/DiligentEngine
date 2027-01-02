@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // A game's screens: a `screens` element (ScreenStack), placed where a game's screens go (any
 // number per root), holding `screen` elements on a stack. Push takes a node, or a document loaded

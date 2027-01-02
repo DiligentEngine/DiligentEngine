@@ -1,6 +1,6 @@
-using System.Threading;
-
 namespace Diligent.GUI;
+
+using System.Threading;
 
 // How anything other than the tree holds a node: a slot and a generation in its GUI's element
 // table, resolved on every use, reading as gone once the node is destroyed.

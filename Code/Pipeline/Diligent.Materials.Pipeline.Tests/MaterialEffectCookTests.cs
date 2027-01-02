@@ -1,3 +1,5 @@
+namespace Diligent.Materials.Pipeline.Tests;
+
 using System;
 using System.Text;
 using Diligent.Content;
@@ -12,8 +14,6 @@ using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.IO.Path;
 using static Diligent.Core.Math;
-
-namespace Diligent.Materials.Pipeline.Tests;
 
 /// The effect groups across the material pipeline: they follow the shader's vertex variants (a
 /// material moved between two shaders that declare WIND keeps its Wind group, values and all; one

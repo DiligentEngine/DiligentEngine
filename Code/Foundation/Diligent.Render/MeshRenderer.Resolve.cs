@@ -1,3 +1,5 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -8,8 +10,6 @@ using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.RHI;
 using Diligent.Shaders;
-
-namespace Diligent.Render;
 
 /// MeshRenderer: resolving. The forward pass, the depth prepass, the shadows and the pick ids,
 /// each turning a sorted run of items into instanced draws.

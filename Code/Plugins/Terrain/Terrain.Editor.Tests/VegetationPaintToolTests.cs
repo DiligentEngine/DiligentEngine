@@ -1,10 +1,10 @@
+namespace Terrain.Tests;
+
 using System;
 using Diligent.Editor.Core;
 using Diligent.Editor.ViewportTools;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Terrain.Tests;
 
 /// The vegetation brush over a headless scene: a stroke paints the chosen plane along the
 /// drag, a stroke is one undo step that regrows both ways, the eraser and smooth modes, the

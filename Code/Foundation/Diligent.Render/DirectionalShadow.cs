@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Render;
+
+using Diligent.Core;
 
 /// The active directional shadow caster, as extraction leaves it: the direction, and whether there
 /// is one at all.

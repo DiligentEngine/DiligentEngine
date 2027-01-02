@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Geometry;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Geometry;
 
 /// One mesh's stored preview material, keyed by the mesh asset's guid; nil is the default.
 [Serialized(1)]

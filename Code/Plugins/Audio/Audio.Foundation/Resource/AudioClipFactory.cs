@@ -1,10 +1,10 @@
+namespace Diligent.Audio.Resource;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Content;
 using Diligent.Core.IO;
 using Diligent.Resource;
-
-namespace Diligent.Audio.Resource;
 
 /// Builds a cooked record into a playable clip.
 ///

@@ -1,11 +1,11 @@
+namespace MiniAudio.Tests;
+
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Xunit;
 
 using static MiniAudio.MiniAudioNative;
-
-namespace MiniAudio.Tests;
 
 /// Drives the binding against the real library with NO AUDIO DEVICE.
 ///

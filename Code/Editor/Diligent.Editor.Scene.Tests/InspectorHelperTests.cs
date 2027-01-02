@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -10,8 +12,6 @@ using Diligent.Engine.Render;
 using Diligent.Render;
 using Xunit;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// The inspector's small helpers: the annotations the render components carry for the inspector,
 /// and the field source showing and hiding their rows by them.

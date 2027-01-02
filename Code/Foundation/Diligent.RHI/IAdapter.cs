@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.RHI;
+
+using Diligent.Core;
 
 /// One physical GPU: ask what it can do, then make a device from it.
 public interface IAdapter

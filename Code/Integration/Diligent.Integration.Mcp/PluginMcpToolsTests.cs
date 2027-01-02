@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Mcp;
+
 using System.Collections.Generic;
 using Diligent.Editor.Mcp;
 using Diligent.Engine.Project;
@@ -7,8 +9,6 @@ using Diligent.Runtime;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Integration.Mcp.McpCalls;
-
-namespace Diligent.Integration.Mcp;
 
 /// The greeter's Tooling part: one tool of its own, and one whose name the engine holds.
 internal sealed class GreeterPart : PluginPart

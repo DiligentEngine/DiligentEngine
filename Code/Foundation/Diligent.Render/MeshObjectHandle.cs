@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Render;
+
+using System;
 
 /// An object in a MeshScene: its index and the generation it was made in, so a handle kept past
 /// its object's removal reads as gone, never as the object that took its index.

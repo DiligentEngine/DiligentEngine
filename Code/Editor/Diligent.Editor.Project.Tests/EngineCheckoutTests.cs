@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -5,10 +7,7 @@ using Diligent.Core.IO;
 using Diligent.Engine.Project;
 using Diligent.Runtime;
 using Xunit;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project.Tests;
 
 /// The engine checkout an export builds a game's player from: where it is, and which of the
 /// engine's own plugin parts a project enables; and the game package's name.

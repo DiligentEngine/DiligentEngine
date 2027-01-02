@@ -1,8 +1,8 @@
+namespace Diligent.RHI.Vulkan;
+
 using System;
 using Diligent.Core;
 using Evergine.Bindings.Vulkan;
-
-namespace Diligent.RHI.Vulkan;
 
 /// Records draws inside a render pass, and the mesh shader stage where the device has it.
 public sealed unsafe class VulkanRenderPassEncoder : IRenderPassEncoder, IMeshShaderPassExt

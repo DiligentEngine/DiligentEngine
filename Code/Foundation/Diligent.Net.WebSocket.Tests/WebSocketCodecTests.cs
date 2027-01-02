@@ -1,11 +1,11 @@
+namespace Diligent.Net.WebSocket.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
 using Xunit;
-
-namespace Diligent.Net.WebSocket.Tests;
 
 /// The handshake maths and the frame codec, checked against the RFC's own vectors.
 public class WebSocketCodecTests

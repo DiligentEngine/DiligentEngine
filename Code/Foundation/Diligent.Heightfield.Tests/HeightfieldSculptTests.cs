@@ -1,10 +1,10 @@
+namespace Diligent.Heightfield.Tests;
+
 using System;
 using System.Globalization;
 using Diligent.Core;
 using Xunit;
 using static Diligent.Heightfield.Tests.HeightfieldTests;
-
-namespace Diligent.Heightfield.Tests;
 
 /// The sculpt brushes: what they move, what they leave alone, and what they report.
 public class HeightfieldSculptTests

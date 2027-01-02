@@ -1,10 +1,10 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.Render;
 
 /// Sorting a view's draw list by its keys, and a mesh scene batch's visible members by theirs.
 public static class DrawItemSorter

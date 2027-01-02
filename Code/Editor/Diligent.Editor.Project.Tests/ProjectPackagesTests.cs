@@ -1,10 +1,9 @@
+namespace Diligent.Editor.Project.Tests;
+
 using System.Collections.Generic;
 using Diligent.Runtime;
 using Xunit;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project.Tests;
 
 /// The part projects of a project's own packages each host builds and loads with its code: those
 /// its role takes, and so a player none but the Engine parts.

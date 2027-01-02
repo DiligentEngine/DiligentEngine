@@ -1,8 +1,7 @@
-using Diligent.Core.Serialization;
-
-using SettingsStore = Diligent.Settings.Settings;
-
 namespace Diligent.Editor.Core;
+
+using Diligent.Core.Serialization;
+using SettingsStore = Diligent.Settings.Settings;
 
 /// The editor level UI preferences, a settings section. UiScale multiplies the window's OS content
 /// scale for the whole editor UI, layout, fonts and baked icons: an accessibility knob, and the way

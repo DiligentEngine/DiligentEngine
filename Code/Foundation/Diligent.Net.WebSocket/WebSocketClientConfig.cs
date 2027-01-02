@@ -1,7 +1,7 @@
+namespace Diligent.Net.WebSocket;
+
 using System;
 using Diligent.Net.Tls;
-
-namespace Diligent.Net.WebSocket;
 
 /// Where a WebSocketClientSocket connects, and how.
 public sealed class WebSocketClientConfig

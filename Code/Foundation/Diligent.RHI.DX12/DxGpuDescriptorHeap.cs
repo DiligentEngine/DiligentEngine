@@ -1,9 +1,9 @@
+namespace Diligent.RHI.DX12;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Windows.Win32.Graphics.Direct3D12;
-
-namespace Diligent.RHI.DX12;
 
 /// A descriptor heap that hands out CONTIGUOUS BLOCKS, with a free list and coalescing.
 ///

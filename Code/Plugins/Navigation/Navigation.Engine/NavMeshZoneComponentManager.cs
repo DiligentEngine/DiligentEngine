@@ -1,6 +1,6 @@
-using Diligent.Scenes;
-
 namespace Navigation;
+
+using Diligent.Scenes;
 
 /// The pool of navigation zones.
 public sealed class NavMeshZoneComponentManager

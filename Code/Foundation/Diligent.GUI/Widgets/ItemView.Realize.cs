@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using ItemId = System.UInt64;
-
-namespace Diligent.GUI;
 
 // Realisation: which rows exist, what they show, and where they sit.
 //

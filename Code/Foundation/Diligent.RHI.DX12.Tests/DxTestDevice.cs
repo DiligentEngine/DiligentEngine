@@ -1,7 +1,7 @@
+namespace Diligent.RHI.DX12.Tests;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.RHI.DX12.Tests;
 
 /// Brings a live device up on this machine, for the cases that need a real GPU.
 ///

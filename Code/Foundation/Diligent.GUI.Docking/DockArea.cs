@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // DockArea: floating surfaces within one window, the virtual surface host for the web and
 // one-window platforms. The main surface's DockSpace fills it; each floating surface of the layout

@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Editor.Scene;
 
 /// What an inspector source showed at its last look, as the bytes its data serializes to. A source
 /// the inspector looks at every frame (its data may change under it: an undo, a simulation) tells

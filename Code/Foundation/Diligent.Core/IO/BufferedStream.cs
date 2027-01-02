@@ -1,7 +1,7 @@
+namespace Diligent.Core.IO;
+
 using System;
 using SeekOrigin = System.IO.SeekOrigin;
-
-namespace Diligent.Core.IO;
 
 /// Buffers reads and writes over another stream, to cut the number of small transfers.
 ///

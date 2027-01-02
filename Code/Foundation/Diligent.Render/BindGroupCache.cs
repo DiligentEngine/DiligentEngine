@@ -1,8 +1,8 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// Bind groups keyed by the view that selects one (a history texture, an input stable per size),
 /// each remembering the inputs it was built from. A hit needs the key to be the same view (a handle

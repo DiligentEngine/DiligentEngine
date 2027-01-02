@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.GUI.Tests;
+
+using Xunit;
 
 /// A widget from outside the GUI's core (as a toolkit or a game kit adds one): reflected with a
 /// creator and registered under a tag of its own.

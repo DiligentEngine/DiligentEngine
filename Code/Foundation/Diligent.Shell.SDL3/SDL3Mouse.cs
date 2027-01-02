@@ -1,8 +1,8 @@
+namespace Diligent.Shell.SDL3;
+
 using System;
 using Diligent.Core;
-using SDL3;
-
-namespace Diligent.Shell.SDL3;
+using global::SDL3;
 
 /// Pointer state, its buttons latched like the keyboard's keys.
 ///

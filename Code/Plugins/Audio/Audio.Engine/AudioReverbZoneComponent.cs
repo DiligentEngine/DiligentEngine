@@ -1,10 +1,10 @@
+namespace Diligent.Engine.Audio;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Audio;
 
 /// A sphere of environmental reverb, which follows the LISTENER rather than any source.
 ///

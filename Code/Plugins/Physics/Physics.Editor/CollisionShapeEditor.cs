@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Physics;
+
 using System;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Physics.Pipeline;
-
-namespace Diligent.Editor.Physics;
 
 /// The collision shape editor's composition: the asset serializables, its page and its thumbnail
 /// generator when the context has a thumbnail service.

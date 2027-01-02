@@ -1,10 +1,10 @@
+namespace Diligent.Engine.Run;
+
 using System;
 using Diligent.Content;
 using Diligent.Resource;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
-
-namespace Diligent.Engine.Run;
 
 // The run's scenes: made in its own group, loaded synchronously or asynchronously, and the tracked
 // loads a game polls by ticket.

@@ -1,7 +1,7 @@
+namespace Diligent.Heightfield.Pipeline;
+
 using System;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Heightfield.Pipeline;
 
 /// The heightfield domain's New Asset creator: a blank heightfield at its defaults.
 public static class HeightfieldCreators

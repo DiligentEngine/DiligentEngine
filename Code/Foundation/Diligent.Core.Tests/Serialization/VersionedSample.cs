@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Core.Tests;
+
+using Diligent.Core.Serialization;
 
 /// A serializable type that declares a data version, so its payload carries a version envelope a
 /// later build can branch on.

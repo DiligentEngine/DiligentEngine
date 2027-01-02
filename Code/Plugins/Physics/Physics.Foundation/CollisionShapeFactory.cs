@@ -1,9 +1,9 @@
+namespace Diligent.Physics.Resource;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Resource;
-
-namespace Diligent.Physics.Resource;
 
 /// Builds a cooked collision shape into what a collider binds.
 ///

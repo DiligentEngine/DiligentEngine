@@ -1,10 +1,10 @@
+namespace Diligent.Samples.AudioPlayground;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Audio;
 using Diligent.Samples.Common;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Samples.AudioPlayground;
 
 /// The sample's four wav files, read from the repository's data.
 ///

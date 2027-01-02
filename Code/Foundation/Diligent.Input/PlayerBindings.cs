@@ -1,8 +1,8 @@
+namespace Diligent.Input;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Shell;
-
-namespace Diligent.Input;
 
 /// A game's controls as the player has them: the game's map with the player's overrides over it,
 /// kept on an action runtime. The map stays as authored and the overrides (InputBindingOverrides)

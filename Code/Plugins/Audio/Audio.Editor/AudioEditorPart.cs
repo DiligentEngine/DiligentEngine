@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Audio;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
@@ -5,8 +7,6 @@ using System.Runtime.CompilerServices;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Runtime;
-
-namespace Diligent.Editor.Audio;
 
 /// Audio.Editor: the Editor part of the engine's official audio package, which only the editor
 /// loads. Load adds the audio pages (the clip's audition page, the sound cue, the bus layout), the

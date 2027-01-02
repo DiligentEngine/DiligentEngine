@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.GUI;
+
+using System;
 
 // ModelIndex + ModelRole: the address of a cell in a Model, and the aspect a view asks for.
 // Modeled on eepp's Models::ModelIndex / ModelRole (role only): a row and a column, and for a

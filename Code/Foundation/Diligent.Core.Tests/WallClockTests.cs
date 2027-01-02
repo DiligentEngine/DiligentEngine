@@ -1,9 +1,9 @@
+namespace Diligent.Core.Tests;
+
 using Xunit;
 using Path = Diligent.Core.IO.Path;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.WallClock;
-
-namespace Diligent.Core.Tests;
 
 /// The wall clock is in Unix seconds and agrees with a file's modified time; CivilTimeOf reads a
 /// time as a calendar date and a clock; the local offset is one a zone can have.

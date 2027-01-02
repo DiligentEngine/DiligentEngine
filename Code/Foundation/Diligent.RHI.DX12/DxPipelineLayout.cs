@@ -1,3 +1,5 @@
+namespace Diligent.RHI.DX12;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -7,8 +9,6 @@ using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.Graphics.Direct3D;
 using Windows.Win32.Graphics.Direct3D12;
-
-namespace Diligent.RHI.DX12;
 
 /// The root signature: every bind group flattened into D3D12 root parameters.
 ///

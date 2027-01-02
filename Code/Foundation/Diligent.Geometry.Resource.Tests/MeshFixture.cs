@@ -1,3 +1,5 @@
+namespace Diligent.Geometry.Resource.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
@@ -6,8 +8,6 @@ using Diligent.Resource;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Geometry.Resource.Tests;
 
 /// The xunit collection for the suites that build a MeshFixture.
 ///

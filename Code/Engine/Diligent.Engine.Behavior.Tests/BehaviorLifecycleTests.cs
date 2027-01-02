@@ -1,10 +1,10 @@
+namespace Diligent.Engine.Behavior.Tests;
+
 using System;
 using Diligent.Behavior;
 using Diligent.Behavior.Resource;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Engine.Behavior.Tests;
 
 /// An entity's behaviours: made on the first simulated tick, started once, told their edges, ticked
 /// in order, and destroyed with whatever carried them.

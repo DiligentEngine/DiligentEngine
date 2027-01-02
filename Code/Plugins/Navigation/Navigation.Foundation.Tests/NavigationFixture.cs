@@ -1,8 +1,8 @@
+namespace Navigation.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Navigation.Tests;
 
 /// The geometry every navigation test bakes.
 public static class NavigationFixture

@@ -1,6 +1,6 @@
-using Wgpu;
-
 namespace Diligent.RHI.WebGPU;
+
+using Wgpu;
 
 /// The in flight record for one RequestDevice.
 ///

@@ -1,8 +1,8 @@
+namespace Diligent.VG.Tests;
+
 using System;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG.Tests;
 
 /// The spread method's own sweep: what the Beef got from its compiler.
 ///

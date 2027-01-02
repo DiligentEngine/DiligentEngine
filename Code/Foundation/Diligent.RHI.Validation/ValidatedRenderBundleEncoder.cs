@@ -1,7 +1,7 @@
+namespace Diligent.RHI.Validation;
+
 using System;
 using System.Globalization;
-
-namespace Diligent.RHI.Validation;
 
 /// Watches a bundle recording. The same draw checks as a pass, MINUS the pass level state: a
 /// bundle inherits viewport and scissor rather than setting them, so requiring them here would

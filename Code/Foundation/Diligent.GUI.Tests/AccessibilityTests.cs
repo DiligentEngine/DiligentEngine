@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// The accessibility model: the roles and their names, the state and action bits, an item's id, and
 /// the deep copies a node and an update make.

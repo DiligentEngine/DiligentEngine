@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Behavior.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Behavior;
@@ -6,8 +8,6 @@ using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Engine.Behavior.Tests;
 
 /// What the authored side of a behaviour carries: the values applied to a fresh object, the
 /// replicated ones that travel with a networked entity, and what reaches disk.

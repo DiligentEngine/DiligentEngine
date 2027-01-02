@@ -1,3 +1,5 @@
+namespace Diligent.RHI.WebGPU;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -5,10 +7,7 @@ using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Wgpu;
-
 using static Wgpu.WgpuConstants;
-
-namespace Diligent.RHI.WebGPU;
 
 /// The WebGPU instance, the adapters on it, and the surfaces made from native windows.
 public sealed unsafe class WebGpuBackend : IBackend

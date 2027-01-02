@@ -1,8 +1,8 @@
-using System;
+namespace Diligent.Shaders.Tests;
+
+using global::System;
 using Diligent.VFS;
 using Xunit;
-
-namespace Diligent.Shaders.Tests;
 
 /// Shaders that name their entry points (the RHI samples'): a shader the RHI binds directly
 /// names its entry points and model in its own comments, and a cook reads them, so a device

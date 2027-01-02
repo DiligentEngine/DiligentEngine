@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // The layout overlay: a node's margin, padding, bounds and baseline drawn over it, and the same
 // down its displayed subtree.

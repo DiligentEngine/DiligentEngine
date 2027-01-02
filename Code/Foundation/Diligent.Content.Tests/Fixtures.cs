@@ -1,3 +1,5 @@
+namespace Diligent.Content.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -6,8 +8,6 @@ using Diligent.Core.Serialization;
 using Diligent.VFS;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Xml.Serialization.XmlFormat;
-
-namespace Diligent.Content.Tests;
 
 /// The registry for this project's serializable types, generated from the declarations.
 [SerializableRegistry]

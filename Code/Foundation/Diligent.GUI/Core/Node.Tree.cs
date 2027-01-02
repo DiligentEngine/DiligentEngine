@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.GUI;
+
+using System.Collections.Generic;
 
 // Node's tree: the children, the walks over them, the edits that join and part nodes, and the
 // child order that is also the draw and hit order.

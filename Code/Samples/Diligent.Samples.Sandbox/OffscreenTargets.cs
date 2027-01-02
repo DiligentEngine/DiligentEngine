@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.Samples.Sandbox;
+
+using Diligent.RHI;
 
 /// One colour target per frame in flight.
 ///

@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.I18N.Tests;
+
+using Xunit;
 
 /// Plural rules in CLDR's integer syntax: parsed once, then evaluated per count.
 public class PluralRuleTests

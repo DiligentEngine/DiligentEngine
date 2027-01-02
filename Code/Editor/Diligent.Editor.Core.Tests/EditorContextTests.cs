@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Core.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -13,11 +15,8 @@ using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.VFS;
 using Xunit;
-
 using static Diligent.Xml.Serialization.XmlFormat;
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Core.Tests;
 
 /// The context: page dispatch and lifetime, the seams the app wires, interception, selection,
 /// notices, the debugger state and the pending asset edits.

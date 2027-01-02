@@ -1,3 +1,5 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -6,8 +8,6 @@ using System.Text;
 using Diligent.Core;
 using Diligent.Imaging;
 using Diligent.VG.SVG;
-
-namespace Diligent.GUI;
 
 // ResourceProvider: the seam the CSS engine loads an asset through, for a sheet that names one
 // (`background-image: url(path)`). It answers with a raw, provider-owned image rather than a

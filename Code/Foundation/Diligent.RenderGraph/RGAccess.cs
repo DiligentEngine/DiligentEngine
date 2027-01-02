@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.RenderGraph;
+
+using Diligent.RHI;
 
 /// The access maths: which accesses read, which write, and what state each needs.
 public static class RGAccess

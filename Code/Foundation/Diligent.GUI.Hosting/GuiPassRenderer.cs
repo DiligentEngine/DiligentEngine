@@ -1,3 +1,5 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -6,8 +8,6 @@ using Diligent.Imaging;
 using Diligent.RHI;
 using Diligent.VG;
 using Diligent.VG.Renderer;
-
-namespace Diligent.GUI;
 
 // GuiPassRenderer: a root drawn into a render pass its caller owns.
 //

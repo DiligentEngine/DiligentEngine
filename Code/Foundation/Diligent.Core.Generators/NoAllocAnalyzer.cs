@@ -1,11 +1,11 @@
+namespace Diligent.Core.Generators;
+
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
-
-namespace Diligent.Core.Generators;
 
 /// Holds a [NoAlloc] body to its claim by reading it.
 ///

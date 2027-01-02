@@ -1,3 +1,5 @@
+namespace Dialogue;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -20,8 +22,6 @@ using Diligent.Resource;
 using Diligent.Run;
 using Diligent.Scenes;
 using Diligent.Sequencing.Resource;
-
-namespace Dialogue;
 
 /// The run's own host for its runner: dialogue files and casts loaded through the application's
 /// resources (each held while the run lives), flags and the resume record in the run's save,

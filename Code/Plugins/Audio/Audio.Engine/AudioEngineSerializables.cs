@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Engine.Audio;
+
+using Diligent.Core.Serialization;
 
 /// Registration for the audio engine's settings sections (the user's volumes).
 ///

@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Diligent.Fonts;
 using Diligent.VG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A focused field holding a value, 200 by 24 in a root 400 by 100, in the mock font (6px a byte).
 internal sealed class FieldBed

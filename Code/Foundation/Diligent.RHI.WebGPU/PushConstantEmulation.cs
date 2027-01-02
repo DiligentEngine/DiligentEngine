@@ -1,6 +1,6 @@
-using Wgpu;
-
 namespace Diligent.RHI.WebGPU;
+
+using Wgpu;
 
 /// A pipeline's push constant emulation binding, snapshotted onto the pipeline so a pass
 /// encoder can resolve it when the pipeline is set.

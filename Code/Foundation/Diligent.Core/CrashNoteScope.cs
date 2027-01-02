@@ -1,8 +1,8 @@
+namespace Diligent.Core;
+
 using System;
 using System.IO;
 using System.Threading;
-
-namespace Diligent.Core;
 
 /// Names what this thread is doing while the scope lives, so a crash report prints it beside the
 /// backtrace ("In: Orb.onUpdate on 'orb'"), and restores what was named before as it goes, so

@@ -1,8 +1,8 @@
+namespace Diligent.Mcp;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Json;
-
-namespace Diligent.Mcp;
 
 /// A fluent builder for the JSON Schema SUBSET this layer emits and validates.
 ///

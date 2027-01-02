@@ -1,10 +1,10 @@
+namespace Diligent.RenderGraph.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.RHI;
 using Diligent.RHI.Null;
 using Xunit;
-
-namespace Diligent.RenderGraph.Tests;
 
 /// Executing a graph against a device: allocation, pooling, the transient identities, and the
 /// bundle path.

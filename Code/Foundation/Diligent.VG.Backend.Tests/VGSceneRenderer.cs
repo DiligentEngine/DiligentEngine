@@ -1,3 +1,5 @@
+namespace Diligent.VG.Backend.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
@@ -8,8 +10,6 @@ using Diligent.Shaders;
 // system's. The alias says which rather than spelling it at ten call sites.
 using ShaderStage = Diligent.Shaders.ShaderStage;
 using Diligent.VG.Renderer;
-
-namespace Diligent.VG.Backend.Tests;
 
 /// Renders one recorded vector scene and reads the pixels back.
 ///

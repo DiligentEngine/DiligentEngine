@@ -1,8 +1,8 @@
+namespace Diligent.RHI.WebGPU.Tests;
+
 using System;
 using Wgpu;
 using Xunit;
-
-namespace Diligent.RHI.WebGPU.Tests;
 
 /// The binding actually reaches wgpu-native, which is the one thing that has to be true
 /// before any of the backend is worth writing.

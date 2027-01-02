@@ -1,10 +1,10 @@
+namespace Diligent.Shell.SDL3.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using SDL3;
+using global::SDL3;
 using Xunit;
-
-namespace Diligent.Shell.SDL3.Tests;
 
 /// The SDL3 desktop backend, driven headlessly with synthetic events.
 [Collection("Shell")]

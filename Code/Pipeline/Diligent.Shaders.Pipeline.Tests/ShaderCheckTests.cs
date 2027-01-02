@@ -1,8 +1,8 @@
-using System;
-using System.Collections.Generic;
-using Xunit;
-
 namespace Diligent.Shaders.Pipeline.Tests;
+
+using global::System;
+using global::System.Collections.Generic;
+using Xunit;
 
 /// A custom shader checked without cooking it: DXC's messages read into file, line and column; a
 /// properties error and an undeclared flag reported with their lines; a compile error at the

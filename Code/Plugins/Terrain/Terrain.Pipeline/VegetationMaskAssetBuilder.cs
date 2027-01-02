@@ -1,3 +1,5 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -6,8 +8,6 @@ using Diligent.Core.IO;
 using Diligent.Image.IO;
 using Diligent.Imaging;
 using Diligent.Pipeline.Core;
-
-namespace Terrain;
 
 /// Cooks a vegetation mask into its metadata object plus one density stream.
 public sealed class VegetationMaskAssetBuilder : IAssetBuilder

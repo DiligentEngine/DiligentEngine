@@ -1,12 +1,11 @@
+namespace Diligent.Engine.Run;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Logging;
-
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.SystemPaths;
-
-namespace Diligent.Engine.Run;
 
 /// A run's saves, the values a game keeps between runs, in stores.
 ///

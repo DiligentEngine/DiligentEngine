@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Net;
+
+using System;
 
 /// An opaque datagram address.
 ///

@@ -1,10 +1,9 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render.Tests;
 
 /// Accumulating the debug drawing.
 public sealed class DebugDrawTests

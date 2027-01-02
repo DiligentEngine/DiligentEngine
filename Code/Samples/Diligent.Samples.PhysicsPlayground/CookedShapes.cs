@@ -1,10 +1,10 @@
+namespace Diligent.Samples.PhysicsPlayground;
+
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Physics;
 using Diligent.Physics.Resource;
-
-namespace Diligent.Samples.PhysicsPlayground;
 
 /// The two shapes this sample cooks at startup.
 ///

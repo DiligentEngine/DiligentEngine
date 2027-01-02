@@ -1,8 +1,8 @@
+namespace Diligent.VG.Renderer.Tests;
+
 using Diligent.Core;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.VG.Renderer.Tests;
 
 /// What an unchanged batch does not do again: its upload, the scissor and the bind group.
 public sealed class VGUploadSkipTests

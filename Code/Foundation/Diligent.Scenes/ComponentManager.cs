@@ -1,3 +1,5 @@
+namespace Diligent.Scenes;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -6,8 +8,6 @@ using System.Runtime.InteropServices;
 using Diligent.Core.Logging;
 using Diligent.Core.Reflection;
 using Diligent.Resource;
-
-namespace Diligent.Scenes;
 
 /// What a walk reading a pool is handed: the component, read-only, and the entity that owns it.
 public delegate void ComponentReader<T>(in T component, EntityHandle owner)

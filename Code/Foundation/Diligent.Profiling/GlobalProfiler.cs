@@ -1,7 +1,7 @@
+namespace Diligent.Profiling;
+
 using System.Diagnostics;
 using Diligent.Core;
-
-namespace Diligent.Profiling;
 
 /// The process wide profiler, and the frontend that instrumentation actually calls.
 ///

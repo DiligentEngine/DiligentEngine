@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Behavior.Pipeline;
@@ -6,8 +8,6 @@ using Diligent.Engine.Composition;
 using Diligent.Engine.Project;
 using Diligent.Pipeline.Importer;
 using Diligent.Runtime;
-
-namespace Diligent.Editor.Project;
 
 /// The plugins of a headless tool (the cook, the exporter, the MCP host): a tool has no
 /// application, so its plugin host runs over a subsystem manager of its own. Made once the project

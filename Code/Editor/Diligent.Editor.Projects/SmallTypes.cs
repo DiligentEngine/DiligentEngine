@@ -1,7 +1,7 @@
+namespace Diligent.Editor.Project;
+
 using Diligent.Core.Serialization;
 using Diligent.Engine.Project;
-
-namespace Diligent.Editor.Project;
 
 /// What Open must do for a directory, decided from the manifest probe and the version relation.
 public enum ProjectOpenGate

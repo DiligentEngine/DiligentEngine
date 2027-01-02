@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Shell;
+
+using System;
 
 /// Where a window goes and how big it is, in the global frame windows are placed in: what an
 /// application remembers of its main window between runs and puts back. Width and Height are the

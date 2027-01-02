@@ -1,7 +1,7 @@
+namespace Diligent.RenderGraph.Tests;
+
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.RenderGraph.Tests;
 
 /// Declaring resources and passes, and what the graph then knows about them.
 ///

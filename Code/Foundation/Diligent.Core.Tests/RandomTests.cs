@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Core.Tests;
+
+using Xunit;
 
 /// The random stream: seeding, ranges, and the pinned default sequence.
 public class RandomTests

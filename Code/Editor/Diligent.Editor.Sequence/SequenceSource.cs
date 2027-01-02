@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Sequence;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,8 +10,6 @@ using Diligent.Core.Reflection;
 using Diligent.GUI;
 using Diligent.Sequencing;
 using SequenceData = Diligent.Sequencing.Sequence;
-
-namespace Diligent.Editor.Sequence;
 
 /// A sequence document as the toolkit's dopesheet and curve view see it, whatever its track kinds:
 /// each kind says what it holds as key channels or sections (SequenceTrack's editing calls), so a

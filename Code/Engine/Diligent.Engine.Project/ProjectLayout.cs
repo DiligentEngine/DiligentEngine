@@ -1,7 +1,7 @@
+namespace Diligent.Engine.Project;
+
 using System;
 using System.Text;
-
-namespace Diligent.Engine.Project;
 
 /// A project's fixed directory layout, and the layout an export stages.
 ///

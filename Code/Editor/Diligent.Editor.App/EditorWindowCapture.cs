@@ -1,9 +1,9 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using Diligent.RHI;
 using Diligent.RHI.Capture;
-
-namespace Diligent.Editor.App;
 
 public enum WindowCaptureState
 {

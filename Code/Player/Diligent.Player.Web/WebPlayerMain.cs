@@ -1,3 +1,5 @@
+namespace Diligent.Player.Web;
+
 using System;
 using Diligent.Core.Logging;
 using Diligent.Engine.Project;
@@ -6,8 +8,6 @@ using Diligent.Graphics.Gpu;
 using Diligent.Runtime.Client;
 using Diligent.Runtime.Web;
 using Diligent.Shell.Web;
-
-namespace Diligent.Player.Web;
 
 /// The player in a page: it tells the page when the game is running (its first update, so the
 /// loading card can go) and when it has stopped (the card comes back, with a way to play again).

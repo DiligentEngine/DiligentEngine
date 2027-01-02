@@ -1,3 +1,5 @@
+namespace Diligent.Engine.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -12,10 +14,7 @@ using Diligent.RHI;
 using Diligent.RHI.Null;
 using Diligent.Scenes;
 using Xunit;
-
 using Math = Diligent.Core.Math;
-
-namespace Diligent.Engine.GUI.Tests;
 
 /// The subsystem's core: the screen tier (the screen stack under the overlay layer) and the scene
 /// tier (a root per scene); the game's sheets in order over the theme, restyled when one is cooked

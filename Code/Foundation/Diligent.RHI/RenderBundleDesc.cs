@@ -1,6 +1,6 @@
-using System.Runtime.CompilerServices;
-
 namespace Diligent.RHI;
+
+using System.Runtime.CompilerServices;
 
 /// A render bundle's TARGET SIGNATURE, so it can be validated against, and replayed into, the
 /// passes it is compatible with.

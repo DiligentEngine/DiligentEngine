@@ -1,9 +1,9 @@
+namespace Diligent.Heightfield.Pipeline;
+
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Pipeline.Importer;
-
-namespace Diligent.Heightfield.Pipeline;
 
 /// Imports a sixteen bit heightmap.
 ///

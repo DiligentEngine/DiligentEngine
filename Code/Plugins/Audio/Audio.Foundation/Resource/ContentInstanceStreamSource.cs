@@ -1,8 +1,8 @@
+namespace Diligent.Audio.Resource;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.IO;
-
-namespace Diligent.Audio.Resource;
 
 /// A re-openable source over a cooked instance's own "data" stream.
 ///

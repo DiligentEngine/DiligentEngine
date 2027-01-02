@@ -1,8 +1,7 @@
-using Diligent.Core;
-
-using static Diligent.Core.Math;
-
 namespace Diligent.Audio;
+
+using Diligent.Core;
+using static Diligent.Core.Math;
 
 /// Music, scenes, runs and the listener.
 public sealed unsafe partial class AudioEngine

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Heightfield.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -12,8 +14,6 @@ using Diligent.Imaging;
 using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Heightfield.Tests;
 
 /// The heightfield page from the image pages' markup (Data/Editor/ImagePage.xml) over a
 /// heightfield in a project: its heights normalised from its own lowest sample to its highest, a

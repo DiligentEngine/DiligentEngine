@@ -1,9 +1,9 @@
+namespace Diligent.Engine.Render;
+
 using System;
 using Diligent.Core;
 using Diligent.Render;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.Render;
 
 /// What ScenePicking.Pick found under a point: the entity whose drawn surface the view ray met
 /// first, how far along the ray, where and facing which way. Hit is false on a miss, and every

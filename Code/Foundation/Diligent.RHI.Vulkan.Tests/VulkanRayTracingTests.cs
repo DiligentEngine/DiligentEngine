@@ -1,10 +1,10 @@
+namespace Diligent.RHI.Vulkan.Tests;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.RHI;
 using Diligent.RHI.Vulkan;
 using Xunit;
-
-namespace Diligent.RHI.Vulkan.Tests;
 
 /// Acceleration structures built by the real driver.
 ///

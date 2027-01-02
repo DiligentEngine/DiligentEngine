@@ -1,7 +1,7 @@
+namespace Diligent.Audio.Pipeline;
+
 using System;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Audio.Pipeline;
 
 /// One weighted variant of a cue.
 [Serialized]

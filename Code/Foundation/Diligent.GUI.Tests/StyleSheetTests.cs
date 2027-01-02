@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// StyleRule and the StyleSheet cascade: declaration blocks, the rule index, and resolution
 /// ordered by specificity and then by source order.

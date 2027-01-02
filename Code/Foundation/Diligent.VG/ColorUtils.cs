@@ -1,8 +1,8 @@
+namespace Diligent.VG;
+
 using System;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG;
 
 /// Interpolating along a gradient's stops.
 [NoAlloc]

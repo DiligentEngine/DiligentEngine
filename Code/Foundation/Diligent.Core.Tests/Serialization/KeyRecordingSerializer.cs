@@ -1,9 +1,9 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Core.Tests;
 
 /// A backend that records the KEYS a body emits, and delegates everything else.
 ///

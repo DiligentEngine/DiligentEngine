@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
@@ -6,8 +8,6 @@ using Diligent.Resource;
 using Diligent.Scenes;
 using Diligent.Textures.Resource;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Render;
 
 /// A projected decal: it sprays its texture onto whatever surface lies under an oriented box.
 ///

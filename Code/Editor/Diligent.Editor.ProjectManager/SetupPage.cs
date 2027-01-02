@@ -1,9 +1,9 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Globalization;
 using Diligent.GUI;
 using Diligent.Shell;
-
-namespace Diligent.Editor.App;
 
 /// The launcher's Setup page, over its parts in the manager's markup
 /// (Data/Editor/ProjectManager.xml): a line for each thing a project's build and exports need

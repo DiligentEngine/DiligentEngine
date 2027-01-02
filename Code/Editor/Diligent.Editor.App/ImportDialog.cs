@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -13,10 +15,7 @@ using Diligent.Graphics;
 using Diligent.GUI;
 using Diligent.Pipeline.Importer;
 using Diligent.Runtime.Client;
-
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.App;
 
 // The import window, over its markup (Data/Editor/Import.xml): one window for one file or many,
 // where the old editor had a single-file and a batch dialog, in three panes. The files, grouped by

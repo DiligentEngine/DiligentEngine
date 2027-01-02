@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System;
 using System.Globalization;
 using Diligent.Core;
@@ -11,8 +13,6 @@ using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// The live editing tools over a real EditorContext holding a headless scene page whose scene
 /// carries the engine's managers: building a level entity by entity, each call one undo step;

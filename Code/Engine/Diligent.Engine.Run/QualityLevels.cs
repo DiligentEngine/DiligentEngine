@@ -1,7 +1,7 @@
+namespace Diligent.Engine.Run;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Engine.Run;
 
 /// A run's quality levels, reached by a game as `RenderQuality`: what an options menu's graphics
 /// setting lists, the level the game plays at, and a switch.

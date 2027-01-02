@@ -1,3 +1,5 @@
+namespace Diligent.Core;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,8 +10,6 @@ using System.Text.Json;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.Core;
 
 /// The crash report: what the watcher writes beside a dump, so a crash can be read without a
 /// debugger, and sent on.

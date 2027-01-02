@@ -1,3 +1,5 @@
+namespace Navigation.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -9,8 +11,6 @@ using Diligent.Resource;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Navigation.Tests;
 
 /// A baked zone from the bake to a query: the blob into an asset, cooked into a product, bound
 /// through the factory, and pathed across.

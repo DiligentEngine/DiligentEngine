@@ -1,9 +1,9 @@
-using System;
-using System.Collections.Generic;
+namespace Diligent.Shaders.Resource;
+
+using global::System;
+using global::System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Shaders.Resource;
 
 /// A cooked shader: a name, per stage HLSL (the cook's expanded source: a properties block already
 /// replaced by its set-2 declarations), the entry point each stage's function is called in it,

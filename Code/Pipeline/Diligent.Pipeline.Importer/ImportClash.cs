@@ -1,6 +1,6 @@
-using Diligent.Content;
-
 namespace Diligent.Pipeline.Importer;
+
+using Diligent.Content;
 
 /// What an import does when the name it would take is held by an asset of its own type that
 /// ANOTHER file made. An asset of another type is always refused, and a re-import of the same file

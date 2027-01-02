@@ -1,10 +1,10 @@
+namespace Diligent.Core.Tests;
+
 using Diligent.Core.Serialization;
 using Xunit;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
 using SeekOrigin = System.IO.SeekOrigin;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Core.Tests;
 
 /// A generated body covers the INHERITED fields as well as the declared ones.
 ///

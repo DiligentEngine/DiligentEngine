@@ -1,8 +1,8 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene;
 
 /// One of the orientation gizmo's six knobs: a world axis, where its knob sits on screen, and how
 /// far it points away from the viewer (into the screen is positive).

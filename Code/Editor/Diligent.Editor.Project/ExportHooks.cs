@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Logging;
 using Diligent.Runtime;
-
-namespace Diligent.Editor.Project;
 
 /// What an export hook is handed: the project, the preset and the staged dist's folder. All
 /// BORROWED, for the hook's call.

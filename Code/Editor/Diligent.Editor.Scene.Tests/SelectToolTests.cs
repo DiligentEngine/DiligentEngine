@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -7,8 +9,6 @@ using Diligent.Scenes;
 using Xunit;
 using static Diligent.Core.Math;
 using static Diligent.Editor.Scene.Tests.GizmoFixture;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// The select tool: picking, the gizmo taking the pointer first, the locked page, the GPU pick and
 /// the marquee.

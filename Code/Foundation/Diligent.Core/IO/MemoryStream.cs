@@ -1,7 +1,7 @@
+namespace Diligent.Core.IO;
+
 using System;
 using SeekOrigin = System.IO.SeekOrigin;
-
-namespace Diligent.Core.IO;
 
 /// An <see cref="IStream"/> over a growable in-memory buffer.
 ///

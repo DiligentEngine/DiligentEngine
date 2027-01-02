@@ -1,11 +1,11 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Editor.Core;
 using Diligent.GUI;
-
-namespace Diligent.Editor.App;
 
 // The asset slot, as the kit draws it: the referenced asset's thumbnail, or its type glyph (its
 // category's tint) until it has one, its name, and its verbs: pick (the target; a click on the name

@@ -1,7 +1,7 @@
+namespace Diligent.Models;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Models;
 
 /// The standard vertex an importer produces for a static model: 52 bytes.
 ///

@@ -1,7 +1,7 @@
+namespace Diligent.Editor.Materials.Tests;
+
 using Diligent.Materials;
 using Xunit;
-
-namespace Diligent.Editor.Materials.Tests;
 
 /// Which row a material property gets is a pure function of its declared type.
 public class MaterialPropertyRowTests

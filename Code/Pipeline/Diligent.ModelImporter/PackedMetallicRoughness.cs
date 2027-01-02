@@ -1,9 +1,9 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Models;
-
-namespace Diligent.ModelImporter;
 
 /// Baking a packed metal and roughness texture out of the separate grayscale maps some formats
 /// carry.

@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Resource;
+
+using System;
 
 /// A decode that finished on a worker and is waiting for the main thread.
 internal struct CompletedDecode

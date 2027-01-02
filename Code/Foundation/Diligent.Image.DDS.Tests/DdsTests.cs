@@ -1,3 +1,5 @@
+namespace Diligent.Image.DDS.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,8 +8,6 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Imaging;
 using Xunit;
-
-namespace Diligent.Image.DDS.Tests;
 
 /// The DDS container: both header forms parse, the payload layout of layers and levels is
 /// addressed right, every block format decodes to the texels expected, the DX10 writer round

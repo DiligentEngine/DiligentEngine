@@ -1,3 +1,5 @@
+namespace Diligent.Http.Client;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -7,8 +9,6 @@ using System.Text;
 using System.Threading;
 using Diligent.Net;
 using Diligent.Net.Tls;
-
-namespace Diligent.Http.Client;
 
 /// The native HTTP client: requests on one worker thread; https through a TLS backend (none:
 /// http only, an https request failing to say so), checked against the client's trust.

@@ -1,10 +1,10 @@
+namespace Diligent.Render.Backend.Tests;
+
 using System;
 using Diligent.RHI;
 using Diligent.RHI.TestSupport;
 using Diligent.RHI.WebGPU;
 using Xunit;
-
-namespace Diligent.Render.Backend.Tests;
 
 /// The per frame rings on an EMULATED mapping.
 ///

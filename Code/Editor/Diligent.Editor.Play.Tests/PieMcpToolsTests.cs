@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Play.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -11,8 +13,6 @@ using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Editor.Play.Tests;
 
 /// The PIE tools over a real EditorContext whose Game tabs are headless IPieInstancePage pages,
 /// opened by stand-ins for the editor's game.play and game.playNewInstance actions: starting (the

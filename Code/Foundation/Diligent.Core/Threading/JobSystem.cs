@@ -1,8 +1,8 @@
+namespace Diligent.Core;
+
 using System;
 using System.Collections.Generic;
 using System.Threading;
-
-namespace Diligent.Core;
 
 /// A stackless work-stealing job system: a fixed worker pool with per-worker deques, ParallelFor
 /// fan-out, and counter-based dependencies.

@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Transformable: eepp's behaviour (position, rotation and scale composed into a lazily cached
 /// transform).

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,8 +8,6 @@ using Diligent.Content;
 using Diligent.Editor.Project;
 using Diligent.GUI;
 using Diligent.Core;
-
-namespace Diligent.Editor.App;
 
 // Create Asset: a window over its markup (Data/Editor/AssetCreate.xml) that names a new asset and
 // the group it goes in, for any type: it creates nothing itself, its owner does with what Create

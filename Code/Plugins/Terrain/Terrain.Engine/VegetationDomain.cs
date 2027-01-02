@@ -1,6 +1,6 @@
-using Diligent.Engine.Domain;
-
 namespace Terrain;
+
+using Diligent.Engine.Domain;
 
 /// The vegetation domain the terrain plugin adds to the engine composition: the resource
 /// libraries it brings (the vegetation mask's factory). Its scene manager comes through the

@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Scenes.Resource.Tests;
+
+using Diligent.Core;
 
 /// One per scene settings block.
 ///

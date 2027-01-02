@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Audio.Tests;
+
 using Diligent.Audio.Pipeline;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Xunit;
-
-namespace Diligent.Editor.Audio.Tests;
 
 /// The audio editor's registration, which the Editor part runs as the plugin loads: the clip, sound
 /// cue and bus layout pages, the sound files' import preview and the Game audio preference; and its

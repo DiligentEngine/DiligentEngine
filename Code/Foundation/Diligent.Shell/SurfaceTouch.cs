@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Shell;
+
+using Diligent.Core;
 
 /// The surface's touch: raw points transformed into NORMALISED content space, and only those that
 /// land inside the surface.

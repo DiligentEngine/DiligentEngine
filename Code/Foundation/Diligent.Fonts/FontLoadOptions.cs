@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Fonts;
+
+using Diligent.Core;
 
 /// What to load a font as: the size, the codepoint range to bake, and the atlas to bake into.
 ///

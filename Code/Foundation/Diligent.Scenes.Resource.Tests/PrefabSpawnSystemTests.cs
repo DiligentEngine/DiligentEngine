@@ -1,11 +1,11 @@
+namespace Diligent.Scenes.Resource.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Resource;
 using Xunit;
-
-namespace Diligent.Scenes.Resource.Tests;
 
 /// Spawning through the scene's system, by id and by reference: placement, the subtree bind,
 /// the record, every way it answers nothing, and the prefab it spawns from being the loaded one

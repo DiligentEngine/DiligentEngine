@@ -1,7 +1,7 @@
+namespace Diligent.Fonts.Tests;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Fonts.Tests;
 
 /// A 128 by 128 distance field atlas with one region, plus an advance only region for the space,
 /// so the whitespace path can be told apart from a failure.

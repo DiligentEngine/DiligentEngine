@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Input.Tests;
+
 using System.Collections.Generic;
 using Diligent.Input;
 using Diligent.Run;
@@ -5,8 +7,6 @@ using Diligent.Runtime;
 using Diligent.Scenes;
 using Diligent.Shell;
 using Xunit;
-
-namespace Diligent.Engine.Input.Tests;
 
 /// The runtime hookup around the action runtime: which source is active, and the scene the active
 /// source speaks for.

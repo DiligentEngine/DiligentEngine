@@ -1,8 +1,8 @@
+namespace Diligent.Render;
+
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Render;
 
 /// The trace's constants, laid out exactly as the shader reads them.
 [StructLayout(LayoutKind.Sequential)]

@@ -1,10 +1,10 @@
+namespace Diligent.Engine.GUI;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.GUI;
 using Diligent.Run;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.GUI;
 
 /// A screen tier: a root outside any scene holding a screen stack (the shared tier the overlay
 /// layer above it too), and the game's screen it lays out for. With run screens on, each run (an

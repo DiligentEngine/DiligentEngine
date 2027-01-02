@@ -1,7 +1,7 @@
+namespace Diligent.Editor.App;
+
 using System;
 using Diligent.Content;
-
-namespace Diligent.Editor.App;
 
 // The group picker: the picker over the project's groups, where an import or a new asset goes. The
 // groups are a tree: each a row by its name, indented under what holds it, in the tree's order (a

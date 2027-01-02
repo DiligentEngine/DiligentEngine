@@ -1,3 +1,5 @@
+namespace Diligent.Scenes.Resource;
+
 using System;
 using System.Text;
 using Diligent.Content;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.Xml.Serialization;
-
-namespace Diligent.Scenes.Resource;
 
 /// A scene as a content instance: a small document primary, and the world in a data stream.
 ///

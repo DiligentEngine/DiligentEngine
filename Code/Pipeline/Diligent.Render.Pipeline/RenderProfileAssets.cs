@@ -1,11 +1,11 @@
+namespace Diligent.Render.Pipeline;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Engine.Render;
 using Diligent.Pipeline.Core;
 using Diligent.Resource;
-
-namespace Diligent.Render.Pipeline;
 
 /// A settings asset the editor shows beside a preview: its values, reached without naming their
 /// type.

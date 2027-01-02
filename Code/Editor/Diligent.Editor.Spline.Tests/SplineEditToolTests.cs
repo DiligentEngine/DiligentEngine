@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Spline.Tests;
+
 using System;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
@@ -7,10 +9,7 @@ using Diligent.Engine.Spline;
 using Diligent.Scenes;
 using Diligent.Spline;
 using Xunit;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Spline.Tests;
 
 /// The spline tool over a headless scene: availability, picking, a point drag as one undo step, a
 /// Ctrl-click insert, and the provider.

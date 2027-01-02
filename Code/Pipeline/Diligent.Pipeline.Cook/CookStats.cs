@@ -1,7 +1,7 @@
+namespace Diligent.Pipeline.Cook;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Pipeline.Cook;
 
 /// What a cook did.
 public sealed class CookStats

@@ -1,10 +1,10 @@
+namespace Diligent.Core;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Core;
 
 /// What an inline buffer shows code that has only a BOXED value to work from: its capacity, its
 /// elements copied out and elements copied in.

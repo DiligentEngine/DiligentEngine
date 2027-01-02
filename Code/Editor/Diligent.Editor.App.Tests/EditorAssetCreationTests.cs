@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -10,8 +12,6 @@ using Diligent.Editor.Project;
 using Diligent.Pipeline.Core;
 using Xunit;
 using Menu = Diligent.GUI.Menu;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The type the test creators make; only its name is stored, the instances never written.
 public sealed class CreatedThing

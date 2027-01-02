@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.RHI;
+
+using System;
 
 /// Barriers submitted TOGETHER.
 ///

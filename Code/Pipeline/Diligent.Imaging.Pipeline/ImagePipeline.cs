@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Imaging.Pipeline;
+
+using Diligent.Core.Serialization;
 
 /// Registration for the image authoring types.
 [SerializableRegistry]

@@ -1,10 +1,9 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Logging;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project;
 
 // Recognizers turn a log line's text into references for lines logged without them: most of the
 // engine's lines, a compiler's output, a stack trace. Each is a matcher over the message that adds

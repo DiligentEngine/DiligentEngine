@@ -1,7 +1,7 @@
+namespace Diligent.RHI.Null;
+
 using System;
 using Diligent.RHI;
-
-namespace Diligent.RHI.Null;
 
 /// Records nothing, and implements the mesh shader seam so a caller casting to IMeshShaderPassExt
 /// succeeds. That is what lets a mesh shader path be exercised headlessly rather than skipped.

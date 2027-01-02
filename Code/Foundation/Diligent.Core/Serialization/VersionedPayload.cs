@@ -1,8 +1,8 @@
+namespace Diligent.Core.Serialization;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Core.Serialization;
 
 /// Brackets a payload stamped with its type's data version.
 ///

@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Render;
+
+using Diligent.Core;
 
 /// The camera a view is rendered from.
 ///

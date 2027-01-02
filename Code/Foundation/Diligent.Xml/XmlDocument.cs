@@ -1,8 +1,8 @@
+namespace Diligent.Xml;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
-
-namespace Diligent.Xml;
 
 /// A parsed document, and the factory for the nodes in it.
 ///

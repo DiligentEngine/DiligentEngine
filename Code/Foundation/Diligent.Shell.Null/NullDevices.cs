@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Shell.Null;
+
+using System;
 
 /// Devices that report nothing.
 ///

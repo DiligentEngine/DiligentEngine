@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -6,8 +8,6 @@ using Diligent.Core.IO;
 using Diligent.Editor.Core;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
-
-namespace Diligent.Editor.Scene;
 
 /// Spawns a prefab instance. The member guids are pinned on the first Execute, and so are the
 /// nested instances it produced, so a redo recreates the SAME identities and later commands naming

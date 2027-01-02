@@ -1,8 +1,9 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.Core.Tests;
+using Random = Diligent.Core.Random;
 
 /// OS entropy: draws fill the span and differ, and a Guid from it is version 4 and never
 /// repeats; a seeded Guid carries the same tag.

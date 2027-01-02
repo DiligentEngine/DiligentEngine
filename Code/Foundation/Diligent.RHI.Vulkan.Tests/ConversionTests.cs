@@ -1,11 +1,11 @@
+namespace Diligent.RHI.Vulkan.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.RHI;
 using Diligent.RHI.Vulkan;
 using Evergine.Bindings.Vulkan;
 using Xunit;
-
-namespace Diligent.RHI.Vulkan.Tests;
 
 /// The RHI to Vulkan mappings. Pure; no device.
 ///

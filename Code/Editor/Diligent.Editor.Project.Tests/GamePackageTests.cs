@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -7,10 +9,7 @@ using Diligent.Core.IO;
 using Diligent.Engine.Project;
 using Diligent.Runtime;
 using Xunit;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project.Tests;
 
 /// Add Native Code's scaffold: the game's package, the NativeSample shape with the game's name.
 ///

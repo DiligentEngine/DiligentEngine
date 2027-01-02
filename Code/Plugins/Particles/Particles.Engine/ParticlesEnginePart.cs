@@ -1,3 +1,5 @@
+namespace Particles;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
@@ -6,8 +8,6 @@ using Diligent.Engine.Composition;
 using Diligent.Engine.Render;
 using Diligent.Runtime;
 using Diligent.Scenes;
-
-namespace Particles;
 
 /// Particles.Engine: the Engine part of the engine's official particles package, loaded by every
 /// host whose project enables it. Its load registers the cooked effect's types in every host (a

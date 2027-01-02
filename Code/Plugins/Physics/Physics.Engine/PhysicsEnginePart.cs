@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Physics;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
@@ -6,8 +8,6 @@ using Diligent.Engine.Composition;
 using Diligent.Physics.Resource;
 using Diligent.Runtime;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.Physics;
 
 /// Physics.Engine: the Engine part of the engine's official physics package, loaded by every host
 /// whose project enables it. Its load registers the cooked collision shape's and physical

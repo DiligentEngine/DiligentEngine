@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -5,8 +7,6 @@ using Diligent.Core.Logging;
 using Diligent.Scenes;
 using Diligent.Sprites;
 using Diligent.Sprites.Resource;
-
-namespace Diligent.Engine.Render;
 
 /// The pool of sprite animators, which plays each one's clip on its entity's sprite.
 ///

@@ -1,3 +1,5 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -7,8 +9,6 @@ using Diligent.RHI;
 using Diligent.VG;
 using Diligent.VG.Renderer;
 using Diligent.VG.SVG;
-
-namespace Diligent.GUI;
 
 // GpuPictureBaker: the GUI's IPictureBaker on the GPU.
 //

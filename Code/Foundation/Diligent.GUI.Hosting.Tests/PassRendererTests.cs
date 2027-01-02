@@ -1,3 +1,5 @@
+namespace Diligent.GUI.Hosting.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.GUI;
@@ -7,8 +9,7 @@ using Diligent.VG;
 using Diligent.VG.Renderer;
 using Diligent.VG.SVG;
 using Xunit;
-
-namespace Diligent.GUI.Hosting.Tests;
+using Action = Diligent.GUI.Action;
 
 /// GuiPassRenderer on the Null RHI backend: a root drawn into a pass its caller opened, at a
 /// region of the target; a renderer per kind of pass, rewound once a frame so a frame's roots keep

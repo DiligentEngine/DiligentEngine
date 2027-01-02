@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.Integration.TextureCompression;
+
+using Diligent.RHI;
 
 /// One format to encode, the colour to put through it, and the channel it must come back
 /// dominant in.

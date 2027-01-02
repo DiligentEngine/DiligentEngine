@@ -1,10 +1,10 @@
+namespace Diligent.PropertyAnimation.Pipeline;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
 using Diligent.PropertyAnimation.Resource;
-
-namespace Diligent.PropertyAnimation.Pipeline;
 
 /// The authored clip.
 ///

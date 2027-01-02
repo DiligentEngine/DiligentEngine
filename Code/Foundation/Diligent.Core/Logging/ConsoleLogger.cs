@@ -1,7 +1,7 @@
+namespace Diligent.Core.Logging;
+
 using System;
 using System.Text;
-
-namespace Diligent.Core.Logging;
 
 /// Writes to the console, colouring each line by level.
 public sealed class ConsoleLogger : BaseLogger

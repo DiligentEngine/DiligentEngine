@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Sequencing;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -6,8 +8,6 @@ using Diligent.Messaging;
 using Diligent.Resource;
 using Diligent.Scenes;
 using Diligent.Sequencing.Resource;
-
-namespace Diligent.Engine.Sequencing;
 
 /// A scene's player of sequences: it holds every play running in its scene and steps them each
 /// frame, in the order they started, right after the behaviors. What a play reports goes to its

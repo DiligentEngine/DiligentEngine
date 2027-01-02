@@ -1,7 +1,7 @@
+namespace Diligent.Scenes;
+
 using System;
 using System.Threading;
-
-namespace Diligent.Scenes;
 
 /// A scene's identity as a value: what a renderer's view, an input binding and the GUI's tiers
 /// compare to tell scenes apart, without holding the scene. A reference would keep a scene alive

@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Resource;
+
+using System;
 
 /// The application's current resource manager, which it offers its subsystems on their manager
 /// (RegisterService): a getter, since the manager changes with the project. It answers null

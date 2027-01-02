@@ -1,3 +1,5 @@
+namespace Diligent.Integration.TextureCompression;
+
 using System;
 using Diligent.RHI;
 using Diligent.RHI.DX12;
@@ -6,8 +8,6 @@ using Diligent.RHI.Vulkan;
 using Diligent.RHI.WebGPU;
 using Diligent.Shaders;
 using Diligent.VFS;
-
-namespace Diligent.Integration.TextureCompression;
 
 /// A real device and the engine's own shaders, on whichever backend is asked for.
 ///

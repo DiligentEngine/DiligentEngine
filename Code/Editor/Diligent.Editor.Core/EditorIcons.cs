@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Core;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Text;
 using Diligent.Core;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Editor.Core;
 
 /// A type's icon as a list row shows it: the image's source and the class that tints it.
 public sealed class TypeIcon

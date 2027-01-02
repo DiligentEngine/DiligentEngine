@@ -1,11 +1,11 @@
+namespace Diligent.Geometry.Pipeline.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Geometry.Pipeline.Tests;
 
 /// The cook time optimisation pass.
 ///

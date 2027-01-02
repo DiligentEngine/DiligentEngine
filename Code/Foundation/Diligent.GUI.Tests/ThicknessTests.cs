@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.GUI.Tests;
+
+using Xunit;
 
 /// Thickness: a box's padding, margins and borders, per side.
 public class ThicknessTests

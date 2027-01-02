@@ -1,10 +1,10 @@
+namespace Diligent.Resource.Tests;
+
 using System;
 using System.Threading;
 using Diligent.Content;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Resource.Tests;
 
 /// An evicted resource reads unbound: its handle stays, Failed and empty, its product waits out
 /// the frames in flight, and a reload of the identity revives the same handle. Every change of a

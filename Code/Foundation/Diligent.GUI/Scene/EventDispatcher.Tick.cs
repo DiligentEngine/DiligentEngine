@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.GUI;
+
+using Diligent.Core;
 
 // The dispatcher's per-frame tick, where keys go, and the two things that repeat: a held direction
 // and a drag resting near a scroller's edge.

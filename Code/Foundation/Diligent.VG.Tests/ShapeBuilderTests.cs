@@ -1,9 +1,9 @@
+namespace Diligent.VG.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG.Tests;
 
 /// The common shapes, and the clamping that keeps a rounded rectangle from folding through
 /// itself.

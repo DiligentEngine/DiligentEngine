@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Project;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.VFS;
 using static Diligent.Xml.Serialization.XmlFormat;
-
-namespace Diligent.Engine.Project;
 
 /// Reading and writing a project manifest over a file system root.
 ///

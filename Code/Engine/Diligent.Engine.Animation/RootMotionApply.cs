@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Animation;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Animation;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Animation;
 
 /// What an animator does with the root motion its clips carry.
 [Reflect]

@@ -1,10 +1,10 @@
+namespace Diligent.VFS.Tests;
+
 using System;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.VFS.DataRoot;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.VFS.Tests;
 
 /// Finding the data root: the walk, the marker, the override and the log that says what failed.
 public class DataRootTests

@@ -1,7 +1,7 @@
+namespace Diligent.Core.Tests;
+
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Core.Tests;
 
 /// Ray and its intersections.
 public class RayTests

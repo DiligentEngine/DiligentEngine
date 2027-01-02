@@ -1,10 +1,10 @@
+namespace Diligent.Geometry;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.Geometry;
 
 /// A skinned mesh: the static stream, a parallel skinning stream, and a skeleton reference.
 ///

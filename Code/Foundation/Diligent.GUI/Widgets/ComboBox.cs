@@ -1,11 +1,11 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
 using Diligent.Fonts;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // ComboBox: a control that shows the current selection and, when clicked, drops down a list of
 // choices. Modeled on eepp's UIDropDownList (role only), built by composition: the dropdown is a

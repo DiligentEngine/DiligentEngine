@@ -1,3 +1,5 @@
+namespace Diligent.Resource;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -5,8 +7,6 @@ using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Resource;
 
 /// Binds identities to runtime products over a content database, caching the handles and
 /// rebuilding them on demand.

@@ -1,8 +1,8 @@
+namespace Diligent.Animation.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Animation.Tests;
 
 /// PoseOverlay on the players: a one-shot blends in over the clip's pose, plays once whatever its
 /// own looping, blends out and says it ended; it plays its loops, or until stopped; a stop blends

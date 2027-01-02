@@ -1,8 +1,8 @@
+namespace Diligent.RHI.Vulkan;
+
 using System;
 using Diligent.Core;
 using Evergine.Bindings.Vulkan;
-
-namespace Diligent.RHI.Vulkan;
 
 /// A descriptor set layout.
 public sealed unsafe class VulkanBindGroupLayout : IBindGroupLayout

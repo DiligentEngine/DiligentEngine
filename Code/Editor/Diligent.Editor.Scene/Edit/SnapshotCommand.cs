@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using Diligent.Editor.Core;
 using Diligent.Scenes.Resource;
-
-namespace Diligent.Editor.Scene;
 
 /// A change no finer command describes (reverting a prefab instance, applying one to its prefab),
 /// run as one step between two snapshots of the whole scene: Undo restores the one before, Redo the

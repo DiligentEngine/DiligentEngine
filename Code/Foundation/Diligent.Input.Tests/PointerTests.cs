@@ -1,7 +1,7 @@
+namespace Diligent.Input.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Input.Tests;
 
 /// Where the pointer is over the game's view: 0 to 1 over the area the source measures the mouse
 /// in, a finger before the mouse, and none while the mouse is locked for mouse look.

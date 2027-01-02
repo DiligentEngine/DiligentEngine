@@ -1,8 +1,8 @@
+namespace Diligent.Scenes;
+
 using System;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Scenes;
 
 /// The non generic face of a component manager, which is what lets a scene hold managers of every
 /// type together and route to them by type.

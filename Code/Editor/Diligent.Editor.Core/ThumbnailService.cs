@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Core;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -7,8 +9,6 @@ using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Image.IO;
 using Diligent.VFS;
-
-namespace Diligent.Editor.Core;
 
 /// The instance a guid names, for the thumbnails.
 public delegate Instance? ThumbnailResolve(Guid id);

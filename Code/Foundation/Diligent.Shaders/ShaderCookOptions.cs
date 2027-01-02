@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Shaders;
+
+using Diligent.Core;
 
 /// What a corpus cook should produce and where from.
 public struct ShaderCookOptions

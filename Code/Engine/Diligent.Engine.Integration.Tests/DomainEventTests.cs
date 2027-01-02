@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Integration.Tests;
+
 using System;
 using Diligent.Animation;
 using Diligent.Core;
@@ -8,9 +10,6 @@ using Diligent.Engine.Physics;
 using Diligent.Physics;
 using Diligent.Scenes;
 using Xunit;
-
-
-namespace Diligent.Engine.Integration.Tests;
 
 /// Counts the one-shots that ended, with the clip each named.
 public sealed class FinishWatcher : EntityBehavior

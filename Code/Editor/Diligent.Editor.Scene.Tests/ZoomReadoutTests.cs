@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Editor.Scene.Tests;
+
+using Xunit;
 
 /// The zoom readout's pure parts: the scale bar's round length and its pixels at the focus, the
 /// words for a length, and when the readout shows (held, then fading).

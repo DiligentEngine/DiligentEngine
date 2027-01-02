@@ -1,3 +1,5 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using Diligent.Core.IO;
 using Xunit;
@@ -6,8 +8,6 @@ using FileStream = Diligent.Core.IO.FileStream;
 using Path = Diligent.Core.IO.Path;
 using SeekOrigin = System.IO.SeekOrigin;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Core.Tests;
 
 /// Where the Beef let a `scope` stream close itself at the end of a block, these use `using`.
 public class FileStreamTests

@@ -1,9 +1,9 @@
+namespace Diligent.Input;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Input;
 
 /// Reading and writing an input map, one bidirectional pass.
 ///

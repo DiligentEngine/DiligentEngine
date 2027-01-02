@@ -1,8 +1,8 @@
+namespace Particles.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
-namespace Particles.Tests;
 
 /// The trail ring buffers, and the compaction that has to move them with their particles.
 public class ParticleTrailTests

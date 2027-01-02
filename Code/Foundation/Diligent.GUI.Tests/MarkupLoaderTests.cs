@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.I18N;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A widget that keeps the template markup gives it.
 [GuiReflect(true, "test:Templated")]

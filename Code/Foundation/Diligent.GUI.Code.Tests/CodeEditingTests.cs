@@ -1,3 +1,5 @@
+namespace Diligent.GUI.CodeTests;
+
 using System;
 using System.Globalization;
 using System.Text;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.GUI;
 using Xunit;
 using static Diligent.GUI.CodeTests.CodeFixtures;
-
-namespace Diligent.GUI.CodeTests;
 
 /// Editing, with the sandbox's AngelScript, Luau and XML definitions: brackets and quotes closed as
 /// typed and typed over, a selection surrounded, an empty pair or an indent's spaces deleted back;

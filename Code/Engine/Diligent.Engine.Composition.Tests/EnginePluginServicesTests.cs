@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Composition.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Engine.Domain;
@@ -7,8 +9,6 @@ using Diligent.Run;
 using Diligent.Runtime;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Engine.Composition.Tests;
 
 /// A scene manager a plugin contributes.
 public sealed class ServicesProbeManager : SceneSystem

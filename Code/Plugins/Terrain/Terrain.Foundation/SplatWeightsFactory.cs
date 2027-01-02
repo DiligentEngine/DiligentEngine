@@ -1,9 +1,9 @@
+namespace Terrain;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.IO;
 using Diligent.Resource;
-
-namespace Terrain;
 
 /// Builds cooked splat weights, the metadata plus its two rasters, into a runtime raster.
 ///

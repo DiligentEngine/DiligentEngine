@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Generic.Tests;
+
 using System.Collections.Generic;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Xunit;
-
-namespace Diligent.Editor.Generic.Tests;
 
 /// Headless: the serialize-driven scan and patch machinery is pure over any ISerializable,
 /// covered with the probe asset. The page over it is GenericPageTests'.

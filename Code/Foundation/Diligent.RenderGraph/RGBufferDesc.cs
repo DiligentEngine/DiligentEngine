@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.RenderGraph;
+
+using Diligent.RHI;
 
 /// A transient buffer the graph creates and destroys.
 public struct RGBufferDesc

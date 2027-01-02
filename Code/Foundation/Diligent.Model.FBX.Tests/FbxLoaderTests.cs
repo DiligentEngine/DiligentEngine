@@ -1,11 +1,10 @@
+namespace Diligent.Model.FBX.Tests;
+
 using System.IO;
 using Diligent.Core;
 using Diligent.Models;
 using Xunit;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Model.FBX.Tests;
 
 /// The ufbx backed loader, driven with OBJ fixtures.
 ///

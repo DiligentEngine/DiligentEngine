@@ -1,3 +1,5 @@
+namespace Diligent.Engine.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -14,8 +16,6 @@ using Diligent.Sprites.Resource;
 using Diligent.Textures.Resource;
 using Diligent.VG.Resource;
 using Diligent.VG.SVG;
-
-namespace Diligent.Engine.GUI;
 
 /// The GUI's resources by asset guid ("{guid}" or the bare guid), as every other reference in the
 /// engine, through the application's resource manager: a document's markup and a sheet's CSS from

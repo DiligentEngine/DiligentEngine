@@ -1,8 +1,8 @@
+namespace Diligent.Materials;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Materials;
 
 /// One declared property: its name, its kind, and where its bytes sit.
 ///

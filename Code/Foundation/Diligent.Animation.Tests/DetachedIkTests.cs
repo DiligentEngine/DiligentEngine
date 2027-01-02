@@ -1,7 +1,7 @@
+namespace Diligent.Animation.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Animation.Tests;
 
 /// Detached ends, the asset pack shape: a foot or a hand exported as an IK target bone off the
 /// root, the shin or forearm with no child. The end moves itself and the chain bends to meet it

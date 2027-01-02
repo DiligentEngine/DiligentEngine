@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Render;
 
 /// The shader grid's push block, mirroring debug_grid.hlsli's GridPush: the view matrix,
 /// then four float4s.

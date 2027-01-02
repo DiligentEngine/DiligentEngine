@@ -1,10 +1,10 @@
+namespace Diligent.Core;
+
 using System;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Core;
 
 /// 4x4 row-major matrix: transforms, projections, multiply, Transpose/Determinant/Inverse, point
 /// and direction transforms.

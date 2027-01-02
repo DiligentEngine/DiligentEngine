@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -7,10 +9,7 @@ using Diligent.Core.Logging;
 using Diligent.Editor.Project;
 using Diligent.Http;
 using Diligent.Http.Client;
-
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.App;
 
 /// How a listed editor came to be listed, which says what Remove does with it.
 public enum EditorKind

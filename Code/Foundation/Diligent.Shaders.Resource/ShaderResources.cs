@@ -1,8 +1,8 @@
-using System;
+namespace Diligent.Shaders.Resource;
+
+using global::System;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Diligent.Shaders.Resource;
 
 /// Registration for the shader resource types.
 ///

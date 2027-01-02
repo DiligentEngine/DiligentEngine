@@ -1,9 +1,9 @@
+namespace Diligent.PropertyAnimation;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Reflection;
-
-namespace Diligent.PropertyAnimation;
 
 /// A resolved property path: the chain of fields from the component's type down to the leaf.
 ///

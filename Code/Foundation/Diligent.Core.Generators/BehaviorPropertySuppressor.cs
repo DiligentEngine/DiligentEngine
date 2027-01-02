@@ -1,9 +1,9 @@
+namespace Diligent.Core.Generators;
+
 using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
-
-namespace Diligent.Core.Generators;
 
 /// Silences what the compiler and the analyzers say of a [BehaviorProperty] field because they
 /// cannot see the engine write it: that it is never assigned, never used, or could be readonly,

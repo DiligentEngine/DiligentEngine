@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Audio;
+
 using System.Collections.Generic;
 using Diligent.Audio;
 using Diligent.Audio.Pipeline;
@@ -5,8 +7,6 @@ using Diligent.Core.IO;
 using Diligent.Editor.Project;
 using Diligent.Engine.Audio;
 using Diligent.GUI;
-
-namespace Diligent.Editor.Audio;
 
 // What the audio pages audition with: a clip read from its asset's source file, as the cook reads
 // it, and one voice played through the RUNTIME context's AudioSubsystem (the game's engine, buses

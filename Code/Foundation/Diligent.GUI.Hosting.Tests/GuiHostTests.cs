@@ -1,3 +1,5 @@
+namespace Diligent.GUI.Hosting.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -10,8 +12,6 @@ using Diligent.Shell.Null;
 using Diligent.VG.SVG;
 using Xunit;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI.Hosting.Tests;
 
 /// GuiHost on the Null RHI backend and the null shell: a window's root gets the window's size and
 /// its own renderer; a root is drawn when it needs a frame and its last batch encoded again when

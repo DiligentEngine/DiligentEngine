@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
@@ -6,8 +8,6 @@ using System.Text;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.GUI;
-
-namespace Diligent.Editor.App;
 
 /// The Console panel. Its frame is markup (Data/Editor/Console.xml): a chip per level (Debug, holding
 /// the trace lines too, Info, Warnings, Errors, holding the critical ones) with how many lines it

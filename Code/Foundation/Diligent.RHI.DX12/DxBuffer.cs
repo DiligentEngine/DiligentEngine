@@ -1,11 +1,11 @@
+namespace Diligent.RHI.DX12;
+
 using System;
 using Diligent.Core.Logging;
 using Diligent.Core;
 using Windows.Win32.Foundation;
 using Windows.Win32.Graphics.Direct3D12;
 using Windows.Win32.Graphics.Dxgi.Common;
-
-namespace Diligent.RHI.DX12;
 
 /// One committed buffer resource.
 ///

@@ -1,7 +1,7 @@
+namespace Diligent.Core;
+
 using System;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Core;
 
 /// The bounds a numeric member accepts, and the granularity it moves in.
 ///

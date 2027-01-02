@@ -1,8 +1,8 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using Diligent.Core.IO;
 using SeekOrigin = System.IO.SeekOrigin;
-
-namespace Diligent.Core.Tests;
 
 /// Passes everything to the stream underneath and counts the reads that reach it, so a test can
 /// see a reader stop rather than only that it failed.

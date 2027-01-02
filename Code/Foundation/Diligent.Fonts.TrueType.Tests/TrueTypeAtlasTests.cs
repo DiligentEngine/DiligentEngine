@@ -1,7 +1,7 @@
+namespace Diligent.Fonts.TrueType.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Fonts.TrueType.Tests;
 
 /// Baking a real typeface into a coverage atlas.
 public sealed class TrueTypeAtlasTests

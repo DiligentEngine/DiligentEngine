@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
@@ -7,8 +9,6 @@ using Diligent.Scenes;
 using Diligent.Textures.Resource;
 using static Diligent.Core.Math;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Render;
 
 /// A camera's near and far planes as the renderer draws with them.
 public struct CameraClipPlanes

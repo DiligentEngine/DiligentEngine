@@ -1,7 +1,7 @@
+namespace Diligent.PropertyAnimation.Tests;
+
 using Diligent.Core;
 using Diligent.Core.Reflection;
-
-namespace Diligent.PropertyAnimation.Tests;
 
 /// A nested value on the test component, which is what the "Light.Tint" path walks into.
 ///

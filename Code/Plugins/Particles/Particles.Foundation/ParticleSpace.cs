@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Particles;
+
+using Diligent.Core.Reflection;
 
 /// The space a system simulates in.
 [Reflect]

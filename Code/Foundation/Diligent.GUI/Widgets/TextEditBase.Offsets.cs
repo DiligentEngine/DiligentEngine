@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // Mapping between what the model holds and what the widget shows, and the hooks a widget built on
 // this must give.

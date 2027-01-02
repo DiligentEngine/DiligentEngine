@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Animation;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
 using Diligent.Engine.Render;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Animation;
 
 /// What the animation managers share: naming the meshes a player poses.
 ///

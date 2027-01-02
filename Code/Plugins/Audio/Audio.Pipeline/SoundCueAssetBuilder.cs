@@ -1,11 +1,11 @@
+namespace Diligent.Audio.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Pipeline.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.Audio.Pipeline;
 
 /// Cooks the filled slots into the cue's variant table.
 public sealed class SoundCueAssetBuilder : IAssetBuilder

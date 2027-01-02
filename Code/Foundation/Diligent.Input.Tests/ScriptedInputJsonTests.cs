@@ -1,10 +1,10 @@
+namespace Diligent.Input.Tests;
+
 using System;
 using System.Text;
 using Diligent.Json;
 using Diligent.Shell;
 using Xunit;
-
-namespace Diligent.Input.Tests;
 
 /// A scripted timeline read from JSON, as the playtest tools take it, each wrong entry named.
 public class ScriptedInputJsonTests

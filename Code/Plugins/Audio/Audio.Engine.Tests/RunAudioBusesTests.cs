@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Audio.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Audio;
 using Diligent.Run;
 using Diligent.Runtime;
 using Xunit;
-
-namespace Diligent.Engine.Audio.Tests;
 
 /// A run's audio: its bus volumes and mutes are the run's own and its music stop is its run's,
 /// while one outside every run works the engine's buses. The audio subsystem offers a RunAudio per

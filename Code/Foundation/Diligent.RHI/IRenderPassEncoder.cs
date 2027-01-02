@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.RHI;
+
+using System;
 
 /// Records draws inside a render pass: the shared surface, plus the pass level dynamic state,
 /// queries, bundle execution, and ending the pass.

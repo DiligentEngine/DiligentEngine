@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -10,8 +12,6 @@ using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.Pipeline.Core;
 using Diligent.Settings;
-
-namespace Diligent.Editor.Mcp;
 
 /// A record's [Setting] fields over MCP, read from its generated field accessors rather than spelled
 /// out per tool:

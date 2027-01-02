@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -13,8 +15,6 @@ using Diligent.Mcp;
 using Diligent.Pipeline.Core;
 using Diligent.Runtime;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Mcp;
 
 /// The open project's plugins over MCP: plugin_list reports each entry of the project's list as the
 /// process's plugin host left it (loaded, not enabled here, refused, missing) with its settings,

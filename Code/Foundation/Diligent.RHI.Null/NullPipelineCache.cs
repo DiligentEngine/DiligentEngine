@@ -1,8 +1,8 @@
+namespace Diligent.RHI.Null;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.RHI.Null;
 
 /// A cache that stores nothing and reports nothing, which is a legitimate cache: a driver that
 /// does not recognise the blob is expected to ignore it.

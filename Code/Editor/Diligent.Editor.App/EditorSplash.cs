@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,10 +10,7 @@ using Diligent.Fonts.TrueType;
 using Diligent.Image.IO;
 using Diligent.Imaging;
 using Diligent.Shell;
-
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.App;
 
 /// What the editor shows from launch until its main window is ready. Startup runs on the main thread
 /// with nothing drawn (the graphics device, the shader compiles, the fonts, the project and its

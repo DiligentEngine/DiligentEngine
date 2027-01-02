@@ -1,9 +1,9 @@
+namespace Diligent.Audio.Pipeline.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Xunit;
-
-namespace Diligent.Audio.Pipeline.Tests;
 
 /// Tones encoded as WAV, and the sampler chunk a loop point lives in.
 ///

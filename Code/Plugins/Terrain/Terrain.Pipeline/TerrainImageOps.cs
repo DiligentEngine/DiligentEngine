@@ -1,6 +1,6 @@
-using System;
-
 namespace Terrain;
+
+using System;
 
 /// The pixel work the palette cook needs: a resize onto the common slice size, and the halving
 /// that builds each slice's mip chain.

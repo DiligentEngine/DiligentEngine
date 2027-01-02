@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Navigation;
+
+using Diligent.Core.Serialization;
 
 /// Registration for the navigation authoring types. Listed rather than generated: the plugin's
 /// parts share one namespace, and a generated registry would reach the other parts' types.

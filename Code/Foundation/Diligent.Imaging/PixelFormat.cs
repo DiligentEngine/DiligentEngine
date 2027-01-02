@@ -1,7 +1,7 @@
+namespace Diligent.Imaging;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Imaging;
 
 /// The layout of one pixel in CPU side image data.
 ///

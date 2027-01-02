@@ -1,11 +1,11 @@
+namespace Diligent.Runtime.Desktop;
+
 using System;
 using System.Diagnostics;
 using System.Threading;
 using Diligent.Graphics;
 using Diligent.Runtime.Client;
 using Diligent.Shell;
-
-namespace Diligent.Runtime.Desktop;
 
 /// The DESKTOP execution model: a blocking wall clock loop driving an application against a
 /// shell until either stops.

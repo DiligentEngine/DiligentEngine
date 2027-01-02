@@ -1,3 +1,5 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,8 +7,6 @@ using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Editor.ViewportTools;
 using Diligent.GUI;
-
-namespace Terrain;
 
 // The terrain brushes' panels, made of the editor's tool panel kit so they read as one:
 // Sculpt's mode (Raise, Lower, Smooth, Flatten), Paint Layers' layer (each its albedo's

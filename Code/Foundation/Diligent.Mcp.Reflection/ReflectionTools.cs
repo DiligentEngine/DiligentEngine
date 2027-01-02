@@ -1,9 +1,9 @@
+namespace Diligent.Mcp.Reflection;
+
 using System;
 using System.Globalization;
 using Diligent.Core.Reflection;
 using Diligent.Json;
-
-namespace Diligent.Mcp.Reflection;
 
 /// The reflection tool contribution: type_list and type_info, registered against an McpServer.
 ///

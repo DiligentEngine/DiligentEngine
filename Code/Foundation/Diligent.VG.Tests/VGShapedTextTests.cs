@@ -1,3 +1,5 @@
+namespace Diligent.VG.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,8 +8,6 @@ using Diligent.Fonts;
 using Diligent.Imaging;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG.Tests;
 
 /// Single-line text in a font with a shaper is shaped, so its ligatures draw, and shaped once.
 public class VGShapedTextTests

@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
-
-namespace Diligent.GUI;
 
 // StringListModel: the simplest concrete model, a single column of strings, one per row, each with
 // an id of its own. Its edits tell its views the rows they touch: an insert, a removal, a move or

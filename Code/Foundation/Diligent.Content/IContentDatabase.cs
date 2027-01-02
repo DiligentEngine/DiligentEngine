@@ -1,7 +1,7 @@
+namespace Diligent.Content;
+
 using System;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Content;
 
 /// The database surface a consumer sees, so a backend can be swapped underneath it.
 public interface IContentDatabase

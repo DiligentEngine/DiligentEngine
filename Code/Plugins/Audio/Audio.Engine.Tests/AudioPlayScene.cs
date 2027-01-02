@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Audio.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -6,8 +8,6 @@ using Diligent.Core;
 using Diligent.Scenes;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Audio.Tests;
 
 /// A headless engine and a scene wired to it: what every audio scene case is built from.
 ///

@@ -1,3 +1,5 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -6,8 +8,6 @@ using Diligent.Core.Logging;
 using Diligent.Pipeline.Importer;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.IO.Path;
-
-namespace Diligent.ModelImporter;
 
 /// Copying the files a .gltf points at into the project beside it.
 ///

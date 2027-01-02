@@ -1,3 +1,5 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -8,8 +10,6 @@ using Diligent.Render;
 using Diligent.Resource;
 using Diligent.Scenes;
 using Diligent.Shell;
-
-namespace Terrain;
 
 /// The terrain hole brush: Cut removes the surface under the disc and Fill restores it.
 ///

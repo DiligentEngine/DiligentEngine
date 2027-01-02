@@ -1,7 +1,7 @@
+namespace Diligent.Scenes.Resource;
+
 using Diligent.Core;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Scenes.Resource;
 
 /// The primary object of a prefab instance.
 ///

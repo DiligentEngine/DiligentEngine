@@ -1,7 +1,7 @@
+namespace Diligent.Editor.Materials;
+
 using System;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Materials;
 
 /// Reading and upserting a material's preview choice in a settings store.
 public static class MaterialPreviewPrefs

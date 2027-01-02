@@ -1,8 +1,8 @@
+namespace Diligent.Core.Tests;
+
 using System.Text;
 using Diligent.Core.Serialization;
 using Xunit;
-
-namespace Diligent.Core.Tests;
 
 /// The type id hash. Every stored object is keyed by one of these, so the function is part of the
 /// FORMAT: changing it does not break a build, it silently orphans every asset already written.

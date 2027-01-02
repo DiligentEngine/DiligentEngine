@@ -1,10 +1,10 @@
+namespace Diligent.VG.Renderer.Tests;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.VG.Renderer.Tests;
 
 /// The renderer's value types: the defaults a `new` loads, and the upload layouts the vertex and
 /// uniform declarations describe.

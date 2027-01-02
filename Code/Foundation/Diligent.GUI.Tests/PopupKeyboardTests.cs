@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A 600 by 400 GUI driven by keys and the pad.
 internal sealed class PopupKeyBed

@@ -1,7 +1,7 @@
+namespace Diligent.Pipeline.Cook;
+
 using System;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Pipeline.Cook;
 
 /// One source file's content hash, and the stat that says the hash is still good.
 ///

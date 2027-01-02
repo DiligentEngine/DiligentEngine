@@ -1,9 +1,9 @@
+namespace Diligent.RHI.Null;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.RHI.Null;
 
 /// The null backend: one adapter, and surfaces from any handle at all.
 public sealed class NullBackend : IBackend

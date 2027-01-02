@@ -1,8 +1,8 @@
+namespace Diligent.Core;
+
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Core;
 
 /// Position, Rotation and Scale, composed as S * R * T.
 ///

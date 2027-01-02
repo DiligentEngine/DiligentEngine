@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 // Inert subtrees (HTML's `inert`): an inert node and what it holds draw but take no pointer, focus,
 // navigation, keys or commands, and let go of what the dispatcher held in them; made live again,

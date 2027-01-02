@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Render.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Materials;
 using Diligent.PropertyAnimation;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// Property tracks on an entity's mesh material: the `material` source finds a property by the
 /// name its material declares, writes it for that mesh alone, and clears it when the material's

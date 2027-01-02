@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.VG.Renderer;
+
+using Diligent.RHI;
 
 /// What the HOST's render target looks like.
 ///

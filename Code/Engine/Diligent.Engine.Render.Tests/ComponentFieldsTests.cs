@@ -1,9 +1,9 @@
+namespace Diligent.Engine.Render.Tests;
+
 using System;
 using System.Reflection;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// What the render components show a reader. A borrowed per frame field (a skinning palette, a
 /// pose pool) is nothing a person can read or set, so the inspector and the MCP tools must not

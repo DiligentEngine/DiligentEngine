@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.RenderGraph;
+
+using Diligent.RHI;
 
 /// The depth and stencil attachment of a render pass.
 public struct RGDepthTarget

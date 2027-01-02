@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Editor.Render;
+
+using Diligent.Core.Serialization;
 
 /// Registers the profile page's serializable types (the preview scene each profile remembers), so a
 /// settings store can rebuild them from a file.

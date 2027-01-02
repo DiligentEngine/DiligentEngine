@@ -1,3 +1,5 @@
+namespace Diligent.Pipeline.Cook;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -5,8 +7,6 @@ using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
 using Diligent.VFS;
-
-namespace Diligent.Pipeline.Cook;
 
 /// What planning knows of one asset: its scan, its envelope's hash and its declared streams'
 /// hashes, from its record while its envelope is unchanged, else read. No object is kept, so a

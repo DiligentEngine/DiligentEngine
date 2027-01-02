@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A widget that records what its bound command tells it.
 internal sealed class StateProbe : UIWidget

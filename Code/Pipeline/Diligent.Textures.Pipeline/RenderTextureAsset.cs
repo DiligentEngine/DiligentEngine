@@ -1,3 +1,5 @@
+namespace Diligent.Textures.Pipeline;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Logging;
@@ -5,8 +7,6 @@ using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
 using Diligent.RHI;
 using Diligent.Textures.Resource;
-
-namespace Diligent.Textures.Pipeline;
 
 /// What a render texture holds: Ldr is what a tonemapped view writes and what UI shows; Hdr keeps
 /// the linear values, for a material that wants them.

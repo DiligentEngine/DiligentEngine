@@ -1,3 +1,5 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,8 +8,6 @@ using Diligent.Core;
 using Diligent.Fonts;
 using Diligent.VG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A bridge that keeps what it is told to say, and how.
 internal sealed class ToastNarrator : IAccessibilityBridge

@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.Audio;
+
+using System.Collections.Generic;
 
 /// The whole layout: the fixed buses' tuning, and any named ones on top.
 public sealed class AudioBusLayout

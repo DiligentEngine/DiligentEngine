@@ -1,3 +1,5 @@
+namespace Diligent.Net.WebSocket;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -6,8 +8,6 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Diligent.Http;
 using Diligent.Net.Tls;
-
-namespace Diligent.Net.WebSocket;
 
 /// One websocket to a host's gateway, presented as an IDatagramSocket.
 ///

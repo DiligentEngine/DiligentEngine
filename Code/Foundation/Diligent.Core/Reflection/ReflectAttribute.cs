@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Core.Reflection;
+
+using System;
 
 /// Puts this type in the generated type catalog: its name, namespace, base, data members,
 /// methods and enum cases, described at COMPILE time.

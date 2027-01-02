@@ -1,8 +1,8 @@
+namespace Diligent.PropertyAnimation.Tests;
+
 using Diligent.Core;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.PropertyAnimation.Tests;
 
 /// A scene component with animatable properties, for the track targets.
 public struct TrackLamp

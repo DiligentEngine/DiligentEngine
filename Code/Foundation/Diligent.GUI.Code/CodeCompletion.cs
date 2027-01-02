@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // The language service: what the editor asks its host for, so the widget stays language-neutral
 // (Godot's and Zero's): completions at a place, and what to say about the word under the pointer.

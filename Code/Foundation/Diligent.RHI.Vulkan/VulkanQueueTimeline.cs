@@ -1,8 +1,8 @@
+namespace Diligent.RHI.Vulkan;
+
 using System;
 using Diligent.Core;
 using Evergine.Bindings.Vulkan;
-
-namespace Diligent.RHI.Vulkan;
 
 /// A queue's own timeline: a timeline semaphore every submission on the queue signals with the
 /// queue's next submission value (the device's SubmissionTracker hands the values out), so the

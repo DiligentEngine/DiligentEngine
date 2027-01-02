@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Behavior;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Behavior;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Behavior;
 
 /// The scene's own behaviour: one Level class per scene, an enable flag, and the property values
 /// the author changed from the class's defaults. Serialized with the scene through the system

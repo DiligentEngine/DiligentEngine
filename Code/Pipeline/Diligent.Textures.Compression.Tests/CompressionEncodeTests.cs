@@ -1,3 +1,5 @@
+namespace Diligent.Textures.Compression.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.RHI;
 using Xunit;
 using static Diligent.Textures.Compression.TextureCompression;
-
-namespace Diligent.Textures.Compression.Tests;
 
 /// The low dynamic range encoders end to end: out through the module and back through an independent
 /// decoder, measured as peak signal to noise ratio.

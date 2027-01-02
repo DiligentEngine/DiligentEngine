@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Core.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -6,11 +8,8 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.VFS;
 using Xunit;
-
 using IoPath = System.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Core.Tests;
 
 /// The user level settings file: a section round trips through it, a damaged file is set aside
 /// before anything saves over it, and one that cannot be set aside is never saved over. The editor

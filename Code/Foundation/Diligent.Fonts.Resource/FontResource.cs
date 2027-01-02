@@ -1,7 +1,7 @@
+namespace Diligent.Fonts.Resource;
+
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Fonts.Resource;
 
 /// The cooked font record: a family, a pixel encoding, and one ENTRY per baked size.
 ///

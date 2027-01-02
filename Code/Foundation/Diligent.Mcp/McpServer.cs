@@ -1,10 +1,10 @@
+namespace Diligent.Mcp;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using Diligent.Json;
-
-namespace Diligent.Mcp;
 
 /// The protocol layer: JSON-RPC 2.0, the MCP lifecycle, and the tool and resource registry.
 ///

@@ -1,10 +1,10 @@
+namespace Diligent.Fonts;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using static Diligent.Core.Math;
 using static Diligent.Fonts.TextUtil;
-
-namespace Diligent.Fonts;
 
 /// The shaper UI helpers (hit testing, caret positions, selection rectangles) over GlyphPosition
 /// clusters, shared by every shaper backend. Clusters count characters, so they hold for any N to

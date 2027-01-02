@@ -1,9 +1,9 @@
+namespace Diligent.Engine.GUI;
+
 using Diligent.Engine.Domain;
 using Diligent.Fonts.Resource;
 using Diligent.GUI.Resources;
 using Diligent.VG.Resource;
-
-namespace Diligent.Engine.GUI;
 
 /// The gui domain's declaration for the engine composition: its scene content, the resource
 /// libraries it brings, beside the ui domain's while both live, and the catalog that describes its

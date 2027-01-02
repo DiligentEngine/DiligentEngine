@@ -1,10 +1,10 @@
+namespace Diligent.Models.Resource;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Models.Resource;
 
 /// The cooked manifest: the ids of every leaf a model is assembled from, and the hierarchy
 /// that arranges them.

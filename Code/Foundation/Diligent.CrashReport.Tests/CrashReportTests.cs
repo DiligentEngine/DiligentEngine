@@ -1,3 +1,5 @@
+namespace Diligent.CrashReport.Tests;
+
 using System;
 using System.IO;
 using System.IO.Compression;
@@ -9,8 +11,6 @@ using Diligent.Http;
 using Xunit;
 using Path = Diligent.Core.IO.Path;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.CrashReport.Tests;
 
 /// Which collector a machine names, what the collector keeps and shows, and a crash going from
 /// the watcher's folder to a collector over real loopback sockets.

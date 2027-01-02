@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // The node's box built from a sheet's box properties, in pixels.
 //

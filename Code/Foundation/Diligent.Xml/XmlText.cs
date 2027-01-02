@@ -1,7 +1,7 @@
+namespace Diligent.Xml;
+
 using System;
 using System.Text;
-
-namespace Diligent.Xml;
 
 /// Character data.
 public sealed class XmlText : XmlNode

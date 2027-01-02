@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
-namespace Diligent.GUI;
 
 // A language's definition: a value its owners supply, built in code or read from a file through
 // the engine's serialization (a script module's for its language, the sandbox's for its pages);

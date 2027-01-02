@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Editor.Core;
 using Diligent.Scenes;
-
-namespace Diligent.Editor.Scene;
 
 /// Recreates captured records under a parent with FRESH guids, minted on the first Execute and
 /// reused by every redo. The records' original ids serve only to relink parents.

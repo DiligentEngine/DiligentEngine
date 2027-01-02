@@ -1,6 +1,6 @@
-using Windows.Win32.Graphics.Direct3D12;
-
 namespace Diligent.RHI.DX12;
+
+using Windows.Win32.Graphics.Direct3D12;
 
 /// A binding that is bound as a ROOT DESCRIPTOR rather than through a table.
 ///

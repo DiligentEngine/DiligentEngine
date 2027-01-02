@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Animation;
@@ -7,8 +9,6 @@ using Diligent.GUI;
 using Diligent.Scenes;
 using ComboBox = Diligent.GUI.ComboBox;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.Scene;
 
 // The inspector's bone name: a string with the BoneName attribute (an IK chain's bones, an aim's)
 // picked from the bones of the animator at or above the entity shown, so a chain is chosen, not

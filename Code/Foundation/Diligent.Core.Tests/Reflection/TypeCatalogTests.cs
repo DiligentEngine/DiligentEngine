@@ -1,7 +1,7 @@
+namespace Diligent.Core.Tests.Reflection;
+
 using Diligent.Core.Reflection;
 using Xunit;
-
-namespace Diligent.Core.Tests.Reflection;
 
 /// The type catalog: the table the descriptor generator fills.
 ///

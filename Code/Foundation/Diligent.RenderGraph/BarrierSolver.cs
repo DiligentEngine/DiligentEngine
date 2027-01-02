@@ -1,10 +1,10 @@
+namespace Diligent.RenderGraph;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.RenderGraph;
 
 /// Works out and emits the barriers between passes.
 ///

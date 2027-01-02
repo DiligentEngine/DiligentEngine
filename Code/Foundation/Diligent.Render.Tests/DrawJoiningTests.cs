@@ -1,11 +1,11 @@
+namespace Diligent.Render.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.Shaders;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// Objects whose materials differ, drawn as one wherever a pass draws them alike: eight cubes of
 /// one mesh, counted by the device's draws.

@@ -1,7 +1,7 @@
+namespace Terrain;
+
 using System;
 using Diligent.Scenes;
-
-namespace Terrain;
 
 /// THE terrain manager set for a scene.
 ///

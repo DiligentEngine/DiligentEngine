@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A widget in a GUI, styled by a sheet; Toggle toggles a class to change its style.
 internal sealed class TransitionBed

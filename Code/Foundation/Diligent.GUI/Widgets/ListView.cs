@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Text;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // A virtualised list over a model. Everything but its default row lives in ItemView; its default
 // row is one label showing the item's display text, which a row factory or a markup template

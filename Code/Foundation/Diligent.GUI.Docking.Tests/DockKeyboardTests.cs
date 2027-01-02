@@ -1,12 +1,13 @@
+// The namespace is DockingTests, not Docking.Tests: the module's own static class is Docking, and
+// a namespace of that name would shadow it here.
+
+namespace Diligent.GUI.DockingTests;
+
 using System;
 using System.Text;
 using Diligent.Core;
 using Xunit;
 using static Diligent.GUI.DockingTests.DockingFixtures;
-
-// The namespace is DockingTests, not Docking.Tests: the module's own static class is Docking, and
-// a namespace of that name would shadow it here.
-namespace Diligent.GUI.DockingTests;
 
 /// The docking bed with docking's commands defined.
 public sealed class KeyBed : DockBed

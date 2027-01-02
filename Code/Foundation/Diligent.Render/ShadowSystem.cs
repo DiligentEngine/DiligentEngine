@@ -1,11 +1,11 @@
+namespace Diligent.Render;
+
 using System;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
 using Diligent.RenderGraph;
 using Diligent.RHI;
 using Diligent.Shaders;
-
-namespace Diligent.Render;
 
 /// The shadow maps: the directional cascades, and the atlas the local lights share.
 ///

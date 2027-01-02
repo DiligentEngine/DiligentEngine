@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Diligent.VG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A root 400 by 300 with a red box at (20, 30), 50 by 40, and a blue one at (200, 200), 60 by 20.
 internal sealed class DamageScreen

@@ -1,7 +1,7 @@
+namespace Diligent.Core;
+
 using System;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Core;
 
 /// The name a HUMAN should see, where the identifier is not it.
 ///

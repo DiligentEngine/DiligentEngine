@@ -1,9 +1,9 @@
+namespace Diligent.Editor.App.Tests;
+
 using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.GUI;
 using Xunit;
-
-namespace Diligent.Editor.App.Tests;
 
 /// A page's bar bound to the actions over that page: a click runs the action with the page as its
 /// subject (not the active page); Sync shows the action's label and keys in the tooltip, enabled

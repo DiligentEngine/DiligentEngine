@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -11,8 +13,6 @@ using Diligent.Json;
 using Diligent.Scenes.Resource;
 using Xunit;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The test's own hint attribute (an application's, as the engine's BoneName is).
 [AttributeUsage(AttributeTargets.Field, Inherited = false, AllowMultiple = false)]

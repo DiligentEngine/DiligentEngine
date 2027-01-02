@@ -1,10 +1,10 @@
+namespace Diligent.VFS;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.VFS;
 
 /// Backs logical paths with a real directory prefix.
 ///

@@ -1,9 +1,9 @@
+namespace Diligent.Runtime;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
-
-namespace Diligent.Runtime;
 
 /// A plugin the host would not enable, and why.
 public sealed class PluginRefusal

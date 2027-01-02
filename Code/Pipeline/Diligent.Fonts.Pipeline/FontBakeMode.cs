@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Fonts.Pipeline;
+
+using Diligent.Core;
 
 /// How a font asset bakes.
 ///

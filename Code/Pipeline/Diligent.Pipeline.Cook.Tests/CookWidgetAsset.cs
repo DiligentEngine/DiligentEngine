@@ -1,7 +1,7 @@
+namespace Diligent.Pipeline.Cook.Tests;
+
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Pipeline.Cook.Tests;
 
 /// A stand in asset: a setting, and optionally a source file.
 ///

@@ -1,11 +1,11 @@
+namespace Diligent.Heightfield;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.Heightfield;
 
 /// A square grid of quantised heights, and the sampling maths over it.
 ///

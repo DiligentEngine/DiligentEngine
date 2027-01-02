@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Geometry.Pipeline;
+
+using Diligent.Core.Serialization;
 
 /// Registration for the mesh authoring types.
 [SerializableRegistry]

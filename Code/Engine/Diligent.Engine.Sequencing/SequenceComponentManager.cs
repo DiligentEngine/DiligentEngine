@@ -1,9 +1,9 @@
+namespace Diligent.Engine.Sequencing;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Scenes;
 using Diligent.Sequencing.Resource;
-
-namespace Diligent.Engine.Sequencing;
 
 /// The sequence components of a scene: starts and stops their plays in the scene's SequenceSystem,
 /// just before it steps them.

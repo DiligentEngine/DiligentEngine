@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Render;
 
 /// One local shadow entry, a spot or a single face of a point light, packed as the shader's
 /// structured buffer reads it.

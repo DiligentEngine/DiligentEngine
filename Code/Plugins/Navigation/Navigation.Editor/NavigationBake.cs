@@ -1,3 +1,5 @@
+namespace Navigation;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -7,8 +9,6 @@ using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
-
-namespace Navigation;
 
 /// The "Bake Navigation" flow: the scene's static geometry touching a zone's box (what its
 /// systems answer through AsStaticGeometrySource, never render meshes) is transformed into

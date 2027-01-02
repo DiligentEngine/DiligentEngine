@@ -1,9 +1,9 @@
+namespace Diligent.Core.Serialization;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Core.Serialization;
 
 public enum SchemaNodeKind : byte
 {

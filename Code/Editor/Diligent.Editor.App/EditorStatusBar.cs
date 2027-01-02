@@ -1,10 +1,10 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Globalization;
 using System.Text;
 using Diligent.Editor.Project;
 using Diligent.GUI;
-
-namespace Diligent.Editor.App;
 
 // EditorStatusBar: what the frame's status bar says, over its items by id: the message
 // (`status-message`: the context's status line), the job at the end (`status-job`: its name, a

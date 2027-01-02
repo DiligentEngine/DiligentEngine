@@ -1,3 +1,5 @@
+namespace Diligent.Samples.GUISandbox;
+
 using System;
 using System.Globalization;
 using Diligent.Core;
@@ -7,8 +9,6 @@ using Diligent.RHI.Capture;
 using Diligent.Runtime.Desktop;
 using Diligent.Shell;
 using Diligent.Shell.SDL3;
-
-namespace Diligent.Samples.GUISandbox;
 
 /// The sandbox's composition root: its flags, the shell, the graphics device and the desktop
 /// runner. What Main returns is the run's code, or a check's verdict: 0 passed, 1 failed, 77

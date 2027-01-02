@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -5,8 +7,6 @@ using Diligent.Content;
 using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.GUI;
-
-namespace Diligent.Editor.App;
 
 // The inspector's asset reference: the property grid's editor for GUI.Toolkit's Reference kind, an
 // asset slot. What may fill it is asked of the builders, never listed here: the source asset types

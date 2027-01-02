@@ -1,7 +1,7 @@
+namespace Diligent.RHI.WebGPU;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.RHI.WebGPU;
 
 /// A pipeline cache that holds nothing.
 ///

@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System.Text;
 using Diligent.Core;
 using Diligent.Fonts;
-
-namespace Diligent.GUI;
 
 // The small members that belong to no section of their own: the accessibility bookkeeping a
 // bridge reads and clears, the per-axis position shorthands markup uses, the two services a node

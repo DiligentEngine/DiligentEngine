@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Core.Serialization;
+
+using System;
 
 /// A stable identity for a serialized type.
 public static class TypeId

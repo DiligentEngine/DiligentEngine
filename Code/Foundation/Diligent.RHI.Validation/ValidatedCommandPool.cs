@@ -1,7 +1,7 @@
+namespace Diligent.RHI.Validation;
+
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.RHI.Validation;
 
 /// Wraps the pool so every encoder it hands out is watched too.
 public sealed class ValidatedCommandPool : ICommandPool

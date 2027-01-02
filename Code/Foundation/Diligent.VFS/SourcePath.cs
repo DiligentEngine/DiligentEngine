@@ -1,8 +1,8 @@
+namespace Diligent.VFS;
+
 using System;
 using System.Text;
 using Diligent.Core.Serialization;
-
-namespace Diligent.VFS;
 
 /// A typed mount-relative logical path: the currency for source-file references in stored asset
 /// data.

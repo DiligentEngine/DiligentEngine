@@ -1,7 +1,7 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using Xunit;
-
-namespace Diligent.Core.Tests;
 
 /// The fixed stepper: exact cadence, alpha, and the hitch clamp.
 public class FixedStepperTests

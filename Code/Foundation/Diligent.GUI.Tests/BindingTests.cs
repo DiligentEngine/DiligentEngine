@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.GUI.Tests;
+
+using Xunit;
 
 // Bindings: a node's bindings follow what they read, on the GUI's frame; any reflected property
 // binds by name, converted to its type; a widget's user-set state writes back; the GUI's data model

@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using Diligent.RenderGraph;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// What the image based lighting precompute exposes to the forward pass.
 ///

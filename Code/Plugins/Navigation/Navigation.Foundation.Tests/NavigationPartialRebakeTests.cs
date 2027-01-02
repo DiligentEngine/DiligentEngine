@@ -1,11 +1,11 @@
+namespace Navigation.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Xunit;
 using static Navigation.Tests.NavigationFixture;
-
-namespace Navigation.Tests;
 
 /// The partial rebake: one tile regenerated against the recorded grid, patched into the blob,
 /// and swapped into a live mesh.

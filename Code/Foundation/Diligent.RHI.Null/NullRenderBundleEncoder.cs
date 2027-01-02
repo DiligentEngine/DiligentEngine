@@ -1,7 +1,7 @@
+namespace Diligent.RHI.Null;
+
 using System;
 using Diligent.RHI;
-
-namespace Diligent.RHI.Null;
 
 /// Records nothing and finishes into a bundle it OWNS, matching the real contract that a bundle
 /// belongs to the pool rather than the caller.

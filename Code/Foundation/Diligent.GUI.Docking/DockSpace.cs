@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // DockSpace: the widget that shows one surface of a controller's layout.
 //

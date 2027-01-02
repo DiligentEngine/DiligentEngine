@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Behavior;
+
+using System;
 
 /// What a message hands its handler: one value for most, and every value for the few that carry
 /// more.

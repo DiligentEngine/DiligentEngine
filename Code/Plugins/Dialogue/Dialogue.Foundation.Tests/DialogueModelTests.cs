@@ -1,10 +1,10 @@
+namespace Dialogue.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Xunit;
-
-namespace Dialogue.Tests;
 
 /// The compiled dialogue file and the cast: each reads back as written, a resource finds a
 /// conversation and a line's text by id, a cast a speaker and a mood, and a speaker's fields are

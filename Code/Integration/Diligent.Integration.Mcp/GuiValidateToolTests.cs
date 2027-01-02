@@ -1,10 +1,10 @@
+namespace Diligent.Integration.Mcp;
+
 using Diligent.Editor.Mcp;
 using Diligent.Json;
 using Diligent.Mcp;
 using Xunit;
 using static Diligent.Integration.Mcp.McpCalls;
-
-namespace Diligent.Integration.Mcp;
 
 /// gui_validate: a document that builds is valid with the asset guids it names; a document that
 /// does not build is invalid with its error's level; a sheet always reads, its unknown property a

@@ -1,3 +1,5 @@
+namespace Diligent.GUI.CodeTests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,8 +8,6 @@ using Diligent.Core;
 using Diligent.GUI;
 using Xunit;
 using static Diligent.GUI.CodeTests.CodeFixtures;
-
-namespace Diligent.GUI.CodeTests;
 
 /// The view: typing at every caret, one undo step that puts them back; the keymap's moves (smart
 /// Home, a goal across for Up and Down), selections and deletes at each caret; Return keeping the

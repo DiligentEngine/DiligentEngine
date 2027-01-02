@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Physics.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -12,8 +14,6 @@ using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.Physics.Tests;
 
 /// The collision shape page from the preview pages' markup (Data/Editor/PreviewPage.xml), no host
 /// (so no preview): its source mesh a slot for what a mesh cooks to, each edit one undo step, no

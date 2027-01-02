@@ -1,3 +1,5 @@
+namespace Particles.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -12,8 +14,6 @@ using Diligent.Scenes.Resource;
 using Xunit;
 using static Diligent.Core.Math;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Particles.Tests;
 
 /// A particle component's effect reference: it round trips by id, resolves through the
 /// manager's proxies, and the manager then CLONES the cooked effect into a live instance.

@@ -1,9 +1,9 @@
+namespace Diligent.Textures.Resource;
+
 using System;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.RHI;
-
-namespace Diligent.Textures.Resource;
 
 /// Registration for the texture resource types.
 ///

@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Profiling;
 using System.Diagnostics;
-
-namespace Diligent.GUI;
 
 // The restyle pass: which widgets it visits, and what applying one does.
 //

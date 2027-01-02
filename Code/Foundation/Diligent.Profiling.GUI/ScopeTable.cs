@@ -1,3 +1,5 @@
+namespace Diligent.Profiling.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.GUI;
 using Diligent.VG;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.Profiling.GUI;
 
 // The frames chosen's scopes as a table: by default the call tree, each thread a group and the
 // GPU's passes one, a scope under the one it ran in (the frames merged: a scope's every run in the

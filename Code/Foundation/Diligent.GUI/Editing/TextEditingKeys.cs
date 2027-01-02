@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.GUI;
+
+using System;
 
 // The editing keys, as bindings: every GUI starts with them, in the "textinput" key context a text
 // field declares ("textinput multiline" for a text area), so a later binding of the same keys,

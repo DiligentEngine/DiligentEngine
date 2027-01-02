@@ -1,3 +1,5 @@
+namespace Dialogue;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,8 +10,6 @@ using Diligent.Run;
 using Diligent.Scenes;
 using Diligent.Sequencing;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Dialogue;
 
 /// One line on the timeline: a speaker of the track's cast, a mood, and its text, written here or
 /// taken by line id from a dialogue file.

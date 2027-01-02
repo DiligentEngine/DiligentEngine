@@ -1,3 +1,5 @@
+namespace Diligent.Samples.GUISandbox;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,8 +8,6 @@ using Diligent.Core;
 using Diligent.GUI;
 using CoreMath = Diligent.Core.Math;
 using GraphId = System.UInt64;
-
-namespace Diligent.Samples.GUISandbox;
 
 // The Toolkit page: its tool bars' commands and the status bar, a property grid over three lamps
 // (LampSource), a reflected camera rig's grid, a clip of the lamps' values in a dopesheet and a

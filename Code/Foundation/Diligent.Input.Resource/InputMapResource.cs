@@ -1,9 +1,9 @@
+namespace Diligent.Input.Resource;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Diligent.Input.Resource;
 
 /// The cooked form of an input map, and the runtime product built from it.
 ///

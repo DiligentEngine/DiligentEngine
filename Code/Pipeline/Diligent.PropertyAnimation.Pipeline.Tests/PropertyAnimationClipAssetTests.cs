@@ -1,3 +1,5 @@
+namespace Diligent.PropertyAnimation.Pipeline.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
@@ -9,8 +11,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.Math;
-
-namespace Diligent.PropertyAnimation.Pipeline.Tests;
 
 /// The authoring to runtime path for a property clip.
 public sealed class PropertyAnimationClipAssetTests

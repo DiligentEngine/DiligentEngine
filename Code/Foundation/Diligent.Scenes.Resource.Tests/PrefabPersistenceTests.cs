@@ -1,9 +1,9 @@
+namespace Diligent.Scenes.Resource.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Xunit;
-
-namespace Diligent.Scenes.Resource.Tests;
 
 /// A scene with prefab instances, saved and loaded.
 ///

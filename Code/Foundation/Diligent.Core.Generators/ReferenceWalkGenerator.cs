@@ -1,10 +1,10 @@
+namespace Diligent.Core.Generators;
+
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis;
-
-namespace Diligent.Core.Generators;
 
 /// Emits a reference walk for every type a project declares that holds references: each
 /// resource reference (Ref&lt;T&gt;), entity reference (EntityRef) and id reference (a struct

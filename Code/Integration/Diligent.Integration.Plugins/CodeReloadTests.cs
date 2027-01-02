@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Plugins;
+
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -17,8 +19,6 @@ using Diligent.Scenes;
 using Diligent.Shell;
 using Diligent.VFS;
 using Xunit;
-
-namespace Diligent.Integration.Plugins;
 
 /// A reload of the project's own code in the editor, with the old code still held: the new code
 /// loads beside it, in the project that was open, and the request is answered. Reopening the

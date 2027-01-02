@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Fonts;
+
+using System;
 
 /// A loaded font with its atlas, and optionally a shaper: everything needed to draw text, owned as
 /// one unit.

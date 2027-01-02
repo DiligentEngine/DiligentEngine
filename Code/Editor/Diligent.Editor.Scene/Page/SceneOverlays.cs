@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -7,8 +9,6 @@ using Diligent.Editor.ViewportTools;
 using Diligent.Render;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene;
 
 // A scene page's overlays: what the editor draws into the scene in its viewport's own debug list
 // each frame (the lists clear every frame). The grid under the camera with the world's axes, the

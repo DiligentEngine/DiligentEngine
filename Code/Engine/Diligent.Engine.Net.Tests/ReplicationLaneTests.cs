@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Net.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Net;
@@ -5,8 +7,6 @@ using Diligent.Net.Manager;
 using Diligent.Net.Replication;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Engine.Net.Tests;
 
 /// Replication rides the per scene FIXED lane while the transport half pumps per frame.
 ///

@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Particles;
+
+using Diligent.Core;
 
 /// Maps a type to its stream tag, so typed access can be CHECKED rather than a blind cast.
 public static class StreamElement

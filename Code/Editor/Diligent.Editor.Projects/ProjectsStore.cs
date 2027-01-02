@@ -1,14 +1,13 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
 using static Diligent.Xml.Serialization.XmlFormat;
-
 using CorePath = Diligent.Core.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Project;
 
 /// The user's recent projects and the list's layout in a file of their own,
 /// &lt;user-data&gt;/projects.xml: a settings store holding RecentProjectsSettings, which the launcher and

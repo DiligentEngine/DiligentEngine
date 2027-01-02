@@ -1,8 +1,8 @@
+namespace Diligent.Pipeline.Importer;
+
 using System;
 using Diligent.Core.IO;
 using Diligent.VFS;
-
-namespace Diligent.Pipeline.Importer;
 
 /// Everything an import needs to know about WHERE it lands.
 ///

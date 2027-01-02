@@ -1,11 +1,11 @@
+namespace Ufbx.Tests;
+
 using System;
 using System.Runtime.InteropServices;
 using System.Text;
 using Xunit;
 
 using static Ufbx.UfbxNative;
-
-namespace Ufbx.Tests;
 
 /// Drives the binding against the real ufbx, on an FBX document the test writes itself.
 ///

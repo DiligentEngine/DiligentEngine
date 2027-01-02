@@ -1,3 +1,5 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -8,8 +10,6 @@ using Diligent.Render;
 using Diligent.RHI;
 using Diligent.Shaders;
 using static Diligent.Core.Math;
-
-namespace Terrain;
 
 /// The chunked geo mipmap terrain drawer.
 ///

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -14,8 +16,6 @@ using Diligent.Render;
 using Diligent.VG;
 using static Diligent.Core.Math;
 using GuiImage = Diligent.GUI.Image;
-
-namespace Diligent.Editor.Scene;
 
 // The scene view's HUD: GUI over the viewport in fixed zones, so nothing meets in a corner, in the
 // editor's fonts rather than the debug draw's bitmap one.

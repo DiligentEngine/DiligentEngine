@@ -1,8 +1,8 @@
+namespace Diligent.Input;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Input;
 
 /// The user's rebinds, as an overlay.
 ///

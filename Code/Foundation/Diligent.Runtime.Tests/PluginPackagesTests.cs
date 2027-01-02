@@ -1,11 +1,11 @@
+namespace Diligent.Runtime.Tests;
+
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using IoPath = System.IO.Path;
-
-namespace Diligent.Runtime.Tests;
 
 /// Where a binary's plugin packages are: its checkout's Code/Plugins, four folders above its build
 /// folder (Bin/bin/&lt;Project&gt;/&lt;config&gt;), and in it the package whose manifest names a

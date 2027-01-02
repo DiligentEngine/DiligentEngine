@@ -1,3 +1,5 @@
+namespace Diligent.Tools.CrashServer;
+
 using System;
 using System.Globalization;
 using System.Security.Cryptography;
@@ -8,8 +10,6 @@ using Diligent.Core.IO;
 using Diligent.CrashReport;
 using Diligent.Http;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.Tools.CrashServer;
 
 /// The crash collector: run it on one machine, and the engine's programs on the others send it
 /// their crashes.

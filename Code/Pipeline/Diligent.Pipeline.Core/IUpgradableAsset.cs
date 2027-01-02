@@ -1,7 +1,7 @@
+namespace Diligent.Pipeline.Core;
+
 using Diligent.Core;
 using Diligent.VFS;
-
-namespace Diligent.Pipeline.Core;
 
 /// An asset type whose older saves a host that writes sources (the editor, the MCP hosts) brings
 /// up to date when a project opens, reading what it needs through the sources: a sprite atlas's

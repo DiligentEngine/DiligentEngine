@@ -1,3 +1,5 @@
+namespace Diligent.Samples.ParticleFX;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -23,8 +25,6 @@ using Diligent.VFS;
 using Imgui;
 using Particles;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Samples.ParticleFX;
 
 /// The particle showcase: sixteen systems on a 4x4 grid, one per cell, plus the authoring
 /// pipeline running live in front of it.

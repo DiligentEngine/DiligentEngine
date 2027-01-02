@@ -1,3 +1,5 @@
+namespace Diligent.Samples.GUISandbox;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -6,8 +8,6 @@ using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
 using Diligent.Shaders;
-
-namespace Diligent.Samples.GUISandbox;
 
 /// A cube drawn through RAW RHI into a viewport's offscreen targets (the Viewport page's).
 ///

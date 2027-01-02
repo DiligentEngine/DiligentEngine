@@ -1,12 +1,11 @@
+namespace Diligent.Engine.Project.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Runtime;
 using Xunit;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Engine.Project.Tests;
 
 /// A linked part carrying its plugin's manifest.
 public sealed class DiscoveredPart : PluginPart

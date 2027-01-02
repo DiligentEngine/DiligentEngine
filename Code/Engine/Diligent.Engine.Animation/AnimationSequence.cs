@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Animation;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Animation;
@@ -9,8 +11,6 @@ using Diligent.Scenes;
 using Diligent.Sequencing;
 using static Diligent.Core.Math;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Animation;
 
 /// One clip on a clip track's timeline.
 [Reflect]

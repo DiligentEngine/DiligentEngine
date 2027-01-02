@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,8 +10,6 @@ using Diligent.Engine.Project;
 using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.Pipeline.Importer;
-
-namespace Diligent.Editor.Mcp;
 
 /// asset_import / asset_cook: the WRITE side. Routing (which importer, by extension and hint),
 /// refusals and the result shapes are here, shared by every host; the work runs through the host's

@@ -1,9 +1,9 @@
+namespace Diligent.Render;
+
 using System;
 using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Materials;
-
-namespace Diligent.Render;
 
 /// One mesh draw: a mesh and a material at a world transform.
 ///

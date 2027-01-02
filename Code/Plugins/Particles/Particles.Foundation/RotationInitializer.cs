@@ -1,7 +1,7 @@
+namespace Particles;
+
 using Diligent.Core;
 using Diligent.Core.Serialization;
-
-namespace Particles;
 
 /// Spins a billboard: a starting angle and a rate, both in radians.
 [DisplayName("Rotation")]

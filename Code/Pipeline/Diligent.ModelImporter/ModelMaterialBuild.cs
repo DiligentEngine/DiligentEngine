@@ -1,3 +1,5 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -7,8 +9,6 @@ using Diligent.Materials.Resource;
 using Diligent.Models;
 using Diligent.RHI;
 using static Diligent.Core.Math;
-
-namespace Diligent.ModelImporter;
 
 /// A model's material as a material asset on the built-in its shading model names, as its file
 /// authored it. Both cooks (the file import's and the direct one) make their materials here.

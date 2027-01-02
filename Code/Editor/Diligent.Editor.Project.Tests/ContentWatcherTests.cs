@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project.Tests;
+
 using System;
 using System.IO;
 using System.Text;
@@ -8,11 +10,8 @@ using Diligent.Engine.Project;
 using Diligent.Pipeline.Core;
 using Diligent.VFS;
 using Xunit;
-
 using FileSystem = Diligent.Core.IO.FileSystem;
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project.Tests;
 
 /// A stored object for the database round trip.
 [Serialized]

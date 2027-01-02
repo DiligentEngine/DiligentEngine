@@ -1,10 +1,10 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Text;
 using Diligent.Imaging;
 using Diligent.VG.SVG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// The seam a sheet's assets load through: what counts as an SVG source, the decoding of an SVG
 /// written inline as a data: URL, and the parsing of such a one once.

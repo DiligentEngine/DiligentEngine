@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // Interpolating typed style values, so every property a sheet sets can transition and be
 // keyframed, not only opacity and colour: numbers, lengths of one unit, colours in straight RGBA,

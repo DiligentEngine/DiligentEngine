@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.GUI.Tests;
+
+using Xunit;
 
 /// One GUI's element table: the slots and generations a weak handle to a node resolves through.
 ///

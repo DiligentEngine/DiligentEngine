@@ -1,10 +1,10 @@
+namespace Diligent.Models;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.Models;
 
 /// A mesh as an importer read it: raw vertex and index bytes, a layout describing them, and the
 /// parts that split them by material.

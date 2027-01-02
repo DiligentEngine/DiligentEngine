@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// The per frame environment snapshot driving the image based lighting and the sky.
 ///

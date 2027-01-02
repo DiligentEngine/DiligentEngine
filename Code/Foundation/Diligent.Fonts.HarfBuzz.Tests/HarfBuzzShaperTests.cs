@@ -1,3 +1,5 @@
+namespace Diligent.Fonts.HarfBuzz.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -6,8 +8,6 @@ using Diligent.Fonts.Bidi;
 using Diligent.Fonts.DistanceField.Baker;
 using Diligent.Fonts.TrueType;
 using Xunit;
-
-namespace Diligent.Fonts.HarfBuzz.Tests;
 
 /// The HarfBuzz shaper through ITextShaper: an fi ligature is one glyph over a shared cluster of
 /// two characters and hit tests to the right offsets; Arabic joins into fewer glyphs than

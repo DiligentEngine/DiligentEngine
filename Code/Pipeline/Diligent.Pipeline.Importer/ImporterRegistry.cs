@@ -1,7 +1,7 @@
+namespace Diligent.Pipeline.Importer;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Pipeline.Importer;
 
 /// Extension to importer routing.
 ///

@@ -1,7 +1,7 @@
+namespace Diligent.Core.Tests;
+
 using System.Threading;
 using Xunit;
-
-namespace Diligent.Core.Tests;
 
 /// Cooperative cancelling: whoever may cancel holds a source, the work it started holds that
 /// source's token, asks it at its checks, and returns ErrorCode.Cancelled when told.

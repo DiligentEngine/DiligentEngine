@@ -1,8 +1,8 @@
+namespace Diligent.Render;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// Everything a renderer needs to record one view's draws.
 ///

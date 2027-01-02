@@ -1,9 +1,9 @@
+namespace Diligent.RHI.WebGPU;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Wgpu;
-
-namespace Diligent.RHI.WebGPU;
 
 /// The swapchain, over a CONFIGURED WGPUSurface.
 ///

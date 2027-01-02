@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using Diligent.Core.IO;
@@ -6,8 +8,6 @@ using Diligent.Core.Serialization;
 using Diligent.Editor.Core;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Editor.Scene;
 
 /// Sets one reflected field of a component. Consecutive sets of the same field on the same
 /// component merge, so a slider drag is one undo step.

@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Sequencing;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -8,8 +10,6 @@ using Diligent.Scenes;
 using Diligent.Sequencing;
 using Diligent.Sequencing.Resource;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Sequencing;
 
 /// One name of a sequence component's cast and the entity that fills it: Entity, or the component's
 /// own entity when This Entity is set (a prefab's staged moment played by its root). An object the

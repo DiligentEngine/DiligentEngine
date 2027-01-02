@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,8 +10,6 @@ using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.Pipeline.Core;
 using Diligent.VFS;
-
-namespace Diligent.Editor.Mcp;
 
 /// asset_uses: the REVERSE dependency query, "what uses this asset". Required reading before any
 /// destructive change: the agent sees every direct user and the kind of each edge before it breaks

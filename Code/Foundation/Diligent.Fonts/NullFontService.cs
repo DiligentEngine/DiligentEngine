@@ -1,6 +1,6 @@
-using Diligent.Imaging;
-
 namespace Diligent.Fonts;
+
+using Diligent.Imaging;
 
 /// A font service that has no fonts.
 ///

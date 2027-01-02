@@ -1,3 +1,5 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -5,10 +7,7 @@ using Diligent.Core;
 using Diligent.Profiling;
 using Diligent.RenderGraph;
 using Diligent.RHI;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render;
 
 /// Composing the frame: the shared state the renderers are sized by, every pass declared into
 /// the one graph, and the atlas and probe capture bodies.

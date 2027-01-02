@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Core;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.GUI;
 using Diligent.Pipeline.Importer;
-
-namespace Diligent.Editor.Core;
 
 // What the import window shows of a file before it is imported. A domain registers a preview factory
 // for the asset types it imports, as it registers pages; the window asks for the one nearest the

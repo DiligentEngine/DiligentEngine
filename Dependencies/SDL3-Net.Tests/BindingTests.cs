@@ -1,8 +1,8 @@
+namespace SDL3.Tests;
+
 using System.Runtime.InteropServices;
 using Xunit;
 using static SDL3.SDL;
-
-namespace SDL3.Tests;
 
 /// The generated SDL3 binding, against the SDL3 the engine ships.
 ///

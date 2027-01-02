@@ -1,10 +1,10 @@
+namespace Diligent.Input;
+
 using System;
 using System.Globalization;
 using System.Text;
 using Diligent.Json;
 using Diligent.Shell;
-
-namespace Diligent.Input;
 
 /// A scripted input timeline read from JSON, as the playtest tools take one: each entry
 /// `{at, key, down}`, `{at, mouseButton, down}`, `{at, mouseMove: [x, y]}`, `{at, wheel: [x, y]}`,

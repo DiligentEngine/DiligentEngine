@@ -1,9 +1,10 @@
+namespace Diligent.Core.Logging;
+
 using System;
 using System.Buffers;
 using System.Globalization;
 using System.Runtime.CompilerServices;
-
-namespace Diligent.Core.Logging;
+using Math = Diligent.Core.Math;
 
 /// The buffer a log line is built in, and the only place a log message is formatted.
 ///

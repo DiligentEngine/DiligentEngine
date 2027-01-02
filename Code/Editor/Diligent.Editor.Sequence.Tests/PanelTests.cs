@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Sequence.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -16,8 +18,6 @@ using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 using SequenceData = Diligent.Sequencing.Sequence;
-
-namespace Diligent.Editor.Sequence.Tests;
 
 /// The sequence panel over its markup (Data/Editor/SequencePanel.xml), a scratch project's sequence
 /// and a scene: the state with no sequence and the name of one opened; a part cast from the

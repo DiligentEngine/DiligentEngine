@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -15,8 +17,6 @@ using Diligent.Sprites.Resource;
 using Diligent.Textures.Resource;
 using static Diligent.Core.Hashing;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Render;
 
 /// Reading a scene's render components into the snapshot the renderer consumes.
 ///

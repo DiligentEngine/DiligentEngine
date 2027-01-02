@@ -1,8 +1,8 @@
+namespace Diligent.Render.Tests;
+
 using Diligent.Core;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// The overlay registry, and the two views handed to overlay sources.
 ///

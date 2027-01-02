@@ -1,3 +1,5 @@
+namespace Diligent.GUI.Hosting.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -9,8 +11,7 @@ using Diligent.RHI;
 using Diligent.Shell.Null;
 using Diligent.VG.Renderer;
 using Xunit;
-
-namespace Diligent.GUI.Hosting.Tests;
+using Action = Diligent.GUI.Action;
 
 /// A null shell and device, the two VG shaders every draw needs, and a host on them.
 internal sealed class HostBed : IDisposable

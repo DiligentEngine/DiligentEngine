@@ -1,3 +1,5 @@
+namespace Navigation;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -7,8 +9,6 @@ using Diligent.Core.Serialization;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
 using static Diligent.Profiling.GlobalProfiler;
-
-namespace Navigation;
 
 /// The per scene navigation runtime.
 ///

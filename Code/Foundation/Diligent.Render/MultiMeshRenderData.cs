@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Render;
 
 /// An instanced SET: one mesh and material drawn many times, whose per instance transforms live in a
 /// persistent GPU buffer the renderer keys by this set's own id and uploads only when the version

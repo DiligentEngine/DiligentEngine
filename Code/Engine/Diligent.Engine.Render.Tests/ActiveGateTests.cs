@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render.Tests;
+
 using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Render;
@@ -5,8 +7,6 @@ using Diligent.Scenes;
 using Xunit;
 using static Diligent.Core.Math;
 using static Diligent.Engine.Render.Tests.Near;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// The effectively active gate, which every extraction loop consults.
 public sealed class ActiveGateTests

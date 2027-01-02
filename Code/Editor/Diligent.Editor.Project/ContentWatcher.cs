@@ -1,11 +1,10 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.VFS;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project;
 
 /// Watches a project's Content/ for records changed, added or deleted by something other than the
 /// editor (a git pull, a text editor, another tool) and brings the source database in line.

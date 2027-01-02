@@ -1,3 +1,5 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Diagnostics;
 using Diligent.Core;
@@ -6,8 +8,6 @@ using Diligent.RHI.Capture;
 using Diligent.VG;
 using Diligent.VG.Renderer;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // GuiOffscreen: a root drawn into a picture on the host's device.
 //

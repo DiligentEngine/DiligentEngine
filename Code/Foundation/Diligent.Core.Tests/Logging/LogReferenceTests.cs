@@ -1,9 +1,9 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Logging;
 using Xunit;
-
-namespace Diligent.Core.Tests;
 
 /// A line carries its references to the loggers that keep them; the others get the text.
 ///

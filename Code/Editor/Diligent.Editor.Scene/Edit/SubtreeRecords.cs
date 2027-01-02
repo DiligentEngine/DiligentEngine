@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
@@ -6,8 +8,6 @@ using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using System.Runtime.InteropServices;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Editor.Scene;
 
 /// Capturing an entity subtree as records, and the clipboard encoding of those records.
 public static class SubtreeRecords

@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Fonts;
+
+using Diligent.Core;
 
 /// A rectangle in glyph and text layout space.
 ///

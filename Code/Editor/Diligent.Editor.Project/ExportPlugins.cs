@@ -1,13 +1,12 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Runtime;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project;
 
 /// Whether the project's plugins let an export go ahead, and which they enable on its platform.
 public sealed class PlayerChoice

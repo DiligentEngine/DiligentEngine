@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Shaders;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -16,8 +18,6 @@ using Diligent.Scenes;
 using Diligent.Shaders;
 using Diligent.Shaders.Pipeline;
 using Diligent.Shaders.Resource;
-
-namespace Diligent.Editor.Shaders;
 
 /// A custom shader's page: its .hlsl on the GUI from its markup (Data/Editor/ShaderPage.xml), on
 /// the code pages' base (the source file, the shared HLSL colours, one history, the problems list):

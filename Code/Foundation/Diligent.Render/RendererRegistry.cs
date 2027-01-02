@@ -1,8 +1,8 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Render;
 
 /// The registered renderers, in registration order.
 ///

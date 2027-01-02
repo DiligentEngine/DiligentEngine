@@ -1,7 +1,7 @@
+namespace Diligent.RHI.DX12;
+
 using System;
 using Windows.Win32.Graphics.Direct3D12;
-
-namespace Diligent.RHI.DX12;
 
 /// Recording inside a compute pass.
 ///

@@ -1,8 +1,8 @@
+namespace Diligent.Editor.App.Tests;
+
 using Diligent.Json;
 using Diligent.Mcp;
 using Xunit;
-
-namespace Diligent.Editor.App.Tests;
 
 /// A tools/call's answer: the payload when it succeeded, else the error text.
 internal sealed class Answer

@@ -1,9 +1,9 @@
+namespace Diligent.Render;
+
 using System.Runtime.CompilerServices;
 using Diligent.Core;
 using Diligent.RenderGraph;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// ONE SCENE's image based lighting products, and the sky state they were built from.
 ///

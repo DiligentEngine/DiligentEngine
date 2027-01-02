@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Label and Button control tests: text properties, click handling through the dispatcher,
 /// control-state reaction, and CSS targeting the default `button` tag; a label's box drawn (text is

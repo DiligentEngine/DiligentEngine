@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -6,10 +8,7 @@ using Diligent.Core.Logging;
 using Diligent.Editor.Core;
 using Diligent.GUI;
 using Diligent.VFS;
-
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.App;
 
 /// Per-project editor-state persistence, unified on the structured settings store: one file,
 /// &lt;project&gt;/Editor/editor.project.settings.xml, holding typed, versioned sections: the dock's

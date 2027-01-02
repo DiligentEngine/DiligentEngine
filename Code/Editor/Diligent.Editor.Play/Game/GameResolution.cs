@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Play;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,8 +8,6 @@ using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.Engine.Project;
-
-namespace Diligent.Editor.Play;
 
 /// One entry of the Game tab's resolution dropdown.
 public sealed class GameResolutionChoice

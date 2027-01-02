@@ -1,7 +1,7 @@
+namespace Diligent.Core;
+
 using System;
 using System.Numerics;
-
-namespace Diligent.Core;
 
 /// A SHA-256 digest: 32 bytes.
 ///

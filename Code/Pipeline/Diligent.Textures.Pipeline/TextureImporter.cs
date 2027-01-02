@@ -1,10 +1,10 @@
+namespace Diligent.Textures.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Image.IO;
 using Diligent.Imaging;
-
-namespace Diligent.Textures.Pipeline;
 
 /// Authoring helpers that configure a texture asset for a source, and load a cube's faces.
 ///

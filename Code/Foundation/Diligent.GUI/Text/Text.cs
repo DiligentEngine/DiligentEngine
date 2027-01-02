@@ -1,3 +1,5 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -7,8 +9,6 @@ using Diligent.Imaging;
 using Diligent.Profiling;
 using Diligent.VG;
 using Diligent.VG.SVG;
-
-namespace Diligent.GUI;
 
 // Text: what a widget measures and draws its text with. It holds a string, or a rich text's runs
 // from markup, and lays them out through TextLayout: shaped, wrapped as CSS's white-space says,

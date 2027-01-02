@@ -1,3 +1,5 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -8,8 +10,6 @@ using Diligent.Models;
 using Diligent.Pipeline.Importer;
 using Diligent.Textures.Pipeline;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.ModelImporter;
 
 /// Fanning a model's images out as texture ASSETS, which the cook then compresses and mips.
 ///

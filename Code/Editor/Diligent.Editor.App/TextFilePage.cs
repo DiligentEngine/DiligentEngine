@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
@@ -7,10 +9,7 @@ using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Editor.Core;
 using Diligent.GUI;
-
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.App;
 
 // TextFilePage: a file in the project's Code folder that is no asset (a .csproj, a .luaurc), as plain
 // text in a code editor. Save writes the file; Discard Changes reads it again. A file that does not

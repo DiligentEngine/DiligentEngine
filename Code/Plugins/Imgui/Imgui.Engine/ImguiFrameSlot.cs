@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Imgui;
+
+using Diligent.RHI;
 
 /// One frame in flight's own geometry, projection and bindings.
 ///

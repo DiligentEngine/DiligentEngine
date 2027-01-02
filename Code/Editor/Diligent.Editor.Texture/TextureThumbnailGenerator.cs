@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Texture;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -8,8 +10,6 @@ using Diligent.Image.IO;
 using Diligent.Imaging;
 using Diligent.Textures.Pipeline;
 using Diligent.VFS;
-
-namespace Diligent.Editor.Texture;
 
 /// A texture's thumbnail: the source image, or the embedded pixels, box filtered into the tile,
 /// letterboxed transparent, alpha shown over a checker.

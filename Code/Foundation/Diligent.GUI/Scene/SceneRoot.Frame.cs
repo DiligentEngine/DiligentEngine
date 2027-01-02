@@ -1,11 +1,11 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using Diligent.Fonts;
 using Diligent.Profiling;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // Whether a frame is needed, drawing one, and what it changed.
 //

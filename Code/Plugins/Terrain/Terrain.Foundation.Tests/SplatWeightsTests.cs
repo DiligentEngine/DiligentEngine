@@ -1,7 +1,7 @@
+namespace Terrain.Tests;
+
 using System;
 using Xunit;
-
-namespace Terrain.Tests;
 
 /// The top four splat model and the brushes over it.
 public class SplatWeightsTests

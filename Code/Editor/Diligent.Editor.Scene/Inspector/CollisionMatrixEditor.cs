@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.GUI;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.Scene;
 
 // The physics block's collision groups as a grid (the old editor's matrix): a row per group and a
 // column per group, the column headers the groups' numbers (each named in its tooltip), the rows

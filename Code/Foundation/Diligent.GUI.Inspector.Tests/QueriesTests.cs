@@ -1,10 +1,10 @@
+namespace Diligent.GUI.Inspector.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI.Inspector.Tests;
 
 /// The queries: the tree in order with depths and labels, a node described, a selector query, a
 /// property set through markup's path, what a screen reader is told.

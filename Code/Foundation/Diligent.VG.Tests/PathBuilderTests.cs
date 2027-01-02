@@ -1,8 +1,8 @@
+namespace Diligent.VG.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.VG.Tests;
 
 /// Building a path, and the two rules that keep a malformed one from reaching the tessellator.
 public class PathBuilderTests

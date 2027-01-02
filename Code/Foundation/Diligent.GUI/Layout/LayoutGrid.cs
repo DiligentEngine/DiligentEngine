@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // Grid: explicit and implicit tracks of lengths, percentages, auto and fr, with items placed by
 // line or flowed into the first free cells, and spans.

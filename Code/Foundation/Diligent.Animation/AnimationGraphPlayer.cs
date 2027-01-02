@@ -1,9 +1,9 @@
+namespace Diligent.Animation;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Animation;
 
 /// Runs a graph for ONE skeleton instance: the state machines, one per layer, and the blend that
 /// combines them.

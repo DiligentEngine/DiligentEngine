@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.Render;
+
+using Diligent.RHI;
 
 /// The per view settings a render is driven with.
 public struct ViewSettings

@@ -1,3 +1,5 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -7,8 +9,6 @@ using Diligent.Materials;
 using Diligent.RHI;
 using Diligent.RHI.Null;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// The instance table: each mesh's record written once per frame at most, and only when it changed;
 /// slots found by scene and entity, freed when the entity is no longer drawn; the copy into the

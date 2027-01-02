@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.Render;
 
 /// Every shadow input sourced from ONE scene.
 ///

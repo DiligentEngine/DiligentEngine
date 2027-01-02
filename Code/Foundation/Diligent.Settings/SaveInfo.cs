@@ -1,7 +1,7 @@
+namespace Diligent.Settings;
+
 using Diligent.Core.Serialization;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Settings;
 
 /// When a store was last saved, a section of its own beside its values: Unix seconds, set at each
 /// write that holds a change and carried by a copy, so the order of a game's saves does not hang

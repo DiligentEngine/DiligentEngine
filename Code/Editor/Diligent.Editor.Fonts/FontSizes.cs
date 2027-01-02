@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Fonts;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-
-namespace Diligent.Editor.Fonts;
 
 /// The raster ramp's size list as the page shows and parses it: comma separated pixel sizes, each
 /// above zero and at most 512, one decimal shown when it is not whole.

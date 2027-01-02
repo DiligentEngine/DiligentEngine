@@ -1,3 +1,5 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -8,8 +10,6 @@ using Diligent.Editor.Core;
 using Diligent.Image.IO;
 using Diligent.Imaging;
 using Diligent.VFS;
-
-namespace Terrain;
 
 /// A splatmap's thumbnail: each texel's four slot weights blended between four fixed slot
 /// colours, box filtered to the tile, so a painted region reads as a distinct hue per

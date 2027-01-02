@@ -1,11 +1,11 @@
+namespace MbedTls.Tests;
+
 using System;
 using System.Globalization;
 using System.Text;
 using Xunit;
 
 using static MbedTls.MbedTlsNative;
-
-namespace MbedTls.Tests;
 
 /// Drives the binding against the real library.
 ///

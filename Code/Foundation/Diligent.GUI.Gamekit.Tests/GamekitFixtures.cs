@@ -1,11 +1,11 @@
+namespace Diligent.GUI.Gamekit.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
 using Diligent.Imaging;
 using Diligent.VG.SVG;
-
-namespace Diligent.GUI.Gamekit.Tests;
 
 /// What the gamekit tests share.
 internal static class GamekitFixtures

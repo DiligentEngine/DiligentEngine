@@ -1,11 +1,11 @@
+namespace Diligent.Pipeline.Importer;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Pipeline.Importer;
 
 /// A BULK write an importer defers to the worker flush.
 ///

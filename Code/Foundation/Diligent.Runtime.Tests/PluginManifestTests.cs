@@ -1,3 +1,5 @@
+namespace Diligent.Runtime.Tests;
+
 using System;
 using System.Globalization;
 using System.IO;
@@ -8,8 +10,6 @@ using Diligent.Core.Serialization;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.Runtime.Tests;
 
 /// The plugin manifest: its reader and writer, a manifest written by hand in the documented
 /// shape, a package's Plugin.xml loaded from its folder, and the checks a host refuses a plugin

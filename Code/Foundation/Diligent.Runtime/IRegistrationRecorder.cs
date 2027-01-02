@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.Runtime;
+
+using System.Collections.Generic;
 
 /// A registry that wants a plugin's additions recorded and reversed along with the rest.
 ///

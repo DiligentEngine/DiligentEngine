@@ -1,3 +1,5 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -5,8 +7,6 @@ using Diligent.Animation;
 using Diligent.Animation.Resource;
 using Diligent.Core;
 using Diligent.Models;
-
-namespace Diligent.ModelImporter;
 
 /// A loaded model's skin and animations into the cooked animation sources.
 ///

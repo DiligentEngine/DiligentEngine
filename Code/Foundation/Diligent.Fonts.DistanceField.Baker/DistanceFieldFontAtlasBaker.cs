@@ -1,16 +1,14 @@
+namespace Diligent.Fonts.DistanceField.Baker;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Fonts.TrueType;
-
 using MsdfGen;
 using StbTrueType;
-
 using static MsdfGen.MsdfGenNative;
 using static StbTrueType.StbTrueTypeNative;
-
-namespace Diligent.Fonts.DistanceField.Baker;
 
 /// Bakes a multi-channel distance field atlas from a TrueType font, through msdfgen.
 ///

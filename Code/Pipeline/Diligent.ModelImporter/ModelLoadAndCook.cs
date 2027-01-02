@@ -1,9 +1,9 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Models;
-
-namespace Diligent.ModelImporter;
 
 /// Loading a model file and cooking it in one call.
 ///

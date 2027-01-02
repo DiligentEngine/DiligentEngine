@@ -1,10 +1,9 @@
+namespace Diligent.Physics.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
 using static Diligent.Physics.Tests.PhysicsFixture;
-
-namespace Diligent.Physics.Tests;
 
 /// The queries: rays, points, overlaps and sweeps, and the group mask that filters them.
 [Collection("Physics")]

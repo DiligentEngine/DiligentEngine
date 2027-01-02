@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// The Splitter: panes laid out by their weights with a handle between each two; minimums held (a
 /// sheet's, never the content's), the rest shared again; when even the minimums do not fit, each

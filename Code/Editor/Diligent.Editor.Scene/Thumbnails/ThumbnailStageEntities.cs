@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
@@ -8,8 +10,6 @@ using Diligent.Engine.Render;
 using Diligent.Scenes;
 using static Diligent.Core.Hashing;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene;
 
 /// The display entity and key light a single object thumbnail is staged with, made once on the
 /// shared stage and switched off between jobs.

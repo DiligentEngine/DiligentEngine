@@ -1,3 +1,5 @@
+namespace Diligent.Scenes.Resource;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -6,8 +8,6 @@ using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.Xml;
 using Diligent.Xml.Serialization;
-
-namespace Diligent.Scenes.Resource;
 
 /// The passes that run AFTER a scene is read.
 ///

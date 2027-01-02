@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.Render;
+
+using Diligent.RHI;
 
 /// How a render target's resource state is handled.
 ///

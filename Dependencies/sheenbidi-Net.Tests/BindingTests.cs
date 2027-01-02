@@ -1,8 +1,8 @@
+namespace SheenBidi.Tests;
+
 using Xunit;
 
 using static SheenBidi.SheenBidiNative;
-
-namespace SheenBidi.Tests;
 
 /// Drives the binding end to end against the real library.
 ///

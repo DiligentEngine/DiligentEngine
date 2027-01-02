@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Render;
+
+using Diligent.Core;
 
 /// The size a view's scene draws at when it is not the viewport's own, and which part of that
 /// image the viewport shows: all of it, or for a Crop fit the slice that fills the viewport.

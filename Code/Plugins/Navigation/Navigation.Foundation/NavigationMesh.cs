@@ -1,11 +1,11 @@
+namespace Navigation;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using RecastNavigation;
 using static RecastNavigation.Detour;
-
-namespace Navigation;
 
 /// A LOADED navmesh: the blob turned into something queries and crowds run against.
 ///

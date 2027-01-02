@@ -1,9 +1,9 @@
+namespace Diligent.Core.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
 using Xunit;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
-
-namespace Diligent.Core.Tests;
 
 /// The names a generated body stores its fields under.
 ///

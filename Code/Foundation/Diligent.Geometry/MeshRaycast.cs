@@ -1,8 +1,8 @@
+namespace Diligent.Geometry;
+
 using System;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.Geometry;
 
 /// Where a ray met a mesh, in the mesh's space.
 public struct MeshRayHit

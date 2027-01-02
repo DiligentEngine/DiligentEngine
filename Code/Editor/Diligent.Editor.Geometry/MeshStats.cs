@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Geometry;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core;
 using Diligent.Geometry;
-
-namespace Diligent.Editor.Geometry;
 
 /// The mesh page's read-only stat lines: counts, bounds, skinning, one row per submesh, and the LOD
 /// chain when there is one; the page shows each as a row (Split).

@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Core;
+
+using System;
 
 /// Which processes carry this type, so a generator can leave out what its target cannot have.
 ///

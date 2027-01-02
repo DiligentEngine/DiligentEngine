@@ -1,10 +1,10 @@
+namespace Diligent.RHI.Vulkan.Tests;
+
 using System;
 using Diligent.RHI;
 using Diligent.RHI.Vulkan;
 using Evergine.Bindings.Vulkan;
 using Xunit;
-
-namespace Diligent.RHI.Vulkan.Tests;
 
 /// The swapchain's surface format and its alternate view, from what a surface offers. A
 /// desktop's surface offers BGRA formats, an Android phone's RGBA only; asked for BGRA sRGB, a

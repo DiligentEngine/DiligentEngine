@@ -1,3 +1,5 @@
+namespace Terrain.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.RHI;
@@ -8,8 +10,6 @@ using Diligent.RHI.WebGPU;
 using Diligent.Runtime;
 using Diligent.Shaders;
 using Diligent.VFS;
-
-namespace Terrain.Tests;
 
 /// A real device and the engine's own terrain shaders, on whichever backend is asked for.
 ///

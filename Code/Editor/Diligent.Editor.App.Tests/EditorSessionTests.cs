@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -20,8 +22,6 @@ using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
 using Thread = System.Threading.Thread;
-
-namespace Diligent.Editor.App.Tests;
 
 /// EditorSession, headless: no embedded runtime (its host and application stay null, and the
 /// session skips the attach, the content database and the game UI's defaults), the real cook, job

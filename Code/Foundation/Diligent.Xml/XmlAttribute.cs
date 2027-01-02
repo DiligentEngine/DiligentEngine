@@ -1,7 +1,7 @@
+namespace Diligent.Xml;
+
 using System;
 using System.Text;
-
-namespace Diligent.Xml;
 
 /// A name and a value on an element.
 ///

@@ -1,10 +1,10 @@
+namespace Diligent.ModelImporter.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Models.Resource;
 using Xunit;
-
-namespace Diligent.ModelImporter.Tests;
 
 /// A folded level still holds its manifest slot.
 [Collection("ModelImporter")]

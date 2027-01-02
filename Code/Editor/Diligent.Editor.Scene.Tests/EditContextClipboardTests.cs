@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// Duplicate, copy and paste of entities and components: fresh identities, exact values, one undo
 /// step each.

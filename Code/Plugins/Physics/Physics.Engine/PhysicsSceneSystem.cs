@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Physics;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -12,8 +14,6 @@ using Diligent.Resource;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
 using static Diligent.Profiling.GlobalProfiler;
-
-namespace Diligent.Engine.Physics;
 
 /// The per scene physics runtime.
 ///

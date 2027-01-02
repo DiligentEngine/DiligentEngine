@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Resource;
+
+using System;
 
 /// Routes Ref binds through the async path for the duration of a scope.
 ///

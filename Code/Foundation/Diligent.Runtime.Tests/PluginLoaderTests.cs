@@ -1,8 +1,8 @@
+namespace Diligent.Runtime.Tests;
+
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Xunit;
-
-namespace Diligent.Runtime.Tests;
 
 /// The plugin loader, and specifically getting a part back OUT.
 [Collection("Runtime")]

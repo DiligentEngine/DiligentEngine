@@ -1,7 +1,7 @@
+namespace Diligent.Fonts.DistanceField.Baker;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Fonts.DistanceField.Baker;
 
 /// A shelf packer: cells go left to right along a row, and a new row starts below the tallest
 /// cell of the last one.

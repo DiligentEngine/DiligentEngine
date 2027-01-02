@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Text;
-
-namespace Diligent.GUI;
 
 /// The GUI core's abstract system clipboard. Text widgets cut, copy and paste through it, so the
 /// core stays platform agnostic, like the platform text input (IME) seam. The concrete one lives

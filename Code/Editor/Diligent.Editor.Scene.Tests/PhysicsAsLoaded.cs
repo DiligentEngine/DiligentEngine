@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using Diligent.Editor.Physics;
 using Diligent.Engine.Composition;
 using Diligent.Engine.Physics;
 using Diligent.Physics;
 using Diligent.Physics.Resource;
 using Diligent.Scenes;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// What loading the physics plugins does to an editor, for the scene editor's tests: the Jolt
 /// backend registered (physics_jolt's Engine part), physics' types, its domain and its managers

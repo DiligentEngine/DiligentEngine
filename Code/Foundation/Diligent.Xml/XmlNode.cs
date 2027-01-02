@@ -1,8 +1,8 @@
+namespace Diligent.Xml;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
-
-namespace Diligent.Xml;
 
 /// One node in a document tree.
 ///

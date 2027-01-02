@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Input.Tests;
+
+using Xunit;
 
 /// A rumble is asked of the runtime and reaches a pad through the next update's devices.
 public class RumbleTests

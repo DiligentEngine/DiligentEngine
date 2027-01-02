@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Physics;
+
 using System;
 using Diligent.Core;
 using Diligent.Editor.Scene;
@@ -7,8 +9,6 @@ using Diligent.Scenes;
 using Diligent.Physics;
 using static Diligent.Core.Math;
 using static Diligent.Editor.Scene.GizmoDrawHelpers;
-
-namespace Diligent.Editor.Physics;
 
 /// A joint's anchor, the link to its target, and the axis a hinge or slider works along. Gated by
 /// Show Colliders.

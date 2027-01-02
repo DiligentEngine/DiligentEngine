@@ -1,7 +1,7 @@
-using System;
-using System.Collections.Generic;
-
 namespace Diligent.Shaders;
+
+using global::System;
+using global::System.Collections.Generic;
 
 /// The variant model: what a stage declares, and what a request collapses to.
 ///

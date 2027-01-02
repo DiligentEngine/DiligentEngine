@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using Diligent.Behavior;
 using Diligent.Behavior.Resource;
@@ -9,8 +11,6 @@ using Diligent.Mcp.Reflection;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
 using Diligent.Pipeline.Registration;
-
-namespace Diligent.Editor.Mcp;
 
 /// The engine tool surface EVERY MCP host serves, listed ONCE, so the stdio host and the editor host
 /// compose through it and cannot drift.

@@ -1,6 +1,6 @@
-using System.Runtime.CompilerServices;
-
 namespace Diligent.Core;
+
+using System.Runtime.CompilerServices;
 
 /// How a content box is placed inside an outer Region, and the maps between Region space and
 /// content space.

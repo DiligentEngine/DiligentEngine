@@ -1,8 +1,8 @@
+namespace Diligent.RHI.WebGPU;
+
 using System;
 using System.Collections.Generic;
 using Wgpu;
-
-namespace Diligent.RHI.WebGPU;
 
 /// The internal fullscreen blit pass.
 ///

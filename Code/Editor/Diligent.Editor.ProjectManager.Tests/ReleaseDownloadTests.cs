@@ -1,3 +1,5 @@
+namespace Diligent.Editor.ProjectManager.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -8,8 +10,6 @@ using Diligent.Http.Client;
 using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.ProjectManager.Tests;
 
 /// A release file kept as a file rather than extracted (an index, a picture): it takes its
 /// target's name once its digest checks, replacing what was there; a wrong digest leaves what was

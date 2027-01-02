@@ -1,8 +1,8 @@
+namespace Diligent.Core.Serialization;
+
 using System;
 using Diligent.Core.IO;
 using SeekOrigin = System.IO.SeekOrigin;
-
-namespace Diligent.Core.Serialization;
 
 /// A stream that forwards to a target that can be swapped underneath it.
 ///

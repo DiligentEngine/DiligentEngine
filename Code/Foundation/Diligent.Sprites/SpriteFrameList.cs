@@ -1,11 +1,11 @@
+namespace Diligent.Sprites;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Sprites;
 
 /// A sheet's frames as an asset stores them. A text format writes every field of an object on a
 /// line of its own, some 450 bytes a frame, and a sheet holds hundreds; so in text each frame is

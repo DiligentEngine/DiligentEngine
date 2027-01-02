@@ -1,3 +1,5 @@
+namespace Diligent.Editor.PropertyAnimation.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -12,8 +14,6 @@ using Diligent.PropertyAnimation.Pipeline;
 using Diligent.Scenes;
 using Xunit;
 using PropertyValue = Diligent.PropertyAnimation.PropertyValue;
-
-namespace Diligent.Editor.PropertyAnimation.Tests;
 
 /// The property animation panel's UI-free half: the track seeds; the clip document over a scratch
 /// project (its own history, its unsaved mark following the history to where it was saved, a

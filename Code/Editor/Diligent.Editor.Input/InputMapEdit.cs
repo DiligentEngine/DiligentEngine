@@ -1,8 +1,8 @@
+namespace Diligent.Editor.Input;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Input;
-
-namespace Diligent.Editor.Input;
 
 /// The input map page's headless edits: the guarded lookups the editors mutate through, fresh
 /// bindings, the names the page shows, the source cycle, and the capture filter a listen uses.

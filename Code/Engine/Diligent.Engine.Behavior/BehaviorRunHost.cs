@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Behavior;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Behavior;
@@ -5,8 +7,6 @@ using Diligent.Behavior.Resource;
 using Diligent.Core.Logging;
 using Diligent.Run;
 using Diligent.Runtime;
-
-namespace Diligent.Engine.Behavior;
 
 /// A run's behaviours: the classes it makes objects of, and the services those objects find (the
 /// host's own, then its run's, then the application's).

@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Fonts;
+
 using System;
 using Diligent.Content;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Fonts.Pipeline;
-
-namespace Diligent.Editor.Fonts;
 
 /// Opens a FontAsset in the font page; a page asks for its services when it is made.
 public sealed class FontEditorPageFactory : IEditorPageFactory

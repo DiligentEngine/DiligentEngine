@@ -1,10 +1,10 @@
+namespace Navigation;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Navigation;
 
 /// An agent that steers to a destination through its zone's crowd.
 ///

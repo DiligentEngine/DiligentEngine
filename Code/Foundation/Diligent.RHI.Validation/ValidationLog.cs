@@ -1,7 +1,7 @@
+namespace Diligent.RHI.Validation;
+
 using System;
 using System.Globalization;
-
-namespace Diligent.RHI.Validation;
 
 /// Where the validation layer reports what it found.
 ///

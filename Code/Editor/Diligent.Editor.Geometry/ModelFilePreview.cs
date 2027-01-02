@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Geometry;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -29,8 +31,6 @@ using Label = Diligent.GUI.Label;
 using MaterialRef = Diligent.Resource.Ref<Diligent.Materials.Material>;
 using Panel = Diligent.GUI.Panel;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Geometry;
 
 // The import window's preview of a model file: the model live in a PreviewViewport (orbit, zoom,
 // Frame), with its clips (a picker, play and pause) and its skeleton drawn over it on request; and

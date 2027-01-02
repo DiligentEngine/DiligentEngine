@@ -1,9 +1,9 @@
+namespace Diligent.Lod.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Lod.Tests;
 
 /// The shared LOD selection maths. Mesh chains and terrain chunks both delegate here, so a
 /// mistake in any of these three functions is a mistake everywhere at once.

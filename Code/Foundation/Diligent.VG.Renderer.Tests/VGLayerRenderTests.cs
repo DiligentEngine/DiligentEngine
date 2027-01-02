@@ -1,9 +1,9 @@
+namespace Diligent.VG.Renderer.Tests;
+
 using Diligent.Core;
 using Diligent.Imaging;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.VG.Renderer.Tests;
 
 /// Offscreen layers through the renderer: each drawn into a target of its own by RenderLayers,
 /// then composited into what holds it.

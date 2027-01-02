@@ -1,15 +1,13 @@
+namespace Diligent.Engine.DefaultApp.Tests;
+
 using Diligent.Core.IO;
 using Diligent.Engine.Run;
 using Diligent.Profiling;
 using Diligent.Run;
-
 using RunId = System.UInt64;
 using Diligent.VFS;
 using Xunit;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Engine.DefaultApp.Tests;
 
 /// The engine data's mount: found by the data root's discovery walk, or handed over by a host whose
 /// data is not a folder (an Android app's, in its APK), in which case no root is resolved; either

@@ -1,3 +1,5 @@
+namespace Diligent.RHI.Capture.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -9,8 +11,6 @@ using Diligent.RHI.TestSupport;
 using Diligent.RHI.Vulkan;
 using Diligent.RHI.WebGPU;
 using Xunit;
-
-namespace Diligent.RHI.Capture.Tests;
 
 /// ScreenshotCapture: the flags, the row unpack, and the whole path on a real GPU, a texture
 /// cleared to a known colour in RGBA8 and BGRA8, recorded the way FinishFrame records the

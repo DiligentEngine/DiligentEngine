@@ -1,3 +1,5 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -8,8 +10,6 @@ using Diligent.Models.Resource;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.ModelImporter;
 
 /// The source asset an import writes for the model as a whole: the manifest it produced, plus the
 /// decisions that produced it.

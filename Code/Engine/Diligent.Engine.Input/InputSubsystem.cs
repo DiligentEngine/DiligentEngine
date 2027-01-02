@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Input;
+
 using System;
 using Diligent.Input;
 using Diligent.Run;
 using Diligent.Runtime;
 using Diligent.Scenes;
 using Diligent.Shell;
-
-namespace Diligent.Engine.Input;
 
 /// The runtime hookup: it owns the action runtime and the device source, and evaluates it and every
 /// run's once per frame, as the frame begins, before scenes step.

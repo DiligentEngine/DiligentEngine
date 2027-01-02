@@ -1,3 +1,5 @@
+namespace Diligent.RHI.DX12;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -9,8 +11,6 @@ using Windows.Win32.Graphics.Direct3D12;
 using Windows.Win32.Graphics.Dxgi;
 using Windows.Win32.Graphics.Dxgi.Common;
 using Windows.Win32.System.Com;
-
-namespace Diligent.RHI.DX12;
 
 /// The D3D12 device: its queues, its descriptor heaps, and everything created on it.
 ///

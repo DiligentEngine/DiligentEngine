@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Diligent.Input;
+
+using Diligent.Core.Reflection;
 
 /// Which physical thing a binding reads.
 ///

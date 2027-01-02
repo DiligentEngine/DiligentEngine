@@ -1,7 +1,7 @@
+namespace Diligent.Audio.Tests;
+
 using System;
 using Diligent.Core.IO;
-
-namespace Diligent.Audio.Tests;
 
 /// A source whose streams refuse a seek to their end or past it, as some containers' decoders
 /// refuse a seek to a clip's very end: what a seek the decoder cannot take looks like.

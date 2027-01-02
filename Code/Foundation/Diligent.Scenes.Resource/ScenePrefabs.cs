@@ -1,10 +1,10 @@
+namespace Diligent.Scenes.Resource;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Resource;
-
-namespace Diligent.Scenes.Resource;
 
 /// Respawning the prefab instances a load parked.
 ///

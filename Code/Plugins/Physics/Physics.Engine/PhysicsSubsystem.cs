@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Physics;
+
 using System.Collections.Generic;
 using Diligent.Engine.Render;
 using Diligent.Engine.Scenes;
 using Diligent.Runtime;
 using Diligent.Scenes;
 using static Diligent.Profiling.GlobalProfiler;
-
-namespace Diligent.Engine.Physics;
 
 /// The application level physics broker.
 ///

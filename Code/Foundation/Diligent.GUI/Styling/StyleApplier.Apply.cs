@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Fonts;
-
-namespace Diligent.GUI;
 
 // A resolved style's typed values written onto a node.
 //

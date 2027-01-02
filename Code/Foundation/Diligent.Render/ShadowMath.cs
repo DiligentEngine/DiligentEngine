@@ -1,9 +1,8 @@
+namespace Diligent.Render;
+
 using System;
 using Diligent.Core;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render;
 
 /// Fitting shadow maps: the cascades for a directional light, and the atlas entries for the local
 /// ones.

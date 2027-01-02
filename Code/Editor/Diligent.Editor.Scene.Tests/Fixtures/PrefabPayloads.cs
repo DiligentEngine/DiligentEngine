@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using Xunit;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// Prefab payloads a test spawns from.
 internal static class PrefabPayloads

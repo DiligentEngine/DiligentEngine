@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Texture;
+
 using System;
 using System.Globalization;
 using Diligent.Content;
@@ -9,8 +11,6 @@ using Diligent.GUI;
 using Diligent.Image.IO;
 using Diligent.Imaging;
 using Diligent.Textures.Pipeline;
-
-namespace Diligent.Editor.Texture;
 
 /// The texture page, on the image pages' markup (Data/Editor/ImagePage.xml): the source, or the
 /// embedded pixels, in the picture, beside the asset's import settings; its presets in a menu on the

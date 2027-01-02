@@ -1,3 +1,5 @@
+namespace Diligent.Pipeline.Cook;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Pipeline.Core;
 using Diligent.VFS;
-
-namespace Diligent.Pipeline.Cook;
 
 /// Plans and runs a cook.
 ///

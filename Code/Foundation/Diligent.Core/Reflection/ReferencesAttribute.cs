@@ -1,8 +1,8 @@
+namespace Diligent.Core;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Core;
 
 /// What a Guid member is the id of: the type a reference to it would point at (a collision
 /// shape's source mesh names what a mesh cooks to), so an editor's slot offers what can fill it.

@@ -1,8 +1,8 @@
+namespace Diligent.Fonts.Tests;
+
 using System.Collections.Generic;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Fonts.Tests;
 
 /// Views that present a font and its atlas at a size other than the one it was baked at. This is
 /// what lets a single distance field bake serve a whole UI.

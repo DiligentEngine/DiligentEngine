@@ -1,3 +1,5 @@
+namespace Terrain.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.RHI;
@@ -5,8 +7,6 @@ using Diligent.RHI.Null;
 using Diligent.Runtime;
 using Diligent.Shaders;
 using Diligent.VFS;
-
-namespace Terrain.Tests;
 
 /// A null device, a colour target, an encoder, and the REAL shader compiler over the engine's
 /// own terrain shaders.

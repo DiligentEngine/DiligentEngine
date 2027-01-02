@@ -1,10 +1,10 @@
+namespace Diligent.Editor.App.Tests;
+
 using Diligent.Core;
 using Diligent.GUI;
 using Xunit;
 using Panel = Diligent.GUI.Panel;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.App.Tests;
 
 /// EditorDock: the shared panels by the ids saved layouts and the MCP tools name, their titles
 /// and which may close; the default layout (Project central, Assets and Console under it side by

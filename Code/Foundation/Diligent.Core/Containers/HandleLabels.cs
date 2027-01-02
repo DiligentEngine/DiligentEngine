@@ -1,10 +1,10 @@
+namespace Diligent.Core;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
-
-namespace Diligent.Core;
 
 /// What a debugger shows beside a handle: its owner's words for it (a resource's label, and
 /// whether it is live). Each owner of a pool registers a function that describes a handle of it,

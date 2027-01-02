@@ -1,7 +1,7 @@
+namespace Diligent.Core;
+
 using System;
 using System.Buffers.Binary;
-
-namespace Diligent.Core;
 
 /// PCG32: a seedable generator with a reproducible stream.
 ///

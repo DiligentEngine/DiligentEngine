@@ -1,11 +1,11 @@
+namespace Diligent.Image.DDS;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using FileMode = Diligent.Core.IO.FileMode;
 using FileStream = Diligent.Core.IO.FileStream;
-
-namespace Diligent.Image.DDS;
 
 /// The DDS container: the format GPU ready textures ship in, block compressed or not, with a full
 /// mip chain, two dimensional or cubemap or array, under either the legacy FourCC header or the

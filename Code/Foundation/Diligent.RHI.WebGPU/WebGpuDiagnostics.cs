@@ -1,6 +1,6 @@
-using System.Threading;
-
 namespace Diligent.RHI.WebGPU;
+
+using System.Threading;
 
 /// What the WebGPU devices have reported, for code that has to know rather than read the
 /// console: a test that a sequence of calls raises no validation error, say.

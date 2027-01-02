@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Animation.Tests;
+
 using System;
 using Diligent.Animation;
 using Diligent.Core;
@@ -5,8 +7,6 @@ using Diligent.Engine.Render;
 using Diligent.Scenes;
 using Xunit;
 using static Diligent.Engine.Animation.Tests.Near;
-
-namespace Diligent.Engine.Animation.Tests;
 
 /// Bone attachments: an entity that follows one bone of the animator above it (a weapon in a
 /// hand), its children riding along, while the scene runs. Standing still it stays where its node

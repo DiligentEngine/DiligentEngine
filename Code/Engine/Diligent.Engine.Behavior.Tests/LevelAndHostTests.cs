@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Behavior.Tests;
+
 using System;
 using Diligent.Behavior;
 using Diligent.Behavior.Resource;
 using Diligent.Run;
 using Diligent.Runtime;
 using Xunit;
-
-namespace Diligent.Engine.Behavior.Tests;
 
 /// The scene's own behaviour, and the host every behaviour of a run shares.
 public sealed class LevelAndHostTests

@@ -1,8 +1,8 @@
+namespace Diligent.Integration.TextureCompression;
+
 using Diligent.RHI;
 using Diligent.RHI.TestSupport;
 using Xunit;
-
-namespace Diligent.Integration.TextureCompression;
 
 /// Block compressed textures, end to end: encoded by the compressor, uploaded through the
 /// runtime's block aware layout, sampled by a real shader on a real device, and read back.

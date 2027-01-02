@@ -1,8 +1,8 @@
+namespace Diligent.VG.Tests;
+
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG.Tests;
 
 /// How a shape is coloured: the stop ramp, the gradient parameters, and the spread methods.
 public class FillTests

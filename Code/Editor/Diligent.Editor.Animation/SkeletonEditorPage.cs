@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Animation;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -16,8 +18,6 @@ using Diligent.Render;
 using Diligent.Runtime.Client;
 using ItemId = System.UInt64;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.Animation;
 
 /// What a skeleton is, as the page's read-only rows say it: its bones, roots and deepest chain.
 public struct SkeletonFacts

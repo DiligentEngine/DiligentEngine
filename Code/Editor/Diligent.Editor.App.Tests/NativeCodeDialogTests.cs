@@ -1,11 +1,11 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.GUI;
 using Diligent.Runtime;
 using Xunit;
 using Panel = Diligent.GUI.Panel;
-
-namespace Diligent.Editor.App.Tests;
 
 /// Add Native Code's dialog: the parts of the game's package asked for, a box each.
 public class NativeCodeDialogTests

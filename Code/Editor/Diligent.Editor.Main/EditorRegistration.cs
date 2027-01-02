@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Main;
+
 using System;
 using System.Diagnostics;
 using Diligent.Core.Logging;
@@ -22,8 +24,6 @@ using Diligent.Pipeline.Registration;
 using Diligent.Runtime.Client;
 using Diligent.Editor.Animation;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Main;
 
 /// The ASSEMBLY point: every per subsystem editor module is linked here and registered on the
 /// app's context, since the editor core and app libraries never link the engine subsystems. Runs

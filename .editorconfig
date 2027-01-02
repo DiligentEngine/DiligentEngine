@@ -43,10 +43,13 @@ trim_trailing_whitespace = false
 #### Using directives ####
 
 # ImplicitUsings is off, so every file names what it uses. System first, the rest alphabetical,
-# and no using inside the namespace: this is what the tree does.
+# and the usings INSIDE the namespace, after its line: a type may then share its name with a
+# namespace under Diligent (the type Image in the namespace Diligent.Image), because a using
+# inside the namespace is looked at before Diligent's own members, where one at the top of the
+# file comes after them and the bare name means the namespace.
 dotnet_sort_system_directives_first = true
 dotnet_separate_import_directive_groups = false
-csharp_using_directive_placement = outside_namespace:warning
+csharp_using_directive_placement = inside_namespace:warning
 dotnet_diagnostic.IDE0005.severity = warning
 
 #### Allman, and the rest of the layout ####

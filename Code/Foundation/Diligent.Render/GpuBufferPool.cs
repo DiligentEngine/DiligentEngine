@@ -1,9 +1,9 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// A chunked GPU buffer sub allocator.
 ///

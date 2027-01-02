@@ -1,7 +1,7 @@
+namespace Diligent.Input.Tests;
+
 using Diligent.Shell;
 using Xunit;
-
-namespace Diligent.Input.Tests;
 
 /// The player's rebinding: controls by name, a rebind replacing one device's binding only, the
 /// overrides kept over the game's map, a capture taking the next press while every action rests.

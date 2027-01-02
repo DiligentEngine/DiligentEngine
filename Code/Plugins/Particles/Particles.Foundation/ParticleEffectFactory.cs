@@ -1,8 +1,8 @@
+namespace Particles;
+
 using System;
 using Diligent.Content;
 using Diligent.Resource;
-
-namespace Particles;
 
 /// Reads a cooked effect and resolves what it references.
 ///

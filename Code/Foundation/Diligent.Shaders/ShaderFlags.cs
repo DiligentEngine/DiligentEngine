@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Shaders;
+
+using global::System;
 
 /// Compile time permutation bits.
 ///

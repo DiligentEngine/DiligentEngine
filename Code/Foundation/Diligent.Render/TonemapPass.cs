@@ -1,11 +1,11 @@
+namespace Diligent.Render;
+
 using System;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
 using Diligent.RenderGraph;
 using Diligent.RHI;
 using Diligent.Shaders;
-
-namespace Diligent.Render;
 
 /// Maps a high dynamic range image down to what a display can show, compositing the bloom and
 /// the occlusion on the way.

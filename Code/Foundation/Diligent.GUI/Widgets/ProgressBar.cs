@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // ProgressBar: a display-only fill bar over a range: a RangeWidget (min, max, step and value; no
 // page), its fill the value's share of the range. An indeterminate one (work of unknown length)

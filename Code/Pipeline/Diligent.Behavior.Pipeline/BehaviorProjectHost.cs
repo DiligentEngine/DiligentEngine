@@ -1,8 +1,8 @@
+namespace Diligent.Behavior.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using System.IO;
-
-namespace Diligent.Behavior.Pipeline;
 
 /// A whole project's behaviours: find its code, build it, and register its classes.
 ///

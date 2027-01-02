@@ -1,8 +1,8 @@
+namespace Diligent.Tools.Mcp;
+
 using System;
 using System.Text;
 using Diligent.Core.Logging;
-
-namespace Diligent.Tools.Mcp;
 
 /// Every engine log line to standard error: standard output is the JSON-RPC wire, and a stray line
 /// there corrupts the protocol stream.

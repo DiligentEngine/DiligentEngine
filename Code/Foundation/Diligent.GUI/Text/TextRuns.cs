@@ -1,11 +1,11 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Core;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // Rich text as runs: styled spans of text and inline icons, and the small markup that writes
 // them, the same from markup and from script:

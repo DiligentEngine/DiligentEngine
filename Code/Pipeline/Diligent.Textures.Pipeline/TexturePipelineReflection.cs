@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Diligent.Textures.Pipeline;
+
+using Diligent.Core.Reflection;
 
 /// The generated catalog of this module's reflected types: the texture import options, the
 /// compression, mip and colour space choices an agent sets before a texture is cooked.

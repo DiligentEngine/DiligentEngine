@@ -1,8 +1,8 @@
+namespace Diligent.RHI.WebGPU;
+
 using System;
 using System.Runtime.InteropServices;
 using Wgpu;
-
-namespace Diligent.RHI.WebGPU;
 
 /// Marshalling for the one string shape WebGPU uses, which Beef had for free.
 ///

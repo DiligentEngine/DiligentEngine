@@ -1,10 +1,10 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Models;
 using static Diligent.Core.Math;
-
-namespace Diligent.ModelImporter;
 
 /// Working out what each of a model's textures is FOR, which decides how it is cooked.
 internal static class ModelTextureClassify

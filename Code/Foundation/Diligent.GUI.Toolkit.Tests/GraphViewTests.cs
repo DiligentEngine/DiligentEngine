@@ -1,3 +1,5 @@
+namespace Diligent.GUI.ToolkitTests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -6,8 +8,6 @@ using Xunit;
 using static Diligent.GUI.ToolkitTests.ToolkitFixtures;
 using CoreMath = Diligent.Core.Math;
 using GraphId = System.UInt64;
-
-namespace Diligent.GUI.ToolkitTests;
 
 /// A 600 by 400 view at the root's top-left, the graph's origin at its top-left at the zoom of 1: A
 /// at (0, 0) and B at (300, 0) in view, C at (1200, 800) out of it. Its kinds of node: a Number

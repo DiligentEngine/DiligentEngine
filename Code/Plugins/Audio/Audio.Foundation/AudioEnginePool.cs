@@ -1,9 +1,8 @@
+namespace Diligent.Audio;
+
 using System.Runtime.CompilerServices;
 using Diligent.Core;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Audio;
 
 /// The fixed voice pool: resolving a handle, stealing, reaping and the distance filter.
 public sealed unsafe partial class AudioEngine

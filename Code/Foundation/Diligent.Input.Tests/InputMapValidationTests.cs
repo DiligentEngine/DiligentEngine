@@ -1,7 +1,7 @@
+namespace Diligent.Input.Tests;
+
 using Diligent.Shell;
 using Xunit;
-
-namespace Diligent.Input.Tests;
 
 /// The data errors a map can carry. Every one is something an editor must refuse to save, because
 /// the alternative is a binding that reads zero at runtime with nothing to say why.

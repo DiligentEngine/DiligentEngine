@@ -1,3 +1,5 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -8,8 +10,6 @@ using Diligent.Core.Logging;
 using Xunit;
 using Path = Diligent.Core.IO.Path;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Core.Tests;
 
 /// The crash watcher: when a program is watched, what its child is given, how a crash is
 /// reported, and a real crash of a watched child.

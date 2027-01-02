@@ -1,7 +1,7 @@
+namespace Diligent.Fonts;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Fonts;
 
 /// A base atlas whose glyph geometry is scaled, while the texture it names is not.
 ///

@@ -1,6 +1,6 @@
-using Diligent.GUI;
-
 namespace Diligent.Editor.App;
+
+using Diligent.GUI;
 
 /// An export preset's row: its icon, its name over its summary, and a warning saying what is
 /// wrong when something is (a player this machine cannot make).

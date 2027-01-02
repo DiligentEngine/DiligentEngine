@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Audio;
+
 using System;
 using Diligent.Audio;
 using Diligent.Core;
@@ -5,8 +7,6 @@ using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Audio;
 
 /// A sound at an entity.
 ///

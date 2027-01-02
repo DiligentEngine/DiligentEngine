@@ -1,10 +1,10 @@
+namespace Terrain.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Heightfield;
 using Diligent.Resource;
 using Xunit;
-
-namespace Terrain.Tests;
 
 /// The terrain as a cooked resource: what it references, and how the factory resolves it.
 public class TerrainResourceTests

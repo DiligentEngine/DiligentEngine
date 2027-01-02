@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -13,11 +15,8 @@ using Diligent.Editor.Core;
 using Diligent.GUI;
 using Diligent.Pipeline.Core;
 using Diligent.Runtime.Client;
-
 using PropertyInfo = Diligent.GUI.PropertyInfo;
 using Diligent.Editor.Project;
-
-namespace Diligent.Editor.App;
 
 // What a page over one asset does whatever its asset is, so a page adds only what is its own (a
 // picture, a preview). It reads the asset when it opens; its markup (the page's) has the kit's bar,

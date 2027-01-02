@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Editor.App;
@@ -5,8 +7,6 @@ using Diligent.Editor.Core;
 using Diligent.GUI;
 using Diligent.Scenes;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.Scene;
 
 // The inspector's entity reference: a component's EntityRef as a slot, the grid's row for it (the
 // field source takes EntityRef as a reference by its id, hinted "EntityRef", so this editor is

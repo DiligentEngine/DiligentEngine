@@ -1,9 +1,9 @@
+namespace Diligent.Shell.SDL3;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using SDL3;
-
-namespace Diligent.Shell.SDL3;
+using global::SDL3;
 
 /// One dialog SDL has been asked to show, and everything it must outlive the call for.
 ///

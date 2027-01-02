@@ -1,3 +1,5 @@
+namespace Dialogue;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -14,8 +16,6 @@ using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
-
-namespace Dialogue;
 
 /// A dialogue file: a `.dialogue` text in the project's sources, which the cook parses and checks,
 /// and the cast and dialogue assets its conversations name, which several files may share.

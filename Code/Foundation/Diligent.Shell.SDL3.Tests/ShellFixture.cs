@@ -1,8 +1,8 @@
-using System;
-using SDL3;
-using Xunit;
-
 namespace Diligent.Shell.SDL3.Tests;
+
+using System;
+using global::SDL3;
+using Xunit;
 
 /// A headless shell, and the SDL handles a test needs to push synthetic events at it.
 ///

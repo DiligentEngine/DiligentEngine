@@ -1,10 +1,10 @@
+namespace Diligent.Animation.Resource.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Resource;
 using Xunit;
-
-namespace Diligent.Animation.Resource.Tests;
 
 /// Cooked animation content built into what a player runs.
 public class AnimationResourceTests

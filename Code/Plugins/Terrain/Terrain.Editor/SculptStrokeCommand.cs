@@ -1,10 +1,10 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Editor.Core;
 using Diligent.Heightfield;
 using Diligent.Resource;
-
-namespace Terrain;
 
 /// One sculpt stroke as one undo step: the touched region's samples before and after,
 /// written back with a version bump so the GPU height texture re-uploads.

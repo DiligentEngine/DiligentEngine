@@ -1,8 +1,8 @@
+namespace Diligent.Editor.Texture;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Imaging;
-
-namespace Diligent.Editor.Texture;
 
 /// A decoded source as the picture shows it, RGBA8: an RGBA8 image copied, an HDR one clamped to
 /// eight bits (a faithful preview would need an exposure, which the page does not have), another

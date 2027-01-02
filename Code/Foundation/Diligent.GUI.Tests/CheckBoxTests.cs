@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Diligent.VG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// CheckBox and ToggleSwitch: the button core as a toggle with an indicator part; a click toggles
 /// and reports, code does not report; and the mixed state settles on a click.

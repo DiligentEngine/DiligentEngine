@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.GUI.Tests;
+
+using Xunit;
 
 /// What the parser reads of the at-rules a sheet carries: @font-face, @import and @keyframes.
 ///

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using Diligent.Content;
@@ -6,8 +8,6 @@ using Diligent.Editor.Core;
 using Diligent.Resource;
 using Diligent.Scenes.Resource;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene;
 
 /// A scene document into a live scene, as the editor opens one: the document read, its resource
 /// references bound to their cooked products (asynchronously: the content pops in over the next

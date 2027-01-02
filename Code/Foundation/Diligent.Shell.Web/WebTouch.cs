@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.Shell.Web;
+
+using System.Collections.Generic;
 
 /// The live fingers, keyed by the browser's touch identifier.
 ///

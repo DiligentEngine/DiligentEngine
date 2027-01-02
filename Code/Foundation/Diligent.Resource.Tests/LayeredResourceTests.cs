@@ -1,9 +1,9 @@
+namespace Diligent.Resource.Tests;
+
 using System;
 using System.Globalization;
 using Diligent.Content;
 using Xunit;
-
-namespace Diligent.Resource.Tests;
 
 /// A manager reading through a layered database: a cooked database first, the sources beneath it,
 /// and the sources answering only for the stored types a registered factory declares authored

@@ -1,8 +1,8 @@
+namespace Diligent.RHI.DX12;
+
 using System;
 using Diligent.Core;
 using Windows.Win32.Graphics.Direct3D12;
-
-namespace Diligent.RHI.DX12;
 
 /// A queue's own timeline: a fence every submission on the queue signals with the queue's next
 /// submission value (the device's SubmissionTracker hands the values out), so the device knows

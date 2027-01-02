@@ -1,7 +1,7 @@
+namespace Diligent.VG;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.VG;
 
 /// One corner of an analytic box (VGContext.DrawBox, VGDrawMode.Box).
 ///

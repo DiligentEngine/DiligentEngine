@@ -1,3 +1,5 @@
+namespace Diligent.GUI.Hosting.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.GUI;
@@ -5,8 +7,6 @@ using Diligent.RHI;
 using Diligent.RHI.Null;
 using Diligent.VG.SVG;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI.Hosting.Tests;
 
 /// What the hosting tests share: a Null device, shader modules of four dummy bytes (the Null
 /// backend compiles nothing), and the pictures they bake.

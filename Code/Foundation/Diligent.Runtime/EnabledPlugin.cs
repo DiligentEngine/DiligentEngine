@@ -1,3 +1,5 @@
+namespace Diligent.Runtime;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Core.Serialization;
 using static Diligent.Xml.Serialization.XmlFormat;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
-
-namespace Diligent.Runtime;
 
 /// Whether a plugin is enabled on a platform.
 public enum PluginEnablement : byte

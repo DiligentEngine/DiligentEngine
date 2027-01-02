@@ -1,7 +1,7 @@
+namespace Diligent.Engine.Render;
+
 using Diligent.Core;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Engine.Render;
 
 /// Which curve maps the scene's linear light onto the display.
 ///

@@ -1,7 +1,7 @@
+namespace Diligent.Core;
+
 using System;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Core;
 
 /// Read by everyone, written by no generic writer: a script gets a getter and no setter, so an
 /// assignment fails to compile, and a tool that writes reflected fields for someone else (an

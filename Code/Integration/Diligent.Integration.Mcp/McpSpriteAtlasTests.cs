@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Mcp;
+
 using System;
 using Diligent.Editor.Mcp;
 using Diligent.Editor.Project;
@@ -10,8 +12,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Integration.Mcp.McpCalls;
-
-namespace Diligent.Integration.Mcp;
 
 /// sprite_atlas_read and sprite_atlas_edit: an agent imports a sprite sheet, authors its clips by
 /// frame prefix and by name, reads them back and cooks; a clip naming a frame the sheet does not

@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Core.Serialization;
+
+using System;
 
 /// Generates a RegisterAll that registers every [Serialized] type declared in the project this is
 /// applied in.

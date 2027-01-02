@@ -1,8 +1,8 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using System.Runtime.InteropServices;
 using Xunit;
-
-namespace Diligent.Core.Tests;
 
 /// RunningSystem's answers, from where the suite runs.
 public class RunningSystemTests

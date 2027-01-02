@@ -1,9 +1,9 @@
+namespace Diligent.Editor.ProjectManager.Tests;
+
 using Diligent.Core.IO;
 using Diligent.Engine.Project;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.ProjectManager.Tests;
 
 /// Where the manager reads a release file: the release's own URL, a base URL --release-files
 /// names, or a folder it names served on loopback.

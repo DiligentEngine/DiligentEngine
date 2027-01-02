@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -17,8 +19,6 @@ using static Diligent.Core.Math;
 using GuiViewport = Diligent.GUI.Viewport;
 using KeyCode = Diligent.Shell.KeyCode;
 using MouseButton = Diligent.Shell.MouseButton;
-
-namespace Diligent.Editor.Scene;
 
 // A scene page's viewport: the GUI's Viewport the scene is drawn into by the real renderer, through
 // a camera override, in the app's one renderer bracket before the GUI's frame (the render graph

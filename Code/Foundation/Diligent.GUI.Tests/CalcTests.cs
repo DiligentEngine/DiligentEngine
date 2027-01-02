@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.GUI.Tests;
+
+using Xunit;
 
 /// calc(): a length as a sum of units, + and - between terms, * and / by plain numbers,
 /// parentheses and nested calc(); resolved where its units are, and a transition between a calc()

@@ -1,8 +1,8 @@
+namespace Diligent.RHI.WebGPU.Tests;
+
 using System;
 using Wgpu;
 using Xunit;
-
-namespace Diligent.RHI.WebGPU.Tests;
 
 /// The Map emulation, which is what makes WebGPU keep the RHI's Vulkan shaped contract.
 ///

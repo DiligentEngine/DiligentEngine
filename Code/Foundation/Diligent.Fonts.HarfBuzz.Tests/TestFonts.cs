@@ -1,8 +1,8 @@
+namespace Diligent.Fonts.HarfBuzz.Tests;
+
 using System.IO;
 using Diligent.Core;
 using Diligent.Fonts.TrueType;
-
-namespace Diligent.Fonts.HarfBuzz.Tests;
 
 /// The bundled fonts the shaper is tested over, found by walking up from the working directory to
 /// the repository's Data/.

@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Settings.Tests;
+
+using Diligent.Core.Serialization;
 
 /// Sections with plain fields, so they round trip on any backend.
 [Serialized(1)]

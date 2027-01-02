@@ -1,7 +1,7 @@
+namespace Diligent.Samples.TerrainPlayground;
+
 using System;
 using HeightfieldGrid = Diligent.Heightfield.Heightfield;
-
-namespace Diligent.Samples.TerrainPlayground;
 
 /// Filling a grid with one of the playground's shapes.
 public static class HeightfieldShapes

@@ -1,10 +1,10 @@
+namespace AudioMiniaudio;
+
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Runtime.CompilerServices;
 using Diligent.Audio;
 using Diligent.Runtime;
-
-namespace AudioMiniaudio;
 
 /// AudioMiniaudio.Engine: the Engine part of the engine's official miniaudio package, loaded by
 /// every host whose project enables it. It provides the audio.backend slot: its load registers the

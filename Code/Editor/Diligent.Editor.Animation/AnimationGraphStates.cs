@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Animation;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -7,8 +9,6 @@ using Diligent.Core;
 using Diligent.GUI;
 using GraphId = System.UInt64;
 using GraphStateData = Diligent.Animation.Pipeline.GraphState;
-
-namespace Diligent.Editor.Animation;
 
 // An animation graph as a graph view reads it, no widget of its own. AnimationGraphStates is a
 // graph source over one layer of an AnimationGraphAsset: its states are the nodes, and Any State a

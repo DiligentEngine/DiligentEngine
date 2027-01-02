@@ -1,3 +1,5 @@
+namespace Diligent.Scenes.Resource.Tests;
+
 using System;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -6,10 +8,7 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Xunit;
-
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Scenes.Resource.Tests;
 
 /// What the reader REFUSES, and what it recovers from.
 ///

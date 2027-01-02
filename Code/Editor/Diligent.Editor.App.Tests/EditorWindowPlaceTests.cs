@@ -1,11 +1,10 @@
+namespace Diligent.Editor.App.Tests;
+
 using Diligent.Editor.Core;
 using Diligent.Shell;
 using Diligent.Shell.Null;
 using Xunit;
-
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The editor's main window between runs: a first run's place, and the place the user left it in
 /// put back the next time.

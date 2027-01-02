@@ -1,7 +1,7 @@
+namespace Navigation;
+
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
-namespace Navigation;
 
 /// The cooked record for a zone: the serialized navmesh blob, and nothing else.
 ///

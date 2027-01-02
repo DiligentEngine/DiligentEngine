@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // Expander: a header that shows or hides its content, HTML's details element. Its header is a
 // button (the button core's) with a disclosure chevron for its indicator and the expander's

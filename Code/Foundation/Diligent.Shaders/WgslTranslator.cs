@@ -1,12 +1,12 @@
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Text;
-using System.Threading;
+namespace Diligent.Shaders;
+
+using global::System;
+using global::System.Collections.Generic;
+using global::System.Globalization;
+using global::System.Text;
+using global::System.Threading;
 using Diligent.Core;
 using Diligent.Core.IO;
-
-namespace Diligent.Shaders;
 
 /// Turns one HLSL stage into browser conformant WGSL, at cook time.
 ///

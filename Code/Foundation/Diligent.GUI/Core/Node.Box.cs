@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System.Collections.Generic;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // The node's box, which is its background, border, radii and shadows, and how far what it draws
 // actually reaches.

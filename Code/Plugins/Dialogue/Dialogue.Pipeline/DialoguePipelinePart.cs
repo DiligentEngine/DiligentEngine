@@ -1,11 +1,11 @@
+namespace Dialogue;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Runtime.CompilerServices;
 using Diligent.Pipeline.Importer;
 using Diligent.Runtime;
-
-namespace Dialogue;
 
 /// Dialogue.Pipeline: the Pipeline part of the engine's official dialogue package, the part the
 /// editor and the command-line tools load. Its load registers the dialogue's asset types and, where

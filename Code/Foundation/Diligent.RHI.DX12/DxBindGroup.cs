@@ -1,3 +1,5 @@
+namespace Diligent.RHI.DX12;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Windows.Win32;
 using Windows.Win32.Graphics.Direct3D12;
 using Windows.Win32.Graphics.Dxgi.Common;
-
-namespace Diligent.RHI.DX12;
 
 /// One bind group: descriptors written into the slots its layout reserved.
 ///

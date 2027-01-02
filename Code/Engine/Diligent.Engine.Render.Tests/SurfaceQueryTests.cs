@@ -1,10 +1,10 @@
+namespace Diligent.Engine.Render.Tests;
+
 using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Scenes;
 using Xunit;
 using static Diligent.Engine.Render.Tests.Near;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// The meshes answer rays against what they draw (ISceneSurfaceQuery): the nearest hit among
 /// them, the hit triangle's nearest corner in world space (scaled and moved), the entities a

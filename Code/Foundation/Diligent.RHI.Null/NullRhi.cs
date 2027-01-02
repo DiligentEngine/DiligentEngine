@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.RHI.Null;
+
+using Diligent.RHI;
 
 /// Bringing the null backend up.
 public static class NullRhi

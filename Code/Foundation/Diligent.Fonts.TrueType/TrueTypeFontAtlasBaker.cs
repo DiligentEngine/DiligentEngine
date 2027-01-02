@@ -1,9 +1,9 @@
+namespace Diligent.Fonts.TrueType;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Fonts.TrueType;
 
 /// Bakes a parsed TrueType font into a coverage atlas.
 public sealed class TrueTypeFontAtlasBaker : IFontAtlasBaker

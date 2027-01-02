@@ -1,7 +1,7 @@
+namespace Diligent.VG;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.VG;
 
 /// Effects drawn under text (VGContext.SetTextEffects), in the text's own pixels: a shadow, then a
 /// glow, then an outline, then the glyphs. The glow and the outline, and a shadow's blur, read a

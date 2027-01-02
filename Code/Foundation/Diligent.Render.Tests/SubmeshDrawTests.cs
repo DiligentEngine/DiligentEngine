@@ -1,10 +1,10 @@
+namespace Diligent.Render.Tests;
+
 using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.Shaders;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// Meshes of several submeshes, and skinned ones: which of their draws join, and that none is lost.
 public sealed class SubmeshDrawTests

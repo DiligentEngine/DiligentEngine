@@ -1,3 +1,5 @@
+namespace Diligent.GUI.VFS;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -6,8 +8,6 @@ using Diligent.Imaging;
 using Diligent.Image.IO;
 using Diligent.VFS;
 using Diligent.VG.SVG;
-
-namespace Diligent.GUI.VFS;
 
 // A ResourceProvider backed by a VFS filesystem.
 //

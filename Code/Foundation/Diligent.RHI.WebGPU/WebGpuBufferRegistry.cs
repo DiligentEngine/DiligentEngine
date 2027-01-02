@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.RHI.WebGPU;
+
+using System.Collections.Generic;
 
 /// The device's ledger of live shadow backed buffers.
 ///

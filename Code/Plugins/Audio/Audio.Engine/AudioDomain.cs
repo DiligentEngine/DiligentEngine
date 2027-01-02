@@ -1,7 +1,7 @@
+namespace Diligent.Engine.Audio;
+
 using Diligent.Audio.Resource;
 using Diligent.Engine.Domain;
-
-namespace Diligent.Engine.Audio;
 
 /// The audio domain the plugin adds to the engine composition: the resource libraries it brings
 /// (the clip's, the cue's and the bus layout's factories, and the sound sequence track) and the

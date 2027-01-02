@@ -1,6 +1,6 @@
-using System.Runtime.CompilerServices;
-
 namespace Diligent.Tools.Mcp;
+
+using System.Runtime.CompilerServices;
 
 /// The plugins this host links, named so their assemblies actually load.
 ///

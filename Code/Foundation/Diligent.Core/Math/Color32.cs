@@ -1,8 +1,8 @@
+namespace Diligent.Core;
+
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Core;
 
 /// Packed 8-bit RGBA for compact storage: image pixels, vertex colours, asset interchange. The
 /// byte counterpart of the float Color, which stays the linear and HDR runtime currency.

@@ -1,9 +1,9 @@
+namespace Terrain;
+
 using System;
 using Diligent.Core;
 using Diligent.Render;
 using Diligent.RHI;
-
-namespace Terrain;
 
 /// One terrain, as the renderer sees it. The WHOLE terrain is a single draw list item; the
 /// renderer culls and picks a level for its chunks per view.

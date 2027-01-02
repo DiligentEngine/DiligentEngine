@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Scrolling: the ScrollBar control, and any node that scrolls (overflow: scroll or auto): its
 /// range over the laid-out content, the content moving without a new layout, the wheel, the keys

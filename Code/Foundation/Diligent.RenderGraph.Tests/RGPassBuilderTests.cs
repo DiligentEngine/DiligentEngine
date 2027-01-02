@@ -1,9 +1,9 @@
+namespace Diligent.RenderGraph.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.RenderGraph.Tests;
 
 /// What the builder records onto a pass.
 public class RGPassBuilderTests

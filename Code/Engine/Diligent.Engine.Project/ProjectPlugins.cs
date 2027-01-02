@@ -1,9 +1,9 @@
+namespace Diligent.Engine.Project;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Logging;
 using Diligent.Runtime;
-
-namespace Diligent.Engine.Project;
 
 /// A project's plugins into a host: the one step every host (the player, the editor, the tools)
 /// takes when it opens a project.

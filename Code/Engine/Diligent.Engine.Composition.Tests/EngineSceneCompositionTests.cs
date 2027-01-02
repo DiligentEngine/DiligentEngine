@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Composition.Tests;
+
 using System;
 using System.Text;
 using Diligent.Core;
@@ -11,8 +13,6 @@ using Diligent.Net.Replication;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using Xunit;
-
-namespace Diligent.Engine.Composition.Tests;
 
 /// The scene surface composition root: one per domain module list whose install entries ARE the
 /// domains' own Add&lt;Domain&gt;SceneManagers functions, so a manager added to a domain cannot be

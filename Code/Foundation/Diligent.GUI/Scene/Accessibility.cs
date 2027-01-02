@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // The accessibility tree's model: an AccessNode for each widget a screen reader sees (a stable id,
 // a role, a name, a description and a value, a number with its range, bounds in its root's space,

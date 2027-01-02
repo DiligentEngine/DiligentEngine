@@ -1,9 +1,9 @@
+namespace Diligent.Profiling.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Xunit;
-
-namespace Diligent.Profiling.Tests;
 
 /// What the views show, computed from a source of known frames: frame times and their statistics,
 /// the longest scopes and passes, and the counters as text.

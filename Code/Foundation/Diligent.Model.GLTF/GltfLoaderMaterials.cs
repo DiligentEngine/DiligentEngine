@@ -1,3 +1,5 @@
+namespace Diligent.Model.GLTF;
+
 using System;
 using System.Runtime.InteropServices;
 using Cgltf;
@@ -7,10 +9,7 @@ using Diligent.Image.DDS;
 using Diligent.Image.IO;
 using Diligent.Imaging;
 using Diligent.Models;
-
 using static Cgltf.CgltfNative;
-
-namespace Diligent.Model.GLTF;
 
 /// Materials, textures, samplers and the images behind them.
 public sealed unsafe partial class GltfLoader

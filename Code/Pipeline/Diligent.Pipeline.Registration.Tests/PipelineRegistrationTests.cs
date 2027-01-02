@@ -1,3 +1,5 @@
+namespace Diligent.Pipeline.Registration.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -10,8 +12,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.IO.Path;
-
-namespace Diligent.Pipeline.Registration.Tests;
 
 /// The composition root is complete and consistent: the tripwire counts, the whole type set
 /// registering on a real process, every builder's product a registered serializable, and every type

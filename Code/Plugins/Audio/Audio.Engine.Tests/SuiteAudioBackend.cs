@@ -1,7 +1,7 @@
+namespace Diligent.Engine.Audio.Tests;
+
 using System.Runtime.CompilerServices;
 using Diligent.Audio;
-
-namespace Diligent.Engine.Audio.Tests;
 
 /// The backend this suite's audio engines play through, registered as its plugin's part would be.
 internal static class SuiteAudioBackend

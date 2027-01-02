@@ -1,7 +1,7 @@
+namespace Diligent.Engine.DefaultApp.Tests;
+
 using Diligent.Resource;
 using Xunit;
-
-namespace Diligent.Engine.DefaultApp.Tests;
 
 /// The application offers its subsystems its current resource manager (the audio subsystem reads
 /// the project's bus layout through it), from Configure until it shuts down.

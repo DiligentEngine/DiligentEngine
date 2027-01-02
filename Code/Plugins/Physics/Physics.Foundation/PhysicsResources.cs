@@ -1,8 +1,8 @@
+namespace Diligent.Physics.Resource;
+
 using System;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Diligent.Physics.Resource;
 
 /// Registration for the physics resource types.
 ///

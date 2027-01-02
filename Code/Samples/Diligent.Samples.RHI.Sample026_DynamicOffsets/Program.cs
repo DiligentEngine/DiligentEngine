@@ -1,11 +1,11 @@
+namespace Diligent.Samples.RHI.Sample026_DynamicOffsets;
+
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample026_DynamicOffsets;
 
 /// One object's slice of the shared uniform buffer.
 ///

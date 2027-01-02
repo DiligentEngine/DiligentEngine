@@ -1,10 +1,10 @@
+namespace Dialogue;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Core;
-
-namespace Dialogue;
 
 /// What an argument of a form takes.
 public enum DialogueArgumentKind : byte

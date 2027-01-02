@@ -1,3 +1,5 @@
+namespace Diligent.Render.Backend.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Geometry;
@@ -7,8 +9,6 @@ using Diligent.RHI;
 using Diligent.RHI.TestSupport;
 using Diligent.Shaders;
 using Xunit;
-
-namespace Diligent.Render.Backend.Tests;
 
 /// The orientation probe: ONE asymmetric scene, a bright cube in the TOP half over a dim ground
 /// plane in the bottom, rendered through the WHOLE frame chain on a real device, read back, and

@@ -1,10 +1,10 @@
+namespace Diligent.Core.Generators;
+
 using System.Collections.Immutable;
 using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-
-namespace Diligent.Core.Generators;
 
 /// Emits the RegisterAll a [SerializableRegistry] class describes: every [Serialized] type this
 /// project declares, registered by its stable id with a constructor to make one.

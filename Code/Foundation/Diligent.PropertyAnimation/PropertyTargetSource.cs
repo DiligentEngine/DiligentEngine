@@ -1,10 +1,10 @@
+namespace Diligent.PropertyAnimation;
+
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using Diligent.Core;
 using Diligent.Scenes;
-
-namespace Diligent.PropertyAnimation;
 
 /// What a source does around a player's writes to one target, made before its first write. The
 /// player keeps it for the play and calls Restored once it has put back the values it changed (a

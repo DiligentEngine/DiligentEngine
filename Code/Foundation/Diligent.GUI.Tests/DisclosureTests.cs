@@ -1,10 +1,10 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.VG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// The disclosure chevron: which way it points, where it sits and how large it gets. An
 /// expander's header and a tree's rows both draw it, so one pointing the wrong way is wrong in

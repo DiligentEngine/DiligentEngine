@@ -1,8 +1,8 @@
+namespace Diligent.RHI.Null.Tests;
+
 using System;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.RHI.Null.Tests;
 
 /// Bringing the null backend up and walking the whole create and destroy surface.
 public unsafe class NullBackendTests

@@ -1,3 +1,5 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using System.Text;
 using Diligent.Core;
@@ -8,8 +10,6 @@ using Diligent.RHI.Null;
 using Diligent.Shaders;
 using Diligent.VFS;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// A NULL DEVICE, the real shader compiler over the engine's own shaders, and the systems a
 /// renderer is built on.

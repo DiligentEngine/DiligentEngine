@@ -1,3 +1,5 @@
+namespace Diligent.Geometry.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -5,8 +7,6 @@ using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Geometry.Pipeline;
 
 /// Keeping a mesh's tiny envelope and its binary geometry sidecar in step.
 ///

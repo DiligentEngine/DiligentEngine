@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Animation;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -16,8 +18,6 @@ using GraphStateData = Diligent.Animation.Pipeline.GraphState;
 using ItemId = System.UInt64;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Animation;
 
 /// What the graph page's grid shows.
 public enum GraphChoiceKind : byte

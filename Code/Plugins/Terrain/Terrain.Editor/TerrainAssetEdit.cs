@@ -1,9 +1,9 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
-
-namespace Terrain;
 
 /// The terrain page's headless edits: the undo snapshot, the whole asset as bytes, and the
 /// palette's structural verbs. The optional map lists are grown lazily to the albedo

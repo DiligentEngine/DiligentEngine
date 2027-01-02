@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Json.Tests;
+
+using Xunit;
 
 /// Building a document by hand, and what the accessors hand back.
 ///

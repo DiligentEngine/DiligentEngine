@@ -1,9 +1,9 @@
+namespace Diligent.Scenes.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Xunit;
-
-namespace Diligent.Scenes.Tests;
 
 /// The xunit collection the suites that touch PROCESS WIDE state belong to.
 ///

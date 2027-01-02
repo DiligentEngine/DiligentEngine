@@ -1,8 +1,8 @@
+namespace Diligent.Shell.Web;
+
 using System;
 using System.Runtime.InteropServices;
 using System.Text;
-
-namespace Diligent.Shell.Web;
 
 /// The web shell's window IS an HTML canvas.
 ///

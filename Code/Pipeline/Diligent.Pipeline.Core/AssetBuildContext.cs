@@ -1,9 +1,9 @@
+namespace Diligent.Pipeline.Core;
+
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.VFS;
-
-namespace Diligent.Pipeline.Core;
 
 /// What a builder cooks against: where its source bytes come from, where its product goes, and
 /// what it may read on the way.

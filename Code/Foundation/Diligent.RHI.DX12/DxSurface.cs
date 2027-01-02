@@ -1,6 +1,6 @@
-using Windows.Win32.Foundation;
-
 namespace Diligent.RHI.DX12;
+
+using Windows.Win32.Foundation;
 
 /// A window to present to, which on this backend is just its HWND.
 ///

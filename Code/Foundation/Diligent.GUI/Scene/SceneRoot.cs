@@ -1,10 +1,10 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
 using Diligent.Fonts;
-
-namespace Diligent.GUI;
 
 // SceneRoot: the root of one GUI's widget tree, and its coordinator. A Node subclass that sits at
 // the top; it owns the event dispatcher and its display scale, and reaches its GUIContext's

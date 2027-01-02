@@ -1,9 +1,9 @@
+namespace Diligent.RHI.WebGPU.Tests;
+
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Wgpu;
-
-namespace Diligent.RHI.WebGPU.Tests;
 
 /// A raw wgpu device, bypassing the RHI wrapper.
 ///

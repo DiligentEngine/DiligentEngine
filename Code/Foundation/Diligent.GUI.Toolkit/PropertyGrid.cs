@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // The property grid: a source's properties as rows, a label beside an editor, on the core's item
 // view, so only the rows in view exist and each kind of row has a pool (a category's header, a

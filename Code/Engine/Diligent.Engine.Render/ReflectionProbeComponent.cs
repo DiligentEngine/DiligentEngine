@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
@@ -5,8 +7,6 @@ using Diligent.Core.Serialization;
 using Diligent.Render;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Render;
 
 /// A local reflection probe: it captures the scene into a cubemap from its entity's position
 /// and gives parallax corrected specular reflections to surfaces inside its box.

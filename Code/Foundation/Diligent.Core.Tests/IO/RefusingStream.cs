@@ -1,8 +1,8 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using Diligent.Core.IO;
 using SeekOrigin = System.IO.SeekOrigin;
-
-namespace Diligent.Core.Tests;
 
 /// A stream that accepts and yields nothing.
 ///

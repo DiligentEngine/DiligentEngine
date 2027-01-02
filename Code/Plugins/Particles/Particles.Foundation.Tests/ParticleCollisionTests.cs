@@ -1,7 +1,7 @@
+namespace Particles.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Particles.Tests;
 
 /// The analytic collision behaviour: planes, spheres and boxes.
 public class ParticleCollisionTests

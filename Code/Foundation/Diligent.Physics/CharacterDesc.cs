@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Physics;
+
+using Diligent.Core;
 
 /// What one character controller asks for.
 ///

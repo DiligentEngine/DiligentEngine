@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Project;
+
 using System.Collections.Generic;
 using Diligent.Behavior;
 using Diligent.Behavior.Pipeline;
 using Diligent.Core.Logging;
 using Diligent.Engine.Project;
 using Diligent.Runtime;
-
-namespace Diligent.Editor.Project;
 
 /// A project's own code, as a host of one role loads it: the parts of the project's own plugin
 /// packages (the game's among them) that the role takes, built and loaded into one collectible

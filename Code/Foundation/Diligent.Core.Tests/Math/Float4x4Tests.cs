@@ -1,9 +1,10 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using System.Runtime.CompilerServices;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Core.Tests;
+using Math = Diligent.Core.Math;
 
 /// Float4x4. NearlyEqual is an absolute comparison, so the epsilons here are chosen for the
 /// magnitudes involved.

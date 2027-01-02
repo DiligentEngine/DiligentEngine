@@ -1,7 +1,7 @@
+namespace Diligent.Editor.Main;
+
 using Diligent.Editor.Core;
 using Diligent.Editor.Project;
-
-namespace Diligent.Editor.Main;
 
 /// The starter content a new project gets: ProjectSeed, with the editor's data root.
 public static class EditorSeed

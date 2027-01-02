@@ -1,8 +1,8 @@
+namespace Diligent.Integration.ShaderBlocks;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Integration.ShaderBlocks;
 
 /// A block's member as DXC compiled it: its name and byte offset.
 internal sealed class SpirvMember

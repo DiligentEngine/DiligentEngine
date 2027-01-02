@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Resource;
+
+using System;
 
 /// What a loading screen watches.
 ///

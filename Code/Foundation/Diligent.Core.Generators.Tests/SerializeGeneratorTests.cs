@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Core.Generators.Tests;
+
+using Xunit;
 
 /// What the generator WRITES, read as a reviewer reads it.
 ///

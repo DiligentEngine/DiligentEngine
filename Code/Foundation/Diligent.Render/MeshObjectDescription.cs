@@ -1,9 +1,9 @@
+namespace Diligent.Render;
+
 using System;
 using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Materials;
-
-namespace Diligent.Render;
 
 /// What a MeshScene object draws, apart from where: what its batch is chosen by, and what each
 /// instance carries.

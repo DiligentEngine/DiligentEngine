@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.GUI;
+
+using System;
 
 // ListModel: a list of texts a script makes and fills, for a list, table or tree view to show.
 // Its edits reach the views as the model's do, a row inserted, removed or changed rather than a

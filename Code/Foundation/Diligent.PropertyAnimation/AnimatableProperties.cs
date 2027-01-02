@@ -1,10 +1,10 @@
+namespace Diligent.PropertyAnimation;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core;
 using Diligent.Core.Reflection;
-
-namespace Diligent.PropertyAnimation;
 
 /// The reflected-type to track-kind mapping and the animatable-property walk over a component
 /// type's generated field accessors: own fields, nested structs recursing with dotted paths, each

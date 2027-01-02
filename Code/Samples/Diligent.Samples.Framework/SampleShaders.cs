@@ -1,3 +1,5 @@
+namespace Diligent.Samples.Framework;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,8 +10,6 @@ using Diligent.RHI;
 using Diligent.Shaders;
 using Diligent.VFS;
 using FileMode = Diligent.Core.IO.FileMode;
-
-namespace Diligent.Samples.Framework;
 
 /// Where an RHI sample's shaders come from: their files under Data/Samples/RHI, each naming its
 /// entry points in its own comments (// entry: vertex VSMain), compiled with DXC as the sample

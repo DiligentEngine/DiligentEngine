@@ -1,10 +1,10 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// Clamping a caster's depth onto the near plane suits a cascade: a tall caster toward the sun
 /// past it still shadows. A spot's shadow clamped too, and a lamp's own housing around its light

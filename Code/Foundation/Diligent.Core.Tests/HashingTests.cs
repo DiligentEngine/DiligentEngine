@@ -1,8 +1,8 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using System.Text;
 using Xunit;
-
-namespace Diligent.Core.Tests;
 
 /// Integers and strings hash deterministically, and StringHash is a constant identity over
 /// UTF-8 text.

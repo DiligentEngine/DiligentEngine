@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Particles;
+
+using Diligent.Core.Reflection;
 
 [Reflect]
 public enum EmissionShapeType : byte

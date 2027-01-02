@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System.Globalization;
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// The scene grid's pure parts: each plane's axes, the spacing for the camera's distance, and how
 /// far the grid reaches. And the zoom readout's: the scale bar, the words for a length, and when it

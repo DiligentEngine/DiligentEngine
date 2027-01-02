@@ -1,3 +1,5 @@
+namespace Diligent.Samples.GUISandbox;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,8 +10,6 @@ using Diligent.RHI;
 using CoreMath = Diligent.Core.Math;
 using DockNodeId = System.UInt32;
 using GuiImage = Diligent.GUI.Image;
-
-namespace Diligent.Samples.GUISandbox;
 
 /// The hosts the pages leave to native code: a generated image, the viewport's cube, drag and
 /// drop, the data views over native models, the menu bar and the context menu, the dock space,

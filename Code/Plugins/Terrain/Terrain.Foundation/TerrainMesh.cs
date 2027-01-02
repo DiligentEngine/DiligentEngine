@@ -1,8 +1,8 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Terrain;
 
 /// The SHARED chunk mesh every chunk is drawn with, and the per level index buffers over it.
 ///

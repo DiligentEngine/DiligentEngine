@@ -1,11 +1,11 @@
+namespace Diligent.Render.Backend.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.RHI;
 using Diligent.RHI.DX12;
 using Diligent.RHI.TestSupport;
 using Xunit;
-
-namespace Diligent.Render.Backend.Tests;
 
 /// DX12's descriptor limits, on a real device. The CPU descriptor heaps page, so more views than
 /// one page holds all get their descriptors; and bind groups of the same samplers share one

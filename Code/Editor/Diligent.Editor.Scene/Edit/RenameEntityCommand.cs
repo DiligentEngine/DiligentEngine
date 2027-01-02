@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.Scenes;
-
-namespace Diligent.Editor.Scene;
 
 /// Renames an entity. Consecutive renames of the same entity merge, so typing in the hierarchy's
 /// edit box is one undo step back to the ORIGINAL name.

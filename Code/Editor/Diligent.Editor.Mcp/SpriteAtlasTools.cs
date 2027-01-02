@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -9,8 +11,6 @@ using Diligent.Mcp;
 using Diligent.Pipeline.Core;
 using Diligent.Sprites;
 using Diligent.Sprites.Pipeline;
-
-namespace Diligent.Editor.Mcp;
 
 /// sprite_atlas_read / sprite_atlas_edit: a sprite atlas for an agent. The read gives the atlas's
 /// texture and scale, the frames its sheet names, and its clips. The edit adds, replaces and

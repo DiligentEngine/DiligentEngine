@@ -1,7 +1,7 @@
+namespace Diligent.RHI.Vulkan.Tests;
+
 using System;
 using System.Runtime.InteropServices;
-
-namespace Diligent.RHI.Vulkan.Tests;
 
 /// Real SPIR-V for the pipeline tests, compiled from GLSL and embedded.
 ///

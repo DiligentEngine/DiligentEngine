@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -13,8 +15,6 @@ using Diligent.Editor.Project;
 using Diligent.Mcp;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
-
-namespace Diligent.Editor.App;
 
 /// What the operations run on: the application's services for the open project. Every reference is
 /// borrowed for the project's life; the strings are resolved on the main thread.

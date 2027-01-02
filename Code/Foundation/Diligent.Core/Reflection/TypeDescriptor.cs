@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.Core.Reflection;
+
+using System.Collections.Generic;
 
 /// One data member of a reflected type, or one parameter of one of its methods.
 public sealed class MemberDescriptor

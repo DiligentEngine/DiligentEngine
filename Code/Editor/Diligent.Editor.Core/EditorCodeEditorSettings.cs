@@ -1,12 +1,11 @@
+namespace Diligent.Editor.Core;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Core.Serialization;
-
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Core;
 
 /// Where the editor opens code (Preferences &gt; Code): its own page, or an outside editor started
 /// with a command. Editor is "builtin", "vscode" or "command". A command is a program and its

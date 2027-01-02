@@ -1,7 +1,7 @@
+namespace Diligent.RenderGraph.Tests;
+
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.RenderGraph.Tests;
 
 /// The value types: handles, access maths and subresource ranges.
 public class RGTypeTests

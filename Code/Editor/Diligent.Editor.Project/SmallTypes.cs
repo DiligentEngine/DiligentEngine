@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Editor.Project;
 
 /// One content pak of a dist: the desktop's single pak, a web build's BC and ASTC siblings, or an
 /// Android build's ASTC pak, each packed from its own cooked database.

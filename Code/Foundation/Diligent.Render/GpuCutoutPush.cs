@@ -1,6 +1,6 @@
-using System.Runtime.InteropServices;
-
 namespace Diligent.Render;
+
+using System.Runtime.InteropServices;
 
 /// The built in depth like programs' cut-out (shadow_depth.ps, and pick_ids.ps under ALPHA_TEST):
 /// the threshold the albedo's alpha is tested against, the material's AlphaCutoff over its base

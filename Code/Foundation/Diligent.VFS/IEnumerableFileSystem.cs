@@ -1,7 +1,7 @@
+namespace Diligent.VFS;
+
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.VFS;
 
 /// Capability: list what is in a directory.
 public interface IEnumerableFileSystem

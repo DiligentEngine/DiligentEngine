@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
@@ -13,8 +15,6 @@ using Diligent.Mcp;
 using Diligent.Shaders;
 using Diligent.Shaders.Pipeline;
 using Diligent.Shaders.Resource;
-
-namespace Diligent.Editor.Mcp;
 
 /// material_set_shader: puts a material on a shader, as the material page's Shader row does: on a
 /// custom shader asset, laid out by its cooked property table with every value whose name, type and

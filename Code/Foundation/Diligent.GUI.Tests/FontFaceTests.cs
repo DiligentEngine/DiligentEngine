@@ -1,10 +1,10 @@
+namespace Diligent.GUI.Tests;
+
 using System.Collections.Generic;
 using Diligent.Fonts;
 using Diligent.Fonts.TrueType;
 using Diligent.VFS;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// @font-face: a sheet names a face of a family and its file; the style manager asks the host's
 /// loader for each, once, under the name the face is chosen by ("Brand Bold"), before the restyle

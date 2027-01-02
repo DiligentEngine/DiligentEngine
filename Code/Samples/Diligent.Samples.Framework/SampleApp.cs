@@ -1,3 +1,5 @@
+namespace Diligent.Samples.Framework;
+
 using System;
 using System.Diagnostics;
 using System.Globalization;
@@ -13,8 +15,6 @@ using Diligent.RHI.WebGPU;
 using Diligent.Shell;
 using Diligent.Shell.SDL3;
 using Diligent.VFS;
-
-namespace Diligent.Samples.Framework;
 
 /// The base every RHI sample derives from.
 ///

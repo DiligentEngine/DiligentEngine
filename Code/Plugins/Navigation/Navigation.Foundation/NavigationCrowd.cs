@@ -1,10 +1,10 @@
+namespace Navigation;
+
 using System;
 using Diligent.Core;
 using RecastNavigation;
 using static RecastNavigation.Detour;
 using static RecastNavigation.DetourCrowd;
-
-namespace Navigation;
 
 /// A crowd bound to ONE mesh: agents steer toward their own targets and avoid one another.
 ///

@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.GUI.Tests;
+
+using Xunit;
 
 /// Named events: an event a library names for itself (a gamekit screen's `screenenter`), sent to a
 /// node with a detail, heard by name and by no other.

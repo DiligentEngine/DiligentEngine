@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -9,10 +11,7 @@ using Diligent.Core.Reflection;
 using Diligent.Engine.Project;
 using Diligent.VFS;
 using Xunit;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project.Tests;
 
 /// The export presets and roots: the files round trip, older presets still read and another data
 /// version is refused, the presets controller edits and saves, a player's plugin lines read, and

@@ -1,7 +1,7 @@
+namespace Diligent.RHI.WebGPU.Tests;
+
 using System;
 using Xunit;
-
-namespace Diligent.RHI.WebGPU.Tests;
 
 /// The backend frees a destroyed resource at once, releasing its reference: what recorded and
 /// submitted work uses holds one of its own.

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Animation;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -13,8 +15,6 @@ using Diligent.Render;
 using Diligent.Resource;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Animation;
 
 // What the animation pages' previews share: a skeleton drawn as its bones (a line from each to its
 // parent, a cross at each joint, one bone drawn apart from the rest when chosen), the path a clip's

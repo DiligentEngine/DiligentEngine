@@ -1,3 +1,5 @@
+namespace Diligent.Pipeline.Registration;
+
 using System;
 using Diligent.Animation.Pipeline;
 using Diligent.Animation.Resource;
@@ -39,8 +41,6 @@ using Diligent.Textures.Pipeline;
 using Diligent.Textures.Resource;
 using Diligent.VG.Pipeline;
 using Diligent.VG.Resource;
-
-namespace Diligent.Pipeline.Registration;
 
 /// The pipeline's COMPOSITION ROOT as a library.
 ///

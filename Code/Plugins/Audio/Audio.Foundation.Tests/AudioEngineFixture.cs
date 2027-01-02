@@ -1,8 +1,7 @@
-using System.Collections.Generic;
-
-using static Diligent.Core.Math;
-
 namespace Diligent.Audio.Tests;
+
+using System.Collections.Generic;
+using static Diligent.Core.Math;
 
 /// What every engine test is built out of: a tone, a clip carrying it, and a headless engine to
 /// play it through.

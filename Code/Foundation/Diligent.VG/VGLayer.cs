@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.VG;
+
+using Diligent.Core;
 
 /// One offscreen layer (VGContext.PushLayer): drawn into a target of its own and composited into
 /// its parent once, so a group fades as one.

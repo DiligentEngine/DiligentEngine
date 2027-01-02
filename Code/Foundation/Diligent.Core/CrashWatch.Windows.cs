@@ -1,8 +1,8 @@
+namespace Diligent.Core;
+
 using System;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
-
-namespace Diligent.Core;
 
 public static partial class CrashWatch
 {

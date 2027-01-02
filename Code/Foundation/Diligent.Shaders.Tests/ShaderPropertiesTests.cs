@@ -1,9 +1,9 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
-using Xunit;
-
 namespace Diligent.Shaders.Tests;
+
+using global::System;
+using global::System.Collections.Generic;
+using global::System.Text;
+using Xunit;
 
 /// The properties block a custom shader declares its material parameters in: HLSL's cbuffer
 /// packing, the parse (every type, defaults, ranges, slots), every malformed line reported

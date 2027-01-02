@@ -1,8 +1,8 @@
+namespace Diligent.Xml.Tests;
+
 using System.Text;
 using Xunit;
 using static Diligent.Xml.XmlFragment;
-
-namespace Diligent.Xml.Tests;
 
 /// Writing trees back out: escaping, the two layouts, and the round trip that makes the writer
 /// usable for storage.

@@ -1,7 +1,7 @@
-using System.Collections.Generic;
-using System.Text;
-
 namespace Diligent.Shaders;
+
+using global::System.Collections.Generic;
+using global::System.Text;
 
 /// The PULL seam for shader source.
 ///

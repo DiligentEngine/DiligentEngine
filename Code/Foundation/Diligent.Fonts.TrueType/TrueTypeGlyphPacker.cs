@@ -1,11 +1,9 @@
+namespace Diligent.Fonts.TrueType;
+
 using System;
 using System.Buffers;
-
 using StbTrueType;
-
 using static StbTrueType.StbTrueTypeNative;
-
-namespace Diligent.Fonts.TrueType;
 
 /// Packing by glyph index.
 ///

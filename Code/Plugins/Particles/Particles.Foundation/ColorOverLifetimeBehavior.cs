@@ -1,8 +1,8 @@
+namespace Particles;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-
-namespace Particles;
 
 /// Scales a particle's start colour by a gradient sampled at its normalised lifetime: a white
 /// gradient keeps the colour it was born with, and its random start tint lasts its life.

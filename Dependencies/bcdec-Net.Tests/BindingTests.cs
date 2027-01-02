@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Bcdec.Tests;
+
+using Xunit;
 
 /// Drives the binding against a BC6H block built here bit by bit, and checks what comes back is
 /// what the D3D11.3 specification says it should be.

@@ -1,8 +1,8 @@
+namespace Diligent.Lod;
+
 using System;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.Lod;
 
 /// Level of detail selection maths, shared by every LOD system in the engine.
 ///

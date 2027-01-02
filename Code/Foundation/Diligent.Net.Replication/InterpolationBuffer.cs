@@ -1,9 +1,9 @@
+namespace Diligent.Net.Replication;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Net.Replication;
 
 /// A per entity, per component timeline of received replicated states, sampled at a DELAYED render
 /// time so low rate updates play back smoothly.

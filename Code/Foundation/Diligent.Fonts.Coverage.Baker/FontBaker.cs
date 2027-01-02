@@ -1,10 +1,10 @@
+namespace Diligent.Fonts.Coverage.Baker;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Fonts.TrueType;
-
-namespace Diligent.Fonts.Coverage.Baker;
 
 /// Turns TrueType bytes into a pre-rasterized coverage atlas, at tooling time.
 ///

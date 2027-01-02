@@ -1,7 +1,7 @@
+namespace Diligent.Net;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Net;
 
 /// A name to handler registry for remote calls over a session.
 ///

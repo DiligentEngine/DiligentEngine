@@ -1,6 +1,6 @@
-using Diligent.Engine.Domain;
-
 namespace Diligent.Engine.Spline;
+
+using Diligent.Engine.Domain;
 
 /// The spline domain's declaration for the engine composition: its scene content. Built on first
 /// use, so no static initialisation order matters.

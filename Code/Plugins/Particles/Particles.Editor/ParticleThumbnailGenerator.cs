@@ -1,11 +1,11 @@
+namespace Particles;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Diligent.Editor.Core;
 using Diligent.Resource;
 using Diligent.Scenes;
-
-namespace Particles;
 
 /// A particle effect on an emitter entity, prewarmed so the shot shows it mid burst.
 public sealed class ParticleThumbnailGenerator : ISceneThumbnailGenerator

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Input;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -11,8 +13,6 @@ using Diligent.Input;
 using Diligent.Input.Pipeline;
 using Diligent.Runtime.Client;
 using ItemId = System.UInt64;
-
-namespace Diligent.Editor.Input;
 
 /// An input map on the GUI from its markup (Data/Editor/InputMapPage.xml). The sets and their
 /// actions a tree beside the grid; the tree's bar adds a set and removes the chosen row, its search

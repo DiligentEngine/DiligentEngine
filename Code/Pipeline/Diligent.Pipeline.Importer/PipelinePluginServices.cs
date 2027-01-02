@@ -1,9 +1,9 @@
+namespace Diligent.Pipeline.Importer;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Pipeline.Core;
 using Diligent.Runtime;
-
-namespace Diligent.Pipeline.Importer;
 
 /// The host's pipeline registries a plugin's Pipeline part adds to; one a host lacks (the cook's
 /// importers) is null. BORROWED, all three.

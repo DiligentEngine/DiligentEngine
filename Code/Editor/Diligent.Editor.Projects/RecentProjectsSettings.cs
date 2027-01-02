@@ -1,8 +1,8 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Editor.Project;
 
 /// The per user project registry, a section of the user level settings store, deliberately OUTSIDE
 /// any engine install or project directory: every editor version on the machine lists the same

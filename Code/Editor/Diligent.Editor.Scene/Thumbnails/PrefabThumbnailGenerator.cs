@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -10,8 +12,6 @@ using Diligent.Resource;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene;
 
 /// A prefab spawned into a private stage, framed on its meshes once they resolve.
 public sealed class PrefabThumbnailGenerator : ISceneThumbnailGenerator

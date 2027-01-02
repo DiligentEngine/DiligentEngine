@@ -1,10 +1,9 @@
+namespace Diligent.Render;
+
 using System;
 using System.Runtime.CompilerServices;
 using Diligent.Materials;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render;
 
 /// The draw list's sort keys.
 ///

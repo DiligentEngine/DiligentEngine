@@ -1,9 +1,9 @@
+namespace Diligent.Input.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Shell;
-
-namespace Diligent.Input.Tests;
 
 /// A mouse whose deltas and buttons a test sets directly.
 internal sealed class FakeMouse : IMouse

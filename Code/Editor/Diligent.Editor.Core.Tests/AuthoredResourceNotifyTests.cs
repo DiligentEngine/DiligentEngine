@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Core.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.IO;
@@ -7,11 +9,8 @@ using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using Diligent.VFS;
 using Xunit;
-
 using static Diligent.Xml.Serialization.XmlFormat;
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Core.Tests;
 
 /// A loaded prefab follows its record: a change the context is told of reloads it, and a deletion
 /// evicts it, so a spawn never comes from what is no longer on disk.

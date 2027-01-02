@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using Diligent.Core;
 using Diligent.Engine.Render;
@@ -5,8 +7,6 @@ using Diligent.Engine.Spline;
 using Diligent.Scenes;
 using Diligent.Spline;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene;
 
 /// The curve, sampled per segment, and a sphere at every control point.
 public sealed class SplineGizmoRenderer : IGizmoRenderer

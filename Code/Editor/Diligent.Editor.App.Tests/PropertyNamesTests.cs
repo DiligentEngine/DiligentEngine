@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Editor.App.Tests;
+
+using Xunit;
 
 /// A reflected property's name as a row's label.
 public class PropertyNamesTests

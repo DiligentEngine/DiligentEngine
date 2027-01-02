@@ -1,9 +1,9 @@
+namespace Diligent.RHI.DX12;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Windows.Win32.Graphics.Direct3D12;
-
-namespace Diligent.RHI.DX12;
 
 /// Shader visible sampler tables shared by the bind groups whose samplers are the same, in the
 /// same order.

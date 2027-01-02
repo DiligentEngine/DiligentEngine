@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -10,10 +12,7 @@ using Diligent.GUI;
 using Diligent.Profiling;
 using Diligent.Profiling.Capture;
 using Diligent.Profiling.GUI;
-
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.App;
 
 // ProfilerPanel: the editor's Profiler, a tab in the page area that floats as any page does. It
 // records the editor process, every page, viewport preview and Play-in-editor run in one frame, and

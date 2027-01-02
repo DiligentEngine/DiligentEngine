@@ -1,8 +1,8 @@
+namespace Diligent.RHI.Vulkan;
+
 using System;
 using Diligent.Core;
 using Evergine.Bindings.Vulkan;
-
-namespace Diligent.RHI.Vulkan;
 
 /// Records dispatches. A compute pass is not a Vulkan object: it is a span of the command
 /// buffer, so beginning and ending it only tracks what is bound.

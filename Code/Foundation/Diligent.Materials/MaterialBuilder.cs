@@ -1,8 +1,8 @@
+namespace Diligent.Materials;
+
 using System;
 using Diligent.Core;
 using Diligent.Shaders;
-
-namespace Diligent.Materials;
 
 /// A fluent builder for authoring a material in code.
 ///

@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Physics.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -5,8 +7,6 @@ using Diligent.Physics;
 using Diligent.Scenes;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Physics.Tests;
 
 /// The scene level queries: what a ray or a swept sphere meets, what overlaps a point, and how
 /// heavy the world is. They are on the system itself, and these are its four cases.

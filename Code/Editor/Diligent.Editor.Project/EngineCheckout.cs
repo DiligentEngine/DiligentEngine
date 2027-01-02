@@ -1,12 +1,11 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using Diligent.Engine.Project;
 using Diligent.Runtime;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project;
 
 /// The engine checkout an export builds a game's player from: where it is, and the engine's own
 /// plugin parts a project enables in it.

@@ -1,11 +1,11 @@
+namespace Diligent.ModelImporter.Tests;
+
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Animation.Resource;
 using Diligent.Core;
 using Diligent.Models;
 using Xunit;
-
-namespace Diligent.ModelImporter.Tests;
 
 /// The node a skeleton hangs from, which the prefab puts skinned meshes under at identity: it must
 /// be the node the joints hang from, an armature object, not a joint.

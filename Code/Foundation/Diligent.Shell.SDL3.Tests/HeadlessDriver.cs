@@ -1,8 +1,8 @@
+namespace Diligent.Shell.SDL3.Tests;
+
 using System;
 using System.Runtime.InteropServices;
-using SDL3;
-
-namespace Diligent.Shell.SDL3.Tests;
+using global::SDL3;
 
 /// Forces SDL's headless video driver.
 ///

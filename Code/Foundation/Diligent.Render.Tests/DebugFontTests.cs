@@ -1,10 +1,9 @@
+namespace Diligent.Render.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render.Tests;
 
 /// The embedded bitmap font.
 public sealed class DebugFontTests

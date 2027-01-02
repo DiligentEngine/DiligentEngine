@@ -1,11 +1,11 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Core;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // The property grid's first editors, each the core's control as a row's value, mixed when the
 // objects differ:

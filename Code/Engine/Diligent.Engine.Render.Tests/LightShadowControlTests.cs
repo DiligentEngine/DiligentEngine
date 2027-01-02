@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
@@ -7,8 +9,6 @@ using Diligent.Scenes.Resource;
 using Xunit;
 using static Diligent.Core.Math;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// A light's shadow controls: extracted onto the shadow it casts, stored with the scene, and
 /// read at their defaults from a record written before they existed.

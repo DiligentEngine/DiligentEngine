@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Physics;
+
+using Diligent.Core;
 
 /// One contact, buffered during a step and drained after it.
 public struct ContactEvent

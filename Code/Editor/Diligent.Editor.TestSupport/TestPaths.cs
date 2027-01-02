@@ -1,10 +1,10 @@
+namespace Diligent.Editor.TestSupport;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Fonts;
 using Diligent.Fonts.TrueType;
-
-namespace Diligent.Editor.TestSupport;
 
 /// Where the suite finds the repository's own files.
 ///

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Engine.Project;
 using Diligent.Settings;
-
-namespace Diligent.Editor.Project;
 
 /// A platform a game exports to: its tag (the platform name a preset and a plugin package's
 /// platforms use), the built-in icon the editor shows its presets by, and how its build names the

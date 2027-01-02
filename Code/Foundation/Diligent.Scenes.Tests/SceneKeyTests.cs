@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Scenes.Tests;
+
+using Xunit;
 
 /// A scene's key: its own, never another scene's, and none when there is no scene.
 public sealed class SceneKeyTests

@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Mcp;
+
 using Diligent.Editor.Mcp;
 using Diligent.Editor.Project;
 using Diligent.Json;
@@ -8,8 +10,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Integration.Mcp.McpCalls;
-
-namespace Diligent.Integration.Mcp;
 
 /// export_presets and export_preset_set: a project starts with the synthesized host preset, a new
 /// preset is written beside it with only what was given changed, a template this machine lacks is

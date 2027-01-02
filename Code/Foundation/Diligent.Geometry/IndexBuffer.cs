@@ -1,8 +1,8 @@
+namespace Diligent.Geometry;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Geometry;
 
 /// A format tagged index buffer, 16 or 32 bit, held as raw bytes so it uploads to a GPU index
 /// buffer verbatim.

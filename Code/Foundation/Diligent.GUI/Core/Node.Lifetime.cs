@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.GUI;
+
+using System;
 
 // A node's end of life, which the Beef got from reference counting and C# has to say out loud.
 //

@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // The multiline text field, over the same editing model and keys as TextField. Its text wraps at
 // its width, its spaces and line breaks as typed; Return breaks a line; up and down move by the

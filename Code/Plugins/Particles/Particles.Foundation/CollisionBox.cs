@@ -1,9 +1,9 @@
+namespace Particles;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Particles;
 
 /// A world space axis aligned box particles bounce off.
 public struct CollisionBox

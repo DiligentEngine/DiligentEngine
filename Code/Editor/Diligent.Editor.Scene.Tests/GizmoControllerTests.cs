@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System;
 using System.Globalization;
 using Diligent.Core;
 using Diligent.Editor.Core;
 using Xunit;
 using static Diligent.Editor.Scene.Tests.GizmoFixture;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// The controller over the edit context: one undo entry per drag, parent space conversion, mode
 /// keys, Select's hidden handles and Snap's every drag, and pose tracking while the pointer is

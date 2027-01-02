@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -7,8 +9,6 @@ using Diligent.GUI;
 using Diligent.Image.IO;
 using Diligent.Imaging;
 using Diligent.Pipeline.Importer;
-
-namespace Diligent.Editor.App;
 
 // The import window's preview of a picture file: the image pages' ImagePreview over a bar of its own
 // (Fit, 1:1, the zoom, the channels, the pixel under the pointer), with the facts the file's header

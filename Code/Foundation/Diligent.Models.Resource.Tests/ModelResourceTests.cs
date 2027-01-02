@@ -1,10 +1,10 @@
+namespace Diligent.Models.Resource.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Resource;
 using Xunit;
-
-namespace Diligent.Models.Resource.Tests;
 
 /// A cooked manifest assembled into a runtime model, with every leaf resolved through the
 /// manager.

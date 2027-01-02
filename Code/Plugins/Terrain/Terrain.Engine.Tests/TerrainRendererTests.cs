@@ -1,3 +1,5 @@
+namespace Terrain.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -7,8 +9,6 @@ using Diligent.Render;
 using Diligent.RHI;
 using Diligent.RHI.Null;
 using Xunit;
-
-namespace Terrain.Tests;
 
 /// The terrain draw path end to end on a null device and the real compiler: a heightfield
 /// becomes a chunk model and a height texture, then ONE render data item, and a frame is

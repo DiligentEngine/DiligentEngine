@@ -1,7 +1,7 @@
+namespace Diligent.VG;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.VG;
 
 /// The four corner radii of a rounded rectangle.
 [NoAlloc]

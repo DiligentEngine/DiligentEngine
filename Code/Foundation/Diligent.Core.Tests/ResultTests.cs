@@ -1,7 +1,7 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using Xunit;
-
-namespace Diligent.Core.Tests;
 
 /// Result: the type that carries Beef's Result&lt;T&gt; over, since C# has none. It has no
 /// counterpart in either source tree, so it has tests of its own rather than translated ones.

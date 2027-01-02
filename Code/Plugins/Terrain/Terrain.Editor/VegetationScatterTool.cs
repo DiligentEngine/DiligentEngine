@@ -1,3 +1,5 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -11,8 +13,6 @@ using Diligent.Render;
 using Diligent.Scenes;
 using Diligent.Shell;
 using static Diligent.Core.Math;
-
-namespace Terrain;
 
 /// The prop brush: it stamps authored instances into a prop layer of the terrain's
 /// vegetation component, or erases the ones under the disc.

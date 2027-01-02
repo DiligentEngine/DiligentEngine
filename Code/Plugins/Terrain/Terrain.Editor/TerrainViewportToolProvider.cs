@@ -1,7 +1,7 @@
+namespace Terrain;
+
 using System;
 using Diligent.Editor.ViewportTools;
-
-namespace Terrain;
 
 /// Adds the sculpt, splat and hole brushes to every viewport tool set that has a scene and a
 /// command stack.

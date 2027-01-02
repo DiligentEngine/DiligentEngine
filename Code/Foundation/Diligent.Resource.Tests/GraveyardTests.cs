@@ -1,9 +1,9 @@
+namespace Diligent.Resource.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Xunit;
-
-namespace Diligent.Resource.Tests;
 
 /// A rebuild parks the outgoing product instead of releasing it.
 ///

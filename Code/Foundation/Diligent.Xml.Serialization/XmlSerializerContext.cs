@@ -1,9 +1,9 @@
+namespace Diligent.Xml.Serialization;
+
 using System;
 using System.Text;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Xml.Serialization;
 
 /// Holds an XML serializer and the document it works on.
 ///

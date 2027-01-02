@@ -1,8 +1,8 @@
+namespace Diligent.Render;
+
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Render;
 
 /// The per view constants the mesh shaders read.
 ///

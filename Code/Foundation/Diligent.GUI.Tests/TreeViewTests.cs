@@ -1,10 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Diligent.Fonts.TrueType;
 using Xunit;
-
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI.Tests;
 
 // TreeModel + TreeView tests: hierarchical navigation (RowCount(parent)/Index/ParentIndex/
 // HasChildren), and a TreeView that flattens visible nodes, expands/collapses (arrow click +

@@ -1,9 +1,9 @@
+namespace Diligent.RHI.Vulkan.Tests;
+
 using System;
 using Diligent.RHI;
 using Diligent.RHI.Vulkan;
 using Xunit;
-
-namespace Diligent.RHI.Vulkan.Tests;
 
 /// One backend and device for a whole suite, since creating a device costs a couple of
 /// hundred milliseconds and none of the suites that share one mutate it.

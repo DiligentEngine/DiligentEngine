@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Records "node phase" for every listener call on the nodes it watches, capture and bubble.
 internal sealed class RouteTrace

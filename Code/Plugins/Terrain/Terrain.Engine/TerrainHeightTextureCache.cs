@@ -1,9 +1,9 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.RHI;
-
-namespace Terrain;
 
 /// Owns and caches the per heightfield GPU height textures.
 ///

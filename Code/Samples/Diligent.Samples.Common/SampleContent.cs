@@ -1,7 +1,7 @@
+namespace Diligent.Samples.Common;
+
 using Diligent.VFS;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Samples.Common;
 
 /// The data root, for samples that are not applications and so have no host to ask.
 ///

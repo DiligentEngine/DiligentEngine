@@ -1,8 +1,8 @@
+namespace Diligent.Heightfield.Tests;
+
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Heightfield.Tests;
 
 /// The per sample cut plane and the one rule every consumer reads it by: a triangle with a cut
 /// vertex is gone.

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Core.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -9,10 +11,7 @@ using Diligent.GUI;
 using Diligent.VFS;
 using Diligent.VG.SVG;
 using Xunit;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Core.Tests;
 
 /// Types to ask for icons: a category on the base, an icon on one derived type only.
 ///

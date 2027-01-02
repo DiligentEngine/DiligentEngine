@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.ModelImporter.Tests;
+
+using Xunit;
 
 /// Reading an authored level of detail suffix off a mesh name.
 [Collection("ModelImporter")]

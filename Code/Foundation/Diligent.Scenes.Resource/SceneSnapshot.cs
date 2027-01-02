@@ -1,11 +1,11 @@
+namespace Diligent.Scenes.Resource;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Diligent.Scenes.Resource;
 
 /// A whole scene in memory, to be put back later.
 ///

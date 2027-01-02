@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Core;
+
+using System;
 
 /// A string's identity as a hash, without the string.
 ///

@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // Event, EventType and EventCallback: the typed events nodes listen for. Input events (pointer,
 // wheel, keys, text) travel a route: from the root down to the target (the capture phase), at the

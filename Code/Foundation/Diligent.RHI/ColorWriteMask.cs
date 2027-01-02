@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.RHI;
+
+using System;
 
 /// Which channels a colour target actually writes.
 ///

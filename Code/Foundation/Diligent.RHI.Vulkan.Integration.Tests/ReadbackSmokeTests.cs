@@ -1,10 +1,10 @@
+namespace Diligent.RHI.Vulkan.Integration.Tests;
+
 using System;
 using Diligent.RHI;
 using Diligent.RHI.TestSupport;
 using Diligent.RHI.Vulkan;
 using Xunit;
-
-namespace Diligent.RHI.Vulkan.Integration.Tests;
 
 /// The readback substrate against a REAL device.
 ///

@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
-
-namespace Diligent.GUI;
 
 // Turning `.css` text into a StyleSheet: comments, selector lists, declaration blocks, `@media`,
 // `@keyframes`, `@font-face`, `@spritesheet` and `@import`.

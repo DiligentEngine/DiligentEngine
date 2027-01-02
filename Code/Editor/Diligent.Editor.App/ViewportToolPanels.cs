@@ -1,9 +1,9 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Editor.ViewportTools;
 using Diligent.GUI;
-
-namespace Diligent.Editor.App;
 
 /// A UI-tier settings panel for a viewport tool "mode". A viewport tool is UI-free, so a tool that
 /// wants an on-screen settings surface while it is active (a terrain brush's panel) registers one of

@@ -1,3 +1,5 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -6,8 +8,6 @@ using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Materials;
 using static Diligent.Core.Math;
-
-namespace Diligent.Render;
 
 /// What a scene's meshes draw, kept between frames and changed by calls, not rebuilt from the
 /// scene every frame.

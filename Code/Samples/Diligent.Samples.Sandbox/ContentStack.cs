@@ -1,3 +1,5 @@
+namespace Diligent.Samples.Sandbox;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
@@ -13,8 +15,6 @@ using Diligent.Textures.Pipeline;
 using Diligent.Textures.Resource;
 using Diligent.VFS;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Samples.Sandbox;
 
 /// The cook and bind stack: a content database over a scratch directory, a resource manager,
 /// and every factory the sandbox's assets need.

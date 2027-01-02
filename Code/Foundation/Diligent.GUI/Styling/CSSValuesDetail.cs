@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 /// What CSSValues keeps out of the public surface: calc()'s grammar and the color functions'
 /// pieces.

@@ -1,10 +1,9 @@
+namespace Diligent.Render.Tests;
+
 using Diligent.Core;
 using Diligent.Geometry;
 using Xunit;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render.Tests;
 
 /// Choosing a mesh's level of detail.
 public sealed class MeshLodTests

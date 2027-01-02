@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // The reflected properties a sheet sets by their CSS names, such as a library widget's own.
 //

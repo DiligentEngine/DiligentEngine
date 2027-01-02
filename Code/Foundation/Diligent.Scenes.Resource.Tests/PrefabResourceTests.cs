@@ -1,3 +1,5 @@
+namespace Diligent.Scenes.Resource.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -7,8 +9,6 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Resource;
 using Xunit;
-
-namespace Diligent.Scenes.Resource.Tests;
 
 /// A prefab as a resource: PrefabFactory loads the record's scene stream into a PrefabResource,
 /// and PrefabPayloads opens loaded prefabs for a spawn.

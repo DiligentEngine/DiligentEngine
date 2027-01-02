@@ -1,3 +1,5 @@
+namespace Diligent.Physics.Pipeline;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
@@ -6,8 +8,6 @@ using Diligent.Core.Reflection;
 using Diligent.Physics.Resource;
 using Diligent.Pipeline.Importer;
 using Diligent.Runtime;
-
-namespace Diligent.Physics.Pipeline;
 
 /// Physics.Pipeline: the Pipeline part of the engine's official physics package, the part the
 /// editor and the command-line tools load. Its load registers the collision shape's and the

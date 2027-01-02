@@ -1,10 +1,10 @@
+namespace Diligent.GUI.Shell.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Shell.Tests;
 
 /// A mouse whose frame the test writes out: where the pointer ended, and the steps that led there.
 internal sealed class StepMouse : Diligent.Shell.IMouse

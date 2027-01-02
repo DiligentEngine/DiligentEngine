@@ -1,7 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
+using Action = Diligent.GUI.Action;
 
 /// An action with nothing of its own, to exercise what the base class does: the target hook, the
 /// done callback, and the overridable answers.

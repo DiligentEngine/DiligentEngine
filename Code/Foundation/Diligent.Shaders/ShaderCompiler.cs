@@ -1,11 +1,11 @@
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Text;
+namespace Diligent.Shaders;
+
+using global::System;
+using global::System.Collections.Generic;
+using global::System.Globalization;
+using global::System.Text;
 using Diligent.Core;
 using Dxc;
-
-namespace Diligent.Shaders;
 
 /// Compiles HLSL to SPIR-V or DXIL through DXC.
 ///
@@ -49,7 +49,7 @@ public sealed class ShaderCompiler : IDisposable
             return ErrorCode.NotSupported;
         }
 
-        if (Dxc.Dxc.CreateCompiler(out m_compiler) != Hresult.S_OK)
+        if (Dxc.CreateCompiler(out m_compiler) != Hresult.S_OK)
         {
             Console.Error.WriteLine(
                 "Diligent.Shaders: DxcCreateInstance(IDxcCompiler3) failed");
@@ -57,7 +57,7 @@ public sealed class ShaderCompiler : IDisposable
             return ErrorCode.Unknown;
         }
 
-        if (Dxc.Dxc.CreateUtils(out m_utils) != Hresult.S_OK)
+        if (Dxc.CreateUtils(out m_utils) != Hresult.S_OK)
         {
             Console.Error.WriteLine("Diligent.Shaders: DxcCreateInstance(IDxcUtils) failed");
             Shutdown();
@@ -156,7 +156,7 @@ public sealed class ShaderCompiler : IDisposable
             return result;
         }
 
-        IDxcResult dxcResult = Dxc.Dxc.Wrap<IDxcResult>(resultPointer);
+        IDxcResult dxcResult = Dxc.Wrap<IDxcResult>(resultPointer);
 
         result.Messages = CollectMessages(dxcResult);
 
@@ -297,7 +297,7 @@ public sealed class ShaderCompiler : IDisposable
             return string.Empty;
         }
 
-        return Blob.AsString(Dxc.Dxc.Wrap<IDxcBlobUtf8>(errorPointer)) ?? string.Empty;
+        return Blob.AsString(Dxc.Wrap<IDxcBlobUtf8>(errorPointer)) ?? string.Empty;
     }
 
     private static void CollectBytecode(IDxcResult dxcResult, ref CompileResult result)
@@ -314,7 +314,7 @@ public sealed class ShaderCompiler : IDisposable
             return;
         }
 
-        ReadOnlySpan<byte> bytes = Blob.AsSpan(Dxc.Dxc.Wrap<IDxcBlob>(objectPointer));
+        ReadOnlySpan<byte> bytes = Blob.AsSpan(Dxc.Wrap<IDxcBlob>(objectPointer));
         if (bytes.Length > 0)
         {
             result.Bytecode = bytes.ToArray();

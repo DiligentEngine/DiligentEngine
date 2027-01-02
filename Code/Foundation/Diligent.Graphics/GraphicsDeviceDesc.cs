@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.Graphics;
+
+using Diligent.RHI;
 
 /// How the shared GPU is brought up.
 ///

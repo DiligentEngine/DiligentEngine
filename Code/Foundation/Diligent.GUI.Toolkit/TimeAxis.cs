@@ -1,3 +1,5 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,8 +7,6 @@ using System.Text;
 using Diligent.Core;
 using Diligent.VG;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // One time axis: the scale (pixels per second), the scroll (the time at a view's start), a frame
 // rate (labels and snapping in frames) and the playhead, held once and read by every view on it

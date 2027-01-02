@@ -1,8 +1,8 @@
+namespace Diligent.RHI.Null.Tests;
+
 using System;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.RHI.Null.Tests;
 
 /// A device's counts for the profiler, which the null backend keeps like any other: totals of what
 /// was recorded since it was made, and the memory its resources hold now.

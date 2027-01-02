@@ -1,10 +1,9 @@
+namespace Diligent.Model.FBX;
+
 using Diligent.Core;
 using Diligent.Models;
 using Ufbx;
-
 using static Ufbx.UfbxNative;
-
-namespace Diligent.Model.FBX;
 
 /// Nodes, skins and baked animations.
 public sealed unsafe partial class FbxLoader

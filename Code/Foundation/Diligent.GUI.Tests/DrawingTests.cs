@@ -1,3 +1,5 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -6,8 +8,6 @@ using Diligent.Imaging;
 using Diligent.VG;
 using Diligent.VG.SVG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Bakes what it is asked for at once, once it is ready (asking before queues it), and counts the
 /// askings.

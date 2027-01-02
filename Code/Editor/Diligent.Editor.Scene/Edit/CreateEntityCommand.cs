@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.Scenes;
-
-namespace Diligent.Editor.Scene;
 
 /// Creates an entity. The Guid is minted on the first Execute and REUSED by every redo, so later
 /// commands that name the entity keep resolving.

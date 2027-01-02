@@ -1,11 +1,11 @@
+namespace Diligent.GUI.Pipeline;
+
 using System;
 using System.Text;
 using Diligent.Content;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.GUI.Pipeline;
 
 /// The GUI's New Asset creators: a document and a style sheet, each a linked source file written
 /// from starter text, as a script's is.

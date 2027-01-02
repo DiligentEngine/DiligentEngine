@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.Profiling;
+
+using System.Collections.Generic;
 
 /// One scope a thread finished: its name (an id into the profiler's name table), how deeply it
 /// nested on that thread, and its ticks (ProfileClock).

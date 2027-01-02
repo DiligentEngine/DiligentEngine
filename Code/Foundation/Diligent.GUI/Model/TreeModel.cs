@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
-
-namespace Diligent.GUI;
 
 // TreeModel: a concrete hierarchical model, nodes with a text label and children. Nodes are kept
 // in a flat array; a ModelIndex's InternalId is the node's array index, which the tree methods

@@ -1,14 +1,13 @@
+namespace Diligent.Physics;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using JoltC;
-
 using static Diligent.Core.Math;
 using static JoltC.JoltCNative;
-
-namespace Diligent.Physics;
 
 /// Rays, points, overlaps and sweeps, and the process wide callbacks they are driven by.
 public sealed unsafe partial class PhysicsWorld

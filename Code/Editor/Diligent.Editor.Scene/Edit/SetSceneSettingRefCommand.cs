@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Editor.Core;
 using Diligent.Resource;
-
-namespace Diligent.Editor.Scene;
 
 /// Points a settings block's reference-shaped field at another resource and rebinds it.
 ///

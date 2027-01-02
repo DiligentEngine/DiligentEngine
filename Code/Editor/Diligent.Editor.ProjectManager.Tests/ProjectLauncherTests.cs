@@ -1,3 +1,5 @@
+namespace Diligent.Editor.ProjectManager.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -16,8 +18,6 @@ using CorePath = Diligent.Core.IO.Path;
 using KeyCode = Diligent.GUI.KeyCode;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.ProjectManager.Tests;
 
 /// The project manager over its markup (Data/Editor/ProjectManager.xml): the recent projects as
 /// a list or a grid (remembered), each by its picture (the thumbnail in its editor folder, an
@@ -124,9 +124,9 @@ public class ProjectLauncherTests
         _ = FileSystem.CreateDirectory(new string(CorePath.Parent(thumbnail)));
 
         Imaging.Image picture = new Imaging.Image();
-        Assert.True(Image.IO.ImageIO.LoadImage(captured, picture).IsOk);
-        Assert.True(Image.IO.ImageIO.SaveImage(picture, thumbnail,
-            Image.IO.ImageFileFormat.PNG).IsOk);
+        Assert.True(Diligent.Image.IO.ImageIO.LoadImage(captured, picture).IsOk);
+        Assert.True(Diligent.Image.IO.ImageIO.SaveImage(picture, thumbnail,
+            Diligent.Image.IO.ImageFileFormat.PNG).IsOk);
         l.View.Rebuild();
         Assert.Equal(1, l.View.ThumbnailCount);
 

@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Animation;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -9,8 +11,6 @@ using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using static Diligent.Core.Math;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Animation;
 
 /// One effect a clip event plays: the event by name, the prefab it spawns, and where.
 [Reflect]

@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Animation.Pipeline;
+
+using Diligent.Core.Serialization;
 
 /// Registration for the animation authoring types, so a content database can construct one back
 /// from its stored type name.

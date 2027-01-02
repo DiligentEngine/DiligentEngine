@@ -1,11 +1,10 @@
+namespace Diligent.Editor.Generic.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Editor.Generic.Tests;
 
 /// Every field kind the form scans, in one object: the scalars, a text, a guid, an unkeyed scalar
 /// array, a blob, a value-conditional field (gated on HasExtra) and a version-gated one (behind

@@ -1,13 +1,12 @@
+namespace Diligent.Sprites.Resource.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.VFS;
 using Xunit;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Sprites.Resource.Tests;
 
 /// A cooked atlas written to a database and bound through the manager.
 public class SpriteAtlasResourceTests

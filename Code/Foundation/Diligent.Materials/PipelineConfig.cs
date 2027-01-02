@@ -1,9 +1,9 @@
+namespace Diligent.Materials;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Shaders;
-
-namespace Diligent.Materials;
 
 /// The full render state for a material, and the KEY a pipeline cache hashes on.
 ///

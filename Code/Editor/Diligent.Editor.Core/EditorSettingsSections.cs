@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Core;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,10 +7,7 @@ using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
 using Diligent.Editor.Project;
-
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Core;
 
 /// The editor's main window as the user last left it, a settings section: where it was, its size
 /// when not maximized (what it returns to) and whether it was maximized. Absent until the editor

@@ -1,7 +1,7 @@
+namespace Diligent.VG.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.VG.Tests;
 
 /// The geometry and stroke style descriptors.
 public class StyleTests

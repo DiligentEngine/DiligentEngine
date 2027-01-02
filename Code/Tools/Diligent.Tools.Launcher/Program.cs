@@ -1,3 +1,5 @@
+namespace Diligent.Tools.Launcher;
+
 using System;
 using System.Globalization;
 using Diligent.Core;
@@ -10,8 +12,6 @@ using Diligent.Runtime.Desktop;
 using Diligent.Shell;
 using Diligent.Shell.SDL3;
 using Diligent.VFS;
-
-namespace Diligent.Tools.Launcher;
 
 /// The launcher's startup: the OS shell, the graphics device and LauncherProgram over them.
 ///

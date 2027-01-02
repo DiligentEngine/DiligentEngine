@@ -1,9 +1,9 @@
+namespace Diligent.RHI.Vulkan.Tests;
+
 using System;
 using Diligent.RHI;
 using Diligent.RHI.Vulkan;
 using Xunit;
-
-namespace Diligent.RHI.Vulkan.Tests;
 
 /// Pipelines compiled by the real driver, from real SPIR-V.
 ///

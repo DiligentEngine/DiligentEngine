@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Diligent.VG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// ProgressBar tests: clamping and draw, and the indeterminate sweep.
 ///

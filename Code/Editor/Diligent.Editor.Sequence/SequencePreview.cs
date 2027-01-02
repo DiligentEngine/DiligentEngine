@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Sequence;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Resource;
 using Diligent.Scenes;
 using Diligent.Sequencing;
 using SequenceData = Diligent.Sequencing.Sequence;
-
-namespace Diligent.Editor.Sequence;
 
 /// Poses the scene with a sequence at a time, through the same play the game runs
 /// (SequencePlay.Pose: no events, no sounds), so what the panel shows is what plays. Its play

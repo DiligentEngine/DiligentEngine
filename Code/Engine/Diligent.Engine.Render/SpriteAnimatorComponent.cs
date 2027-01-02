@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Render;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Render;
 
 /// Where a sprite animator is in its clip.
 public enum SpriteAnimatorState : byte

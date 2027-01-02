@@ -1,7 +1,7 @@
+namespace Diligent.Scenes;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Scenes;
 
 /// One domain's declarative account of how to build a scene.
 ///

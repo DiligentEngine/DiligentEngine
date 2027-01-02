@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Render;
 using Diligent.Scenes;
-
-namespace Diligent.Editor.Scene;
 
 /// The gizmo renderers by component type.
 public sealed class GizmoRendererRegistry

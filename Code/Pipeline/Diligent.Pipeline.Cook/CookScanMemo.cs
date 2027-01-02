@@ -1,8 +1,8 @@
+namespace Diligent.Pipeline.Cook;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Pipeline.Cook;
 
 /// What a builder's scan found in an asset, kept with the envelope it was read from (its size, last
 /// write and hash): a later plan takes it again while the envelope is unchanged, without reading

@@ -1,11 +1,11 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.GUI;
 using Xunit;
-
-namespace Diligent.Editor.App.Tests;
 
 /// Types to ask for a glyph: one with an icon of its own and a category, one taking the generic.
 ///

@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System.Collections.Generic;
 using System.Text;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// CSSParser: `.css` text into a StyleSheet (comments, selector lists, declaration blocks), then
 /// resolved end to end against a UIWidget.

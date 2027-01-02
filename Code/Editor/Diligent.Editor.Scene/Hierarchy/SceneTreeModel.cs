@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Editor.Core;
@@ -5,8 +7,6 @@ using Diligent.GUI;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using ItemId = System.UInt64;
-
-namespace Diligent.Editor.Scene;
 
 // The scene as its hierarchy shows it, a GUI tree model built from the live scene, for the
 // hierarchy and the entity picker alike (the picker is the hierarchy's tree in a picker's frame).

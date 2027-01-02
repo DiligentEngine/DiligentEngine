@@ -1,3 +1,5 @@
+namespace Diligent.Samples.GUISandbox;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,8 +10,6 @@ using Diligent.GUI;
 using Diligent.Xml;
 using Diligent.Xml.Serialization;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.Samples.GUISandbox;
 
 // The Toolkit page's property source: three lamps, an application's own objects, behind a
 // selection of one or all of them, with the undo an application keeps (every lamp as it was before

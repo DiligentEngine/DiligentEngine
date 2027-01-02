@@ -1,3 +1,5 @@
+namespace Diligent.Render.Backend.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Geometry;
@@ -7,8 +9,6 @@ using Diligent.RHI;
 using Diligent.RHI.TestSupport;
 using Diligent.Shaders;
 using Xunit;
-
-namespace Diligent.Render.Backend.Tests;
 
 /// A view drawn at a scene size of its own and scaled into a rectangle of a target of another
 /// shape: a fixed render resolution letterboxed into a wider window. The whole chain runs at the

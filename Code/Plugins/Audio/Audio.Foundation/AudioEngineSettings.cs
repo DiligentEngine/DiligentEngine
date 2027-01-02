@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Audio;
+
+using System;
 
 /// How an engine is brought up.
 public sealed class AudioEngineSettings

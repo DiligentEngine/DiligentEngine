@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Shell.Null;
+
+using Diligent.Core;
 
 /// A window with no operating system behind it.
 ///

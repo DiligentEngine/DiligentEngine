@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -12,8 +14,6 @@ using Diligent.Scenes.Resource;
 using Diligent.VFS;
 using Xunit;
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project.Tests;
 
 /// A project made when a behaviour class was an asset: its references come to name the classes by
 /// their types, and the class assets go.

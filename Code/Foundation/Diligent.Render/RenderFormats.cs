@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.Render;
+
+using Diligent.RHI;
 
 /// The formats of the forward pass's auxiliary targets, shared by the pipeline configuration
 /// and the transient declarations so the two cannot disagree.

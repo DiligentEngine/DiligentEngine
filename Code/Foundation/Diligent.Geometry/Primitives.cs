@@ -1,7 +1,7 @@
+namespace Diligent.Geometry;
+
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.Geometry;
 
 /// Procedural primitive meshes, for debug shapes, placeholders and tests.
 ///

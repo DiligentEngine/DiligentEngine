@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Core;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -6,8 +8,6 @@ using Diligent.Core.Logging;
 
 // Keystroke (a chord), Observable (what changes), Menu (action items).
 using Diligent.GUI;
-
-namespace Diligent.Editor.Core;
 
 /// Editor actions: one declaration per user command, and the registry every surface is built from -
 /// the menu bar (from MenuPath), the shortcuts (from the effective chord), the toolbars (by id), the

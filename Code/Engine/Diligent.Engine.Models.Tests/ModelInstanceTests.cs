@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Models.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Engine.Animation;
@@ -5,8 +7,6 @@ using Diligent.Engine.Render;
 using Diligent.Models.Resource;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Engine.Models.Tests;
 
 /// A cooked model put into a scene as entities: the hierarchy under one root, a mesh component per
 /// meshed node with its own material list, a skinned mesh in its skeleton's space with the root

@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Fonts.Bidi.Tests;
+
+using Xunit;
 
 /// The SheenBidi resolver behind IBidiResolver.
 ///

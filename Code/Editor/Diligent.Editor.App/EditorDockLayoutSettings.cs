@@ -1,9 +1,9 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
 using Diligent.GUI;
-
-namespace Diligent.Editor.App;
 
 /// The dock's layout section of the per-project editor settings: the GUI dock's
 /// DockLayoutDocument, captured from its DockController and applied through Adopt; panels by their

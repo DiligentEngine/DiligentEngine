@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // The transform a sheet gives a node (CSS `transform` and `transform-origin`), and the mirror a
 // right-to-left layout applies, both folded into the one extra transform Transformable carries.

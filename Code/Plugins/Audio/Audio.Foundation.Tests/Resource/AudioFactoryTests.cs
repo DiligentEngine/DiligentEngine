@@ -1,11 +1,10 @@
+namespace Diligent.Audio.Resource.Tests;
+
 using System;
 using Diligent.Core.IO;
 using Diligent.Resource;
 using Xunit;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Audio.Resource.Tests;
 
 /// Building cooked audio records into the runtime products a game binds.
 public sealed class AudioFactoryTests

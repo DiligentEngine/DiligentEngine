@@ -1,10 +1,10 @@
+namespace Diligent.Animation.Pipeline;
+
 using System.Collections.Generic;
 using Diligent.Animation.Resource;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Animation.Pipeline;
 
 /// The authored graph: a state machine with its blend trees and clip references.
 ///

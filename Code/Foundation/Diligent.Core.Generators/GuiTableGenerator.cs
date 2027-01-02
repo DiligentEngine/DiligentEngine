@@ -1,3 +1,5 @@
+namespace Diligent.Core.Generators;
+
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
@@ -5,8 +7,6 @@ using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-
-namespace Diligent.Core.Generators;
 
 /// Emits a [GuiReflect] type's GUI table: the StaticGuiType a sheet, a markup attribute, a
 /// binding, a tween and accessibility all read a property through, with a get and a set thunk per

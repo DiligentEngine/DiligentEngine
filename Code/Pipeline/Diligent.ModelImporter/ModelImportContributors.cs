@@ -1,3 +1,5 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -5,8 +7,6 @@ using Diligent.Content;
 using Diligent.Models;
 using Diligent.Models.Resource;
 using Diligent.Pipeline.Importer;
-
-namespace Diligent.ModelImporter;
 
 /// One mesh of the model being imported, as a contributor sees it.
 public sealed class ContributedMesh

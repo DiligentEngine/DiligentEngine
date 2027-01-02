@@ -1,7 +1,7 @@
+namespace Diligent.Core;
+
 using System;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Core;
 
 /// A COMPUTED value the inspector shows as a row: the marked getter's result under the given
 /// name, written back through the named setter, or read-only without one.

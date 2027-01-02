@@ -1,11 +1,11 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.VG;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // The dopesheet: a timeline source's channels as rows folded by their paths' segments (component,
 // property, channel), a parent row showing the keys of every channel under it, on a shared TimeAxis

@@ -1,10 +1,10 @@
+namespace Diligent.Resource.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core.Serialization;
 using Xunit;
-
-namespace Diligent.Resource.Tests;
 
 /// Binding, caching, reloading, the dependency edges a build records, and what each kind of
 /// failure answers.

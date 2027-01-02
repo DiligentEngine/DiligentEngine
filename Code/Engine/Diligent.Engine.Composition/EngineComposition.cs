@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Composition;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Reflection;
@@ -14,8 +16,6 @@ using Diligent.Heightfield.Resource;
 using Diligent.Resource;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
-
-namespace Diligent.Engine.Composition;
 
 /// THE engine composition root: the one list of domains in the tree, and every facet answered from
 /// it. A domain is declared once, in its own library, with every facet it contributes

@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Fonts;
+
+using Diligent.Core;
 
 /// A selected range of text, half open as [Start, End).
 ///

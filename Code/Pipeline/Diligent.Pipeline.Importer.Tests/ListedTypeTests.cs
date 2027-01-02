@@ -1,9 +1,9 @@
+namespace Diligent.Pipeline.Importer.Tests;
+
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Pipeline.Importer.Tests;
 
 /// The type a file is listed by (its icon in the import window): its one asset's, unless the
 /// importer names another.

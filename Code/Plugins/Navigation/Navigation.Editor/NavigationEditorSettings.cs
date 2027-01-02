@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Navigation;
+
+using Diligent.Core.Serialization;
 
 /// The navigation domain's per-user editor settings section, in the user store the app owns;
 /// the domain owns the shape, the first domain-contributed settings category.

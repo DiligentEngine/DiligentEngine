@@ -1,3 +1,5 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Text;
 using Diligent.Core;
@@ -5,8 +7,6 @@ using Diligent.Imaging;
 using Diligent.VG;
 using Diligent.VG.SVG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// The SVG drawable and picking a picture by its source.
 ///

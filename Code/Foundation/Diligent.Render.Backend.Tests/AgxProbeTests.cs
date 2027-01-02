@@ -1,3 +1,5 @@
+namespace Diligent.Render.Backend.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Geometry;
@@ -7,8 +9,6 @@ using Diligent.RHI;
 using Diligent.RHI.TestSupport;
 using Diligent.Shaders;
 using Xunit;
-
-namespace Diligent.Render.Backend.Tests;
 
 /// AgX keeps a grey grey: a grey wall under white light, from dim to past white, comes out of the
 /// tone map with its three channels equal, on real devices. Its two matrices each keep white

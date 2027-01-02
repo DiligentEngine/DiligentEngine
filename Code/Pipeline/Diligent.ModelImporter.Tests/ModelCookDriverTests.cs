@@ -1,11 +1,11 @@
+namespace Diligent.ModelImporter.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Pipeline.Cook;
 using Xunit;
-
-namespace Diligent.ModelImporter.Tests;
 
 /// An imported model through the incremental cook, which is the real pipeline path.
 [Collection("ModelImporter")]

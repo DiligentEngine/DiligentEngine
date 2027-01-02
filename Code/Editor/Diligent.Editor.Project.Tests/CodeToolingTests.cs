@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -5,10 +7,7 @@ using System.Text;
 using Diligent.Core.IO;
 using Diligent.Pipeline.Core;
 using Xunit;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project.Tests;
 
 /// The tooling files an outside code editor reads in the Code folder: a generated file is written
 /// when it differs; a file a user may edit is written when missing and again only while it is what

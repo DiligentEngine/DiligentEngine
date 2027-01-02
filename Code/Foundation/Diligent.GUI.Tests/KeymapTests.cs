@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Text;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Bindings without a scene: keystrokes and gamepad buttons parsed and named, context predicates
 /// over a layer stack, the deepest match winning and then the later binding, unbinding, chords,

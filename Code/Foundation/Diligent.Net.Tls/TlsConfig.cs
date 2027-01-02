@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.Net.Tls;
+
+using System.Collections.Generic;
 
 /// What a client checks the server's certificate against.
 public enum TlsTrust : byte

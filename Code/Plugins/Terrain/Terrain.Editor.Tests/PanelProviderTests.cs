@@ -1,3 +1,5 @@
+namespace Terrain.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Editor.App;
@@ -6,8 +8,6 @@ using Diligent.Editor.ViewportTools;
 using Diligent.GUI;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Terrain.Tests;
 
 /// The brush panels: each provider registers, each builds its panel of the kit for its concrete
 /// tool, which shows what the tool has and sets it, the keys' changes too (a Sync after them);

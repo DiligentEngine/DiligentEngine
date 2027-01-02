@@ -1,10 +1,11 @@
+namespace Diligent.Core.IO;
+
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 using SeekOrigin = System.IO.SeekOrigin;
-
-namespace Diligent.Core.IO;
+using Math = Diligent.Core.Math;
 
 /// An <see cref="IStream"/> over a file.
 ///

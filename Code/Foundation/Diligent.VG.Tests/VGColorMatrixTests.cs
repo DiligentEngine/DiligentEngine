@@ -1,8 +1,8 @@
+namespace Diligent.VG.Tests;
+
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG.Tests;
 
 /// CSS's colour functions as matrices (Filter Effects 1), and their chains.
 public class VGColorMatrixTests

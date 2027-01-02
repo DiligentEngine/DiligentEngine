@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // A horizontal strip of buttons, each opening a Menu below it: the classic application menu bar.
 //

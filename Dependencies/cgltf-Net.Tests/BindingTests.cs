@@ -1,11 +1,11 @@
+namespace Cgltf.Tests;
+
 using System;
 using System.Runtime.InteropServices;
 using System.Text;
 using Xunit;
 
 using static Cgltf.CgltfNative;
-
-namespace Cgltf.Tests;
 
 /// Drives the binding against the real cgltf, on a glTF document the test writes itself.
 ///

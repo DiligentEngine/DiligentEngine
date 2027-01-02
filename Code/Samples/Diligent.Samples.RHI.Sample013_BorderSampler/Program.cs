@@ -1,10 +1,10 @@
+namespace Diligent.Samples.RHI.Sample013_BorderSampler;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample013_BorderSampler;
 
 /// Three quads sampled with ClampToBorder and three different border colours.
 ///

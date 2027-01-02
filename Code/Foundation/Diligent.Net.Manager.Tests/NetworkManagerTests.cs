@@ -1,8 +1,8 @@
+namespace Diligent.Net.Manager.Tests;
+
 using System;
 using System.Threading;
 using Xunit;
-
-namespace Diligent.Net.Manager.Tests;
 
 /// The endpoint's own mechanics: roles, RPC routing through the manager's pump, the owning
 /// factories over real loopback, and startup from config.

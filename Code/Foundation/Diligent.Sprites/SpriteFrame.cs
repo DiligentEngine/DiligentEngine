@@ -1,8 +1,8 @@
+namespace Diligent.Sprites;
+
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Sprites;
 
 /// One named picture on a sheet. Its rectangle is where it lies on the sheet in pixels, top left
 /// origin, and its width and height are the picture's own; a rotated frame is stored turned a

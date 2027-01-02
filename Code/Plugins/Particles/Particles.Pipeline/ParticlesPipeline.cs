@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Particles;
+
+using Diligent.Core.Serialization;
 
 /// Registration for the particle authoring types.
 public static class ParticlesPipeline

@@ -1,8 +1,8 @@
+namespace Diligent.Animation.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Animation.Tests;
 
 /// The cases over a graph that the player, root motion, overlay and modifier files each deferred
 /// to this layer: a blend tree's motion blends by the pose's weights, a crossfade changes speed

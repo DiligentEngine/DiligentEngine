@@ -1,10 +1,10 @@
+namespace Diligent.Input.Tests;
+
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Xunit;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Input.Tests;
 
 /// The binding data model: what it stores, and that it survives a round trip.
 public class InputMapTests

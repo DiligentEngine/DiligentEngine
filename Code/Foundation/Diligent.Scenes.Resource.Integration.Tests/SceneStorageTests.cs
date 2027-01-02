@@ -1,11 +1,11 @@
+namespace Diligent.Scenes.Resource.Integration.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Xunit;
-
-namespace Diligent.Scenes.Resource.Integration.Tests;
 
 /// The storage entry points, across the content boundary they exist to cross.
 ///

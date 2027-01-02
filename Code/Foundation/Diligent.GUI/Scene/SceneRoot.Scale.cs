@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.GUI;
+
+using Diligent.Core;
 
 // The root's display scale, its viewport, and what its tree reads from the GUI around it.
 //

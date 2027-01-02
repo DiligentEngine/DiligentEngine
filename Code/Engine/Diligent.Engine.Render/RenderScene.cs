@@ -1,7 +1,7 @@
+namespace Diligent.Engine.Render;
+
 using System;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.Render;
 
 /// THE render manager set for a scene.
 ///

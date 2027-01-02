@@ -1,13 +1,12 @@
+namespace Diligent.Fonts.Resource.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.VFS;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Fonts.Resource.Tests;
 
 /// A scratch mount, a content database over it, and a manager with the font factory registered.
 /// The whole stack, so nothing here is measured against a stand-in.

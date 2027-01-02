@@ -1,7 +1,7 @@
+namespace Diligent.Engine.Render;
+
 using Diligent.Core;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Engine.Render;
 
 /// How much an effect may cost on a quality level. Off turns the effect off whatever a scene
 /// asks; Low to High set its samples, steps or resolution. A tier never turns an effect on: a

@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Physics;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Physics;
 
 /// The per scene physics settings.
 ///

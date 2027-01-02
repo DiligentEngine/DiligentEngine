@@ -1,8 +1,8 @@
+namespace Diligent.Fonts.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.IO;
-
-namespace Diligent.Fonts.Tests;
 
 /// A parser that claims ".fake" and turns any input at all into a StubFont.
 ///

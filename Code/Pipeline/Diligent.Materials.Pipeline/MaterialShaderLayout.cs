@@ -1,3 +1,5 @@
+namespace Diligent.Materials.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
@@ -6,8 +8,6 @@ using Diligent.Core.Serialization;
 using Diligent.Materials.Resource;
 using Diligent.Shaders;
 using Diligent.Shaders.Resource;
-
-namespace Diligent.Materials.Pipeline;
 
 /// A material laid out by a custom shader's property table, a material's values carried onto another
 /// layout of it, and a material moved to another shader. The cook lays a material out so; the editor

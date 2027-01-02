@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.GUI;
+
+using Diligent.Core;
 
 // Drag and drop.
 //

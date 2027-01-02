@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,8 +10,6 @@ using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
 using Diligent.Engine.Behavior;
 using Diligent.Core.IO;
-
-namespace Diligent.Editor.Project;
 
 /// What a migration did: the scenes and prefabs it rewrote, the class assets it named and removed,
 /// and what it could not name.

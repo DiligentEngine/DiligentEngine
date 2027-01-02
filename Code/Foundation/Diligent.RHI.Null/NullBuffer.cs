@@ -1,7 +1,7 @@
+namespace Diligent.RHI.Null;
+
 using System;
 using Diligent.RHI;
-
-namespace Diligent.RHI.Null;
 
 /// A buffer backed by REAL CPU memory.
 ///

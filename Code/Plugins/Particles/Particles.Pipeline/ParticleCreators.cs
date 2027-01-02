@@ -1,11 +1,11 @@
+namespace Particles;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
-
-namespace Particles;
 
 /// The particles domain's New Asset creator: an effect from the default seed, under
 /// ParticleEffects/ unless a group was picked.

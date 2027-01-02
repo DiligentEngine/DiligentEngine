@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
-
-namespace Diligent.GUI;
 
 // Bindings from keys and gamepad buttons to commands. A binding names a keystroke or a chord
 // ("ctrl-s", "ctrl-k ctrl-c", "escape", "pad-east"), a command (empty: the keystroke is unbound

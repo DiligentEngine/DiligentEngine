@@ -1,10 +1,10 @@
+namespace Terrain.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Terrain.Tests;
 
 /// The splat material at the pixel level: what the top-K blend actually puts on screen.
 ///

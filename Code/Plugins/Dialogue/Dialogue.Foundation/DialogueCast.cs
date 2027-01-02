@@ -1,11 +1,11 @@
+namespace Dialogue;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Dialogue;
 
 /// A mood a speaker's lines may name, and its portrait (a texture; nil uses the speaker's).
 [DisplayName("Mood")]

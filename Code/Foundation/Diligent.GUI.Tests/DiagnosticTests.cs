@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// What a sheet or a loader says about its input: the CSS parser's lines, and the check over a
 /// sheet's property names against the style table and the registered element types.

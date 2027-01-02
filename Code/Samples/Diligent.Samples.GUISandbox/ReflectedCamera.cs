@@ -1,3 +1,5 @@
+namespace Diligent.Samples.GUISandbox;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -5,8 +7,6 @@ using Diligent.Core.Serialization;
 using Diligent.GUI;
 using Diligent.Xml;
 using Diligent.Xml.Serialization;
-
-namespace Diligent.Samples.GUISandbox;
 
 // The Toolkit page's reflected object: a camera rig declared with the GUI's reflection and nothing
 // else, which the toolkit's ReflectedPropertySource shows: values with ranges and names, an enum,

@@ -1,8 +1,8 @@
+namespace Particles;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Particles;
 
 /// ONE packed billboard, laid out to match the particle shader's instance inputs exactly.
 ///

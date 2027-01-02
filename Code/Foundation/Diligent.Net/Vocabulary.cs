@@ -1,7 +1,7 @@
+namespace Diligent.Net;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Net;
 
 /// What a drained transport event is.
 public enum NetEventKind : byte

@@ -1,7 +1,7 @@
+namespace Diligent.Editor.App;
+
 using System;
 using Diligent.GUI;
-
-namespace Diligent.Editor.App;
 
 // Rows an editor's grid shows besides values, each a property of a source the editor fills (a
 // PropertyBag), chosen by its hint:

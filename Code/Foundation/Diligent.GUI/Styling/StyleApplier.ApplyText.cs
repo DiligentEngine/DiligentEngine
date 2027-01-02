@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Fonts;
-
-namespace Diligent.GUI;
 
 // The text half of ApplyStyle.
 //

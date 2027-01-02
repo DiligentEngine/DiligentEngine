@@ -1,9 +1,9 @@
+namespace Diligent.Pipeline.Cook;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Pipeline.Cook;
 
 /// One asset the plan says needs cooking.
 public sealed class CookItem

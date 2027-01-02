@@ -1,8 +1,8 @@
+namespace Terrain;
+
 using System;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Terrain;
 
 /// Registration for the vegetation resource types.
 ///

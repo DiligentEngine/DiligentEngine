@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Shaders;
+
+using global::System;
 
 /// Identifies one compiled permutation of a named shader.
 ///

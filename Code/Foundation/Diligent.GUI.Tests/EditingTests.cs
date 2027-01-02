@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.GUI.Tests;
+
+using Xunit;
 
 /// The input filter and the undo stack. The undo stack's offsets are code units here, where the
 /// Beef said bytes.

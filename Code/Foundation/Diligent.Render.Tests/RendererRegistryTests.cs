@@ -1,10 +1,9 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using System.Collections.Generic;
 using Xunit;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render.Tests;
 
 /// The renderer registry, the jitter, and the draw emission.
 public sealed class RendererRegistryTests

@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Animation;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -6,8 +8,6 @@ using Diligent.Engine.Render;
 using Diligent.Resource;
 using Diligent.Scenes;
 using static Diligent.Profiling.GlobalProfiler;
-
-namespace Diligent.Engine.Animation;
 
 /// Ticks every graph animation in the animation phase, exactly as the clip manager does but
 /// evaluating a graph player.

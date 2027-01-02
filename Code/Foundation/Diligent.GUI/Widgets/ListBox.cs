@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // ListBox: a scrollable, single-selection list of text items. Modeled on eepp's UIListBox (role
 // only). Built by composition on the existing pieces: it scrolls itself (`overflow-y: auto`), its

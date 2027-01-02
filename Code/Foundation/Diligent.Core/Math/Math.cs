@@ -1,7 +1,7 @@
+namespace Diligent.Core;
+
 using System;
 using System.Runtime.CompilerServices;
-
-namespace Diligent.Core;
 
 /// Scalar math foundation: constants and float functions.
 ///

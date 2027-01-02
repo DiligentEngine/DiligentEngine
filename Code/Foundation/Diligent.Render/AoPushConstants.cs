@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Render;
 
 /// The ground truth estimator's constants.
 [StructLayout(LayoutKind.Sequential)]

@@ -1,10 +1,10 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using CoreMath = Diligent.Core.Math;
 using GuiText = Diligent.GUI.Text;
-
-namespace Diligent.GUI;
 
 /// The editor's completion list (`codecompletion`): the service's completions filtered by the word
 /// typed, best first, one selected. It never takes the focus, and a press in it leaves the focus

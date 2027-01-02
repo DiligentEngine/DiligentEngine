@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Materials;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -9,8 +11,6 @@ using Diligent.Materials.Pipeline;
 using Diligent.Materials.Resource;
 using Diligent.Shaders;
 using Diligent.Shaders.Resource;
-
-namespace Diligent.Editor.Materials;
 
 /// The material's shader: a shader asset, or a built-in (PBR, Unlit or Phong) when it has none. A
 /// switch is one undoable edit that re-lays the material by the new shader, keeping every value

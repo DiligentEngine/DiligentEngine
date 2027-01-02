@@ -1,8 +1,8 @@
+namespace Diligent.Scenes;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.Scenes;
 
 /// A component record whose manager was not there when the scene loaded, because its plugin did
 /// not load, or has not loaded YET.

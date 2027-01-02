@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Physics;
+
 using System;
 using Diligent.Content;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Physics.Pipeline;
-
-namespace Diligent.Editor.Physics;
 
 /// Opens a CollisionShapeAsset in the collision shape page; a page asks for its services when it
 /// is made.

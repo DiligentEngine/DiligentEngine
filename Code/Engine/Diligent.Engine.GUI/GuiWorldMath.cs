@@ -1,7 +1,7 @@
+namespace Diligent.Engine.GUI;
+
 using Diligent.Core;
 using Diligent.Render;
-
-namespace Diligent.Engine.GUI;
 
 /// The GUI's arithmetic in the world, kept PURE so each piece is measured on its own: a world
 /// panel's texture size, a ray from a pointer and where it crosses a panel, and where a billboard

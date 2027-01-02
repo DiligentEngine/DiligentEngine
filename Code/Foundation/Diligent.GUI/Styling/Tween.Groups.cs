@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // Steps run as one: tweens of any nodes, waits, calls and other groups, one after another or
 // together, repeated as a whole, calling back at the end.

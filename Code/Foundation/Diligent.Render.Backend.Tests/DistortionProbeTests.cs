@@ -1,3 +1,5 @@
+namespace Diligent.Render.Backend.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,8 +10,6 @@ using Diligent.Materials.PipelineCache;
 using Diligent.RHI;
 using Diligent.RHI.TestSupport;
 using Xunit;
-
-namespace Diligent.Render.Backend.Tests;
 
 /// The distortion layer on a real device: a draw that writes an offset moves the picture behind
 /// it by that much, and an offset that lands on something in front of the distortion leaves the

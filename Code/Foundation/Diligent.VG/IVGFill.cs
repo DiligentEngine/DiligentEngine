@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.VG;
+
+using Diligent.Core;
 
 /// How a shape is coloured.
 ///

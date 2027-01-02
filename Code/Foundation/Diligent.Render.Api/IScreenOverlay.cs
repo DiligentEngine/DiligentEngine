@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.Render;
+
+using Diligent.RHI;
 
 /// A window space overlay source, under the same recording contract as the scene tier's, plus
 /// a step before the shared pass opens.

@@ -1,7 +1,7 @@
+namespace Diligent.Messaging;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Messaging;
 
 /// One live subscription: which event, its handle, and what to call.
 internal struct EventSubscriber

@@ -1,7 +1,7 @@
+namespace Terrain.Tests;
+
 using Diligent.Core.Serialization;
 using Xunit;
-
-namespace Terrain.Tests;
 
 /// The terrain plugin's Pipeline part: what a tool that loads it can cook, import and create.
 ///

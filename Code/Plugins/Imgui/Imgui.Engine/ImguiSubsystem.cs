@@ -1,3 +1,5 @@
+namespace Imgui;
+
 using System;
 using CImGui;
 using Diligent.Core;
@@ -10,8 +12,6 @@ using Diligent.Shaders;
 using Diligent.Shell;
 using Diligent.VFS;
 using static CImGui.CImGuiNative;
-
-namespace Imgui;
 
 /// The debug interface as a SUBSYSTEM: the context owns it, and an application opens each frame
 /// with NewFrame and builds its widgets.

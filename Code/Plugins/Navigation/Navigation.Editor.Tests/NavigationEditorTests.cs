@@ -1,3 +1,5 @@
+namespace Navigation.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -17,8 +19,6 @@ using Diligent.Render;
 using Diligent.Scenes;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Navigation.Tests;
 
 /// What the navigation plugin's Editor part adds to the scene editor, and the counterpart that
 /// takes each back as the plugin unloads: the zone's gizmo, the inspector's Bake Navigation, the

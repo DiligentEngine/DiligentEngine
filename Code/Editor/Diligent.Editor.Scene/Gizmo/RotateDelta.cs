@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Editor.Scene;
+
+using Diligent.Core;
 
 /// A rotate drag's result: the world axis being turned about and the angle so far.
 public struct RotateDelta

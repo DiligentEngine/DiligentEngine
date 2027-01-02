@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Materials;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -22,8 +24,6 @@ using Diligent.Scenes;
 using Diligent.Shaders;
 using Diligent.Shaders.Resource;
 using Diligent.Textures.Resource;
-
-namespace Diligent.Editor.Materials;
 
 /// The material page, on the preview pages' markup (Data/Editor/PreviewPage.xml): the material on a
 /// preview shape lit by a sun and the default sky (its clock running, so a shader that moves with

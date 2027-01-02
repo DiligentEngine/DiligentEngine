@@ -1,10 +1,10 @@
+namespace Diligent.Samples.RHI.Sample008_DepthBuffer;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample008_DepthBuffer;
 
 /// Depth testing: three overlapping quads drawn far to near, where what you see is decided by
 /// depth rather than by draw order.

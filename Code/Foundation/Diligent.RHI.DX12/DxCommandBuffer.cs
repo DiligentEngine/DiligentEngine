@@ -1,6 +1,6 @@
-using Windows.Win32.Graphics.Direct3D12;
-
 namespace Diligent.RHI.DX12;
+
+using Windows.Win32.Graphics.Direct3D12;
 
 /// A finished recording, ready to submit.
 ///

@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using ItemId = System.UInt64;
-
-namespace Diligent.GUI;
 
 // Its items as nodes of the accessibility tree, which the GUI builds.
 //

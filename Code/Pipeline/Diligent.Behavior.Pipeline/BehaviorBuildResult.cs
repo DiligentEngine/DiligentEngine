@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.Behavior.Pipeline;
+
+using System.Collections.Generic;
 
 /// What a build of a game's behaviour project answers.
 ///

@@ -1,9 +1,9 @@
+namespace Diligent.Samples.RHI.Sample027_3DTexture;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample027_3DTexture;
 
 /// What the fragment shader is handed each frame.
 [System.Runtime.InteropServices.StructLayout(

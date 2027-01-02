@@ -1,10 +1,10 @@
+namespace Diligent.GUI.Testing.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Imaging;
 using Xunit;
-
-namespace Diligent.GUI.Testing.Tests;
 
 /// What the tester's tests share.
 internal static class TesterFixtures

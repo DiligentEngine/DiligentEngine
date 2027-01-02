@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -8,8 +10,6 @@ using Diligent.Engine.Project;
 using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Editor.Mcp;
 
 /// project_info and project_settings_set: the open project's identity and its settings, the ones the
 /// editor's Project Settings dialog edits, part of the surface every host serves. Both read the

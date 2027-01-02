@@ -1,3 +1,5 @@
+namespace Diligent.Editor.ProjectManager.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -11,8 +13,6 @@ using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.ProjectManager.Tests;
 
 /// The launcher's editors: those listed, each with how it was listed and the projects that open
 /// with it; a folder added and removed (unlisted, its files kept) and an installed one removed (its

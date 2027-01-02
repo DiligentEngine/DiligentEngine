@@ -1,3 +1,5 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -8,8 +10,6 @@ using Diligent.RHI;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
 using static Diligent.Profiling.GlobalProfiler;
-
-namespace Terrain;
 
 /// The pool of terrains, which is also a render data provider.
 ///

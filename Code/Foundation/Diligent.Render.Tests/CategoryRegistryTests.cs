@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Render.Tests;
+
+using Xunit;
 
 /// The category registry.
 public sealed class CategoryRegistryTests

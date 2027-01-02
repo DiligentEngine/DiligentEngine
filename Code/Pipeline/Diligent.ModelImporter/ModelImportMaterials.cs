@@ -1,3 +1,5 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -8,8 +10,6 @@ using Diligent.Materials.Pipeline;
 using Diligent.Models;
 using Diligent.Models.Resource;
 using Diligent.Pipeline.Importer;
-
-namespace Diligent.ModelImporter;
 
 /// Fanning a model's materials out as material assets.
 ///

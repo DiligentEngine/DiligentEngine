@@ -1,8 +1,8 @@
+namespace Diligent.PropertyAnimation;
+
 using System;
 using Diligent.Core;
 using Diligent.Scenes;
-
-namespace Diligent.PropertyAnimation;
 
 /// Why a track target is not resolved.
 public enum TrackTargetStatus

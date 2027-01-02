@@ -1,10 +1,10 @@
+namespace Diligent.Engine.Render.Tests;
+
 using Diligent.Core;
 using Diligent.Render;
 using Diligent.Scenes;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// RenderExtract.LightAt: how much light reaches a point. Every enabled light with the
 /// renderer's falloff and cone, a shadow casting one stopped by what stands between (the

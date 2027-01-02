@@ -1,8 +1,8 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-
-namespace Diligent.Editor.Project;
 
 /// A package source `dotnet nuget list source` names.
 public sealed class NugetSource

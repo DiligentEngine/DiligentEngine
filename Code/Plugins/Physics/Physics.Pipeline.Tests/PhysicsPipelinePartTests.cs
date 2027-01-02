@@ -1,3 +1,5 @@
+namespace Diligent.Physics.Pipeline.Tests;
+
 using System.Runtime.CompilerServices;
 using Diligent.Engine.Composition;
 using Diligent.Engine.Physics;
@@ -7,8 +9,6 @@ using Diligent.Pipeline.Importer;
 using Diligent.Runtime;
 using PhysicsJolt;
 using Xunit;
-
-namespace Diligent.Physics.Pipeline.Tests;
 
 /// The physics plugin's Pipeline part: what a tool that loads it can cook and create, and what
 /// leaves with it.

@@ -1,6 +1,6 @@
-using System.Numerics;
-
 namespace Diligent.Core;
+
+using System.Numerics;
 
 /// The small generic helpers everything else leans on.
 ///

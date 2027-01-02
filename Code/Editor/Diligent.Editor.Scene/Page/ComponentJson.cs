@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using Diligent.Behavior;
 using Diligent.Core;
 using Diligent.Editor.Mcp;
 using Diligent.Json;
 using Diligent.Scenes;
-
-namespace Diligent.Editor.Scene;
 
 /// The scene's half of the JSON the MCP tools speak (FieldJson, in Editor.Mcp, is the values'): an
 /// entity found by what an agent names it with, and a behaviour value.

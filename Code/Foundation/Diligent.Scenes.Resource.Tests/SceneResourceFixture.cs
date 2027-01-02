@@ -1,11 +1,10 @@
+namespace Diligent.Scenes.Resource.Tests;
+
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.VFS;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Scenes.Resource.Tests;
 
 /// A scratch mount, a database and a resource manager over it.
 ///

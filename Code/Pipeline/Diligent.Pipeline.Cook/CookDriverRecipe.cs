@@ -1,3 +1,5 @@
+namespace Diligent.Pipeline.Cook;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -8,8 +10,6 @@ using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
 using Diligent.VFS;
-
-namespace Diligent.Pipeline.Cook;
 
 /// The recipe hash and the dependency depth, which is what decides whether anything cooks at all.
 public sealed partial class CookDriver

@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Text;
 using Diligent.Core;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // Dropping onto an item view: where a drop would land, what the model says about it, and the
 // indicator that shows it.

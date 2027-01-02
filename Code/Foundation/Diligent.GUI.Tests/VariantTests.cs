@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A cell's value: what each kind reads back as, how it is written for display, and how two of
 /// them order, which is what a sorted column depends on.

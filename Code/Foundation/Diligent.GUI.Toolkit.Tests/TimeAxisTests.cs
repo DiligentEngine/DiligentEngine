@@ -1,9 +1,9 @@
+namespace Diligent.GUI.ToolkitTests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
 using static Diligent.GUI.ToolkitTests.ToolkitFixtures;
-
-namespace Diligent.GUI.ToolkitTests;
 
 /// Counts what an axis tells it.
 public sealed class CountingAxisClient : ITimeAxisClient

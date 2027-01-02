@@ -1,6 +1,8 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
+namespace Diligent.Shaders.System.Tests;
+
+using global::System;
+using global::System.Collections.Generic;
+using global::System.Text;
 using Diligent.RHI;
 using Diligent.VFS;
 using Xunit;
@@ -8,8 +10,7 @@ using static Diligent.Core.IO.FileSystem;
 using Path = Diligent.Core.IO.Path;
 using ShaderCompiler = Diligent.Shaders.ShaderCompiler;
 using ShaderSystem = Diligent.Shaders.ShaderSystem;
-
-namespace Diligent.Shaders.System.Tests;
+using ShaderStage = Diligent.Shaders.ShaderStage;
 
 /// Shaders pulled from real files, and the hot reload built on top.
 public class FileProviderTests : IClassFixture<NullDeviceFixture>

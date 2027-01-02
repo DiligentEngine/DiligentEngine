@@ -1,3 +1,5 @@
+namespace Dialogue;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
@@ -6,8 +8,6 @@ using Diligent.Engine.Composition;
 using Diligent.Engine.Domain;
 using Diligent.Runtime;
 using Diligent.Sequencing;
-
-namespace Dialogue;
 
 /// Dialogue.Engine: the dialogue plugin's runtime, the Engine part of the engine's official
 /// dialogue package, loaded by every host whose project enables it. Its load registers the plugin's

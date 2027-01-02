@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Fonts.HarfBuzz;
+
+using System;
 
 /// Real text shaping behind the engine's ITextShaper: ligatures, Arabic joining, Indic
 /// reordering, marks placed by the font's own tables. Install makes it the shaper every font

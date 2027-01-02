@@ -1,3 +1,5 @@
+namespace Diligent.Settings;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Settings;
 
 /// A typed, versioned, backend agnostic settings store.
 ///

@@ -1,10 +1,10 @@
-using System;
-using System.Collections.Generic;
+namespace Diligent.Shaders.Resource;
+
+using global::System;
+using global::System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Diligent.Shaders.Resource;
 
 /// Builds a ShaderResource from an authored ShaderSource.
 ///

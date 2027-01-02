@@ -1,8 +1,8 @@
+namespace Diligent.Input;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Shell;
-
-namespace Diligent.Input;
 
 /// The kind of input the player is using now.
 ///

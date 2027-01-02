@@ -1,7 +1,7 @@
+namespace Diligent.Xml;
+
 using System;
 using System.Text;
-
-namespace Diligent.Xml;
 
 /// A comment.
 public sealed class XmlComment : XmlNode

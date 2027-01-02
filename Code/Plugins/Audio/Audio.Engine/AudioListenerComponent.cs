@@ -1,10 +1,10 @@
+namespace Diligent.Engine.Audio;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Audio;
 
 /// The ears. The FIRST active one is the scene's primary; every active one collects, which is what
 /// a split screen needs.

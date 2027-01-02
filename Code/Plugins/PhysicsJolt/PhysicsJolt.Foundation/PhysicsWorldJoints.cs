@@ -1,11 +1,10 @@
+namespace Diligent.Physics;
+
 using System.Runtime.CompilerServices;
 using Diligent.Core;
 using JoltC;
-
 using static Diligent.Core.Math;
 using static JoltC.JoltCNative;
-
-namespace Diligent.Physics;
 
 /// Joints: the five constraint kinds and their velocity motors.
 public sealed unsafe partial class PhysicsWorld

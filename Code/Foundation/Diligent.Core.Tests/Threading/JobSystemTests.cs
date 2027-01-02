@@ -1,11 +1,11 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.Threading;
 using Xunit;
-
-namespace Diligent.Core.Tests;
 
 /// The job system: submission, dependencies, fan-out, caller participation, and the isolation of
 /// two pools from each other.

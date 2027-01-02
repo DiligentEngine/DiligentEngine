@@ -1,10 +1,10 @@
+namespace Diligent.Fonts.TrueType;
+
 using System;
 using System.Buffers;
 using System.IO;
 using Diligent.Core.IO;
 using Diligent.Core;
-
-namespace Diligent.Fonts.TrueType;
 
 /// Parses TrueType, OpenType and collection files into a queryable font.
 public sealed class TrueTypeFontParser : IFontParser

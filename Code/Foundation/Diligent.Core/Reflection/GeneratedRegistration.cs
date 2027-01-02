@@ -1,7 +1,7 @@
+namespace Diligent.Core.Reflection;
+
 using System;
 using System.Runtime.CompilerServices;
-
-namespace Diligent.Core.Reflection;
 
 /// What every registry generated code fills asks before it says a type is missing: generated code
 /// registers a type from its assembly's module initializer, which runs when the assembly first

@@ -1,6 +1,6 @@
-using Diligent.Scenes;
-
 namespace Diligent.Engine.Scenes.Tests;
+
+using Diligent.Scenes;
 
 /// Counts fixed steps and captures the variable delta a scene's systems actually see.
 internal sealed class TimeProbeSystem : SceneSystem

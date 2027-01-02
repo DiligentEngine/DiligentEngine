@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Fonts;
-
-namespace Diligent.GUI;
 
 // UINode: a Node with UI chrome. It adds the text properties and the three style layers a sheet
 // works through, which are the inline declarations, the animated layer a tween writes, and the

@@ -1,3 +1,5 @@
+namespace Diligent.Render.Backend.Tests;
+
 using System;
 using System.Text;
 using Diligent.Core;
@@ -8,8 +10,6 @@ using Diligent.RHI.Vulkan;
 using Diligent.RHI.WebGPU;
 using Diligent.Shaders;
 using Diligent.VFS;
-
-namespace Diligent.Render.Backend.Tests;
 
 /// A REAL device and the engine's own shaders, for the probes that can only be answered by
 /// looking at pixels a GPU actually wrote.

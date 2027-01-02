@@ -1,8 +1,8 @@
+namespace Diligent.Engine.Render.Tests;
+
 using Diligent.Render;
 using Diligent.RHI.Null;
 using Xunit;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// The subsystem's pick API: requests key on the viewport, a null key is refused up front,
 /// and a closing viewport cancels its requests.

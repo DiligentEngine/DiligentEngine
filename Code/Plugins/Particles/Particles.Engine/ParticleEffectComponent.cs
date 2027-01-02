@@ -1,3 +1,5 @@
+namespace Particles;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -8,8 +10,6 @@ using Diligent.Resource;
 using Diligent.RHI;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Particles;
 
 /// Attaches a particle effect to an entity.
 ///

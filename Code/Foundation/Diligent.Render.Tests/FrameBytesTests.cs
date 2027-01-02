@@ -1,3 +1,5 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -6,8 +8,6 @@ using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.Profiling;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// The bytes a frame writes for the GPU: the rings are mapped memory the device's counters never
 /// see, so the mesh renderer publishes them as profiler counters for a measurement to read.

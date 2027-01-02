@@ -1,11 +1,11 @@
+namespace Diligent.GUI.ToolkitTests;
+
 using System;
 using Diligent.Core;
 using Diligent.VG;
 using Xunit;
 using static Diligent.GUI.ToolkitTests.ToolkitFixtures;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI.ToolkitTests;
 
 /// A root 800 by 600 whose editors (200 by 24) the bed holds, a host recording their calls, and the
 /// values it binds them to.

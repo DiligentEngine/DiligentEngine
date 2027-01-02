@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.RenderGraph;
+
+using Diligent.RHI;
 
 /// A GPU object waiting to be destroyed.
 ///

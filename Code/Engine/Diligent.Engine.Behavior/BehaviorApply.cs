@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Behavior;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Behavior;
@@ -5,8 +7,6 @@ using Diligent.Behavior.Resource;
 using Diligent.Core.Logging;
 using Diligent.Resource;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.Behavior;
 
 /// Putting the author's values into a fresh object: the class's defaults first, then the overrides
 /// the author set, each by the name hash the two agree on; then binding the assets they name.

@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Render;
+
+using Diligent.Core;
 
 /// One two dimensional overlay command, in pixels. A text command's characters live in the
 /// accumulator's shared store, which is what keeps a per frame allocation out of it.

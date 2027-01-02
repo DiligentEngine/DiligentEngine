@@ -1,3 +1,5 @@
+namespace Diligent.Engine.GUI.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
@@ -11,10 +13,7 @@ using Diligent.Textures.Resource;
 using Diligent.VFS;
 using Diligent.VG.Resource;
 using Xunit;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Engine.GUI.Tests;
 
 /// A content database of cooked GUI assets in a scratch folder, and a resource manager over it with
 /// their factories: documents, sheets, vector images and textures (on the Null device).

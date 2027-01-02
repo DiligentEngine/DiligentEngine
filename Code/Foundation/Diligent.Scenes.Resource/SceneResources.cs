@@ -1,7 +1,7 @@
+namespace Diligent.Scenes.Resource;
+
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Diligent.Scenes.Resource;
 
 /// Registration for the scene resource types.
 ///

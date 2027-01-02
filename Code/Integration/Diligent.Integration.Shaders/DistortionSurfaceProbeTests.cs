@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Shaders;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -13,8 +15,6 @@ using Diligent.Shaders.Pipeline;
 using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Integration.Shaders;
 
 /// A mesh whose material has the Distortion blend, drawn with a distortion surface shader cooked
 /// by the shader pipeline, moves the picture behind it on a real device. The scene is a wall split

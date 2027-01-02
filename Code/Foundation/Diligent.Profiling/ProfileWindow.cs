@@ -1,9 +1,9 @@
+namespace Diligent.Profiling;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Profiling;
 
 // What a viewer shows, whichever draws it (the editor's profiler and the in-game overlay, both on
 // the GUI): the frame times, their statistics, the totals by name and the counters' readings.

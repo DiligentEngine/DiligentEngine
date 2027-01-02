@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Pipeline;
+
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.GUI.Pipeline;
 
 /// A GUI document: a LINKED `.xml` in the sources tree. The markup lives only in that file.
 [DisplayName("GUI Document")]

@@ -1,11 +1,11 @@
+namespace Diligent.Sequencing.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.PropertyAnimation;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Sequencing.Tests;
 
 /// A scene's settings block that can take its values from a profile, as the environment's does.
 ///

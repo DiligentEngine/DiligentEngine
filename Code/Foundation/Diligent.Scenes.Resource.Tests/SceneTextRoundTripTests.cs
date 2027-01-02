@@ -1,9 +1,9 @@
+namespace Diligent.Scenes.Resource.Tests;
+
 using Diligent.Core;
 using Diligent.Xml;
 using Diligent.Xml.Serialization;
 using Xunit;
-
-namespace Diligent.Scenes.Resource.Tests;
 
 /// The TEXT encoding, which is what a source scene is actually stored in.
 ///

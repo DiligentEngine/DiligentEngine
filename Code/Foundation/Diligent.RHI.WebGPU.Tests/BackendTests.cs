@@ -1,7 +1,7 @@
+namespace Diligent.RHI.WebGPU.Tests;
+
 using System;
 using Xunit;
-
-namespace Diligent.RHI.WebGPU.Tests;
 
 /// The backend standing itself up on a real machine: an instance, the adapters behind it, and
 /// what they say about themselves.

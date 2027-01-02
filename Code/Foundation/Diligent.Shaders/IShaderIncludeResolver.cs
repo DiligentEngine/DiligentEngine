@@ -1,7 +1,7 @@
-using System;
-using System.Text;
-
 namespace Diligent.Shaders;
+
+using global::System;
+using global::System.Text;
 
 /// Serves #include requests during a compile from wherever the caller's sources live.
 ///

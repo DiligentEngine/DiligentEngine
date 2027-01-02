@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Render;
 
 /// What the sky shader reads: enough to rebuild the world ray through each pixel, and the sun
 /// to draw on it.

@@ -1,9 +1,9 @@
+namespace Diligent.Animation.Resource;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Animation.Resource;
 
 /// The cooked WIRE for a clip: per track metadata indexing ONE dense keyframe pool.
 ///

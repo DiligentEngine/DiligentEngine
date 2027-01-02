@@ -1,7 +1,7 @@
+namespace Navigation.Tests;
+
 using Diligent.Core.Serialization;
 using Xunit;
-
-namespace Navigation.Tests;
 
 /// The navigation plugin's Pipeline part: what a tool that loads it can cook and create.
 ///

@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.RenderGraph;
+
+using Diligent.RHI;
 
 /// A colour attachment of a render pass.
 public struct RGColorTarget

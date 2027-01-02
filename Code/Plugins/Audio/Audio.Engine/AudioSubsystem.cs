@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Audio;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Audio;
@@ -13,8 +15,6 @@ using Diligent.Scenes;
 using Diligent.Settings;
 using static Diligent.Core.Math;
 using static Diligent.Profiling.GlobalProfiler;
-
-namespace Diligent.Engine.Audio;
 
 /// The application level audio broker.
 ///

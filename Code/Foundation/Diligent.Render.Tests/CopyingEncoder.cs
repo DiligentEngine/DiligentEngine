@@ -1,9 +1,9 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using Diligent.RHI;
 using Diligent.RHI.Null;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// A Null encoder whose buffer copies happen as they are recorded, on the Null device's CPU memory,
 /// so a test reads back what reached the table.

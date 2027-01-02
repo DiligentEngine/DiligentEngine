@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
@@ -5,8 +7,6 @@ using Diligent.Core.Serialization;
 using Diligent.Render;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Render;
 
 /// A light on an entity, which extraction packs into the renderer's shading inputs.
 [SerializableComponent("light", 2, 1)]

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Materials;
+
 using System;
 using System.Text;
 using Diligent.Core;
@@ -14,8 +16,6 @@ using Diligent.Scenes;
 using Diligent.Textures.Resource;
 using MaterialAsset = Diligent.Materials.Pipeline.MaterialAsset;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Materials;
 
 /// The preview half: the scene, the material rebuilt from the source, the shape or mesh the
 /// material draws on (chosen on the preview's bar), and the per material preview preference.

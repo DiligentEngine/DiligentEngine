@@ -1,3 +1,5 @@
+namespace Navigation.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -9,8 +11,6 @@ using Diligent.Scenes;
 using Terrain;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Navigation.Tests;
 
 /// The static bodies, in-memory terrains and bake helpers the cases share.
 public static class BakeFixtures

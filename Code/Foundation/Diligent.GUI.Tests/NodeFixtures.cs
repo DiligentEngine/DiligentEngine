@@ -1,10 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI.Tests;
 
 /// The top of a tree laid out in no GUI, as a SceneRoot is in one: a fixed size (its code's width
 /// and height), and the display scale its edges round to.

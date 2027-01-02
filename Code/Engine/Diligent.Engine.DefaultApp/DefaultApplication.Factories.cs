@@ -1,3 +1,5 @@
+namespace Diligent.Engine.DefaultApp;
+
 using System;
 using Diligent.Engine.Composition;
 using Diligent.Engine.Domain;
@@ -8,8 +10,6 @@ using Diligent.Graphics;
 using Diligent.Runtime.Client;
 using Diligent.Scenes.Resource;
 using Diligent.Shaders;
-
-namespace Diligent.Engine.DefaultApp;
 
 /// The batteries: every cooked product type the engine understands, and a factory for each,
 /// composed from the engine composition root rather than listed here.

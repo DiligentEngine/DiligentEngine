@@ -1,7 +1,7 @@
+namespace Diligent.Engine.GUI;
+
 using System;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.GUI;
 
 /// The GUI's manager set for a scene.
 ///

@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.VG;
-
-namespace Diligent.GUI.Tests;
 
 /// What the scene, dispatcher, popup and style-engine suites share.
 ///

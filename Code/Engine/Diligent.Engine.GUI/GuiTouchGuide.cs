@@ -1,3 +1,5 @@
+namespace Diligent.Engine.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,10 +7,7 @@ using Diligent.Core;
 using Diligent.Engine.Input;
 using Diligent.GUI;
 using Diligent.VG;
-
 using Math = Diligent.Core.Math;
-
-namespace Diligent.Engine.GUI;
 
 /// The guide to a game's touch controls, drawn over the game once a finger has touched the screen
 /// (a desktop player never sees it), on the GUI: every touch binding of the sets in effect

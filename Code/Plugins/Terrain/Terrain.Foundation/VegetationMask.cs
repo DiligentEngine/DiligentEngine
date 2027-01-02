@@ -1,10 +1,10 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Threading;
 using static Diligent.Core.Math;
-
-namespace Terrain;
 
 /// The painted vegetation mask.
 ///

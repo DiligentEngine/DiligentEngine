@@ -1,3 +1,5 @@
+namespace Diligent.Render.Backend.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Geometry;
@@ -7,8 +9,6 @@ using Diligent.RHI;
 using Diligent.RHI.TestSupport;
 using Diligent.Shaders;
 using Xunit;
-
-namespace Diligent.Render.Backend.Tests;
 
 /// Each SUBMESH draws with its own material's program, on real devices.
 ///

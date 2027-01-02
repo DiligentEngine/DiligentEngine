@@ -1,10 +1,10 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Terrain;
 
 /// A quadtree over the chunk grid, for hierarchical frustum culling.
 ///

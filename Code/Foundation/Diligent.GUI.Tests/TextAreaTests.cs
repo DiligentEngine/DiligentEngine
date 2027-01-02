@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Diligent.Fonts;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A focused area 54 wide (nine characters a line) and 36 tall (three lines) in the mock font (6px
 /// a character, 12px a line). The font, the root and the area go with it.

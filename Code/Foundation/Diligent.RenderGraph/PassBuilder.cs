@@ -1,8 +1,8 @@
+namespace Diligent.RenderGraph;
+
 using System;
 using System.Collections.Generic;
 using Diligent.RHI;
-
-namespace Diligent.RenderGraph;
 
 /// The fluent builder a pass's setup is handed, to declare what it reads, what it writes, what it
 /// attaches, and what it records.

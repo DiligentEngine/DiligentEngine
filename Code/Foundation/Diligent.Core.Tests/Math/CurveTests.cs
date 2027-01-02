@@ -1,9 +1,9 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using System.Runtime.InteropServices;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Core.Tests;
 
 /// The curve: keys, evaluation and clamping, Clear, mixed interpolation modes across a single
 /// curve, and per-segment tangents.

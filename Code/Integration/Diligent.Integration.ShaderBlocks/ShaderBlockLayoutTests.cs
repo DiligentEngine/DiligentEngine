@@ -1,3 +1,5 @@
+namespace Diligent.Integration.ShaderBlocks;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -7,8 +9,6 @@ using Diligent.Shaders;
 using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Integration.ShaderBlocks;
 
 /// One member as the mirror lays it out, under the shader's name for it.
 internal readonly record struct FieldRow(string Name, int Offset);

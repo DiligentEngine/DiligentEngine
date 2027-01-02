@@ -1,11 +1,11 @@
+namespace Diligent.Samples.RHI.Sample028_ProceduralRT;
+
 using System;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample028_ProceduralRT;
 
 /// Four lit spheres traced from AABBs and an INTERSECTION SHADER, not from triangles.
 ///

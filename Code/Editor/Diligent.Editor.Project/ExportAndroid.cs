@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,10 +7,7 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Engine.Project;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project;
 
 /// The Android export: the game's own player is published for it (PlayerProject), the library the
 /// app loads, and the publish puts the app's Gradle project beside it; the export copies the project

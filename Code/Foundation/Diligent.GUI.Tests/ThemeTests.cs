@@ -1,11 +1,11 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Text;
 using Diligent.Fonts;
 using Diligent.Imaging;
 using Diligent.VG.SVG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A resource provider that hands out one image, recording the requested path.
 internal sealed class ThemeResources : ResourceProvider

@@ -1,3 +1,5 @@
+namespace Diligent.Core.Generators;
+
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
@@ -5,8 +7,6 @@ using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-
-namespace Diligent.Core.Generators;
 
 /// Emits the RegisterAll a [ReflectCatalog] class describes: a TypeDescriptor for every [Reflect]
 /// type this project declares, with its base, its data members, its methods and its enum cases

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -5,8 +7,6 @@ using Diligent.Content;
 using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
 using Diligent.Editor.Core;
-
-namespace Diligent.Editor.App;
 
 /// Registers the app-side settings section types; once at startup, before any store loads.
 ///

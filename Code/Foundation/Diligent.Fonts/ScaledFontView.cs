@@ -1,8 +1,8 @@
+namespace Diligent.Fonts;
+
 using System;
 using System.Collections.Generic;
 using static Diligent.Fonts.TextUtil;
-
-namespace Diligent.Fonts;
 
 /// A base font seen at a different size.
 ///

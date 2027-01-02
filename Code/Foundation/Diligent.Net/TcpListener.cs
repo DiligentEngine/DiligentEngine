@@ -1,8 +1,8 @@
+namespace Diligent.Net;
+
 using System;
 using System.Net;
 using System.Net.Sockets;
-
-namespace Diligent.Net;
 
 /// A listening TCP socket. Accept hands back pending connections without blocking.
 public sealed class TcpListener : IDisposable

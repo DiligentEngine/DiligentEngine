@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -8,8 +10,6 @@ using Diligent.Scenes;
 using Xunit;
 using static Diligent.Core.Math;
 using static Diligent.Engine.Render.Tests.Near;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// Instanced sets: seeded, composed with their entity, and recomposed only when something
 /// actually moved.

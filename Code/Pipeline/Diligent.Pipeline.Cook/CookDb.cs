@@ -1,11 +1,11 @@
+namespace Diligent.Pipeline.Cook;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.VFS;
-
-namespace Diligent.Pipeline.Cook;
 
 /// The persisted pipeline state: what each source cooked to last time.
 ///

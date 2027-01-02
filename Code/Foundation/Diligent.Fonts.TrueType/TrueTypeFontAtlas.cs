@@ -1,14 +1,11 @@
+namespace Diligent.Fonts.TrueType;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
 using StbTrueType;
-
-
 using static StbTrueType.StbTrueTypeNative;
-
-namespace Diligent.Fonts.TrueType;
 
 /// An atlas rasterised by stb_truetype's packer, keyed by glyph index: the glyphs a codepoint
 /// range maps to, and any further glyphs asked for (what a shaper's substitutions reach), packed

@@ -1,10 +1,10 @@
+namespace Diligent.Net.Manager.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Net.Replication;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Net.Manager.Tests;
 
 /// StateReplication driven END TO END through NetworkManager over the sim transport: a server
 /// assigned entity's replicated state reaching a connected client's scene, with no manual

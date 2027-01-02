@@ -1,3 +1,5 @@
+namespace Diligent.RHI.Capture;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -6,8 +8,6 @@ using Diligent.Core.Logging;
 using Diligent.Image.IO;
 using Diligent.Imaging;
 using static Diligent.Core.Math;
-
-namespace Diligent.RHI.Capture;
 
 /// The backbuffer to PNG capture behind DefaultApplication.CaptureScreenshot, the F11 hotkey and
 /// the --screenshot flags.

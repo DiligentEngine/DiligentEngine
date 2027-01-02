@@ -1,8 +1,8 @@
+namespace Diligent.Pipeline.Core;
+
 using System;
 using System.Collections.Generic;
 using Diligent.VFS;
-
-namespace Diligent.Pipeline.Core;
 
 /// What one build consumes BEYOND the asset's own file name, which is implicit.
 ///

@@ -1,9 +1,9 @@
+namespace Diligent.Shell.Web;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Shell.Web;
 
 /// Every input device for a canvas, fed by the browser's HTML5 listeners.
 ///

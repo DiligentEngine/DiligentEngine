@@ -1,9 +1,9 @@
+namespace Diligent.Resource.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
 using Xunit;
-
-namespace Diligent.Resource.Tests;
 
 /// Resource composition: a module's factory descriptions, the services a gated factory asks for
 /// by type, and the set that creates, holds and registers.

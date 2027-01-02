@@ -1,11 +1,11 @@
+namespace Particles;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Math;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Particles;
 
 /// A colour curve over normalised lifetime: a gradient of Core's, sampled by EvaluateGradient,
 /// its colour stops and its alpha stops apart, blended in a chosen space.

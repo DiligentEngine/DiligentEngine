@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using Diligent.Content;
@@ -5,8 +7,6 @@ using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Runtime.Client;
 using Diligent.Scenes.Resource;
-
-namespace Diligent.Editor.Scene;
 
 /// Opens a scene or prefab document in a SceneEditorPage: the same page, saving as the document it
 /// opened.

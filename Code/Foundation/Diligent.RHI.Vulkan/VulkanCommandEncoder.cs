@@ -1,8 +1,8 @@
+namespace Diligent.RHI.Vulkan;
+
 using System;
 using Diligent.Core;
 using Evergine.Bindings.Vulkan;
-
-namespace Diligent.RHI.Vulkan;
 
 /// Records GPU work into a primary command buffer.
 public sealed unsafe class VulkanCommandEncoder : ICommandEncoder, IRayTracingEncoderExt

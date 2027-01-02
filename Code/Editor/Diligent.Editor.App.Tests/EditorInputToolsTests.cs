@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -10,8 +12,6 @@ using Diligent.Mcp;
 using Xunit;
 using Button = Diligent.GUI.Button;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The input tools over a GUI root of their own: what a target finds, a click reaching what it
 /// names (or refused: none, several, covered), a point clicked, text typed into the focus, a key

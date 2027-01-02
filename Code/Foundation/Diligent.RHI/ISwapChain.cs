@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.RHI;
+
+using Diligent.Core;
 
 /// The chain of back buffers for one surface.
 public interface ISwapChain

@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Core.Serialization;
+
+using System;
 
 /// A field the layout no longer has, which data stored before version <see cref="Until"/> still
 /// carries: [Serializable]'s body reads it from such data alone (its legacy reader,

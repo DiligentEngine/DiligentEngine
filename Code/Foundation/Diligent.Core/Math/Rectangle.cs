@@ -1,7 +1,7 @@
+namespace Diligent.Core;
+
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Core;
 
 /// A 2D rectangle whose X and Y are the min corner.
 [StructLayout(LayoutKind.Sequential)]

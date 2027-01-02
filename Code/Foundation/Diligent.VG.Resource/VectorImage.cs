@@ -1,9 +1,9 @@
+namespace Diligent.VG.Resource;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Diligent.VG.Resource;
 
 /// The cooked form of a vector image: a validated `.svg` document. The cook loads it as the
 /// renderer reads it and fails on one it cannot, then ships the text; whatever draws it parses it

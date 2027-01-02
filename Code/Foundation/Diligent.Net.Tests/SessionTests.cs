@@ -1,7 +1,7 @@
+namespace Diligent.Net.Tests;
+
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.Net.Tests;
 
 /// Roles, the peer registry, broadcast and the server-authoritative clock.
 public class SessionTests

@@ -1,3 +1,5 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -7,8 +9,6 @@ using Diligent.Core.Logging;
 using Diligent.RenderGraph;
 using Diligent.RHI;
 using Diligent.Shaders;
-
-namespace Diligent.Render;
 
 /// Screen space reflections: rays marched through the depth buffer to find what each surface
 /// reflects, from what the frame has already drawn.

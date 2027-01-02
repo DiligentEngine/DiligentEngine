@@ -1,9 +1,9 @@
+namespace Diligent.Engine.Audio;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Audio;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Engine.Audio;
 
 /// The USER's mixer state: what an options menu's sliders set.
 ///

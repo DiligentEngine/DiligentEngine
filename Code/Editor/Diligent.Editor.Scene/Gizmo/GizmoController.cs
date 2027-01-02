@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -5,8 +7,6 @@ using Diligent.Editor.Core;
 using Diligent.Render;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene;
 
 /// Drives a TransformGizmo over the primary selected entity and turns its drags into transform
 /// commands. A drag session is ONE undo entry: the sets merge inside a locked group, so undo

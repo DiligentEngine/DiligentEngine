@@ -1,10 +1,10 @@
+namespace Diligent.Samples.RHI.Sample002_Textures;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample002_Textures;
 
 /// A textured quad: a checkerboard sampled through a bind group.
 ///

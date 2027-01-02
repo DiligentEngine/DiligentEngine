@@ -1,9 +1,9 @@
+namespace Diligent.Profiling.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.GUI;
-
-namespace Diligent.Profiling.GUI;
 
 /// What every profiler view shares: the focus it reads (joined while set), its colours from the
 /// sheet's parts (each view's tag, this module's sheet giving them through the theme's tokens), a

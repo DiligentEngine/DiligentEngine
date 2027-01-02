@@ -1,3 +1,5 @@
+namespace Diligent.Core.Generators.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,8 +7,6 @@ using System.Reflection;
 using Diligent.Core.Reflection;
 using Microsoft.CodeAnalysis;
 using Xunit;
-
-namespace Diligent.Core.Generators.Tests;
 
 /// The field accessors the generator writes: for which types (a manager's component, a [Reflect]
 /// type, a type using an attribute marked [NeedsAccessors], the types they hold and derive into,

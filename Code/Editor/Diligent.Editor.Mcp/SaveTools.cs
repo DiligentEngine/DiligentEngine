@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -7,8 +9,6 @@ using Diligent.Engine.Run;
 using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.Settings;
-
-namespace Diligent.Editor.Mcp;
 
 /// save_list, save_read, save_write and save_delete: play in editor's saves for the open project
 /// (its Editor/&lt;project&gt;.saves folder: the global store and the slots), so a test save (a story

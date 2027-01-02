@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Plugins;
+
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Content;
@@ -6,10 +8,7 @@ using Diligent.Editor.Project;
 using Diligent.Runtime;
 using Diligent.VFS;
 using Xunit;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Integration.Plugins;
 
 /// Each sample game's scenes and prefabs are stored as the editor saves them now, with every
 /// plugin the game enables loaded and its own code built: a component written at an older data

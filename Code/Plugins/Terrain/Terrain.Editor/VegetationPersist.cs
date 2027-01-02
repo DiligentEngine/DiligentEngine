@@ -1,9 +1,9 @@
+namespace Terrain;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Editor.Core;
-
-namespace Terrain;
 
 /// How a painted mask is written back to its source asset.
 public static class VegetationPersist

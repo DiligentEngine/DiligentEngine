@@ -1,10 +1,10 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// The persistent instance table: one GPU only buffer of every drawn mesh's per object record
 /// (world, last frame's world, tint), kept across frames. A frame writes each mesh's record once,

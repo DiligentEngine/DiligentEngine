@@ -1,7 +1,7 @@
+namespace Diligent.Core;
+
 using System;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Core;
 
 /// A private field an inspector shows as a row, as it shows a public one: state code reaches
 /// through methods (a particle system's module lists, its effect's sub-emitter links) that an

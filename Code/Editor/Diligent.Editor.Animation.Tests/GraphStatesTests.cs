@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Animation.Tests;
+
 using System.Collections.Generic;
 using Diligent.Animation;
 using Diligent.Animation.Pipeline;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.GUI;
 using Xunit;
 using GraphId = System.UInt64;
-
-namespace Diligent.Editor.Animation.Tests;
 
 /// An animation graph as a graph source (AnimationGraphStates), no widgets: a layer's states and Any
 /// State its nodes, its transitions node links; a transition into Any State or into its own state

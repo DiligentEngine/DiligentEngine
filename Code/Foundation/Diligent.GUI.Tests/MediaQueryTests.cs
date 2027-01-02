@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// @media conditions evaluated against a MediaContext: one feature, a conjunction, height, the
 /// empty query, orientation, `not`, comma lists and media types, the host's preferences,

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.ModelPreview;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -16,10 +18,7 @@ using Diligent.Models.Resource;
 using Diligent.RHI;
 using Diligent.Resource;
 using Diligent.VFS;
-
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.ModelPreview;
 
 /// How an open came out.
 public enum ModelOpenOutcome : byte

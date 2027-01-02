@@ -1,3 +1,5 @@
+namespace Diligent.Http.Client.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,8 +8,6 @@ using System.Threading;
 using Diligent.Net;
 using Diligent.Net.Tls;
 using Xunit;
-
-namespace Diligent.Http.Client.Tests;
 
 /// What a streamed request heard: its head, its pieces joined, how many pieces, its end.
 internal sealed class Heard

@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.Render;
+
+using Diligent.RHI;
 
 /// A sub allocation out of a pooled buffer: which buffer, and where in it.
 public struct GpuBufferAlloc

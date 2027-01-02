@@ -1,8 +1,8 @@
+namespace Diligent.Audio.Pipeline;
+
 using System;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
-
-namespace Diligent.Audio.Pipeline;
 
 /// The audio plugin's New Asset creators: a bus layout and a sound cue at their defaults.
 public static class AudioCreators

@@ -1,10 +1,10 @@
+namespace Diligent.Sequencing.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core.Reflection;
 using Diligent.Scenes;
-
-namespace Diligent.Sequencing.Tests;
 
 /// The generated catalog of this suite's reflected types: the lamp a property track keys.
 [ReflectCatalog]

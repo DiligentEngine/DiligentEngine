@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 // Directional navigation: the geometric picker over grids and irregular layouts, focus scopes
 // (pass, wrap, contain, focus memory, default focus), widgets that use the arrows and give them back

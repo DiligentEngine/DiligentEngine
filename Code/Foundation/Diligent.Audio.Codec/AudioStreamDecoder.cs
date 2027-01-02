@@ -1,14 +1,13 @@
+namespace Diligent.Audio;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core.IO;
 using MiniAudio;
-
 using static MiniAudio.MiniAudioNative;
 using SeekOrigin = System.IO.SeekOrigin;
-
-namespace Diligent.Audio;
 
 /// Decodes a container a piece at a time as interleaved float PCM in its own channel count, from
 /// bytes held in memory or from a stream: a streamed clip, or one kept compressed. One thread uses

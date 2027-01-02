@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
-namespace Diligent.GUI;
 
 /// A language's definition. A class: it owns its lists; Set copies another deeply (Prepared again
 /// when the other was).

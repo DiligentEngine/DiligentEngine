@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Physics.Pipeline;
+
+using Diligent.Core;
 
 /// What kind of shape a mesh is cooked into.
 ///

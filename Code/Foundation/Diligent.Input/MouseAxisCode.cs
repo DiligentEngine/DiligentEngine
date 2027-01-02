@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Diligent.Input;
+
+using Diligent.Core.Reflection;
 
 /// Which mouse axis a binding reads.
 ///

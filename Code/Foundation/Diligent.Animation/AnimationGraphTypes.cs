@@ -1,7 +1,7 @@
+namespace Diligent.Animation;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Animation;
 
 public enum AnimationParameterType
 {

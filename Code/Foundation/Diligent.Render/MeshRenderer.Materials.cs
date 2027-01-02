@@ -1,11 +1,11 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Materials;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// MeshRenderer: the material instances it keeps, the per entity override instances, and the
 /// release paths that let a frame in flight finish with what it has bound.

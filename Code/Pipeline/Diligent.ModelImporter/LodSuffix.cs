@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.ModelImporter;
+
+using System;
 
 /// Reading an authored level of detail suffix off a mesh's name.
 ///

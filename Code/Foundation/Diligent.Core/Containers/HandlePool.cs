@@ -1,8 +1,8 @@
+namespace Diligent.Core;
+
 using System;
 using System.Runtime.CompilerServices;
 using System.Threading;
-
-namespace Diligent.Core;
 
 /// Names a value in a <see cref="HandlePool{TTag, T}"/> by its slot and the slot's generation.
 /// Plain data: copied, compared and hashed as two integers. The tag makes a buffer's handle a

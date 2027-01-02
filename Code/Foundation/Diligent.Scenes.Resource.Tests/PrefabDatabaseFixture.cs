@@ -1,12 +1,11 @@
+namespace Diligent.Scenes.Resource.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.VFS;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Scenes.Resource.Tests;
 
 /// A scratch content database holding prefabs, and a resource manager over it that loads
 /// them, for spawning by id.

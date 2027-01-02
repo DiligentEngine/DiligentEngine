@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Core.Tests;
+
+using Diligent.Core.Serialization;
 
 /// A serializable type with the after-read hook: it counts how often it was called and sees the
 /// fields already read.

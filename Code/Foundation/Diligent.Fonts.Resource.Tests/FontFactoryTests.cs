@@ -1,3 +1,5 @@
+namespace Diligent.Fonts.Resource.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Imaging;
 using Diligent.Resource;
 using Xunit;
-
-namespace Diligent.Fonts.Resource.Tests;
 
 /// Cooking a font record into a content database and loading it back as the runtime product, with
 /// no rasterizer anywhere in the path.

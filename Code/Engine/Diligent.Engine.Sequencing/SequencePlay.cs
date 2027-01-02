@@ -1,7 +1,7 @@
+namespace Diligent.Engine.Sequencing;
+
 using System;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.Sequencing;
 
 /// One play in one scene, as a game holds it: the scene, weakly, and the play's id. Harmless once
 /// its play has ended or its scene is gone: its calls do nothing and IsPlaying is false.

@@ -1,8 +1,8 @@
+namespace Diligent.RHI.WebGPU;
+
 using System;
 using Diligent.Core;
 using Wgpu;
-
-namespace Diligent.RHI.WebGPU;
 
 /// A compiled shader, ingested as either SPIR-V or WGSL.
 ///

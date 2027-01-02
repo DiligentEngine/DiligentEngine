@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -6,11 +8,8 @@ using Diligent.Core.IO;
 using Diligent.Editor.Mcp;
 using Diligent.Json;
 using Diligent.Mcp;
-
 using CorePath = Diligent.Core.IO.Path;
 using Diligent.Core;
-
-namespace Diligent.Editor.App;
 
 /// The live editor's windows, as the screenshot tool sees them, and the call in flight.
 public sealed class WindowToolSeams

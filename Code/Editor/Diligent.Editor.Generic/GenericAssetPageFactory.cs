@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Generic;
+
 using System;
 using Diligent.Content;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
-
-namespace Diligent.Editor.Generic;
 
 /// The fallback factory. Registered against `object`, the root every asset derives from, so
 /// nearest-base dispatch lets every bespoke page, a concrete type at distance zero, win. A page

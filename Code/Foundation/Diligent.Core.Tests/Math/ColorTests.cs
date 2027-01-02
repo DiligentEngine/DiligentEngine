@@ -1,7 +1,7 @@
+namespace Diligent.Core.Tests;
+
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Core.Tests;
 
 /// Pack and unpack and operations, plus the clamping, the Rgb helper and addition.
 public class ColorTests

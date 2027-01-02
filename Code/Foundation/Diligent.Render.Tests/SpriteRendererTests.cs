@@ -1,8 +1,8 @@
+namespace Diligent.Render.Tests;
+
 using System.Collections.Generic;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// The sprite renderer's view slots.
 public sealed class SpriteRendererTests

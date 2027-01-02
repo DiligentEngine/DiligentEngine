@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Fonts;
 using Diligent.Fonts.TrueType;
 using Xunit;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI.Tests;
 
 /// Font fallback: font-family takes a list; the first family the font service has is the font and
 /// the rest are the faces a character it lacks falls back to. A piece's glyphs split into runs by

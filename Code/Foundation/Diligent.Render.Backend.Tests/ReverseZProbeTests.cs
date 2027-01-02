@@ -1,3 +1,5 @@
+namespace Diligent.Render.Backend.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -8,8 +10,6 @@ using Diligent.RHI;
 using Diligent.RHI.TestSupport;
 using Diligent.Shaders;
 using Xunit;
-
-namespace Diligent.Render.Backend.Tests;
 
 /// The depth convention (reverse-Z: Projection, Depth, depth.hlsli) proven at the pixel: three
 /// scenes through the FULL RenderFrame chain on real devices, read back and asserted.

@@ -1,8 +1,8 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using Diligent.Core.Logging;
 using Xunit;
-
-namespace Diligent.Core.Tests;
 
 /// The composite. These cover the parts that only exist because it is a logger rather than a
 /// sink list: each child keeps its own level and its own formatter.

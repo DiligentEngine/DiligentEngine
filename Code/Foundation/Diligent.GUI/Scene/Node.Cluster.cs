@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // Node's members that reach the GUI it is in: the command it is bound to, the entrance it is
 // partway through, and the click an activation delivers.

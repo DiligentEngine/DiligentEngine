@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Materials.Tests;
+
 using System;
 using Diligent.Core.IO;
 using Diligent.Geometry;
 using static Diligent.Xml.Serialization.XmlFormat;
 using Xunit;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Materials.Tests;
 
 /// The per material preview choice and the shapes it indexes.
 ///

@@ -1,3 +1,5 @@
+namespace Diligent.Textures.Pipeline.Tests;
+
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
@@ -8,8 +10,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.IO.Path;
-
-namespace Diligent.Textures.Pipeline.Tests;
 
 /// The importer: what preset a dropped file gets, and what the plan says it would create.
 public sealed class TextureImportTests

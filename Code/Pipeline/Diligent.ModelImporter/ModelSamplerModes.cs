@@ -1,8 +1,8 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using Diligent.Models;
 using Diligent.RHI;
-
-namespace Diligent.ModelImporter;
 
 /// Which sampler a material should use.
 public static class ModelSamplerModes

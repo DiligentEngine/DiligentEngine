@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.GUI;
+
+using Diligent.Core;
 
 // Drawable: image content drawn into a destination rect through a DrawContext, which is an Image
 // widget's picture or a menu item's or a button's icon. A node's own look is its box and not a

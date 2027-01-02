@@ -1,11 +1,11 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
 using Diligent.Fonts;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A UINode that counts what it is told: its text style changing, and a part's style.
 internal sealed class TellingNode : UINode

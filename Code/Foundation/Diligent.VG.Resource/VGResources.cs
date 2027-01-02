@@ -1,7 +1,7 @@
+namespace Diligent.VG.Resource;
+
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Diligent.VG.Resource;
 
 /// Registration for the vector graphics resource types.
 ///

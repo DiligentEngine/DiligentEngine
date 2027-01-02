@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Easing functions: curves sampled against their formulas. A cubic Bezier is checked on its own
 /// parametric points (x(s), y(s)); steps() against CSS's definitions of each jump position; the

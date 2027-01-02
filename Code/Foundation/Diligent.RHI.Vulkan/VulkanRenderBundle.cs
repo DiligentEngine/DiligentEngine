@@ -1,6 +1,6 @@
-using Evergine.Bindings.Vulkan;
-
 namespace Diligent.RHI.Vulkan;
+
+using Evergine.Bindings.Vulkan;
 
 /// A recorded secondary command buffer, replayable into a compatible pass.
 ///

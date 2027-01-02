@@ -1,7 +1,7 @@
+namespace Diligent.Http;
+
 using System.Collections.Generic;
 using System.Text;
-
-namespace Diligent.Http;
 
 /// A response to send, or one the client parsed.
 public sealed class HttpResponse

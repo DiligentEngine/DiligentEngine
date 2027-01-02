@@ -1,8 +1,8 @@
+namespace Diligent.Imaging;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Imaging;
 
 /// An image that owns its pixel buffer, with the manipulation and the procedural factories.
 ///

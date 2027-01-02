@@ -1,8 +1,8 @@
+namespace Diligent.Input;
+
 using System;
 using Diligent.Core;
 using Diligent.Shell;
-
-namespace Diligent.Input;
 
 /// Where a runtime reads its devices.
 ///

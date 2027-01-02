@@ -1,7 +1,7 @@
+namespace Diligent.RHI.Null.Tests;
+
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.RHI.Null.Tests;
 
 /// Textures, views and samplers by handle, and when a destroyed one is really freed. A destroyed
 /// one's handle is stale at once; the object waits, as a buffer does, for every recording begun

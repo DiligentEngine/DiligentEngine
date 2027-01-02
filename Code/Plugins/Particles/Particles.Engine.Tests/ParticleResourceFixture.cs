@@ -1,11 +1,11 @@
+namespace Particles.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.VFS;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Particles.Tests;
 
 /// A scratch mount, a database and the effect factory: the real cook and resolve stack, so a
 /// component's reference is measured against the product the runtime would load.

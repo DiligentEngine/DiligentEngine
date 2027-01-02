@@ -1,7 +1,7 @@
+namespace Diligent.Pipeline.Core;
+
 using Diligent.Content;
 using Diligent.VFS;
-
-namespace Diligent.Pipeline.Core;
 
 /// The source groups the pipeline names.
 public static class SourceGroups

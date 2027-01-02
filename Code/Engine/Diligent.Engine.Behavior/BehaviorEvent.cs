@@ -1,6 +1,6 @@
-using Diligent.Behavior;
-
 namespace Diligent.Engine.Behavior;
+
+using Diligent.Behavior;
 
 /// What an emit puts on a scene's or a run's event bus: the event's name, so a subscriber
 /// dispatching by name knows which one arrived, and its value.

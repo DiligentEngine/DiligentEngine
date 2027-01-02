@@ -1,8 +1,8 @@
+namespace Diligent.Http;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
-
-namespace Diligent.Http;
 
 /// An incremental HTTP/1.1 parser, for a request or a response.
 ///

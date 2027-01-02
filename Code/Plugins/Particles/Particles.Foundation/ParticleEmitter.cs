@@ -1,8 +1,8 @@
+namespace Particles;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
-
-namespace Particles;
 
 /// Spawn TIMING only. It answers how many particles are due this frame and spawns none of
 /// them, which is what keeps the emission window, the bursts and the budget in one place.

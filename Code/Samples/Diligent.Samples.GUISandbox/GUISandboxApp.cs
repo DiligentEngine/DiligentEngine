@@ -1,3 +1,5 @@
+namespace Diligent.Samples.GUISandbox;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -26,8 +28,6 @@ using Diligent.Xml;
 using Diligent.Xml.Serialization;
 using CoreIO = Diligent.Core.IO;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.Samples.GUISandbox;
 
 // The GUI's demo, built from the GUI itself. A shell (Data/Samples/UI/sandbox/shell.xml: a header,
 // a sidebar of pages, the page on show) whose sidebar buttons run page.<id> commands; each page is

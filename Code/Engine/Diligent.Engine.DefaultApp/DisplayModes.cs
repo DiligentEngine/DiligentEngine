@@ -1,12 +1,11 @@
+namespace Diligent.Engine.DefaultApp;
+
 using System;
 using Diligent.Core.Serialization;
 using Diligent.Engine.Project;
 using Diligent.Engine.Run;
 using Diligent.Graphics;
-
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Engine.DefaultApp;
 
 /// The player's present mode, a section of the game's user settings: the mode's name.
 [Serialized(1)]

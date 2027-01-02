@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Sequencing.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -6,8 +8,6 @@ using Diligent.Run;
 using Diligent.Scenes;
 using Diligent.Sequencing;
 using Diligent.Sequencing.Resource;
-
-namespace Diligent.Engine.Sequencing.Tests;
 
 /// One bus report: its event's name and its notice.
 public struct HeardNotice

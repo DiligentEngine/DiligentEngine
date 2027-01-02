@@ -1,3 +1,5 @@
+namespace Diligent.Image.IO;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -6,8 +8,6 @@ using Diligent.Core;
 using Diligent.Image.DDS;
 using Diligent.Imaging;
 using static StbImage.Stbi;
-
-namespace Diligent.Image.IO;
 
 /// Reading images, through stb_image.
 ///

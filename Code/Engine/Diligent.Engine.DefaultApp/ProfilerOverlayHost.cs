@@ -1,9 +1,9 @@
+namespace Diligent.Engine.DefaultApp;
+
 using System;
 using Diligent.Engine.GUI;
 using Diligent.Profiling;
 using Diligent.Profiling.GUI;
-
-namespace Diligent.Engine.DefaultApp;
 
 /// An application's profiler overlay, on the GUI.
 ///

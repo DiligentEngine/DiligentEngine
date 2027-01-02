@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // How a DockSpace makes its widgets from the layout: the nodes still there kept and brought in
 // step, those gone let go, a stack's pages one per panel, and what the user does in them noted

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Materials;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Materials;
 using Diligent.Materials.Resource;
-
-namespace Diligent.Editor.Materials;
 
 /// The material page's edits on a MaterialSource, kept off the page so they run headless: the
 /// packed uniform defaults by property name (an `Effect.Property` name reaching the effect group's

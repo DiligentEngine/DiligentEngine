@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Audio;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Audio;
@@ -8,8 +10,6 @@ using Diligent.Core.IO;
 using Diligent.Editor.Core;
 using Diligent.Imaging;
 using Diligent.VFS;
-
-namespace Diligent.Editor.Audio;
 
 /// A clip's thumbnail: its peak envelope as a teal bar strip on the tile ground, from the encoded
 /// source bytes.

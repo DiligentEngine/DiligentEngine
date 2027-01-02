@@ -1,9 +1,9 @@
+namespace Navigation;
+
 using System;
 using Diligent.Core;
 using RecastNavigation;
 using static RecastNavigation.Detour;
-
-namespace Navigation;
 
 /// Pathfinding against a mesh, which it BORROWS: the mesh must outlive it.
 public sealed unsafe class NavigationMeshQuery : IDisposable

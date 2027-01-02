@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Render;
 
 /// One decal's constants, laid out exactly as the shader reads them.
 [StructLayout(LayoutKind.Sequential)]

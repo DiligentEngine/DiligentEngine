@@ -1,11 +1,12 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.Threading;
 using Xunit;
-
-namespace Diligent.Core.Tests;
+using Math = Diligent.Core.Math;
 
 /// The task pool: long work off the frame, its completions on the pumping thread; lanes one at a
 /// time, the shared lane side by side; cancelling, waiting, progress and log; going away.

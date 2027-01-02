@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.GUI;
+
+using Diligent.Core;
 
 // Tooltip: a small text panel, which is what a node's tooltip shows by default. The dispatcher
 // shows it, taking the nearest tooltip text up the parent chain from the hovered node, after a

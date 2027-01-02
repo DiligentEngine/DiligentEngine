@@ -1,6 +1,6 @@
-using SDL3;
-
 namespace Diligent.Shell.SDL3;
+
+using global::SDL3;
 
 /// One connected pad.
 ///

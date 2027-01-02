@@ -1,9 +1,9 @@
+namespace Diligent.Http;
+
 using System;
 using System.Text;
 using System.Threading;
 using Diligent.Net;
-
-namespace Diligent.Http;
 
 /// A held Server-Sent Events connection.
 ///

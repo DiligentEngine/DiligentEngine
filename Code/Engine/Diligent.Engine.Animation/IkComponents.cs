@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Animation;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -8,8 +10,6 @@ using Diligent.Core.Serialization;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Animation;
 
 /// Where an IK component stands: solving, waiting for its animator's first tick, or disabled by
 /// what it cannot resolve (each disabled state logs once when it begins).

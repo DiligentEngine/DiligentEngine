@@ -1,8 +1,8 @@
+namespace Diligent.Scenes;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Logging;
-
-namespace Diligent.Scenes;
 
 /// The modules a game's native plugin contributes at RUNTIME.
 ///

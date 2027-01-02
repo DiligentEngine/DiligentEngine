@@ -1,7 +1,7 @@
+namespace Diligent.RHI.DX12;
+
 using System;
 using Windows.Win32.Graphics.Direct3D12;
-
-namespace Diligent.RHI.DX12;
 
 /// Records draws into a BUNDLE, by delegating to a render pass encoder pointed at the bundle's
 /// own command list.

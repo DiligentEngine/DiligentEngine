@@ -1,11 +1,11 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.Runtime.Client;
-
-namespace Diligent.Editor.App;
 
 /// What the executable hands the editor application: the data root, the project to open, the log
 /// capture, the smoke-test aids, and the assembly seams through which the executable composes the

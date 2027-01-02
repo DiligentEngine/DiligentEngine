@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Editor.Scene;
 
 /// A scene page's split positions: hierarchy | the rest, viewport column | inspector, and
 /// viewport / bottom dock. The defaults are the page's own.

@@ -1,11 +1,11 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Editor.Core;
 using Diligent.GUI;
-
-namespace Diligent.Editor.App;
 
 // What assets carry when they are dragged: a GUI drag payload of type `asset/instance` holding, for
 // each asset, its guid, its type's name (what a target takes it by) and its name (for the preview,

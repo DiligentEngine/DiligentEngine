@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Audio.Pipeline;
+
+using Diligent.Core.Serialization;
 
 /// One bus as the inspector edits it: FLAT fields rather than an effect list.
 ///

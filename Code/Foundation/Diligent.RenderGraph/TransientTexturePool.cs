@@ -1,8 +1,8 @@
+namespace Diligent.RenderGraph;
+
 using System;
 using System.Collections.Generic;
 using Diligent.RHI;
-
-namespace Diligent.RenderGraph;
 
 /// Keeps GPU textures alive between frames so the transient resources can reuse them.
 ///

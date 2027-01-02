@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Plugins;
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -6,10 +8,7 @@ using Diligent.Editor.Project;
 using Diligent.Runtime;
 using Diligent.VFS;
 using Xunit;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Integration.Plugins;
 
 /// The player an export generates, published: NativeSample's, its game compiled in, links the
 /// plugins its project enables and its own package, and runs.

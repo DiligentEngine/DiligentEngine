@@ -1,10 +1,10 @@
+namespace Diligent.Samples.GUISandbox;
+
 using System;
 using System.Globalization;
 using System.Text;
 using Diligent.Core;
 using Diligent.GUI;
-
-namespace Diligent.Samples.GUISandbox;
 
 // The showcase's behaviour: a game's main menu, its HUD and its pause menu on the gamekit's screen
 // stack, played by mouse, keyboard or gamepad. The markup holds the widgets (menu.xml the frame,

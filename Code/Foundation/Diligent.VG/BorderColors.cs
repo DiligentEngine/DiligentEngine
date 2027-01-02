@@ -1,7 +1,7 @@
+namespace Diligent.VG;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.VG;
 
 /// A box's border colour on each side (VGContext.DrawBox); where two sides meet, the corner splits
 /// along the line from the outer corner to the inner one, as CSS draws it.

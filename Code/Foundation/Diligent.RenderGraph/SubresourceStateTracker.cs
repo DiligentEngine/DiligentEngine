@@ -1,9 +1,9 @@
+namespace Diligent.RenderGraph;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.RenderGraph;
 
 /// Tracks the resource state of every subresource of a texture, with a UNIFORM FAST PATH.
 ///

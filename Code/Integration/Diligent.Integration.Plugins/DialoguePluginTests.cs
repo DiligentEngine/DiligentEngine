@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Plugins;
+
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core.IO;
@@ -10,8 +12,6 @@ using Diligent.Runtime;
 using Diligent.Sequencing;
 using Dialogue;
 using Xunit;
-
-namespace Diligent.Integration.Plugins;
 
 /// The engine's official dialogue plugin, linked here as the engine's hosts link it: its manifest
 /// reads and passes the host's checks, an editor links its four parts, and a project that enables

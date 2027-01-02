@@ -1,9 +1,9 @@
+namespace Diligent.Resource.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Resource.Tests;
 
 /// What a holder reads out of a value by its generated walk: every Ref&lt;T&gt; id, in a nested struct, in
 /// a list field's elements (an element object's fields too), never a nil id, and never through a

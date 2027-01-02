@@ -1,7 +1,7 @@
+namespace Diligent.RHI.WebGPU.Tests;
+
 using System;
 using Xunit;
-
-namespace Diligent.RHI.WebGPU.Tests;
 
 /// The sky pass shape, which is three awkward things at once: a fullscreen draw AT the far
 /// plane against depth already cleared to 1.0, a READ ONLY depth attachment, and two colour

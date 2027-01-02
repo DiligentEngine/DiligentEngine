@@ -1,8 +1,8 @@
+namespace Diligent.Render;
+
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// One instanced SET's persistent GPU state, keyed by the component's own stable id.
 ///

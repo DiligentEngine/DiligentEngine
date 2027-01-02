@@ -1,7 +1,7 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using Xunit;
-
-namespace Diligent.Core.Tests;
 
 /// DynamicLibrary: opening a native library and calling into it through function pointers.
 ///

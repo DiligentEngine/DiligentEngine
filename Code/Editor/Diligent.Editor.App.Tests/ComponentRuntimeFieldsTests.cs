@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Engine.Animation;
@@ -5,8 +7,6 @@ using Diligent.Engine.Render;
 using Diligent.GUI;
 using Xunit;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.App.Tests;
 
 /// What a component's inspector lists: its authored fields, never the runtime state the engine
 /// keeps on it. A lazily made player, the resources it was built for or a borrowed GPU handle has no

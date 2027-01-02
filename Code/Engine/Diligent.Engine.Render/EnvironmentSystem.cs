@@ -1,10 +1,10 @@
+namespace Diligent.Engine.Render;
+
 using System;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Render;
 
 /// Holds the scene's environment block and presents it through the settings seam.
 ///

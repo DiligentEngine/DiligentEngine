@@ -1,8 +1,8 @@
+namespace Diligent.Core.Tests;
+
 using System.Runtime.CompilerServices;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Core.Tests;
 
 /// Float3: the operators including division, Distance, the indexer setter, the Float2 constructor
 /// and the anti-commutativity of Cross.

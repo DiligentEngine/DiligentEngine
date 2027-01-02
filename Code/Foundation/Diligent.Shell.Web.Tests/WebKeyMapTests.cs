@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Shell.Web.Tests;
+
+using Xunit;
 
 /// The DOM code to KeyCode table, which is 122 lines of mapping and the one part of this shell
 /// where a mistake is SILENT: a wrong entry binds the wrong key and nothing reports it.

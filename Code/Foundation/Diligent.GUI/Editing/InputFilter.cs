@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.GUI;
+
+using System;
 
 /// What a text field lets in, one character at a time: everything, digits, hex digits, or a
 /// predicate of its own. Typed and pasted text both pass through it.

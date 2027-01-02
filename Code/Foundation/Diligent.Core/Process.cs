@@ -1,11 +1,11 @@
+namespace Diligent.Core;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
-
-namespace Diligent.Core;
 
 /// Running a child process to completion.
 ///

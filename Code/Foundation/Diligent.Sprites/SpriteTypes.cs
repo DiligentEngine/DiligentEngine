@@ -1,7 +1,7 @@
+namespace Diligent.Sprites;
+
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Sprites;
 
 /// Registration for the sprite sheet's serialized types: frames, clips and clip events.
 [SerializableRegistry]

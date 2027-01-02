@@ -1,11 +1,11 @@
+namespace Diligent.Samples.RHI.Sample024_OcclusionQuery;
+
 using System;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample024_OcclusionQuery;
 
 /// Occlusion queries counting the pixels two quads actually pass, plus debug labels.
 ///

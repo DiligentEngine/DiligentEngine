@@ -1,7 +1,7 @@
+namespace Diligent.Mcp;
+
 using System;
 using Diligent.Json;
-
-namespace Diligent.Mcp;
 
 /// Where a tools/call is when the tool observer hears of it.
 public enum ToolCallPhase : byte

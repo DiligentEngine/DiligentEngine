@@ -1,11 +1,10 @@
+namespace Diligent.Audio.Codec.Tests;
+
 using System.Collections.Generic;
 using Diligent.VFS;
 using Xunit;
-
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.Math;
-
-namespace Diligent.Audio.Codec.Tests;
 
 /// The codec: encoding, probing and decoding a container, and each container a cooked clip keeps
 /// (Data/Tests/Audio, from make-fixtures.sh: a quarter second of a 440 Hz tone at half amplitude,

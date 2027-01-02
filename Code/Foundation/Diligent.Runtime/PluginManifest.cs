@@ -1,3 +1,5 @@
+namespace Diligent.Runtime;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,8 +10,6 @@ using Diligent.Core.Serialization;
 using static Diligent.Xml.Serialization.XmlFormat;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.Runtime;
 
 /// The parts a package may have, named after the hosts that take them. A part's project is
 /// `&lt;Name&gt;.&lt;Kind&gt;`, `&lt;Name&gt;` being the package's folder.

@@ -1,7 +1,7 @@
+namespace Diligent.Scenes;
+
 using System;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Scenes;
 
 /// Marks a value type as a COMPONENT.
 ///

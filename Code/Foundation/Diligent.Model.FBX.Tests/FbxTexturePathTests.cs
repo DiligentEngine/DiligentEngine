@@ -1,11 +1,10 @@
+namespace Diligent.Model.FBX.Tests;
+
 using System;
 using System.IO;
 using Diligent.Models;
 using Xunit;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Model.FBX.Tests;
 
 /// Finding the image a model points at.
 ///

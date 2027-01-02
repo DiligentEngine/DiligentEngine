@@ -1,11 +1,11 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Fonts;
 using Diligent.Imaging;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A face that answers to the family and size it was made for.
 internal sealed class NamedFont : IFont

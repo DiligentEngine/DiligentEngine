@@ -1,7 +1,7 @@
+namespace Diligent.Animation;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Animation;
 
 /// A step of root motion: how far the character moves, in the frame it faces at the step's start
 /// (model space when the clip does not extract its turn), and how far it turns about +Y.

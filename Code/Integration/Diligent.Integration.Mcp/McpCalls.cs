@@ -1,10 +1,10 @@
+namespace Diligent.Integration.Mcp;
+
 using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Integration.Mcp;
 
 /// The agent's side of the wire, for the goldens: a tools/call built and sent through the real
 /// JSON-RPC path, so what is asserted is what an agent sees.

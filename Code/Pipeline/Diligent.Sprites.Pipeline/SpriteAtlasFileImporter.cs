@@ -1,3 +1,5 @@
+namespace Diligent.Sprites.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Pipeline.Importer;
 using Diligent.Textures.Pipeline;
-
-namespace Diligent.Sprites.Pipeline;
 
 /// Imports a sprite sheet's property list as a sprite atlas holding its frames, and the texture the
 /// list names (its own stem's .png when it names none) as a sprite texture beside it, named for the

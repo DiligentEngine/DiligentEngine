@@ -1,3 +1,5 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -7,8 +9,6 @@ using Diligent.Core.IO;
 using Diligent.Image.IO;
 using Diligent.Imaging;
 using Diligent.Pipeline.Core;
-
-namespace Terrain;
 
 /// Cooks painted or imported splat weights into their record and two streams.
 public sealed class SplatmapAssetBuilder : IAssetBuilder

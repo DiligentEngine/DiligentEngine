@@ -1,8 +1,8 @@
+namespace Diligent.Resource;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Resource;
 
 /// Marks a struct as a reference that is an identity alone: an asset named by its guid that
 /// nothing binds or loads through a resource manager (a scene, which a level loads whole). Its

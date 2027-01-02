@@ -1,10 +1,9 @@
+namespace Diligent.Scenes.Resource.Tests;
+
 using System;
 using Diligent.Core.Serialization;
 using Xunit;
-
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Scenes.Resource.Tests;
 
 /// A settings block's version bump: refused when the system keeps no reader for the old
 /// layout, read at the new fields' defaults when it does.

@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Engine.Physics.Tests;
+
+using Xunit;
 
 /// Jolt's allocator, factory and type registry are PROCESS WIDE, and two worlds standing up and
 /// tearing down at once free its temp allocator out of order, which aborts the process. The Beef's

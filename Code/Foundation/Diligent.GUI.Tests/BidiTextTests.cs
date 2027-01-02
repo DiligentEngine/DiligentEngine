@@ -1,3 +1,5 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -5,8 +7,6 @@ using Diligent.Fonts;
 using Diligent.Fonts.Bidi;
 using Diligent.Fonts.TrueType;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Caret places that run against the text's own order, as a right-to-left line's do.
 internal sealed class ReversedCaretPlaces : ITextCaretPlaces

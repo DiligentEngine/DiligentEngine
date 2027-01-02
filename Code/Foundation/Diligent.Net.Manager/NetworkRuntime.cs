@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Net.Manager;
+
+using System;
 
 /// A started net home: the socket the manager borrows, and the manager itself.
 ///

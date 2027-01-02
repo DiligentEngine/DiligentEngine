@@ -1,7 +1,7 @@
+namespace Diligent.Core;
+
 using System;
 using System.Threading;
-
-namespace Diligent.Core;
 
 /// Called around every job any JobSystem runs, and every task a TaskPool runs, on the thread running
 /// it: how a profiler shows a worker's work without Core knowing the profiler, which sits above it.

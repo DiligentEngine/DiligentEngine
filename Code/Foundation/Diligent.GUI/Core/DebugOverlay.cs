@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.GUI;
+
+using System;
 
 /// What a root draws over its tree to show its workings (nothing by default). The layout's (each
 /// node's border box, padding, margin and baseline) and the input's: the focus path, the tab

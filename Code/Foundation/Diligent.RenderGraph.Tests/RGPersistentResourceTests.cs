@@ -1,9 +1,9 @@
+namespace Diligent.RenderGraph.Tests;
+
 using System;
 using Diligent.RHI;
 using Diligent.RHI.Null;
 using Xunit;
-
-namespace Diligent.RenderGraph.Tests;
 
 /// The persistent resource's slots.
 public class RGPersistentResourceTests

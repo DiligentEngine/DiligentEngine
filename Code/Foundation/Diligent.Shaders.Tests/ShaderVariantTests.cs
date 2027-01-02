@@ -1,7 +1,7 @@
-using System.Collections.Generic;
-using Xunit;
-
 namespace Diligent.Shaders.Tests;
+
+using global::System.Collections.Generic;
+using Xunit;
 
 /// The variant model: what a stage declares, what a request collapses to, and what the cook
 /// must build.

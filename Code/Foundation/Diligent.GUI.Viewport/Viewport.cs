@@ -1,3 +1,5 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
 using Diligent.Imaging;
@@ -5,8 +7,6 @@ using Diligent.RHI;
 using Diligent.VG;
 using Diligent.VG.Renderer;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // GUI.Viewport: Viewport, a widget that shows content drawn into a colour target (and depth) of
 // its own: a 3D scene, a game in an editor's panel.

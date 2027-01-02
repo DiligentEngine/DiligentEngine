@@ -1,10 +1,10 @@
+namespace Diligent.GUI.CodeTests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.GUI;
 using Xunit;
 using static Diligent.GUI.CodeTests.CodeFixtures;
-
-namespace Diligent.GUI.CodeTests;
 
 /// The document: lines from a text and back, positions on characters' boundaries, edits across
 /// lines told as the lines they replaced, anchors carried through edits by their bias, and undo as

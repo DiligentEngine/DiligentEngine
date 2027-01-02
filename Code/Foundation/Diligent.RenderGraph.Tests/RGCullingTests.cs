@@ -1,8 +1,8 @@
+namespace Diligent.RenderGraph.Tests;
+
 using System;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.RenderGraph.Tests;
 
 /// Culling, dependency building and ordering: the whole of compile, with no device.
 public class RGCullingTests

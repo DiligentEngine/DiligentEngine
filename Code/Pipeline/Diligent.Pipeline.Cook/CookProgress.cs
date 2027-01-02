@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Pipeline.Cook;
+
+using System;
 
 /// What one item's build came to.
 public enum CookItemOutcome : byte

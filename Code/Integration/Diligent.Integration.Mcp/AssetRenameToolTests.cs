@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Mcp;
+
 using System;
 using Diligent.Content;
 using Diligent.Editor.Mcp;
@@ -12,8 +14,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Integration.Mcp.McpCalls;
-
-namespace Diligent.Integration.Mcp;
 
 /// asset_rename, the Assets browser's Rename for an agent: the asset keeps its guid, so what used
 /// it still does, and the default scene's path follows; a name the rule refuses or one taken in

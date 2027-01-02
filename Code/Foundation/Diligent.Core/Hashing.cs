@@ -1,7 +1,7 @@
+namespace Diligent.Core;
+
 using System;
 using System.Text;
-
-namespace Diligent.Core;
 
 /// The engine's hashes.
 ///

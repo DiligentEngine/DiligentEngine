@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -9,8 +11,6 @@ using Diligent.Render;
 using Diligent.Resource;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Render;
 
 /// What to draw at an entity: a mesh, and the materials to draw it with.
 ///

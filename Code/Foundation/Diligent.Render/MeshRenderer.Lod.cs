@@ -1,9 +1,9 @@
+namespace Diligent.Render;
+
 using System;
 using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Lod;
-
-namespace Diligent.Render;
 
 /// MeshRenderer: the per view level of detail choice and its hysteresis.
 public sealed partial class MeshRenderer

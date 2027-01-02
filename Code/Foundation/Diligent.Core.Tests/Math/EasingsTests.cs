@@ -1,8 +1,8 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Core.Tests;
 
 /// The endpoint sweep and known values, plus the properties that actually distinguish one easing
 /// from another: the in/out duality, monotonicity, and the overshoot that defines the back and

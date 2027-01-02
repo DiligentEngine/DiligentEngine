@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Models.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Animation;
@@ -13,10 +15,7 @@ using Diligent.Models.Resource;
 using Diligent.Resource;
 using Diligent.Scenes;
 using Diligent.VFS;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Engine.Models.Tests;
 
 /// A scratch database that cooks a model manifest and resolves it, and a scene with the managers
 /// an instantiated model reaches for.

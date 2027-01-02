@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.RHI;
+
+using System;
 
 /// Actual resources filled into a layout's slots, bound to a pipeline as a unit.
 public interface IBindGroup

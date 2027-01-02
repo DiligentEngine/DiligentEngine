@@ -1,10 +1,10 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // The accessibility tree, built from the widgets, which Accessibility only names.
 //

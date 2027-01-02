@@ -1,8 +1,8 @@
+namespace Diligent.Engine.Input;
+
 using System.Text;
 using Diligent.Core;
 using Diligent.Input;
-
-namespace Diligent.Engine.Input;
 
 /// `Input`: the run's actions, by name. Each run has its own action runtime and its own one of
 /// these among its services (an application run's), so instance A's code never sees B's keys; the

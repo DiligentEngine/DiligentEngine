@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Editor.Scene;
+
+using Diligent.Core;
 
 public struct GizmoRay
 {

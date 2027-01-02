@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -7,8 +9,6 @@ using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.Profiling;
 using Diligent.Profiling.Capture;
-
-namespace Diligent.Editor.App;
 
 /// What the profiler tool drives: the process's profiler and capture recorder (a test's own), and the
 /// folder captures go in.

@@ -1,11 +1,11 @@
+namespace Diligent.Fonts.TrueType;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Imaging;
 using Diligent.VFS;
-
-namespace Diligent.Fonts.TrueType;
 
 /// A font service over real TrueType and OpenType files.
 ///

@@ -1,7 +1,7 @@
+namespace Diligent.VG.SVG;
+
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.VG.SVG;
 
 /// One parsed element.
 ///

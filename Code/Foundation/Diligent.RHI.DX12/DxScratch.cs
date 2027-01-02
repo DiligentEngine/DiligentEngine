@@ -1,8 +1,8 @@
+namespace Diligent.RHI.DX12;
+
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-
-namespace Diligent.RHI.DX12;
 
 /// A bump allocator in unmanaged memory, for one call's worth of descriptions.
 ///

@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Xml.Serialization;
+
+using Diligent.Core.Serialization;
 
 /// The XML format, as a factory a store can be handed.
 ///

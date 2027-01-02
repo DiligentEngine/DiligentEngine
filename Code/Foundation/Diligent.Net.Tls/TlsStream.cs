@@ -1,7 +1,7 @@
+namespace Diligent.Net.Tls;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Net.Tls;
 
 /// A TcpSocket carrying a TLS session (https://, wss://): the session's bytes to and from the
 /// socket, the socket's connect first. Plaintext sent before the handshake ends waits in the

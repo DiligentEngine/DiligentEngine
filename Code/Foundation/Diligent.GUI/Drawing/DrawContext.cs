@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // DrawContext: the renderer seam. Every draw call the GUI makes routes through a VGContext rather
 // than through a global batch, and this is a thin wrapper over one that adds the clip, transform

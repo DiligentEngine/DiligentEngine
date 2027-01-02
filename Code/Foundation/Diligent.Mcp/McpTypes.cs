@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.Mcp;
+
+using System.Collections.Generic;
 
 /// The JSON-RPC error codes this server emits. The numbers are fixed by the specification.
 public enum RpcError

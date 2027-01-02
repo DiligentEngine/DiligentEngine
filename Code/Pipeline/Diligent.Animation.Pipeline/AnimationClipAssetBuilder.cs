@@ -1,3 +1,5 @@
+namespace Diligent.Animation.Pipeline;
+
 using System;
 using Diligent.Animation.Resource;
 using Diligent.Content;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Animation.Pipeline;
 
 /// Cooks the authored clip into its product: written verbatim, or, when the clip extracts root
 /// motion, a working copy with the root's travel baked into its curve and stripped from its pose.

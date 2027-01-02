@@ -1,9 +1,9 @@
+namespace Diligent.Animation.Tests;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Animation.Tests;
 
 /// Feet that stand on the ground under them, on grounds given rather than probed: flat ground
 /// leaves the pose, a step up raises a foot, a step down lowers the pelvis (clamped), a lifted

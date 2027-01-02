@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Xml.Tests;
+
+using Xunit;
 
 /// Namespaces are resolved by LOOKUP rather than stamped onto nodes at parse time: a prefix is
 /// looked up when asked, walking outwards, so an inner declaration shadows an outer one without

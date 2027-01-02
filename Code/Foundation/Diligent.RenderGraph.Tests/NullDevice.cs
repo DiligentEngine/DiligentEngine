@@ -1,9 +1,9 @@
+namespace Diligent.RenderGraph.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.RHI;
 using Diligent.RHI.Null;
-
-namespace Diligent.RenderGraph.Tests;
 
 /// A Null backend device and the textures made on it, torn down together.
 ///

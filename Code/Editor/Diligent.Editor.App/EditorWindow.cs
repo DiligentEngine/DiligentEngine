@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Globalization;
 using System.Text;
@@ -11,8 +13,6 @@ using Diligent.Profiling.GUI;
 using Diligent.RHI;
 using Diligent.Runtime.Client;
 using Diligent.VFS;
-
-namespace Diligent.Editor.App;
 
 // EditorWindow: the editor's GUI on its main window, standing on an EditorLookHost (the GUI host,
 // the fonts, the editor's own files and its sheet with the user's look and theme overrides): the

@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Project.Tests;
+
 using System;
 using System.Globalization;
 using System.Reflection;
@@ -5,8 +7,6 @@ using System.Text;
 using Diligent.Core;
 using Diligent.VFS;
 using Xunit;
-
-namespace Diligent.Engine.Project.Tests;
 
 /// The manifest a project and a distribution are both described by.
 ///

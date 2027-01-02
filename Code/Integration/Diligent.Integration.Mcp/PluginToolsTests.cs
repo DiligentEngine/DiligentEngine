@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Mcp;
+
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
@@ -12,8 +14,6 @@ using Diligent.Settings;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Integration.Mcp.McpCalls;
-
-namespace Diligent.Integration.Mcp;
 
 /// The fixture plugin's settings, labelled as the project's settings are.
 [Serialized(1)]

@@ -1,6 +1,6 @@
-using Diligent.PropertyAnimation;
-
 namespace Diligent.Editor.PropertyAnimation;
+
+using Diligent.PropertyAnimation;
 
 /// One property captured before a transient preview write, so it can be restored exactly;
 /// re-resolved each time, never a cached instance.

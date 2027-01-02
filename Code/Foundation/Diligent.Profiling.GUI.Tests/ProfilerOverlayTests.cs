@@ -1,3 +1,5 @@
+namespace Diligent.Profiling.GUI.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.GUI;
@@ -5,8 +7,6 @@ using Diligent.Profiling.Tests;
 using Diligent.VG;
 using Xunit;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.Profiling.GUI.Tests;
 
 /// The in-game overlay: the frame time graph plots the newest frames on its scale, the statistics,
 /// top lists and counters show the source's numbers, the panel sits in its corner, and it never

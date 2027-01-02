@@ -1,3 +1,5 @@
+namespace Diligent.Animation.Pipeline.Tests;
+
 using System;
 using Diligent.Animation.Resource;
 using Diligent.Content;
@@ -10,8 +12,6 @@ using Diligent.Xml.Serialization;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.Math;
-
-namespace Diligent.Animation.Pipeline.Tests;
 
 /// The clip builder's root motion cook: the clip names its root bone, the builder resolves it
 /// against the skeleton the clip addresses (read from the SOURCE database, and declared as a read so

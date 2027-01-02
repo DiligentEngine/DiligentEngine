@@ -1,7 +1,7 @@
+namespace Diligent.Pipeline.Core;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Pipeline.Core;
 
 /// Asset type to builder routing for the cook driver.
 ///

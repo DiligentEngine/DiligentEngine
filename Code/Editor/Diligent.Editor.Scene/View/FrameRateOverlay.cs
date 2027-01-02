@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Scene;
+
 using System.Globalization;
 using Diligent.Engine.Render;
 using Diligent.Render;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene;
 
 /// The viewport's frame rate readout.
 public static class FrameRateOverlay

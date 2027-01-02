@@ -1,8 +1,8 @@
+namespace Diligent.Engine.Input.Tests;
+
 using Diligent.Input;
 using Diligent.Core;
 using Diligent.Shell;
-
-namespace Diligent.Engine.Input.Tests;
 
 /// A source that reports nothing, standing in for one viewport's gated facades.
 ///

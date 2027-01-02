@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Render;
+
+using Diligent.Core;
 
 /// A reflection probe, as extraction leaves it.
 ///

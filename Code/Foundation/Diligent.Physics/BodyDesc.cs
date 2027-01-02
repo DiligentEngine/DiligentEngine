@@ -1,7 +1,7 @@
+namespace Diligent.Physics;
+
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.Physics;
 
 /// What one body asks for.
 ///

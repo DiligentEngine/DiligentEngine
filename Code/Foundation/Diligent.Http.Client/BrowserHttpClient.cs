@@ -1,3 +1,5 @@
+namespace Diligent.Http.Client;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -6,8 +8,6 @@ using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
-
-namespace Diligent.Http.Client;
 
 /// The browser client: the browser's own fetch, which does TLS, redirects and certificates
 /// itself. Each finished request waits for Pump, as the native client's do. The response's Url is

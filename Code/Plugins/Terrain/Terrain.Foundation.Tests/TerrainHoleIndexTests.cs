@@ -1,9 +1,9 @@
+namespace Terrain.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Heightfield;
 using Xunit;
-
-namespace Terrain.Tests;
 
 /// The holed chunk's own index buffers: a quad whose sample block holds a cut sample goes, and
 /// so does the skirt segment riding on it.

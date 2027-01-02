@@ -1,9 +1,9 @@
+namespace Diligent.Net.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Xunit;
-
-namespace Diligent.Net.Tests;
 
 /// Reliable UDP over the lossy datagram sim: handshake, ordering, resend, fragmentation and
 /// timeout. No sockets are involved.

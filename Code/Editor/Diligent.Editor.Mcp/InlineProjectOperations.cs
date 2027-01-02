@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -12,8 +14,6 @@ using Diligent.Pipeline.Cook;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
 using Diligent.VFS;
-
-namespace Diligent.Editor.Mcp;
 
 /// The stdio host's operations: everything runs on the calling thread and every step answers at
 /// once. The cook is the driver's plan and execute over second mounts on Sources/ and .cache/ with

@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using ItemId = System.UInt64;
-
-namespace Diligent.GUI;
 
 // An item view's selection, kept as a set of ids.
 //

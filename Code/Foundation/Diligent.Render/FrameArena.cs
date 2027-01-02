@@ -1,10 +1,9 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render;
 
 /// A chunked bump allocator for ONE frame's render data.
 ///

@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Core.Tests;
+
+using Xunit;
 
 /// Base's ordering helpers. The Beef had no tests of its own for these; they are here because
 /// the C# versions are constrained differently, on the comparison operators rather than on

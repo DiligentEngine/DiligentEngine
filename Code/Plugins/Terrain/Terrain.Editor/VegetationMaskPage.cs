@@ -1,3 +1,5 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -11,8 +13,6 @@ using Diligent.Editor.Core;
 using Diligent.GUI;
 using Diligent.Image.IO;
 using Diligent.Imaging;
-
-namespace Terrain;
 
 /// A vegetation mask on the GUI from the image pages' markup (Data/Editor/ImagePage.xml), new: no
 /// editor had one, a mask opened on the generic page.

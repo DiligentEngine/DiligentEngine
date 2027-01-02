@@ -1,10 +1,10 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Materials;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// A mesh's own property value reaches its material instance at the property's width: a float, a
 /// Float2, a Float3 and a Float4 each take their override. A float3 written as a Float4 was refused

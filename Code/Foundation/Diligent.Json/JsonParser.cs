@@ -1,8 +1,8 @@
+namespace Diligent.Json;
+
 using System;
 using System.Globalization;
 using System.Text;
-
-namespace Diligent.Json;
 
 /// A recursive descent parser for RFC 8259 JSON, text in and a JsonValue out.
 ///

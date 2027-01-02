@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Particles;
+
+using Diligent.Core;
 
 /// One particle's place in its trail ring buffer.
 public struct ParticleTrailState

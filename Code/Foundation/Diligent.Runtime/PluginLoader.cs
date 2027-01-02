@@ -1,9 +1,9 @@
+namespace Diligent.Runtime;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Runtime;
 
 /// One loaded plugin part, and what unloading it will take with it.
 internal sealed class PluginEntry

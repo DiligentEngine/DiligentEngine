@@ -1,6 +1,6 @@
-using Diligent.RenderGraph;
-
 namespace Diligent.Render;
+
+using Diligent.RenderGraph;
 
 /// The single sampled depth and auxiliary targets the post stack consumes when a view is
 /// multisampled.

@@ -1,8 +1,8 @@
+namespace Diligent.Runtime.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Runtime.Tests;
 
 [Serialized]
 internal sealed partial class PluginOwnedType

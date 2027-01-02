@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.I18N.Tests;
+
+using Xunit;
 
 /// The resolver: the fallback chain, the last table winning, misses, plural forms by the language
 /// the text came from, positional formatting, direction, pseudolocalization and change callbacks.

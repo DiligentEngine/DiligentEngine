@@ -1,3 +1,5 @@
+namespace Diligent.Audio.Pipeline.Tests;
+
 using System;
 using Diligent.Audio.Resource;
 using Diligent.Content;
@@ -8,8 +10,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.Math;
-
-namespace Diligent.Audio.Pipeline.Tests;
 
 /// The mixer's bus layout, from flat authored fields to the effect chain the engine runs.
 ///

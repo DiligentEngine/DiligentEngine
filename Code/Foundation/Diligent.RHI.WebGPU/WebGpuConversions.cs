@@ -1,7 +1,7 @@
+namespace Diligent.RHI.WebGPU;
+
 using System;
 using Wgpu;
-
-namespace Diligent.RHI.WebGPU;
 
 /// The RHI vocabulary in WebGPU's spelling.
 ///

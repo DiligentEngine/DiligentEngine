@@ -1,8 +1,8 @@
+namespace Diligent.Animation.Resource;
+
 using System;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Diligent.Animation.Resource;
 
 /// Registration for the animation resource types.
 ///

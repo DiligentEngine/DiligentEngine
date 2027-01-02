@@ -1,10 +1,10 @@
+namespace Diligent.GUI.Inspector;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Core;
-
-namespace Diligent.GUI.Inspector;
 
 // The panes the inspector is built of: its sheet, the widgets it builds once, the tree rebuilt
 // when the inspected shape changes, and the details rebuilt for the node selected.

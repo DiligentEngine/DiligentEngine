@@ -1,11 +1,11 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Globalization;
 using System.Text;
 using Diligent.Core;
 using Diligent.GUI;
 using Diligent.Imaging;
-
-namespace Diligent.Editor.App;
 
 // The picture the image pages show (Texture, Image, Heightfield, Fonts), where they had a fitted
 // image and nothing more (no zoom, pan, channels, checkerboard or pixel readout). The picture sits on

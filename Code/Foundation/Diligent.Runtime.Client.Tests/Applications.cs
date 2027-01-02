@@ -1,8 +1,8 @@
+namespace Diligent.Runtime.Client.Tests;
+
 using System.Collections.Generic;
 using Diligent.Graphics;
 using Diligent.Shell;
-
-namespace Diligent.Runtime.Client.Tests;
 
 /// Counts the frame phases the host drives into the context.
 ///

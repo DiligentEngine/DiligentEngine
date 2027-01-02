@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Core;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -7,11 +9,8 @@ using Diligent.Core.Serialization;
 using Diligent.Editor.Look;
 using Diligent.Editor.Project;
 using Diligent.VFS;
-
 using static Diligent.Xml.Serialization.XmlFormat;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Core;
 
 /// A content instance's type name is the asset type's FULL name
 /// ("Diligent.Geometry.Pipeline.StaticMeshAsset"); the editor's filters, icons and thumbnail

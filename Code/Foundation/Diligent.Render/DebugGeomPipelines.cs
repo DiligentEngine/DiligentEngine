@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.Render;
+
+using Diligent.RHI;
 
 /// One entry of the debug geometry pipeline cache: the four buckets built for a given pair of
 /// target formats.

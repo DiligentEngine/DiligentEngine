@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Heightfield;
+
+using System;
 
 /// The hole brushes: pure plane maths, which an editor tool wraps.
 ///

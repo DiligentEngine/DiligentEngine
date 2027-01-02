@@ -1,8 +1,8 @@
+namespace Diligent.Samples.Framework;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.Samples.Framework;
 
 /// A depth texture and its view, recreated on resize.
 ///

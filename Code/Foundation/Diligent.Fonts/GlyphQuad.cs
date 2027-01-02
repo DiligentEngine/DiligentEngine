@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Fonts;
+
+using Diligent.Core;
 
 /// Where to draw a glyph and where to sample it from: screen corners and atlas UVs.
 [NoAlloc]

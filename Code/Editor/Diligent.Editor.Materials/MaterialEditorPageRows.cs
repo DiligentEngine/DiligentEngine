@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Materials;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -10,8 +12,6 @@ using Diligent.Shaders;
 using Diligent.Shaders.Resource;
 using Diligent.Textures.Resource;
 using MaterialAsset = Diligent.Materials.Pipeline.MaterialAsset;
-
-namespace Diligent.Editor.Materials;
 
 /// The rows, laid out from the material's shader table in three sections: the material's (its
 /// shader a reference, the built-in while there is none, the pipeline state), each property its

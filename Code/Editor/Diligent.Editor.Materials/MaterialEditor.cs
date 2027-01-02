@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Materials;
+
 using System;
 using Diligent.Content;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Materials.Pipeline;
-
-namespace Diligent.Editor.Materials;
 
 /// Opens a MaterialAsset in the material page; a page asks for its services when it is made.
 public sealed class MaterialEditorPageFactory : IEditorPageFactory

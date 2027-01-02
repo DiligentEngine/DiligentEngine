@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Audio.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -14,8 +16,6 @@ using Diligent.Runtime;
 using Diligent.VFS;
 using Xunit;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.Audio.Tests;
 
 /// The sound cue page over its markup (in the package's Data/Editor/SoundCuePage.xml) and a scratch
 /// project, with no host (no audio engine: nothing plays): the cue's rows, its variants a list as

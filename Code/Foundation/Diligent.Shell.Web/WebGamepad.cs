@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Shell.Web;
+
+using System;
 
 /// One browser gamepad, read through the W3C STANDARD MAPPING.
 ///

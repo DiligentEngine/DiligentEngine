@@ -1,10 +1,10 @@
+namespace Diligent.Render;
+
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// MeshRenderer: set nought and set three, and the single pixel stand ins that keep both
 /// complete on a frame with no caster, no environment and no probe.

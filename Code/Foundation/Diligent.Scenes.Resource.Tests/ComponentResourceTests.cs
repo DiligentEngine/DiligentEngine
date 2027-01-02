@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Scenes.Resource.Tests;
+
+using Xunit;
 
 /// The post load pass reaching a component's resource references.
 ///

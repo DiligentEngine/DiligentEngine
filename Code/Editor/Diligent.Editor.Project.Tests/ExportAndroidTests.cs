@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -7,10 +9,7 @@ using Diligent.Core.Logging;
 using Diligent.Engine.Project;
 using Diligent.VFS;
 using Xunit;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project.Tests;
 
 /// The Android export: a preset checked before anything cooks, the app staged for Gradle with the
 /// preset's values from the player's publish, and the whole export through a stand-in publish whose

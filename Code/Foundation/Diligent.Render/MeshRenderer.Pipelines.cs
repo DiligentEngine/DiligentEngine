@@ -1,11 +1,11 @@
+namespace Diligent.Render;
+
 using System;
 using System.Runtime.CompilerServices;
 using Diligent.Materials;
 using Diligent.RHI;
 using Diligent.Shaders;
 using ShaderStage = Diligent.RHI.ShaderStage;
-
-namespace Diligent.Render;
 
 /// MeshRenderer: what pipeline each draw takes, and the pipeline layouts it is built against.
 public sealed partial class MeshRenderer

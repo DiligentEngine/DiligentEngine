@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using Diligent.Core;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // Row heights in a sum tree, which is a Fenwick tree: the offset of a row and the row at an
 // offset in logarithmic time, a height changed in logarithmic time, and inserts or removals

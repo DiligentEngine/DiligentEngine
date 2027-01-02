@@ -1,3 +1,5 @@
+namespace Diligent.Engine.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -6,10 +8,7 @@ using Diligent.GUI;
 using Diligent.Render;
 using Diligent.RHI;
 using Diligent.Scenes;
-
 using Math = Diligent.Core.Math;
-
-namespace Diligent.Engine.GUI;
 
 /// The two overlay roles through GUI.Hosting's GuiPassRenderer, the GPU bring-up, and an editor's
 /// preview.

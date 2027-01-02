@@ -1,11 +1,11 @@
+namespace Diligent.Fonts.DistanceField.Baker.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using MsdfGen;
 using Xunit;
 using static MsdfGen.MsdfGenNative;
-
-namespace Diligent.Fonts.DistanceField.Baker.Tests;
 
 /// Baking a real typeface through msdfgen.
 ///

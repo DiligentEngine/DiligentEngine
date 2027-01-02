@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Core.Serialization;
+
+using System;
 
 /// A field whose wire key changed at data version <see cref="Since"/>, which data stored before
 /// it still carries under <see cref="FormerKey"/>: [Serializable]'s body reads such data (its

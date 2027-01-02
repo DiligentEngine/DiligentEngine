@@ -1,10 +1,10 @@
+namespace Diligent.RHI.Vulkan.Tests;
+
 using System;
 using Diligent.RHI;
 using Diligent.RHI.Vulkan;
 using Evergine.Bindings.Vulkan;
 using Xunit;
-
-namespace Diligent.RHI.Vulkan.Tests;
 
 /// Queue family rules: a barrier may only name stages the recording family can execute.
 ///

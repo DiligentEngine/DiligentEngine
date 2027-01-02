@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Run;
+
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -14,8 +16,6 @@ using SettingsStore = Diligent.Settings.Settings;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.SystemPaths;
 using static Diligent.Xml.Serialization.XmlFormat;
-
-namespace Diligent.Engine.Run;
 
 /// One store's file and its values: the global store, a slot open for writing, or a slot read.
 ///

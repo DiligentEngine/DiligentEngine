@@ -1,8 +1,8 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using static Diligent.Core.Math;
-
-namespace Terrain;
 
 /// The elliptical brush kernel the splat and mask brushes share: the texel rectangle a stamp
 /// reaches, and the falloff scaled strength at each texel in it.

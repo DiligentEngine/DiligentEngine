@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 /// Deferred operations drained at a safe sync point (in GUIContext.Update, after the actions and
 /// the bindings). This is how tree edits made mid-traversal (notably Node.Close) are applied

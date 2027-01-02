@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.RHI;
+
+using Diligent.Core;
 
 /// The engine's depth convention in RHI terms. Projection says WHICH way depth runs, reverse-Z
 /// with near at 1 and far at 0; this says what that means for a pipeline: which compare function

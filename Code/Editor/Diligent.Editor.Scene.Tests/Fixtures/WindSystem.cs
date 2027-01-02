@@ -1,8 +1,8 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using Diligent.Core.Serialization;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// A system with a settings block, for the scene setting commands.
 ///

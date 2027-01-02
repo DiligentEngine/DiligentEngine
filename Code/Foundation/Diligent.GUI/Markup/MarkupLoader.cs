@@ -1,10 +1,10 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Logging;
 using Diligent.Fonts;
 using Diligent.Xml;
-
-namespace Diligent.GUI;
 
 // Inflating a widget tree from XML markup.
 //

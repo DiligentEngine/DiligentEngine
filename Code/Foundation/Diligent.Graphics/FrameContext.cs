@@ -1,7 +1,7 @@
+namespace Diligent.Graphics;
+
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.Graphics;
 
 /// One window's hand off for one frame.
 ///

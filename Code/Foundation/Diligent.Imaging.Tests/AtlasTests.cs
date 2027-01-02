@@ -1,9 +1,9 @@
+namespace Diligent.Imaging.Tests;
+
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Imaging.Tests;
 
 /// The atlas packer and the nine slice insets.
 public class AtlasTests

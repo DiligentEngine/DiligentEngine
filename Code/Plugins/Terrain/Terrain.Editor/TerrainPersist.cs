@@ -1,11 +1,11 @@
+namespace Terrain;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.Heightfield.Pipeline;
 using Diligent.Heightfield.Resource;
-
-namespace Terrain;
 
 /// The closures a terrain brush registers against the source database: a painted product
 /// written back over its SOURCE asset, which converts an imported one to embedded (the file

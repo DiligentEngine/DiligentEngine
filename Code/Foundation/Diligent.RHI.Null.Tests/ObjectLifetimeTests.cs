@@ -1,8 +1,8 @@
+namespace Diligent.RHI.Null.Tests;
+
 using Diligent.Core;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.RHI.Null.Tests;
 
 /// Shaders, layouts, bind groups, pipelines, caches and query sets by handle: stale at once when
 /// destroyed, and what was asked of the object itself (a group's layout, a layout's entries, a

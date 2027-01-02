@@ -1,8 +1,8 @@
+namespace Dialogue.Tests;
+
 using System;
 using System.Collections.Generic;
 using Xunit;
-
-namespace Dialogue.Tests;
 
 /// The cook's checks: speakers, moods and clips against the cast, assets by their names in the
 /// dialogue assets with their types, flags against the project's other files, jumps within the file

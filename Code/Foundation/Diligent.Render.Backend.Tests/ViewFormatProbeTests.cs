@@ -1,9 +1,9 @@
+namespace Diligent.Render.Backend.Tests;
+
 using System;
 using Diligent.RHI;
 using Diligent.RHI.TestSupport;
 using Xunit;
-
-namespace Diligent.Render.Backend.Tests;
 
 /// The VIEW FORMAT probe on real devices: an sRGB render target that declares its UNORM twin
 /// (TextureDesc.AlternateViewFormat) is cleared to half grey through each view and read back.

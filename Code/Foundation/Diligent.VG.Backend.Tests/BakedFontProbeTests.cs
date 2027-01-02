@@ -1,3 +1,5 @@
+namespace Diligent.VG.Backend.Tests;
+
 using System;
 using System.IO;
 using Diligent.Core;
@@ -9,8 +11,7 @@ using Diligent.Image.IO;
 using Diligent.Imaging;
 using Diligent.RHI.TestSupport;
 using Xunit;
-
-namespace Diligent.VG.Backend.Tests;
+using Path = Diligent.VG.Path;
 
 /// The baked font net.
 ///

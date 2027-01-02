@@ -1,8 +1,8 @@
+namespace Particles;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-
-namespace Particles;
 
 /// A steady push with an optional per particle jitter, which is what keeps a wind from
 /// moving every particle identically.

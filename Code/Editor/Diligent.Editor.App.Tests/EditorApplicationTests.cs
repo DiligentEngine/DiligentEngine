@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -11,8 +13,6 @@ using Diligent.Runtime.Client;
 using Diligent.Shell;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.App.Tests;
 
 /// EditorApplication's lifecycle, headless. With no window OnStartup starts nothing and
 /// OnShutdown has nothing to stop, however often. The parts that need no window start in order

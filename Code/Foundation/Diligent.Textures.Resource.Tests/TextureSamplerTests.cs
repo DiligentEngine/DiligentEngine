@@ -1,7 +1,7 @@
+namespace Diligent.Textures.Resource.Tests;
+
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.Textures.Resource.Tests;
 
 /// The sampler a record asks for. No device needed, which is the point of it having its own place.
 public class TextureSamplerTests

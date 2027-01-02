@@ -1,11 +1,11 @@
+namespace Diligent.Shell.Null.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Shell.Null.Tests;
 
 /// The headless shell. It is not only a test double: it is the reference for what a real backend
 /// must provide, so the behaviour worth pinning is the behaviour every backend owes.

@@ -1,9 +1,9 @@
+namespace Particles;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Particles;
 
 /// A pair of vectors, sampled by ONE shared factor. See RangeFloat.
 public struct RangeFloat2

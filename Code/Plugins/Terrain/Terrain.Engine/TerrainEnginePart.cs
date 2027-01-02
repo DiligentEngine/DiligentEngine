@@ -1,3 +1,5 @@
+namespace Terrain;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
@@ -6,8 +8,6 @@ using Diligent.Engine.Composition;
 using Diligent.Engine.Render;
 using Diligent.Runtime;
 using Diligent.Scenes;
-
-namespace Terrain;
 
 /// Terrain.Engine: the Engine part of the engine's official terrain package, its vegetation with
 /// it, loaded by every host whose project enables it. Its load registers the cooked terrain's,

@@ -1,11 +1,11 @@
+namespace Diligent.Net.WebSocket.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Xunit;
-
-namespace Diligent.Net.WebSocket.Tests;
 
 /// The native client socket against the gateway: it joins over ws, datagrams go both ways and
 /// the ones sent before the upgrade are held, it gives up on a host that never upgrades, it

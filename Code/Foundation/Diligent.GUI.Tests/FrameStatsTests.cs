@@ -1,11 +1,11 @@
+namespace Diligent.GUI.Tests;
+
 using System.Text;
 using Diligent.Core;
 using Diligent.Profiling;
 using Diligent.VG;
 using Xunit;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI.Tests;
 
 // Frame stats: what a frame cost and why it was needed, written by the style, layout and draw
 // passes and by NeedsFrame.

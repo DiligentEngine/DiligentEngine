@@ -1,8 +1,8 @@
+namespace Diligent.VG;
+
 using System;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG;
 
 /// A colour filter as one matrix (CSS Filter Effects 1): three rows, one per output channel, each
 /// the weights on the input's red, green and blue and an offset, on unpremultiplied colour; alpha

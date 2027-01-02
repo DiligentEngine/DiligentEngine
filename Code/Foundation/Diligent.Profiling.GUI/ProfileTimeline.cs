@@ -1,3 +1,5 @@
+namespace Diligent.Profiling.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.GUI;
 using Diligent.VG;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.Profiling.GUI;
 
 // The frames chosen on one time axis: a lane per thread with its scopes stacked by depth, the
 // GPU's passes in a lane of their own drawn as the scopes are; the ruler (the time from the first

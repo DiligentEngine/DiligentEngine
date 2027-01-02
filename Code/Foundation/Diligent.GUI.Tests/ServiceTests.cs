@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Services a library finds through its GUI (the gamekit's InputPrompts): set, replaced and
 /// cleared by key, borrowed, and followed by bindings.

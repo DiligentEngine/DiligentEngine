@@ -1,10 +1,10 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Text;
 using Diligent.Core;
 using Diligent.VG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Rich text runs and their markup: what each tag sets, how runs merge and nest, and that nothing
 /// malformed is ever dropped.

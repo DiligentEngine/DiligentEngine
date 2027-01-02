@@ -1,9 +1,9 @@
+namespace Diligent.VG;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG;
 
 /// Cuts a polyline into dashes.
 public static class DashGenerator

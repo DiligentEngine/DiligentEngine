@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -8,8 +10,6 @@ using Diligent.Resource;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Editor.Scene;
 
 /// The prefab verbs of a scene page's edits: placing an instance, swapping an entity for
 /// one, and putting a member's component back to what the template gave it.

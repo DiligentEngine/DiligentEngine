@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Texture;
+
 using System;
 using Diligent.Content;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Textures.Pipeline;
-
-namespace Diligent.Editor.Texture;
 
 /// Opens a TextureAsset in the texture page; a page asks for its services when it is made.
 public sealed class TextureEditorPageFactory : IEditorPageFactory

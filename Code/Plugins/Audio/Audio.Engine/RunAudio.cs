@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Audio;
+
 using System;
 using Diligent.Audio;
 using Diligent.Core;
 using Diligent.Resource;
 using Diligent.Run;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Audio;
 
 /// `Audio`: the run's music and one shots, by asset id, and the buses. The subsystem's own
 /// (AudioSubsystem makes and offers them): one on the application's services, and one per run, among

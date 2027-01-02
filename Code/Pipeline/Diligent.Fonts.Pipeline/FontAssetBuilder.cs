@@ -1,3 +1,5 @@
+namespace Diligent.Fonts.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -10,8 +12,6 @@ using Diligent.Fonts.HarfBuzz;
 using Diligent.Fonts.Resource;
 using Diligent.Fonts.TrueType;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Fonts.Pipeline;
 
 /// Bakes a font file into the cooked record and its concatenated atlas pixels.
 ///

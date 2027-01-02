@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Fonts.DistanceField.Baker.Tests;
+
+using System;
 
 /// Where the ink sits inside one glyph's cell.
 ///

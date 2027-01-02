@@ -1,3 +1,5 @@
+namespace Particles.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,8 +9,6 @@ using Diligent.Core.Reflection;
 using Diligent.Resource;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Particles.Tests;
 
 /// The effect and its instance: systems, sub emitter routing, and local space.
 public class ParticleEffectTests

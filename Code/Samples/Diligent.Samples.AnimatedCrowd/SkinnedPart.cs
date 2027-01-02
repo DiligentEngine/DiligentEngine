@@ -1,8 +1,8 @@
+namespace Diligent.Samples.AnimatedCrowd;
+
 using System.Collections.Generic;
 using Diligent.Geometry;
 using Diligent.Materials;
-
-namespace Diligent.Samples.AnimatedCrowd;
 
 /// One skinned mesh of the character, with the material it draws with.
 ///

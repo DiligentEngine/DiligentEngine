@@ -1,9 +1,9 @@
+namespace Diligent.Engine.Physics.Tests;
+
 using System;
 using System.Reflection;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Engine.Physics.Tests;
 
 /// What the physics components show a reader. The body, character and joint handles are the physics
 /// world's, made when simulation starts: nothing a person can read or set, so the inspector and the

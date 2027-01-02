@@ -1,11 +1,11 @@
+namespace Diligent.VG.Renderer.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Imaging;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.VG.Renderer.Tests;
 
 /// Taking a batch to the GPU: the vertex conversion, the frame ring, the pipelines a command
 /// picks, and the texture cache.

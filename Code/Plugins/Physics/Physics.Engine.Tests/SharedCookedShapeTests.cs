@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Physics.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -11,8 +13,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Engine.Physics.Tests.PhysicsPlayScene;
-
-namespace Diligent.Engine.Physics.Tests;
 
 /// Bodies whose colliders name one collision shape resource share the world's one shape for it,
 /// which the scene system lets go when nothing in the scene names the resource any more (a body

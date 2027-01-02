@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Shell;
+
+using System;
 
 /// Native file and folder dialogs.
 ///

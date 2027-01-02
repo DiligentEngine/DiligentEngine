@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// ListBox tests: add and clear items, click and keyboard selection, the selection callback, and
 /// scroll-into-view for an off-screen selection.

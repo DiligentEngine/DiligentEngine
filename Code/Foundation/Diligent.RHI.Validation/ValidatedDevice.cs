@@ -1,9 +1,9 @@
+namespace Diligent.RHI.Validation;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core;
-
-namespace Diligent.RHI.Validation;
 
 /// Watches a device: what it is asked to create, what it still owns, and whether it is used after
 /// it is destroyed.

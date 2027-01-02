@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Input.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -13,8 +15,6 @@ using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.Input.Tests;
 
 /// The input map page's registration, its edits as pure functions over the map (the capture
 /// landing, a fresh binding, the listen filter), what its grid says of a set's rows, and the page

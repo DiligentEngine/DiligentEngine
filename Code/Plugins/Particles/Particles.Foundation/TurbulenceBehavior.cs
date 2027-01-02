@@ -1,9 +1,9 @@
+namespace Particles;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Math;
-
-namespace Particles;
 
 /// A swirling field sampled at the particle's own position, so nearby particles move
 /// together rather than each jittering on its own.

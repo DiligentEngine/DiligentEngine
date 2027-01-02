@@ -1,9 +1,8 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using Diligent.Core.IO;
-
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Project;
 
 /// Where an Android build's tools are: the SDK (Gradle's Android plugin reads it) and the NDK the
 /// player is built with. The export and the launcher's Setup find them the same way.

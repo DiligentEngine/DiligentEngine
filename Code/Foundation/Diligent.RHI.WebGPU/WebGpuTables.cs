@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.RHI.WebGPU;
+
+using System;
 
 /// A device's buffers, textures, views and samplers by handle, each table freeing its objects
 /// through the device. Encoders, bind groups and transfer batches look a handle up here as they

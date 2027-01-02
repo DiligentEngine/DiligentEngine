@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -13,8 +15,6 @@ using Diligent.GUI;
 using Diligent.Scenes;
 using static Diligent.GUI.Toolkit;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.Scene;
 
 // A behavior component's behaviours as a property source, under its header in the inspector:
 // reflection does not show them (a behaviour's properties are its class's tunables, as the asset

@@ -1,11 +1,10 @@
+namespace Diligent.Audio;
+
 using System;
 using System.Collections.Generic;
 using MiniAudio;
-
 using static Diligent.Core.Math;
 using static MiniAudio.MiniAudioNative;
-
-namespace Diligent.Audio;
 
 /// Audio containers with no device: probe, decode to PCM, write WAV and reduce to waveform peaks,
 /// over the containers a cooked clip keeps (wav, ogg, mp3, flac).

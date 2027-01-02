@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Fonts.TrueType;
+
+using System;
 
 /// What this backend claims, and how it compares an extension.
 public static class TrueTypeCommon

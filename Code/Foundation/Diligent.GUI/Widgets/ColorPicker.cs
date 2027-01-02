@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Text;
 using Diligent.Core;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // Colour widgets. They edit the values an authored Color holds, which are sRGB (the engine's rule:
 // what a picker and a hex code show; the renderer decodes to linear), so HSV here is over sRGB

@@ -1,11 +1,11 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using CoreMath = Diligent.Core.Math;
 using GraphId = System.UInt64;
-
-namespace Diligent.GUI;
 
 // The graph view: a graph source's nodes on a canvas that pans and zooms over a grid. A node is a
 // widget (its header, title and a row per pin, which the sheet styles), made only while it is in

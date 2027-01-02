@@ -1,11 +1,11 @@
+namespace Diligent.RHI.Vulkan.Tests;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.RHI;
 using Diligent.RHI.Vulkan;
 using Evergine.Bindings.Vulkan;
 using Xunit;
-
-namespace Diligent.RHI.Vulkan.Tests;
 
 /// The command tier end to end on the real GPU: staged upload, recorded work, submission,
 /// timeline wait, readback.

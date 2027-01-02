@@ -1,9 +1,9 @@
-using System;
-using System.Runtime.InteropServices;
-using System.Text;
-using Xunit;
-
 namespace Diligent.Shaders.Tests;
+
+using global::System;
+using global::System.Runtime.InteropServices;
+using global::System.Text;
+using Xunit;
 
 /// DXC driving a real compile.
 ///

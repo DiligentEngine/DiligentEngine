@@ -1,11 +1,11 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Materials.Pipeline;
 using Diligent.Models;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.ModelImporter;
 
 /// Cooking a model's materials into the output database.
 internal static class ModelCookMaterials

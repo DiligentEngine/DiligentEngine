@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Input;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.GUI;
 using Diligent.Input;
-
-namespace Diligent.Editor.Input;
 
 // What the input map page's grid says of a set's rows beyond what its fields say: an action by its
 // name and, closed, its kind and its bindings in a line; a binding by its source and, closed, its

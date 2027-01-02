@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.GUI;
+
+using System;
 
 // Reaching the tree by name rather than by reference: making an element from its tag, finding one
 // by its id, focusing one, and asking for one to be removed at the end of the update.

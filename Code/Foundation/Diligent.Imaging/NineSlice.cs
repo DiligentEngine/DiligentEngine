@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Imaging;
+
+using Diligent.Core;
 
 /// Border insets, in pixels, for nine slice scaling.
 ///

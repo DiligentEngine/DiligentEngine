@@ -1,12 +1,13 @@
+// The namespace is DockingTests, not Docking.Tests: the module's own static class is Docking, and
+// a namespace of that name would shadow it here.
+
+namespace Diligent.GUI.DockingTests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
 using static Diligent.GUI.DockingTests.DockingFixtures;
-
-// The namespace is DockingTests, not Docking.Tests: the module's own static class is Docking, and
-// a namespace of that name would shadow it here.
-namespace Diligent.GUI.DockingTests;
 
 /// A DockArea 800 by 600 in a root, four panels registered (the console may not close), the scene
 /// tabbed in the central stack.

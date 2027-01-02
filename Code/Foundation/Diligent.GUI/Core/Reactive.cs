@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // Values that update what depends on them (after AUI's property system: dependency tracking, no
 // manual subscriptions). A Property holds a value and records who reads it; a Computed is a value

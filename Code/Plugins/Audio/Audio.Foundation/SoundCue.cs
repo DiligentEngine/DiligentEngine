@@ -1,10 +1,9 @@
+namespace Diligent.Audio;
+
 using System;
 using System.Collections.Generic;
 using System.Threading;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Audio;
 
 /// ONE TRIGGER, one of several clips, weighted, with per trigger jitter.
 ///

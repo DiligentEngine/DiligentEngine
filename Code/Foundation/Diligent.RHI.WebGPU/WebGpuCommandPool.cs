@@ -1,8 +1,8 @@
+namespace Diligent.RHI.WebGPU;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Wgpu;
-
-namespace Diligent.RHI.WebGPU;
 
 /// The pool, which is bookkeeping rather than a pool.
 ///

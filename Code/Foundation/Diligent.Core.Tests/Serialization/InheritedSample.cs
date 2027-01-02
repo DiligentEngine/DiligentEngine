@@ -1,7 +1,7 @@
+namespace Diligent.Core.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Core.Tests;
 
 /// A three level chain, so the walk is tested against something deeper than one base.
 ///

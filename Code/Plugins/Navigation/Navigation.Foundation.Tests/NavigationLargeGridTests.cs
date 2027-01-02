@@ -1,3 +1,5 @@
+namespace Navigation.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using RecastNavigation;
 using Xunit;
 using static Navigation.Tests.NavigationFixture;
-
-namespace Navigation.Tests;
 
 /// A navmesh of more than 256 tiles.
 public unsafe class NavigationLargeGridTests

@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.Net.Tls;
+
+using System.Collections.Generic;
 
 /// Certificates a client trusts: a PEM bundle, and certificates in DER (the Windows store hands
 /// them so). Either may be empty.

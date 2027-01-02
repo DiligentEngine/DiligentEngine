@@ -1,6 +1,6 @@
-using Diligent.Imaging;
-
 namespace Diligent.Editor.Fonts;
+
+using Diligent.Imaging;
 
 /// What a preview bake produced: the atlas as displayable RGBA8, or null when the source was
 /// missing, unparseable, or the atlas too small.

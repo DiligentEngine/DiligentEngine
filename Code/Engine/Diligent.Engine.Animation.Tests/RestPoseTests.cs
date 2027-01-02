@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Animation.Tests;
+
 using Diligent.Animation;
 using Diligent.Core;
 using Diligent.Engine.Render;
@@ -7,8 +9,6 @@ using Diligent.Scenes;
 using Xunit;
 using static Diligent.Core.Math;
 using static Diligent.Engine.Animation.Tests.Near;
-
-namespace Diligent.Engine.Animation.Tests;
 
 /// The rest pose: a skinned mesh fed no palette draws its raw vertices, which an FBX file keeps in
 /// its authoring tool's axes (the bind matrices carry the turn upright). So an animator feeds its

@@ -1,7 +1,7 @@
+namespace Diligent.Engine.Run;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Engine.Run;
 
 /// A store of a run's saves, as a game holds it (`SaveStore slot = saves.OpenSlotStore("1");`): the
 /// saves, WEAKLY, and the store's handle. A copy is the same store. Once the store is gone (a slot

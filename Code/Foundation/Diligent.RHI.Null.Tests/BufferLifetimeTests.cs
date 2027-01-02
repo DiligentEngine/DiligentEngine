@@ -1,10 +1,10 @@
+namespace Diligent.RHI.Null.Tests;
+
 using System;
 using System.Text;
 using Diligent.Core;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.RHI.Null.Tests;
 
 /// Buffers by handle, and when a destroyed one is really freed. A destroyed buffer's handle is
 /// stale at once; the buffer itself waits until every recording begun before the destroy has been

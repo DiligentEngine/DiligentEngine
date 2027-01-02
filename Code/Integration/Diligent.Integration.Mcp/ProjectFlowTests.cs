@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Mcp;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -18,8 +20,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Integration.Mcp.McpCalls;
-
-namespace Diligent.Integration.Mcp;
 
 /// The agent shaped project flow, headless, through the tools in the order the guide teaches:
 /// create, open, inspect, import, cook, and the project's settings, with no device anywhere.

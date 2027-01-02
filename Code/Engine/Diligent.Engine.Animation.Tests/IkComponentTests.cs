@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Animation.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -10,8 +12,6 @@ using Diligent.Scenes;
 using Xunit;
 using static Diligent.Core.Math;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Animation.Tests;
 
 /// Inverse kinematics on scene entities: the end bone follows a moving target entity in the world,
 /// through a model space that is the mesh entity's (moved and turned apart from the animator); the

@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Input.Pipeline;
+
+using Diligent.Core.Serialization;
 
 /// Registration for the input authoring types.
 [SerializableRegistry]

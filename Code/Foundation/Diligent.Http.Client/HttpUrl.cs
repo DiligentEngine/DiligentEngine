@@ -1,7 +1,7 @@
+namespace Diligent.Http.Client;
+
 using System;
 using System.Globalization;
-
-namespace Diligent.Http.Client;
 
 /// A URL the client can fetch.
 public sealed class HttpUrl

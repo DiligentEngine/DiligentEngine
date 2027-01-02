@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.RHI.Validation;
+
+using Diligent.Core;
 
 /// Watches the acquire, present and resize cycle, which has a strict order that backends enforce
 /// with a hang rather than an error.

@@ -1,6 +1,6 @@
-using Diligent.Content;
-
 namespace Diligent.Scenes.Pipeline;
+
+using Diligent.Content;
 
 /// What generating a prefab or scene from a model manifest produced.
 public struct ModelPrefabResult

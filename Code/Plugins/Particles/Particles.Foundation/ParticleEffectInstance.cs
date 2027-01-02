@@ -1,7 +1,7 @@
+namespace Particles;
+
 using System;
 using Diligent.Core;
-
-namespace Particles;
 
 /// One playing effect: it drives every system and routes the sub emitter events between
 /// them.

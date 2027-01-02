@@ -1,3 +1,5 @@
+namespace Diligent.Textures.Resource.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -7,8 +9,6 @@ using Diligent.RHI.Null;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Textures.Resource.Tests;
 
 /// A scratch mount, a content database over it, a null device, and the texture factory registered.
 /// The whole stack, because a device backed factory measured against a stand in would prove

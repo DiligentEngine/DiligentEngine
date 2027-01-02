@@ -1,3 +1,5 @@
+namespace Diligent.Engine.GUI;
+
 using Diligent.Core;
 using Diligent.Engine.Input;
 using Diligent.Engine.Render;
@@ -6,8 +8,6 @@ using Diligent.Input;
 using Diligent.Render;
 using Diligent.Scenes;
 using Diligent.Shell;
-
-namespace Diligent.Engine.GUI;
 
 /// The input: the engine's active input source (the player's window, an editor Game tab's view)
 /// into ONE root a frame, through GUI.Shell's bridge (one per root, each root its own dispatcher).

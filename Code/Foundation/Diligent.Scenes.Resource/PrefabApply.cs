@@ -1,3 +1,5 @@
+namespace Diligent.Scenes.Resource;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -6,10 +8,7 @@ using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
 using Diligent.Xml.Serialization;
-
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Scenes.Resource;
 
 /// Applying an instance BACK to its prefab: what the user built in the scene becomes the
 /// template.

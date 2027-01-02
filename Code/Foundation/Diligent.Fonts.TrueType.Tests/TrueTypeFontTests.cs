@@ -1,10 +1,10 @@
+namespace Diligent.Fonts.TrueType.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.IO;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Fonts.TrueType.Tests;
 
 /// Parsing a real typeface: metrics, glyphs, kerning and measurement.
 public sealed class TrueTypeFontTests

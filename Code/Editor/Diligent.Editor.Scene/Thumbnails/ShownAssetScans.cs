@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -10,8 +12,6 @@ using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using static Diligent.Core.Hashing;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene;
 
 /// The assets a scene's or a prefab's thumbnail shows, as the export's reference scan finds them
 /// (the document loaded into a scratch scene, its prefabs spawned, nothing bound or built),

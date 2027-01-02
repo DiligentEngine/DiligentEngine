@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Models;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -9,8 +11,6 @@ using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.Models.Resource;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.Models;
 
 // A cooked model (ModelResource) put into a scene as entities, outside any project's prefabs: what a
 // host that cooks a model file at run time does with it (the import window's model preview). One

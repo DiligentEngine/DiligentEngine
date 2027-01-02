@@ -1,3 +1,5 @@
+namespace Diligent.Render.Pipeline.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
@@ -10,8 +12,6 @@ using Diligent.Xml.Serialization;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.Math;
-
-namespace Diligent.Render.Pipeline.Tests;
 
 /// The render profile assets: a profile asset round trips its values through its source envelope,
 /// cooks to its record by a copy, loads through the runtime factory, and declares its texture

@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Heightfield.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Heightfield.Pipeline;
 using Xunit;
-
-namespace Diligent.Editor.Heightfield.Tests;
 
 /// The heightfield editor's registration, the asset's snapshot and its thumbnail.
 public class HeightfieldEditorTests

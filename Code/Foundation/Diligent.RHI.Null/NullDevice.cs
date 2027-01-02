@@ -1,8 +1,8 @@
+namespace Diligent.RHI.Null;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.RHI.Null;
 
 /// A device that creates real objects holding no GPU state.
 ///

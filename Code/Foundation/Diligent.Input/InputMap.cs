@@ -1,8 +1,8 @@
+namespace Diligent.Input;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Input;
 
 /// A whole game's bindings: the sets, their actions, and the bindings under them.
 ///

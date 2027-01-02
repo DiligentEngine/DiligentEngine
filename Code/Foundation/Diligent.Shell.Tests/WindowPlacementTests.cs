@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Shell.Tests;
+
+using Xunit;
 
 /// Where a main window goes: a first run's share of the primary screen, centred and maximized, and
 /// a remembered place brought back onto the screens there are.

@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Engine.DefaultApp;
+
+using Diligent.Core.Serialization;
 
 /// Registration for this library's user settings sections, which loading the file instantiates by
 /// name: the quality choice and the present mode.

@@ -1,10 +1,10 @@
+namespace Diligent.Profiling.Tests;
+
 using System;
 using System.Buffers.Binary;
 using Diligent.Core.IO;
 using Xunit;
 using SeekOrigin = System.IO.SeekOrigin;
-
-namespace Diligent.Profiling.Tests;
 
 /// The profiler's stream: frames written with the tables they lean on and read back as a capture,
 /// a source like the live store. A capture file is this stream saved; later a socket carries the

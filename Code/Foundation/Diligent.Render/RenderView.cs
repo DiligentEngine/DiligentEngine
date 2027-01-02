@@ -1,12 +1,11 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Scenes;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render;
 
 /// One view: WHAT to draw, being a shared scene snapshot, from WHERE, and INTO WHAT.
 ///

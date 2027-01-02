@@ -1,9 +1,9 @@
+namespace Diligent.ModelImporter.Tests;
+
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Pipeline.Importer;
 using Xunit;
-
-namespace Diligent.ModelImporter.Tests;
 
 /// A model claims its folder by the import's clash rule (ImportPaths.FindImportClash): the same file
 /// again is a re-import in place (its manifest's guid kept); another folder's file of the same name

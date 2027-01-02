@@ -1,8 +1,8 @@
+namespace Diligent.Engine.Net;
+
 using Diligent.Net.Manager;
 using Diligent.Run;
 using Diligent.Runtime;
-
-namespace Diligent.Engine.Net;
 
 /// The once per context networking subsystem, and the owner of the TRANSPORT PUMP.
 ///

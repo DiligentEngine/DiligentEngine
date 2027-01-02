@@ -1,11 +1,11 @@
+namespace Navigation.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Xunit;
 using static Navigation.Tests.NavigationFixture;
-
-namespace Navigation.Tests;
 
 /// The crowd: agents that steer to their targets and avoid one another.
 public class NavigationCrowdTests

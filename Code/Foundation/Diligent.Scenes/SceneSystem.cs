@@ -1,9 +1,9 @@
+namespace Diligent.Scenes;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Diligent.Scenes;
 
 /// The base for a per scene system: the unit a scene owns, ticks per phase, and notifies of entity
 /// lifecycle.

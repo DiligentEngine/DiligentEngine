@@ -1,8 +1,8 @@
+namespace Diligent.RHI.Validation;
+
 using System;
 using System.Globalization;
 using Diligent.Core;
-
-namespace Diligent.RHI.Validation;
 
 /// Watches an upload batch: what it is handed, and whether it is used after it is gone.
 public sealed class ValidatedTransferBatch : ITransferBatch

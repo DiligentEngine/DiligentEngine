@@ -1,10 +1,10 @@
+namespace Diligent.Engine.Physics;
+
 using Diligent.Core;
 using Diligent.Physics;
 using Diligent.Physics.Resource;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Physics;
 
 /// What a body's or a collider's shape fills, for the managers measuring their entities for the
 /// scene (ISceneEntityBounds).

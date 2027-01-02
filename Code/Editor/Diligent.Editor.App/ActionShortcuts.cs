@@ -1,9 +1,9 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Editor.Core;
 using Diligent.GUI;
-
-namespace Diligent.Editor.App;
 
 /// The editor's keys GENERATED from the action registry.
 /// Every action's effective chord (the user's override or the declaration's default) and every

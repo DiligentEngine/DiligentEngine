@@ -1,7 +1,7 @@
+namespace Navigation;
+
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Navigation;
 
 /// OPT IN capture of the bake's intermediate stages, which is what a failed or surprising
 /// bake is debugged with.

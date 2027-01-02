@@ -1,11 +1,11 @@
+namespace Diligent.Resource.Tests;
+
 using System;
 using System.Diagnostics;
 using System.Globalization;
 using System.Threading;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Resource.Tests;
 
 /// The async surface a loading screen and a scene load are built out of: the ready callback, the
 /// bind mode, the batch, and the pump budget.

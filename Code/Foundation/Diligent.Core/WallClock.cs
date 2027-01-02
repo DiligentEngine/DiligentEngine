@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Core;
+
+using System;
 
 /// A date and a time of day on the proleptic Gregorian calendar.
 [NoAlloc]

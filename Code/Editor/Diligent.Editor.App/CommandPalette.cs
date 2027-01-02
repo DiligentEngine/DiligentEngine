@@ -1,11 +1,11 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.GUI;
-
-namespace Diligent.Editor.App;
 
 // CommandPalette: every action by name. Its frame is markup (Data/Editor/CommandPalette.xml: the
 // kit's picker, a search field over a list and a hint), its rows the registry's declarations filtered

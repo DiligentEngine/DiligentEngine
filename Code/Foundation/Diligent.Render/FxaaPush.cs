@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Render;
 
 /// What the FXAA pass pushes, mirroring fxaa.ps.hlsl's FxaaPush.
 [StructLayout(LayoutKind.Sequential)]

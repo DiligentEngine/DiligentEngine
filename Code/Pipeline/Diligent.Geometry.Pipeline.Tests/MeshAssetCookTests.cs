@@ -1,3 +1,5 @@
+namespace Diligent.Geometry.Pipeline.Tests;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Content;
@@ -8,8 +10,6 @@ using Diligent.VFS;
 using Diligent.Xml.Serialization;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Geometry.Pipeline.Tests;
 
 /// The mesh cook, and the sidecar split it writes through.
 public sealed class MeshAssetCookTests

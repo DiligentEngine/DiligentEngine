@@ -1,11 +1,11 @@
+namespace Diligent.Geometry.Resource.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Resource;
 using Xunit;
-
-namespace Diligent.Geometry.Resource.Tests;
 
 /// Meshes as resources: cook a mesh into the content database, then build it back through the
 /// ResourceManager and check the runtime mesh is the one that went in.

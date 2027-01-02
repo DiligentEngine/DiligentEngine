@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Audio.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Audio;
@@ -6,8 +8,6 @@ using Diligent.Core.Serialization;
 using Diligent.Sequencing;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Audio.Tests;
 
 /// A sequence's sound track on a playing scene: a section entered part way starts its voice there, a
 /// voice that wanders is moved back to the playhead and a jump moves it at once, the voice pauses

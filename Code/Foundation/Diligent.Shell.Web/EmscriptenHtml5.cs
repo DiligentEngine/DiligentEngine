@@ -1,7 +1,7 @@
+namespace Diligent.Shell.Web;
+
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Shell.Web;
 
 /// The slice of emscripten/html5.h and emscripten.h this shell needs.
 ///

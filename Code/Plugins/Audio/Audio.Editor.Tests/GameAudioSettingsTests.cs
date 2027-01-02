@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Audio.Tests;
+
 using System;
 using Diligent.Core.Serialization;
 using Diligent.Editor.App;
@@ -8,10 +10,7 @@ using Diligent.Runtime;
 using Diligent.Runtime.Client;
 using Diligent.Shell;
 using Xunit;
-
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Audio.Tests;
 
 /// The editor's game audio preference is audio's: registering the audio pages offers it, it reads
 /// and writes the user's editor settings, and its value reaches the audio of the host the Game tabs

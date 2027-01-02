@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -9,8 +11,6 @@ using Diligent.Editor.Project;
 using Diligent.GUI;
 using Xunit;
 using KeyCode = Diligent.GUI.KeyCode;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The asset type of Create Asset's project.
 public class CreateTestAsset

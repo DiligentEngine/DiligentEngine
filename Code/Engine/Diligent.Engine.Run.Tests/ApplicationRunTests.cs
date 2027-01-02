@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Run.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Engine.Behavior;
@@ -6,10 +8,7 @@ using Diligent.Run;
 using Diligent.Scenes;
 using Diligent.Shell;
 using Xunit;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Engine.Run.Tests;
 
 /// The running game as an object: its scene group, its bus, its input, and the load orchestration
 /// it owns.

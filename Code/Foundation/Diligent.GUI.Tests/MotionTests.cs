@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// What `transition` and `animation` declare, the longhands they expand into, and the specs
 /// composed back out of those longhands.

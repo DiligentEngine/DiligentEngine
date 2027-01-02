@@ -1,10 +1,10 @@
+namespace Diligent.VG;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG;
 
 /// Turns polylines into stroke geometry, with joins, caps, dashing and an antialiased fringe.
 public static class StrokeTessellator

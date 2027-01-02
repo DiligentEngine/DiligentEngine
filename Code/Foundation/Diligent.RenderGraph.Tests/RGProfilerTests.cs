@@ -1,10 +1,10 @@
+namespace Diligent.RenderGraph.Tests;
+
 using System;
 using Diligent.Profiling;
 using Diligent.RHI;
 using Diligent.RHI.Null;
 using Xunit;
-
-namespace Diligent.RenderGraph.Tests;
 
 /// The render graph's half of the profiler, without a GPU: on the Null device (no timestamps) a
 /// graph's passes show as CPU scopes of the frame and no GPU lane is made. The GPU path is probed

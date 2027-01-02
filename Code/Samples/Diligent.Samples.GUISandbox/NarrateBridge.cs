@@ -1,11 +1,11 @@
+namespace Diligent.Samples.GUISandbox;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Core.Logging;
 using Diligent.GUI;
-
-namespace Diligent.Samples.GUISandbox;
 
 /// The narrate flag: a bridge that speaks to the console as a screen reader would aloud: each
 /// focus change (what it reached, what it is, its value and states) and each announcement.

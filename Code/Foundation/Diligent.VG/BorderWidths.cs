@@ -1,7 +1,7 @@
+namespace Diligent.VG;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.VG;
 
 /// A box's border width on each side (VGContext.DrawBox).
 [NoAlloc]

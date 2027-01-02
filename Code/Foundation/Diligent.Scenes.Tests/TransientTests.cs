@@ -1,7 +1,7 @@
+namespace Diligent.Scenes.Tests;
+
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.Scenes.Tests;
 
 /// A transient entity goes away once nothing under it plays any more, or after its time; only while
 /// the scene simulates.

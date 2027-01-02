@@ -1,6 +1,6 @@
-using System;
-
 namespace Navigation;
+
+using System;
 
 /// The runtime product a zone binds: the loaded navmesh.
 ///

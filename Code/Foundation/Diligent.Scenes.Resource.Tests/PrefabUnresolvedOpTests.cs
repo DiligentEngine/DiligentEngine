@@ -1,3 +1,5 @@
+namespace Diligent.Scenes.Resource.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -6,8 +8,6 @@ using Diligent.Core.Serialization;
 using Diligent.Xml;
 using Diligent.Xml.Serialization;
 using Xunit;
-
-namespace Diligent.Scenes.Resource.Tests;
 
 /// An instance override of a component type this build has no manager for.
 ///

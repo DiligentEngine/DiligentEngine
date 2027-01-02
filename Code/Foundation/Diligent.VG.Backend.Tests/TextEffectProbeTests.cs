@@ -1,3 +1,5 @@
+namespace Diligent.VG.Backend.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Fonts;
@@ -6,8 +8,6 @@ using Diligent.Fonts.TrueType;
 using Diligent.Imaging;
 using Diligent.RHI.TestSupport;
 using Xunit;
-
-namespace Diligent.VG.Backend.Tests;
 
 /// Text effects on the GPU: a distance-field 'I' (one rectangle) baked at 48 px and drawn at
 /// that size, so a pixel of the text is a texel of the bake. In an Encoded canvas a byte is

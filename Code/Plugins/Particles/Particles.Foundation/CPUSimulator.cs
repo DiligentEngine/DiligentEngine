@@ -1,7 +1,7 @@
+namespace Particles;
+
 using System;
 using System.Collections.Generic;
-
-namespace Particles;
 
 /// Behaviours in declaration order, on this thread. ORDER MATTERS: drag applied before a
 /// force is not the same as after it.

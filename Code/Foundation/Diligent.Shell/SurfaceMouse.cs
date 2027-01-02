@@ -1,9 +1,9 @@
+namespace Diligent.Shell;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Shell;
 
 /// The surface's mouse: the raw one transformed into content space and gated by whether the
 /// surface is hovered or captured.

@@ -1,13 +1,12 @@
+namespace Diligent.Scenes.Resource;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
-
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Scenes.Resource;
 
 /// Instantiating a prefab payload into a scene.
 ///

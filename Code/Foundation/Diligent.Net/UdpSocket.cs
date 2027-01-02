@@ -1,9 +1,9 @@
+namespace Diligent.Net;
+
 using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
-
-namespace Diligent.Net;
 
 /// A real UDP socket presented as an IDatagramSocket.
 ///

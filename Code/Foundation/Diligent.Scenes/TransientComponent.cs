@@ -1,10 +1,10 @@
+namespace Diligent.Scenes;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Scenes;
 
 /// An entity that goes away on its own once it has played out, such as an effect spawned for a
 /// hit: with no time set, it and its children are removed once nothing under it plays any more,

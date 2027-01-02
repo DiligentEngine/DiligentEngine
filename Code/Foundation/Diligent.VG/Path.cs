@@ -1,11 +1,11 @@
+namespace Diligent.VG;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG;
 
 /// An immutable path: a command stream and the points those commands consume.
 ///

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,8 +10,6 @@ using Diligent.GUI;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 using KeyCode = Diligent.GUI.KeyCode;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The picker over its markup (Data/Editor/Picker.xml): rows under their sections, favourites
 /// first; the current value checked and lit, the foot saying Esc keeps it; Up and Down past the

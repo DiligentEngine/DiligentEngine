@@ -1,9 +1,9 @@
+namespace Diligent.Heightfield.Resource;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Heightfield.Resource;
 
 /// The cooked heightfield METADATA: the grid's parameters, and nothing else.
 ///

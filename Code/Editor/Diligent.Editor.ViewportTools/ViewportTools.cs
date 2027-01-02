@@ -1,3 +1,5 @@
+namespace Diligent.Editor.ViewportTools;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -5,8 +7,6 @@ using Diligent.Editor.Core;
 using Diligent.Render;
 using Diligent.Scenes;
 using Diligent.Shell;
-
-namespace Diligent.Editor.ViewportTools;
 
 /// The host's GPU pick seam, the render subsystem's RequestPick over the page's viewport key: a tool
 /// asks for the entities under a pixel rect of the view and polls for the answer a few frames later.

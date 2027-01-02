@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Markup coverage: every control is a markup element. The data views take their data from markup
 /// (a tree's nested items, a table's columns and rows), a scroll bar is a range like the slider,

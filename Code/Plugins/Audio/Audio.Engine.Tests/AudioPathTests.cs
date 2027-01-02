@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Audio.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Audio;
@@ -8,11 +10,8 @@ using Diligent.Resource;
 using Diligent.Runtime;
 using Diligent.VFS;
 using Xunit;
-
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Audio.Tests;
 
 /// Audio named by its content path: a clip's path plays the clip, a cue's resolves one of its
 /// clips, and a path that names nothing, or content that is neither, plays nothing.

@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.RHI.WebGPU.Tests;
+
+using Xunit;
 
 /// The collection for suites that touch PROCESS WIDE state.
 ///

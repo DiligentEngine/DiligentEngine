@@ -1,7 +1,7 @@
+namespace Diligent.PropertyAnimation.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.PropertyAnimation.Tests;
 
 /// Resolving a property path, and reading and writing through it.
 public class PropertyBindingTests

@@ -1,9 +1,9 @@
+namespace Diligent.Run.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Run.Tests;
 
 /// A run's services (owned, borrowed, replaced, per session), its sessions and their hooks, its id
 /// never reused, and the registry announcing each transition once to every listener, clearing the

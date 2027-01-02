@@ -1,10 +1,10 @@
+namespace Dialogue.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Xunit;
-
-namespace Dialogue.Tests;
 
 /// The runner playing conversations written as text and parsed here (the cook's parser compiles
 /// them), against a stand-in host that records what the runner tells the game and holds the save

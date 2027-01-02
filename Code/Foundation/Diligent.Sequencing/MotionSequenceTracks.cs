@@ -1,3 +1,5 @@
+namespace Diligent.Sequencing;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -5,10 +7,7 @@ using Diligent.Core.Logging;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Scenes;
-
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Sequencing;
 
 /// Where the motion kinds play among the others: after the property tracks, so a look or a shake
 /// lands on the place and turn the keys set; before the camera cuts.

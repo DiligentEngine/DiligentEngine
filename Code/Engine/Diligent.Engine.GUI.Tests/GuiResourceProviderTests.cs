@@ -1,3 +1,5 @@
+namespace Diligent.Engine.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -5,8 +7,6 @@ using Diligent.GUI;
 using Diligent.Imaging;
 using Diligent.VG.SVG;
 using Xunit;
-
-namespace Diligent.Engine.GUI.Tests;
 
 /// The GUI's resources by asset guid: documents, sheets, vector images and textures, each only as
 /// what it was cooked as, and a re-cook seen at the next poll.

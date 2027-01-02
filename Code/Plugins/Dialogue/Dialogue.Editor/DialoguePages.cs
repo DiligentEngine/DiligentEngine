@@ -1,3 +1,5 @@
+namespace Dialogue;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -14,8 +16,6 @@ using Diligent.GUI;
 using Diligent.Run;
 using Diligent.Runtime.Client;
 using Diligent.Scenes;
-
-namespace Dialogue;
 
 /// A page over an asset that is a list of items, each edited apart. The items are a list beside the
 /// grid, by name; the list's bar adds an item and removes the chosen one, and its search keeps the

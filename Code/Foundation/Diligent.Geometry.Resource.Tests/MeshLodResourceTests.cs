@@ -1,10 +1,10 @@
+namespace Diligent.Geometry.Resource.Tests;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Resource;
 using Xunit;
-
-namespace Diligent.Geometry.Resource.Tests;
 
 /// The LOD chain across the cook and build boundary.
 ///

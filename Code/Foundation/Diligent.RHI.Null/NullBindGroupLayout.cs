@@ -1,8 +1,8 @@
+namespace Diligent.RHI.Null;
+
 using System;
 using System.Collections.Generic;
 using Diligent.RHI;
-
-namespace Diligent.RHI.Null;
 
 public sealed class NullBindGroupLayout : IBindGroupLayout
 {

@@ -1,3 +1,5 @@
+namespace Diligent.GUI.Hosting.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -7,8 +9,6 @@ using Diligent.RHI;
 using Diligent.VG.Renderer;
 using Diligent.VG.SVG;
 using Xunit;
-
-namespace Diligent.GUI.Hosting.Tests;
 
 /// The GPU picture baker on the Null RHI backend: a picture asked for is queued, baked when the
 /// frame records, and registered with every target renderer under its key; asked again it is that

@@ -1,8 +1,8 @@
+namespace Diligent.Editor.Project.Tests;
+
 using System.Collections.Generic;
 using System.IO;
 using Xunit;
-
-namespace Diligent.Editor.Project.Tests;
 
 /// The watch on a project's code: what it reports, what it leaves out, and how a burst of saves
 /// settles into one change.

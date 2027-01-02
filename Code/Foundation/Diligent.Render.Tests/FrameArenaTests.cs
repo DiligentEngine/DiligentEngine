@@ -1,8 +1,8 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// The frame arena, and the snapshot over it.
 public sealed class FrameArenaTests

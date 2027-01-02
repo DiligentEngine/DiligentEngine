@@ -1,11 +1,11 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Core;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // NumberField: a number typed, stepped or scrubbed, on the text field's core with a RangeValue,
 // after Godot's SpinBox and LunarSong's drag fields.

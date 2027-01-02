@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Net.Tests;
+
+using Xunit;
 
 /// The RPC table: name hashing, dispatch, broadcast and the pump.
 public class RpcTests

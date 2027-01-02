@@ -1,8 +1,8 @@
+namespace Diligent.VG;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG;
 
 /// Bezier math: evaluating curves, measuring them, flattening them to polylines, and turning an
 /// SVG arc into cubics.

@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Render.Tests;
+
 using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Render;
 using Diligent.Scenes;
 using Xunit;
 using static Diligent.Engine.Render.Tests.Near;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// The render managers measure their entities for the scene (ISceneEntityBounds): a mesh
 /// through its world matrix, an instanced set by its merged sphere once extraction has

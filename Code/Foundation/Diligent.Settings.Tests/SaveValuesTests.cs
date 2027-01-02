@@ -1,3 +1,5 @@
+namespace Diligent.Settings.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -5,8 +7,6 @@ using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Xunit;
 using static Diligent.Xml.Serialization.XmlFormat;
-
-namespace Diligent.Settings.Tests;
 
 /// A game's keyed saved values: typed by key, kept in key order, and a section like any other.
 public class SaveValuesTests

@@ -1,11 +1,11 @@
+namespace Diligent.Net.Tls;
+
 using System;
 using System.Collections.Generic;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using Diligent.Core.IO;
 using Diligent.Core;
-
-namespace Diligent.Net.Tls;
 
 /// The system's trusted roots: the distribution's bundle on Linux and SteamOS (the first of the
 /// usual paths that exists), the ROOT store on Windows, the system's certificate folder on

@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Audio;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -10,8 +12,6 @@ using Diligent.Scenes;
 using Diligent.Sequencing;
 using static Diligent.Core.Math;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Audio;
 
 /// One sound on a sound track's timeline.
 [Reflect]

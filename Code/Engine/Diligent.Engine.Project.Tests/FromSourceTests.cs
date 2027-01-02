@@ -1,10 +1,10 @@
+namespace Diligent.Engine.Project.Tests;
+
 using System;
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using Xunit;
-
-namespace Diligent.Engine.Project.Tests;
 
 /// A game inside an engine checkout builds against the checkout's source: each engine package it
 /// names becomes a reference to the project that packs it (Code/Packages/Diligent.FromSource.targets),

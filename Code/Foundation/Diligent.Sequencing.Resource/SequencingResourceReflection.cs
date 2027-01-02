@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Diligent.Sequencing.Resource;
+
+using Diligent.Core.Reflection;
 
 /// The generated catalog of this module's reflected types: the nested sequence track, which
 /// plays another sequence as a clip.

@@ -1,3 +1,5 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Core.Serialization;
 using CoreMath = Diligent.Core.Math;
 using GraphId = System.UInt64;
-
-namespace Diligent.GUI;
 
 // What a graph view reads: nodes, their pins, links and frames, each by a stable id the source
 // gives, so nothing shifts when one goes. Edits are requests the source applies, as the property

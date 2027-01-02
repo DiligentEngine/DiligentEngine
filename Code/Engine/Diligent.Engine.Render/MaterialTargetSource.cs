@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,8 +8,6 @@ using Diligent.Materials;
 using Diligent.PropertyAnimation;
 using Diligent.Resource;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.Render;
 
 /// The properties of an entity's mesh materials, for property tracks: a track's Target is the
 /// material slot ("0"), its path the property's name as the material editor shows it

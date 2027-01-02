@@ -1,3 +1,5 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -7,8 +9,6 @@ using Diligent.Models;
 using Diligent.Models.Resource;
 using Diligent.Pipeline.Importer;
 using static Diligent.Core.Math;
-
-namespace Diligent.ModelImporter;
 
 /// Fanning a model's skin out as a skeleton asset and its animations as clip assets.
 ///

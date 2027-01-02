@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.VG;
+
+using Diligent.Core;
 
 /// One draw call: a run of indices sharing render state.
 ///

@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // TabBar: a strip of tabs, Godot's TabBar split from the container that shows pages (TabView),
 // each tab a real element as zed's and eepp's are: the button core with its text and icon parts

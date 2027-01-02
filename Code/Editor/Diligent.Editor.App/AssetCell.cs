@@ -1,8 +1,8 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Globalization;
 using Diligent.GUI;
-
-namespace Diligent.Editor.App;
 
 /// One asset or group as the Assets panel draws it: a tile's picture (its thumbnail once there is
 /// one, its type's glyph till then, the star in a corner, a stale or failed badge in another) over

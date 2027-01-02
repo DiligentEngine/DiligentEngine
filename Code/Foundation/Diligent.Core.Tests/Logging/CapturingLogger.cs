@@ -1,8 +1,8 @@
+namespace Diligent.Core.Tests;
+
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core.Logging;
-
-namespace Diligent.Core.Tests;
 
 /// A logger that records what reached it, so tests can assert on delivery rather than on console
 /// output.

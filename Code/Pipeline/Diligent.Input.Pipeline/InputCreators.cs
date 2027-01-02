@@ -1,7 +1,7 @@
+namespace Diligent.Input.Pipeline;
+
 using System;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Input.Pipeline;
 
 /// The input domain's New Asset creators: an input map seeded with the default sets.
 public static class InputCreators

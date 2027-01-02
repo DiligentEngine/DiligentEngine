@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Project;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,8 +8,6 @@ using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Runtime;
 using Diligent.Settings;
-
-namespace Diligent.Engine.Project;
 
 /// What a setting field holds, which decides how it is shown, read and checked.
 public enum SettingKind

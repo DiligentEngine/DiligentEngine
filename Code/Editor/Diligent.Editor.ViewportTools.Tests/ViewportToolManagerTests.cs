@@ -1,8 +1,8 @@
+namespace Diligent.Editor.ViewportTools.Tests;
+
 using System.Collections.Generic;
 using Diligent.Render;
 using Xunit;
-
-namespace Diligent.Editor.ViewportTools.Tests;
 
 public sealed class ToolLog
 {

@@ -1,8 +1,8 @@
+namespace Diligent.Fonts.Tests;
+
 using System;
 using Diligent.Imaging;
 using Xunit;
-
-namespace Diligent.Fonts.Tests;
 
 /// Turning an atlas's coverage into an uploadable image.
 public class FontAtlasTextureTests

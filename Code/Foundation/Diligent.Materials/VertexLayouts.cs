@@ -1,7 +1,7 @@
+namespace Diligent.Materials;
+
 using System;
 using Diligent.RHI;
-
-namespace Diligent.Materials;
 
 /// The predefined vertex layouts, as concrete RHI attributes and strides.
 ///

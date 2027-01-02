@@ -1,9 +1,9 @@
+namespace Diligent.Textures.Tests;
+
 using System;
 using Diligent.Imaging;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.Textures.Tests;
 
 /// Choosing the GPU format that reads an image's bytes correctly.
 public class TextureFormatUtilsTests

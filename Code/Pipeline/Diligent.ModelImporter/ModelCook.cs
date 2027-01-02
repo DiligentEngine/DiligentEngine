@@ -1,3 +1,5 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -10,8 +12,6 @@ using Diligent.Models;
 using Diligent.Models.Resource;
 using Diligent.Pipeline.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.ModelImporter;
 
 /// Cooking a whole loaded model into a content database.
 ///

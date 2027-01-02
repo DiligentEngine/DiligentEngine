@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Physics;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -9,8 +11,6 @@ using Diligent.Physics.Resource;
 using Diligent.Resource;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Physics;
 
 /// A collision shape's thumbnail: its cooked outline as a lit mesh, centred and framed.
 public sealed class CollisionThumbnailGenerator : ISceneThumbnailGenerator

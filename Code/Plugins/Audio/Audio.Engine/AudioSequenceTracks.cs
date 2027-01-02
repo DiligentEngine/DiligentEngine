@@ -1,7 +1,7 @@
+namespace Diligent.Engine.Audio;
+
 using Diligent.Resource;
 using Diligent.Sequencing;
-
-namespace Diligent.Engine.Audio;
 
 /// The audio's sequence track kinds, as a resource module so every composition that reads sequences
 /// with the audio knows them; the sequence libraries know nothing of audio.

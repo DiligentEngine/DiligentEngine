@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // Where a key goes, and in what order. The order is the whole of this file, and every step exists
 // because something above it must get first refusal.

@@ -1,7 +1,7 @@
+namespace Diligent.Core.Tests;
+
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Core.Tests;
 
 /// Axis-aligned bounding boxes: contains, expand, merge.
 public class AABBTests

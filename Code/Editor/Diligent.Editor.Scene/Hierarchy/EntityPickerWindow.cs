@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Text;
 using Diligent.Editor.Core;
 using Diligent.GUI;
 using Diligent.Scenes;
 using ItemId = System.UInt64;
-
-namespace Diligent.Editor.Scene;
 
 // An entity slot's pick (the mock's entity-picker.xml): the scene as its hierarchy shows it, the
 // hierarchy's own tree model (SceneTreeModel) in a picker's frame. The scene is its top row (open,

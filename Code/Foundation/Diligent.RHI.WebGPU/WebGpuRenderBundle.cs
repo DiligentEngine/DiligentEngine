@@ -1,6 +1,6 @@
-using Wgpu;
-
 namespace Diligent.RHI.WebGPU;
+
+using Wgpu;
 
 /// A finished render bundle: pre-recorded commands a pass can replay.
 ///

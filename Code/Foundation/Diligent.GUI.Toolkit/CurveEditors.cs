@@ -1,11 +1,11 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.VG;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // The property grid's curve and gradient editors, and the default editors registered with a grid
 // (they are the last of them, so the registration lives here). A curve or a gradient is one value

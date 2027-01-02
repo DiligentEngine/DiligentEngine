@@ -1,7 +1,7 @@
+namespace Diligent.Mcp;
+
 using System;
 using Diligent.Json;
-
-namespace Diligent.Mcp;
 
 /// The ops hygiene tool every host registers.
 public static class McpHostInfo

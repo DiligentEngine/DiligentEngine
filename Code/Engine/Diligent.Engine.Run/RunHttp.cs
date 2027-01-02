@@ -1,10 +1,10 @@
+namespace Diligent.Engine.Run;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Http;
 using Diligent.Http.Client;
-
-namespace Diligent.Engine.Run;
 
 /// A run's HTTP: the client, made on its first request, and the answers it is waiting for.
 ///

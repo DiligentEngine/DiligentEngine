@@ -1,13 +1,12 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.RenderGraph;
 using Diligent.RHI;
 using Diligent.Shaders;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render;
 
 /// Image based lighting: the split sum environment chain, PER SCENE.
 ///

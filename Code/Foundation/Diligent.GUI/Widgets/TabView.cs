@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.GUI;
+
+using System;
 
 // TabView: a TabBar over the pages its tabs show, Godot's TabContainer. Its pages are its children
 // (markup's `tabpage` with a title, or AddPage), each with a tab in the bar that follows its

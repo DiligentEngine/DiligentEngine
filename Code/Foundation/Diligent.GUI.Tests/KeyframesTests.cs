@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A widget of the class `a` in a GUI, its own size 100 by 50, styled by a sheet and laid out.
 internal sealed class KeyframesBed

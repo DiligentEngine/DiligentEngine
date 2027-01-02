@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -8,8 +10,6 @@ using Diligent.GUI;
 using Diligent.Scenes;
 using ItemId = System.UInt64;
 using Variant = Diligent.GUI.Variant;
-
-namespace Diligent.Editor.Scene;
 
 // The entity tree inside a scene page, one per page (everything scene-scoped is the page's), on the
 // GUI's TreeView. Its model is built again from the live scene when the scene's revision moves, so

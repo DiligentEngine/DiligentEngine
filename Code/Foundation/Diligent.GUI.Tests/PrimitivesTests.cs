@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// The small types: what each one sets out to do, checked on its own.
 public class PrimitivesTests

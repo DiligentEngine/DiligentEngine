@@ -1,9 +1,9 @@
+namespace Diligent.Models;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Models;
 
 /// A skin: the joints a mesh is bound to, and the bind pose those joints were bound in.
 ///

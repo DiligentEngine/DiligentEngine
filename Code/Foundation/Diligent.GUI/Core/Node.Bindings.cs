@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
-
-namespace Diligent.GUI;
 
 // A node's language and auto-translation, and the bindings it owns.
 //

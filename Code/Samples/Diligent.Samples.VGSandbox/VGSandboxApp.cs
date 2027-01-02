@@ -1,3 +1,5 @@
+namespace Diligent.Samples.VGSandbox;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
@@ -6,8 +8,6 @@ using Diligent.Shaders;
 using Diligent.VFS;
 using Diligent.VG;
 using Diligent.VG.Renderer;
-
-namespace Diligent.Samples.VGSandbox;
 
 /// The whole vector graphics stack end to end, in the style of NanoVG's demo.
 ///

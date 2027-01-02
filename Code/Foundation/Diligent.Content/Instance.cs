@@ -1,3 +1,5 @@
+namespace Diligent.Content;
+
 using System;
 using System.Text;
 using Diligent.Core;
@@ -7,8 +9,6 @@ using Diligent.Core.Serialization;
 using Diligent.VFS;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.Content;
 
 /// One stored unit: an identity, a primary object, and any number of named data streams.
 ///

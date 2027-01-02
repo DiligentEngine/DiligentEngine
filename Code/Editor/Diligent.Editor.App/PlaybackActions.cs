@@ -1,7 +1,7 @@
+namespace Diligent.Editor.App;
+
 using System;
 using Diligent.Editor.Core;
-
-namespace Diligent.Editor.App;
 
 /// The playback actions over any IPlaybackPage: playback.play (a toggle, checked while playing:
 /// start, pause, resume), playback.stop (stop and rewind) and playback.restart. A page binds its

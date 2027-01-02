@@ -1,3 +1,5 @@
+namespace Diligent.CrashReport;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -7,8 +9,6 @@ using System.Text.Json;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.CrashReport;
 
 /// Where crash reports are sent: a collector's host and port, and the token it accepts.
 public sealed class CrashServerAddress

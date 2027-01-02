@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // UIWidget: a UINode with the CSS identity and the inputs the styling engine matches on. Its tag,
 // id and classes are what selectors see; it also carries its tooltip, its accessibility

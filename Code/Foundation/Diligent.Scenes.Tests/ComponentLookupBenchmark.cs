@@ -1,10 +1,10 @@
+namespace Diligent.Scenes.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using Xunit;
-
-namespace Diligent.Scenes.Tests;
 
 /// What a component lookup by entity costs: ComponentManager&lt;T&gt;.Get over 100,000 entities, with
 /// 10%, 50% and every one of them holding the component, asked for every entity (holders and the

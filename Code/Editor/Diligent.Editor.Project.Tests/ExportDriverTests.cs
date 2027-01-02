@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -19,10 +21,7 @@ using Diligent.Shaders;
 using Diligent.VFS;
 using Diligent.VFS.Pak;
 using Xunit;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project.Tests;
 
 /// A plugin's settings naming an asset, as the audio's name its bus layout.
 public sealed class ChimeSettings : ISerializable

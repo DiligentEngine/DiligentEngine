@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Shell.Web.Tests;
+
+using Xunit;
 
 /// The devices as FOLDS over a frame's events, which is the part of the shell that decides what a
 /// game reads. None of it needs a browser: the listeners hand these methods their values, and

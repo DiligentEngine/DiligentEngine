@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -11,8 +13,6 @@ using Xunit;
 using static Diligent.Core.Math;
 using static Diligent.Core.Serialization.Serializing;
 using static Diligent.Engine.Render.Tests.Near;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// An instanced set's references and its AUTHORED placement, which is what an artist scattered
 /// rather than anything composed at extract.

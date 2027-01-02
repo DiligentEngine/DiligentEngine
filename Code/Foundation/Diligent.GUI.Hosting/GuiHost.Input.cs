@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Graphics;
-
-namespace Diligent.GUI;
 
 // Where the frame's input goes: the window events told by root, the pointer to the window under it
 // (or the one a press began in), keys and the gamepad to the focused window's pane, the files the

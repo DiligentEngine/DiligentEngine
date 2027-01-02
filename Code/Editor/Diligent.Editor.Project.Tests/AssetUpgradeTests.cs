@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project.Tests;
+
 using System;
 using System.IO;
 using Diligent.Content;
@@ -8,10 +10,7 @@ using Diligent.Engine.Project;
 using Diligent.Pipeline.Core;
 using Diligent.VFS;
 using Xunit;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project.Tests;
 
 /// An asset whose older saves have no Body: its upgrade reads the Body from the file it names.
 /// Each one made is counted, so a test can tell an asset was read.

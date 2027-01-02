@@ -1,7 +1,7 @@
+namespace Diligent.I18N;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.I18N;
 
 /// CLDR's plural categories, in its order (the order rules are tried in).
 public enum PluralCategory : byte

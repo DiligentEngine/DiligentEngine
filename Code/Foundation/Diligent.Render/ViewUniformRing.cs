@@ -1,10 +1,10 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core.Logging;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// A renderer's per view uniforms (camera matrices and the like), one dynamic offset slot per
 /// distinct view a frame.

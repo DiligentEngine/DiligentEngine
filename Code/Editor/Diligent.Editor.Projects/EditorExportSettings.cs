@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Editor.Project;
+
+using Diligent.Core.Serialization;
 
 // HERE, in the project manager's library, so the launcher's Setup reads the SDK the editor's
 // export runs from the editor's store. It was Diligent.Editor.Core's, which a store saved before

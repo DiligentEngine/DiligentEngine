@@ -1,8 +1,8 @@
+namespace Diligent.VG.Tests;
+
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG.Tests;
 
 /// Stencil then cover: the fills ear clipping cannot get right, and path clipping.
 public class VGStencilTests

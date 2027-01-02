@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Shell;
+
+using System;
 
 /// Every input device for one shell run, plus the frame's raw event stream.
 public interface IInputManager

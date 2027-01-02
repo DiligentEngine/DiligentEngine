@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.RHI;
+
+using System;
 
 /// A mesh shader pipeline, which replaces the vertex input and vertex stage with an optional task
 /// stage feeding a mesh stage.

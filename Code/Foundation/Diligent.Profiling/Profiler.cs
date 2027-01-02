@@ -1,11 +1,11 @@
+namespace Diligent.Profiling;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using System.Threading;
 using Diligent.Core;
-
-namespace Diligent.Profiling;
 
 /// The capture store every profiler view reads. Threads record the scopes they finish into rings
 /// of their own, without a lock; at the end of each frame the frame thread gathers them into a

@@ -1,7 +1,7 @@
+namespace Diligent.RHI.Validation;
+
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.RHI.Validation;
 
 /// Wraps an adapter so the devices it creates are watched.
 public sealed class ValidatedAdapter : IAdapter

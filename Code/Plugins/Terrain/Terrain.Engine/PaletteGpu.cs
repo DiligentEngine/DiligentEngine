@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Terrain;
+
+using Diligent.RHI;
 
 /// The palette array views and the per layer tile scale buffer for one terrain.
 ///

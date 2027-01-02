@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.RHI;
+
+using System;
 
 /// The SHAPE of a bind group: which slots exist, of what type, visible to which stages.
 ///

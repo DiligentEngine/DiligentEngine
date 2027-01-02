@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Audio.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Audio;
 using Diligent.Core;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Engine.Audio.Tests;
 
 /// The scene integration, headless: what starts on a scene start, what the per frame sync pushes,
 /// what a finished voice leaves behind, and how the group follows the simulation.

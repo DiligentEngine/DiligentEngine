@@ -1,6 +1,6 @@
-using System.Threading;
-
 namespace Diligent.RHI;
+
+using System.Threading;
 
 /// A device's counts, for the profiler's counters: totals since it was made (a reader takes
 /// differences per frame) and what it holds now.

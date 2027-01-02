@@ -1,3 +1,5 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -6,8 +8,6 @@ using Diligent.Imaging;
 using Diligent.VG.SVG;
 using Xunit;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI.Tests;
 
 /// A 40 by 20 picture for any raster, and a 24 by 12 SVG for any SVG (each SVG asked remembered).
 internal sealed class LayerPictures : ResourceProvider

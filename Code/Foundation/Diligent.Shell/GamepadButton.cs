@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Diligent.Shell;
+
+using Diligent.Core.Reflection;
 
 /// A gamepad button by POSITION, not by label: South is the bottom face button whatever the pad
 /// prints on it, so a binding does not change meaning across controllers.

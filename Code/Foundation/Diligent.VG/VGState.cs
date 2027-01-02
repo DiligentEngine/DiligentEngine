@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.VG;
+
+using Diligent.Core;
 
 /// One snapshot of a context's drawing state, as the state stack holds it.
 [NoAlloc]

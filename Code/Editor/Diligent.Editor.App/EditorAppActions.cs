@@ -1,8 +1,8 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Globalization;
 using Diligent.Editor.Core;
-
-namespace Diligent.Editor.App;
 
 /// What File's actions run. One hook left null keeps its action out.
 public sealed class FileActions

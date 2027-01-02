@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Core.Reflection;
+
+using System;
 
 /// Generates a RegisterAll that adds every [<see cref="ReflectAttribute"/>] type declared in the
 /// project this is applied in to a <see cref="TypeCatalog"/>.

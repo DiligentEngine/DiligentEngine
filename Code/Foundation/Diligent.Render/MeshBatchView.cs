@@ -1,8 +1,8 @@
+namespace Diligent.Render;
+
 using System;
 using Diligent.Geometry;
 using Diligent.Materials;
-
-namespace Diligent.Render;
 
 /// A MeshScene batch, as a frame reads it: what it draws with, and the slots its members hold,
 /// at `FirstSlot` and on (`MemberCount` of them, inside `Capacity`).

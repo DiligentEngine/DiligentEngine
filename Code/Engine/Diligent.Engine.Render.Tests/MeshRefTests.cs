@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render.Tests;
+
 using System;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
@@ -10,8 +12,6 @@ using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using Xunit;
 using static Diligent.Engine.Render.Tests.Near;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// A mesh component's resource references: they round trip by id and resolve through the
 /// manager's PROXY handles, so a reload swaps the product behind every holder at once.

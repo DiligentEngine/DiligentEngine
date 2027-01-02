@@ -1,6 +1,6 @@
-using Diligent.Scenes;
-
 namespace Diligent.Engine.GUI;
+
+using Diligent.Scenes;
 
 /// The pool of GUI canvases.
 ///

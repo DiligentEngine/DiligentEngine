@@ -1,3 +1,5 @@
+namespace Diligent.Http.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,8 +8,6 @@ using System.Threading;
 using Diligent.Net;
 using Xunit;
 using static Diligent.Http.Tests.HttpParserTests;
-
-namespace Diligent.Http.Tests;
 
 /// The server and client over real loopback sockets.
 ///

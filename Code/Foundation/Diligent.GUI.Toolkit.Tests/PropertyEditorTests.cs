@@ -1,11 +1,11 @@
+namespace Diligent.GUI.ToolkitTests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core;
 using Xunit;
 using static Diligent.GUI.ToolkitTests.ToolkitFixtures;
-
-namespace Diligent.GUI.ToolkitTests;
 
 /// Records each call as text: "begin p", "preview p=v", "commit p=v", "commit p=v&amp;mask",
 /// "cancel p".

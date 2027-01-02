@@ -1,9 +1,9 @@
+namespace Diligent.RHI.DX12.Tests;
+
 using System;
 using Windows.Win32.Graphics.Direct3D12;
 using Windows.Win32.Graphics.Dxgi.Common;
 using Xunit;
-
-namespace Diligent.RHI.DX12.Tests;
 
 /// The arena and the alignment it measures.
 ///

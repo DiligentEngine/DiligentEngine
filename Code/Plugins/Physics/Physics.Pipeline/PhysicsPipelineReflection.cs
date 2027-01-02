@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Diligent.Physics.Pipeline;
+
+using Diligent.Core.Reflection;
 
 /// The generated catalog of this module's reflected types: the collision settings physics adds to
 /// a model import, which the import window lays out beside the model's own and an agent sets by

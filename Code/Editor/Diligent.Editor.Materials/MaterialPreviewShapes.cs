@@ -1,6 +1,6 @@
-using Diligent.Geometry;
-
 namespace Diligent.Editor.Materials;
+
+using Diligent.Geometry;
 
 /// The primitive shapes a material previews on, in the order the page's Shape row lists them.
 /// Index zero, the sphere, is the default and what an out of range index builds.

@@ -1,3 +1,5 @@
+namespace Terrain.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
@@ -12,8 +14,6 @@ using Diligent.Scenes;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Terrain.Tests;
 
 /// The Cut Holes brush: a hard edged disc over the hole plane, one command per stroke, and a
 /// save that writes BOTH sidecars so an imported heightfield keeps its image born heights.

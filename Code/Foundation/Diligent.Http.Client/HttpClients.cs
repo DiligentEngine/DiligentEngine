@@ -1,6 +1,6 @@
-using Diligent.Net.Tls;
-
 namespace Diligent.Http.Client;
+
+using Diligent.Net.Tls;
 
 public static class HttpClients
 {

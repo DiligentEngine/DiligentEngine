@@ -1,9 +1,8 @@
+namespace Diligent.Audio.Tests;
+
 using Diligent.Core;
 using Xunit;
-
 using static Diligent.Audio.Tests.AudioEngineFixture;
-
-namespace Diligent.Audio.Tests;
 
 /// Resolving a cue: which variant, and this trigger's jitter.
 public sealed class SoundCueTests

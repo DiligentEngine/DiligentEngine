@@ -1,8 +1,8 @@
+namespace Diligent.VFS;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
-
-namespace Diligent.VFS;
 
 /// A scheme mount table.
 ///

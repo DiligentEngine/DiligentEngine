@@ -1,7 +1,7 @@
+namespace Diligent.Resource;
+
 using System;
 using Diligent.Content;
-
-namespace Diligent.Resource;
 
 /// Builds a runtime product from a stored instance. One factory per product type.
 public interface IResourceFactory

@@ -1,7 +1,7 @@
+namespace Diligent.RHI.WebGPU.Tests;
+
 using System;
 using Xunit;
-
-namespace Diligent.RHI.WebGPU.Tests;
 
 /// Persistent mapping proven ON THE GPU rather than through the shadow.
 ///

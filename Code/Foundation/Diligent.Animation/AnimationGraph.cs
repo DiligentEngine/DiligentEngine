@@ -1,8 +1,8 @@
+namespace Diligent.Animation;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Animation;
 
 /// One layer of a graph: its states, its transitions, and the mask that confines it.
 ///

@@ -1,8 +1,8 @@
+namespace Diligent.VG.Renderer;
+
 using System.Collections.Generic;
 using Diligent.Imaging;
 using Diligent.RHI;
-
-namespace Diligent.VG.Renderer;
 
 /// One source image's GPU side.
 public sealed class CachedTexture

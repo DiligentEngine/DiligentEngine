@@ -1,9 +1,9 @@
+namespace Diligent.Pipeline.Importer;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Pipeline.Importer;
 
 /// Everything an import would create, in fan out order.
 ///

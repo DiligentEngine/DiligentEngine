@@ -1,3 +1,5 @@
+namespace Diligent.RHI.Vulkan;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -5,8 +7,6 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using Diligent.Core;
 using Evergine.Bindings.Vulkan;
-
-namespace Diligent.RHI.Vulkan;
 
 /// The Vulkan instance, its adapters, and the surfaces made from native windows.
 public sealed unsafe class VulkanBackend : IBackend

@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // Window: a movable panel with a title bar and a content area. Modeled on eepp's UIWindow (role
 // only). Dragging the title bar moves the window (or, handed over, starts a drag source's drag);

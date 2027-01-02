@@ -1,7 +1,7 @@
-using System.Collections.Generic;
-using System.Globalization;
-
 namespace Diligent.Shaders;
+
+using global::System.Collections.Generic;
+using global::System.Globalization;
 
 /// What a corpus cook did, and everything that went wrong.
 ///

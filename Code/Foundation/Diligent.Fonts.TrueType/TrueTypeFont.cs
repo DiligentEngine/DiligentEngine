@@ -1,14 +1,11 @@
+namespace Diligent.Fonts.TrueType;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
-
 using StbTrueType;
-
-
 using static StbTrueType.StbTrueTypeNative;
-
-namespace Diligent.Fonts.TrueType;
 
 /// An IFont over a parsed TrueType, OpenType or collection file.
 ///

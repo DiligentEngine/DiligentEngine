@@ -1,8 +1,8 @@
+namespace Diligent.Input;
+
 using System;
 using Diligent.Core;
 using Diligent.Shell;
-
-namespace Diligent.Input;
 
 /// The common case: the whole application's devices, straight off the shell.
 public sealed class ShellInputSource : IInputSourceProvider

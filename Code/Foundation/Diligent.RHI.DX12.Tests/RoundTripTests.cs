@@ -1,8 +1,8 @@
+namespace Diligent.RHI.DX12.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.RHI.DX12.Tests;
 
 /// The whole path through the backend on a real GPU: encode, submit, wait, read back.
 ///

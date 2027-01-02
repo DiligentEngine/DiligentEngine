@@ -1,3 +1,5 @@
+namespace Diligent.Sequencing.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -5,8 +7,6 @@ using Diligent.Core.Serialization;
 using Diligent.PropertyAnimation;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Sequencing.Tests;
 
 /// A play on a scene: property tracks over several bound entities, events fired only when played
 /// through, holds, loops, the three finishes, rebinding, the editor's pose, serialization, and the

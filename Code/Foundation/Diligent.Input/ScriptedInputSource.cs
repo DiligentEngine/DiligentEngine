@@ -1,11 +1,11 @@
+namespace Diligent.Input;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Shell;
-
-namespace Diligent.Input;
 
 /// What one timeline entry does to the virtual devices.
 public enum ScriptedInputKind

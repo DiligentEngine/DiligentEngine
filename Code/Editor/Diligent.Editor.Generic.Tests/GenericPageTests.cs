@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Generic.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -11,8 +13,6 @@ using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 using Label = Diligent.GUI.Label;
-
-namespace Diligent.Editor.Generic.Tests;
 
 /// The generic page from its markup (Data/Editor/AssetForm.xml) over the probe asset in a project:
 /// its rows by their keys (an array's folded under its key, a blob read only, a guid a reference),

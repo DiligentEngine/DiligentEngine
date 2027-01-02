@@ -1,8 +1,8 @@
+namespace Particles;
+
 using System;
 using Diligent.Materials;
 using Diligent.RHI;
-
-namespace Particles;
 
 /// A BATCH: one item per system, texture and blend, carrying a borrowed run of packed
 /// instances.

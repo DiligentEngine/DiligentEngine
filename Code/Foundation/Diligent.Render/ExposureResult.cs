@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using Diligent.RenderGraph;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// What the exposure measurement leaves behind: the adapted value as a graph handle, so the
 /// tonemap's read is a proper edge, and the raw view and a generation for its bind group.

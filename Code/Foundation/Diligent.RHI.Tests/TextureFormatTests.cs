@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.RHI.Tests;
+
+using Xunit;
 
 /// The format tables. Pure data, but the depth and compressed predicates are RANGE CHECKS over
 /// the enum's declaration order, so these also pin that order.

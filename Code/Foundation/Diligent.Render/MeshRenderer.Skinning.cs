@@ -1,3 +1,5 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -6,8 +8,6 @@ using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Profiling;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// MeshRenderer: the shared skinning pool, its staging ring and its device mirror.
 public sealed partial class MeshRenderer

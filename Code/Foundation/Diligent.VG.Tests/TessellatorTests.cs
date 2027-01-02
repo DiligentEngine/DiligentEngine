@@ -1,11 +1,11 @@
+namespace Diligent.VG.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG.Tests;
 
 /// Turning paths into triangles: the filled interior, the antialiased fringe, and strokes with
 /// their joins and caps.

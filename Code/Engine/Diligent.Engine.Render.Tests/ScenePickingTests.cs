@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Render.Tests;
+
 using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Render;
 using Diligent.Scenes;
 using Xunit;
 using static Diligent.Engine.Render.Tests.Near;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// A point on the view becomes the world ray under it (ViewCamera.RayThrough), perspective and
 /// orthographic, and ScenePicking picks the entity whose drawn surface is under a point.

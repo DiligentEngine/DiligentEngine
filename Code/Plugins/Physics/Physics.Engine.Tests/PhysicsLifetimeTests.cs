@@ -1,9 +1,9 @@
+namespace Diligent.Engine.Physics.Tests;
+
 using Diligent.Core;
 using Diligent.Physics;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Engine.Physics.Tests;
 
 /// What a physics component held leaves the world when the component goes, its entity destroyed or
 /// the component taken off, rather than staying as an invisible collider until the scene stops.

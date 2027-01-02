@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,8 +10,6 @@ using Diligent.Mcp;
 // `Resource` names a namespace of the engine's too (Diligent.Resource), so the MCP type is spelled
 // out where it is used as one.
 using McpResource = Diligent.Mcp.Resource;
-
-namespace Diligent.Editor.Mcp;
 
 /// The open project's scene and prefab XML sources as a DYNAMIC resource set, listed live from the
 /// source database: project://scene/&lt;guid&gt; and project://prefab/&lt;guid&gt;, read only, the text byte

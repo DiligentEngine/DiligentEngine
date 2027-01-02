@@ -1,11 +1,11 @@
+namespace Diligent.Samples.WebLifetimeCheck;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.RHI.WebGPU;
 using Diligent.Shell;
 using Diligent.Shell.Web;
-
-namespace Diligent.Samples.WebLifetimeCheck;
 
 /// In a browser, GPU resources destroyed while work still uses them stay alive for that work.
 ///

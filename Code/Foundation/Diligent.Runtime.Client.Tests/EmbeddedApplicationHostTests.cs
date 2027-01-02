@@ -1,11 +1,11 @@
+namespace Diligent.Runtime.Client.Tests;
+
 using Diligent.Core;
 using Diligent.Graphics;
 using Diligent.Graphics.Null;
 using Diligent.Shell;
 using Diligent.Shell.Null;
 using Xunit;
-
-namespace Diligent.Runtime.Client.Tests;
 
 /// The adapter that lets one application run inside an editor unchanged.
 ///

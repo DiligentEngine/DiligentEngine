@@ -1,10 +1,10 @@
+namespace Diligent.Samples.RHI.Sample004_Compute;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample004_Compute;
 
 /// A grid of points animated by a compute shader and drawn as a point list.
 ///

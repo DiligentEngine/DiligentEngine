@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -7,8 +9,6 @@ using Diligent.Editor.Core;
 using Diligent.Pipeline.Core;
 using Diligent.Render.Pipeline;
 using Diligent.Scenes;
-
-namespace Diligent.Editor.Scene;
 
 /// A scene settings block whose values can come from a shared profile asset (the render profiles):
 /// making a profile from a block's values, and writing a profile's values back to its asset.

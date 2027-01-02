@@ -1,7 +1,7 @@
+namespace Navigation;
+
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Navigation;
 
 /// A straight line path across the mesh: the corners from the start to the end.
 ///

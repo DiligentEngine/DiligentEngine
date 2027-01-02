@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Core.Serialization;
+
+using System;
 
 /// A field APPENDED to a layout already in use, which a keyed (text) payload written before it
 /// existed does not have: reading one, the field keeps its default rather than failing the whole

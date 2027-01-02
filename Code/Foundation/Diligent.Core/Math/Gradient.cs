@@ -1,7 +1,7 @@
+namespace Diligent.Core;
+
 using System;
 using System.Runtime.CompilerServices;
-
-namespace Diligent.Core;
 
 /// How the colours between two gradient stops are blended.
 public enum GradientInterpolation : byte

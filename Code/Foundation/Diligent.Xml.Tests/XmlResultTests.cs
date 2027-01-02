@@ -1,8 +1,8 @@
+namespace Diligent.Xml.Tests;
+
 using System;
 using System.Text;
 using Xunit;
-
-namespace Diligent.Xml.Tests;
 
 /// The result codes themselves: their two predicates, their texts, and the FourCC that makes a
 /// value read as itself in a log.

@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 // Colour functions: hsl() and hsla(), color-mix() in sRGB (premultiplied, percentages normalized),
 // and currentColor, the nearest declared colour.

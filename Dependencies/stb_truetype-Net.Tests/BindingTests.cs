@@ -1,9 +1,9 @@
+namespace StbTrueType.Tests;
+
 using System.IO;
 using Xunit;
 
 using static StbTrueType.StbTrueTypeNative;
-
-namespace StbTrueType.Tests;
 
 /// Drives the binding against a REAL font, which is the only way to check a font parser: the
 /// struct layouts either match the library or they do not, and a synthetic file would only test

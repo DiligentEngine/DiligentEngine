@@ -1,3 +1,5 @@
+namespace Diligent.Tools.Cook.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
@@ -12,8 +14,6 @@ using Diligent.Pipeline.Registration;
 using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Tools.Cook.Tests;
 
 /// The cooker's whole path on a real project directory, with the composition root's own importers
 /// and builders: a source file dropped in, the asset cooked, the product read back through the

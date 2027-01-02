@@ -1,8 +1,8 @@
+namespace Diligent.Profiling.Capture;
+
 using System;
 using System.Globalization;
 using Diligent.Json;
-
-namespace Diligent.Profiling.Capture;
 
 /// A profile source's frames as Chrome trace JSON, the format chrome://tracing and Perfetto open:
 /// a "Frames" lane with one bar a frame, a lane per thread with its scopes as complete events

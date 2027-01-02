@@ -1,7 +1,7 @@
+namespace Imgui.Tests;
+
 using Diligent.Runtime;
 using Xunit;
-
-namespace Imgui.Tests;
 
 /// The package's manifest, which the part carries compiled in.
 ///

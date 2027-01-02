@@ -1,3 +1,5 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -7,8 +9,6 @@ using Diligent.Image.IO;
 using Diligent.Imaging;
 using Diligent.Pipeline.Core;
 using Diligent.Textures.Pipeline;
-
-namespace Terrain;
 
 /// Packing the paint palette's layers into the slice major arrays the renderer samples.
 public static class TerrainPaletteCook

@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// The window: a title-bar drag moves it, the grip resizes it (clamped to the minimum), title
 /// clicks fall through to the draggable bar, and a press raises it to the front; a move or resize

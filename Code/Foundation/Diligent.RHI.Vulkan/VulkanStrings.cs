@@ -1,8 +1,8 @@
+namespace Diligent.RHI.Vulkan;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-
-namespace Diligent.RHI.Vulkan;
 
 /// Marshalling for the two string shapes Vulkan uses, both of which Beef had for free.
 ///

@@ -1,10 +1,9 @@
+namespace Diligent.Audio.Resource;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Audio.Resource;
 
 /// The cooked WIRE for a mixer layout: FLAT PARALLEL ARRAYS, so the serializer never nests.
 ///

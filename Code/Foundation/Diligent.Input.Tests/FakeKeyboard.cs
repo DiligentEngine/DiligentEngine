@@ -1,6 +1,6 @@
-using Diligent.Shell;
-
 namespace Diligent.Input.Tests;
+
+using Diligent.Shell;
 
 /// A keyboard whose state a test sets directly.
 internal sealed class FakeKeyboard : IKeyboard

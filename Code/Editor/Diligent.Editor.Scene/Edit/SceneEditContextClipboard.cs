@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -7,8 +9,6 @@ using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Editor.Scene;
 
 /// The clipboard verbs of a scene page's edits: entities and components as byte blobs
 /// that survive a trip through another scene, and the duplicate that is a copy-paste onto

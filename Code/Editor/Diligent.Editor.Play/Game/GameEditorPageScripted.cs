@@ -1,8 +1,8 @@
+namespace Diligent.Editor.Play;
+
 using Diligent.Behavior;
 using Diligent.Engine.Behavior;
 using Diligent.Input;
-
-namespace Diligent.Editor.Play;
 
 /// Scripted input (pie_run): a timeline source in place of the viewport's, on this tab's game
 /// instance and, while this tab holds it, the input subsystem, so the other tabs keep their own.

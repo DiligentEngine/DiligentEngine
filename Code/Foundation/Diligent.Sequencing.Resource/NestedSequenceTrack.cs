@@ -1,3 +1,5 @@
+namespace Diligent.Sequencing.Resource;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Logging;
@@ -5,10 +7,7 @@ using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.Scenes;
-
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Sequencing.Resource;
 
 /// Another sequence, played inside this one over a section of its timeline, on the same cast:
 /// each of its names is filled by this play's entity of that name. Its events reach this play's

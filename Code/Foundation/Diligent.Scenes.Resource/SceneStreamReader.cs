@@ -1,11 +1,11 @@
+namespace Diligent.Scenes.Resource;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.Xml;
 using Diligent.Xml.Serialization;
-
-namespace Diligent.Scenes.Resource;
 
 /// Opens a scene stream in whichever encoding it turns out to be in.
 ///

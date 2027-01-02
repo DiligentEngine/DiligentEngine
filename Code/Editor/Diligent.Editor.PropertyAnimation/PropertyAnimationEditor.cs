@@ -1,7 +1,7 @@
+namespace Diligent.Editor.PropertyAnimation;
+
 using Diligent.Editor.Core;
 using Diligent.PropertyAnimation.Pipeline;
-
-namespace Diligent.Editor.PropertyAnimation;
 
 /// The plugin registrar: property animation is authored in the scene through the persistent panel,
 /// so there is no standalone clip page. This ensures the clip asset types exist; the "Property

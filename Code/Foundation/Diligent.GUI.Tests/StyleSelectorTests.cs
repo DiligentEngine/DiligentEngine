@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Text;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// StyleSelector: parsing, specificity, and matching against the UIWidget identity (tag, id and
 /// class), the structural pseudo-classes, :not/:is/:where, the combinators, and the ancestor keys

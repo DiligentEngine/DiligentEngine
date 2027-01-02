@@ -1,8 +1,8 @@
+namespace Diligent.Xml;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-
-namespace Diligent.Xml;
 
 /// An XML property list read into plain values: a dict is a string-keyed dictionary of objects,
 /// whose order is not the document's (a reader that needs one sorts), an array a list of objects, a

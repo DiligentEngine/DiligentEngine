@@ -1,3 +1,5 @@
+namespace Diligent.Scenes.Pipeline.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -21,8 +23,6 @@ using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.IO.Path;
 using static Diligent.Core.Math;
-
-namespace Diligent.Scenes.Pipeline.Tests;
 
 /// A model manifest becoming a spawnable prefab or a standalone scene beside it, and a regeneration
 /// refreshing the same instance.

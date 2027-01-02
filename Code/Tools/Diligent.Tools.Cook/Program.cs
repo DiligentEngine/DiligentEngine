@@ -1,3 +1,5 @@
+namespace Diligent.Tools.Cook;
+
 using System;
 using System.Globalization;
 using Diligent.Content;
@@ -13,8 +15,6 @@ using Diligent.Pipeline.Registration;
 using Diligent.Runtime;
 using Diligent.VFS;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Tools.Cook;
 
 /// The command line cooker. Headless: opens the project, registers every builder, plans and
 /// executes the incremental cook.

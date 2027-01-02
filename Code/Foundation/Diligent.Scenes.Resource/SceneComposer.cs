@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Scenes.Resource;
+
+using System;
 
 /// Gives a scene every manager the application knows, for a scratch scene that has to read an
 /// arbitrary stream: what a resource factory asks its host for (IResourceServices) when it reads

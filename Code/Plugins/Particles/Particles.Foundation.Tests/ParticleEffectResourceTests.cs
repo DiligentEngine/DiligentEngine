@@ -1,3 +1,5 @@
+namespace Particles.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
@@ -7,8 +9,6 @@ using Diligent.Resource;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Particles.Tests;
 
 /// The authoring path end to end: an effect built in code, cooked into a database, and bound
 /// back through the manager with every polymorphic module rebuilt.

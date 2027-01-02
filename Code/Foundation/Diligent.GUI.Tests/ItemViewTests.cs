@@ -1,10 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using System.Text;
 using Diligent.Core;
 using Xunit;
-
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI.Tests;
 
 /// What the item view tests share.
 internal static class ItemViewFixtures

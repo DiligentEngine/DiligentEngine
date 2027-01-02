@@ -1,9 +1,9 @@
+namespace Diligent.Pipeline.Cook.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.Pipeline.Cook.Tests;
 
 /// What survives a session, what a failure leaves behind, and what a corrupt cache does.
 [Collection(CookCollection.Name)]

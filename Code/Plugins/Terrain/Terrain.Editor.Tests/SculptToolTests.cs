@@ -1,3 +1,5 @@
+namespace Terrain.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
@@ -12,8 +14,6 @@ using Diligent.Scenes;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Terrain.Tests;
 
 /// The sculpt brush over a headless scene: a stroke raises the shared grid and registers
 /// one persist, undo and redo replay the region, the lock refuses edits, and a persist

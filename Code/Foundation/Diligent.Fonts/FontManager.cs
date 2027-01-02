@@ -1,9 +1,9 @@
+namespace Diligent.Fonts;
+
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using Diligent.Core;
-
-namespace Diligent.Fonts;
 
 /// A cache of loaded fonts keyed by path and size, safe to use from several threads.
 ///

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -5,8 +7,6 @@ using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.GUI;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.Scene;
 
 // A scene system's settings block as a property source, for the inspector while the scene is
 // selected. A block's values are its own, or a profile's while it uses one (shared by every scene

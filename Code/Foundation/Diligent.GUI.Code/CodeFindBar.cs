@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Globalization;
-
-namespace Diligent.GUI;
 
 // The code editor's find, replace and go-to-line bar, of the core's widgets: a field for what to
 // find, toggles for matching case and whole words, how many matches and which, the previous and

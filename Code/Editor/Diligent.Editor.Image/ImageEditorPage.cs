@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Image;
+
 using System.Globalization;
 using Diligent.Content;
 using Diligent.Core.Logging;
@@ -5,8 +7,6 @@ using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Image.IO;
 using Diligent.Imaging.Pipeline;
-
-namespace Diligent.Editor.Image;
 
 /// The image page, on the image pages' markup (Data/Editor/ImagePage.xml): the decoded source in
 /// the picture, which zooms, pans, shows a channel and reads the pixel under the pointer, beside

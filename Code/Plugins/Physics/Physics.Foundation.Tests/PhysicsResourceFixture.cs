@@ -1,3 +1,5 @@
+namespace Diligent.Physics.Resource.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -5,10 +7,7 @@ using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.VFS;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Physics.Resource.Tests;
 
 /// A scratch mount, a database, and the two factories cooked physics content is built through.
 ///

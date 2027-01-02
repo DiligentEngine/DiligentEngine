@@ -1,11 +1,11 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
+namespace Diligent.Shaders.Tests;
+
+using global::System;
+using global::System.Collections.Generic;
+using global::System.Text;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
-
-namespace Diligent.Shaders.Tests;
 
 /// Cooking a corpus of HLSL files into a pack.
 ///

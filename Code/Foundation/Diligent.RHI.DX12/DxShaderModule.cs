@@ -1,7 +1,7 @@
+namespace Diligent.RHI.DX12;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.RHI.DX12;
 
 /// One compiled DXIL module.
 ///

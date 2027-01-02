@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.RHI.Validation;
+
+using System.Collections.Generic;
 
 /// The live objects of ONE kind that a device handed out.
 ///

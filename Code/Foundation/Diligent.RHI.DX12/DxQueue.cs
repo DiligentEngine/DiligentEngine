@@ -1,10 +1,10 @@
+namespace Diligent.RHI.DX12;
+
 using System;
 using Diligent.Core;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.Graphics.Direct3D12;
-
-namespace Diligent.RHI.DX12;
 
 /// One command queue, and the fence it uses to answer WaitIdle.
 ///

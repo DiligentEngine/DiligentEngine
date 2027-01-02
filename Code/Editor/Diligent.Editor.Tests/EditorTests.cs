@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.IO;
@@ -5,8 +7,6 @@ using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
 using Diligent.VFS;
 using Xunit;
-
-namespace Diligent.Editor.Tests;
 
 /// The asset pipeline base the editor stands on: an asset round trips its source path and
 /// settings, source files read through the VFS mount, and the builder registry routes by asset

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -5,10 +7,7 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Engine.Project;
 using Diligent.VFS;
-
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Project;
 
 /// The game template an editor carries (Data/Templates/Game, the one `dotnet new diligent-game`
 /// installs) applied to a new project's folder, as dotnet new would apply it: every file copied

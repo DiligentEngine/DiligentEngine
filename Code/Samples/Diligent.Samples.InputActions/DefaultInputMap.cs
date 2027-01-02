@@ -1,7 +1,7 @@
+namespace Diligent.Samples.InputActions;
+
 using Diligent.Input;
 using Diligent.Shell;
-
-namespace Diligent.Samples.InputActions;
 
 /// The pristine defaults, which stand in for the map asset a real game would ship.
 ///

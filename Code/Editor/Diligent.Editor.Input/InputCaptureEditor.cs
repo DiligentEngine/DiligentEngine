@@ -1,8 +1,8 @@
+namespace Diligent.Editor.Input;
+
 using System;
 using System.Text;
 using Diligent.GUI;
-
-namespace Diligent.Editor.Input;
 
 // A binding's input on the grid (hint "inputCode": a key, a mouse button, a gamepad's button or
 // stick): a key capture showing the input it is, which, clicked, listens for the next one pressed on

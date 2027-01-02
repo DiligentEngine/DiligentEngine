@@ -1,13 +1,12 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.GUI;
-
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.App;
 
 // What a code page's check found, under its code: a line saying how many errors and warnings there
 // are ("No problems" when none), then a row each, its severity's icon, its place ("12:4", the file

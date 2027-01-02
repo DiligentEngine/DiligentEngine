@@ -1,7 +1,7 @@
+namespace Diligent.RHI.WebGPU.Tests;
+
 using System;
 using Xunit;
-
-namespace Diligent.RHI.WebGPU.Tests;
 
 /// The upload paths, verified by reading the bytes back off the GPU.
 ///

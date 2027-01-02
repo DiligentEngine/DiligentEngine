@@ -1,9 +1,9 @@
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Runtime.InteropServices;
-
 namespace Diligent.Shaders;
+
+using global::System;
+using global::System.Collections.Generic;
+using global::System.Globalization;
+using global::System.Runtime.InteropServices;
 
 /// An effect's table: what its "effect Name : FLAG { ... }" block declares, laid out as its
 /// cbuffer is. A material whose shader declares the effect's flag carries these values as a

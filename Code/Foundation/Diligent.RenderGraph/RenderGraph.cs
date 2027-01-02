@@ -1,3 +1,5 @@
+namespace Diligent.RenderGraph;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,8 +7,6 @@ using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Profiling;
 using Diligent.RHI;
-
-namespace Diligent.RenderGraph;
 
 /// The orchestrator.
 ///

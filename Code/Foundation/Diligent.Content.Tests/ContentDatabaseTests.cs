@@ -1,3 +1,5 @@
+namespace Diligent.Content.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -12,8 +14,6 @@ using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Xml.Serialization.XmlFormat;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.Content.Tests;
 
 /// The content database end to end: both backends, the files it writes, the tree's invariants,
 /// and what a rescan and a refresh make of what is on disk.

@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Terrain;
+
+using System.Collections.Generic;
 
 /// The cook built paint palette texels: every palette albedo resized to ONE common slice size
 /// and mip chained, concatenated slice major.

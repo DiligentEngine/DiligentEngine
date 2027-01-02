@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.RHI;
+
+using System;
 
 /// Properties of one ray tracing geometry that let the driver skip work.
 [Flags]

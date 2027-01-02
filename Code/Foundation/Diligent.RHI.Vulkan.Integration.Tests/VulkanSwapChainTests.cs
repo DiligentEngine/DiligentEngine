@@ -1,10 +1,10 @@
+namespace Diligent.RHI.Vulkan.Integration.Tests;
+
 using System;
 using Diligent.RHI;
 using Diligent.RHI.Vulkan;
 using Diligent.Shell;
 using Xunit;
-
-namespace Diligent.RHI.Vulkan.Integration.Tests;
 
 /// The swap chain against a real window and a real surface.
 [Collection("VulkanSwapChain")]

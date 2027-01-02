@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 /// What a focus scope does when navigation reaches its edge: not a scope; pass to the neighbours
 /// outside it (the default for a scope); wrap around to its other side (menus, carousels); or

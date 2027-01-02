@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -10,10 +12,7 @@ using Diligent.Engine.Project;
 using Diligent.Engine.Render;
 using Diligent.Render.Pipeline;
 using Xunit;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project.Tests;
 
 /// A project scaffolds, opens, and refuses what it should.
 [Collection("EditorProjectContent")]

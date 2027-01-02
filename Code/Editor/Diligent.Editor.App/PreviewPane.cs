@@ -1,9 +1,9 @@
+namespace Diligent.Editor.App;
+
 using System;
 using Diligent.Editor.Preview;
 using Diligent.Graphics;
 using Diligent.GUI;
-
-namespace Diligent.Editor.App;
 
 // The preview half of a preview page's markup (Data/Editor/PreviewPage.xml), bound: the preview in
 // `preview-stage`, Frame (`preview-frame`, and F over the preview), the preview's own choices after

@@ -1,10 +1,10 @@
+namespace Diligent.Shell.SDL3;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Logging;
-using SDL3;
-
-namespace Diligent.Shell.SDL3;
+using global::SDL3;
 
 /// Owns every window for the run.
 ///

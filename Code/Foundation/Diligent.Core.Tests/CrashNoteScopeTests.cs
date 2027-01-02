@@ -1,8 +1,8 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using System.IO;
 using Xunit;
-
-namespace Diligent.Core.Tests;
 
 /// A crash note names what the thread is doing while its scope lives: nested scopes restore the
 /// outer note, a long note is cut to fit, and none is left after the last scope.

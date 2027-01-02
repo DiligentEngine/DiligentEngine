@@ -1,8 +1,8 @@
+namespace Particles.Tests;
+
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Particles.Tests;
 
 /// The behaviours, run directly against a container so the effect around them is not part of
 /// what is being tested.

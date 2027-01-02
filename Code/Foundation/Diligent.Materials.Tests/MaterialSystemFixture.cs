@@ -1,10 +1,10 @@
+namespace Diligent.Materials.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.RHI.Null;
 using Xunit;
-
-namespace Diligent.Materials.Tests;
 
 /// A null device with a material system brought up on it.
 ///

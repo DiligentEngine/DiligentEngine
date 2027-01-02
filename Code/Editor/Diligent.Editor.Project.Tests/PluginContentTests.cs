@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -7,12 +9,9 @@ using Diligent.Core.Serialization;
 using Diligent.Engine.Project;
 using Diligent.VFS;
 using Xunit;
-
 using static Diligent.Xml.Serialization.XmlFormat;
 using FileSystem = Diligent.Core.IO.FileSystem;
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project.Tests;
 
 /// An enabled plugin's content is the group Plugins/&lt;id&gt; of the project's source database:
 /// read and written through the link, fixed in place, gone when the plugin is turned off, and

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,10 +7,7 @@ using System.Text;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project;
 
 // The files an outside code editor reads in a project's Code folder, so it completes and checks the
 // game's code against the engine's API. For VS Code, .vscode/extensions.json recommends the

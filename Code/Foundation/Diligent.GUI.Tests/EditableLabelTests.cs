@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Diligent.Fonts;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// An editable label "layer 1", 120 by 24, beside a focusable panel, counting what it commits.
 internal sealed class EditableBed

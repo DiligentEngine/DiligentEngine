@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.Scenes;
-
-namespace Diligent.Editor.Scene;
 
 /// Toggles an entity's active flag; setting what is already set is dropped.
 public sealed class SetActiveCommand : EditorCommand

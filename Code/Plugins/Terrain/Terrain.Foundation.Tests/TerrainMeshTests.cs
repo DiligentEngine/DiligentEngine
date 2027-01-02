@@ -1,8 +1,8 @@
+namespace Terrain.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Terrain.Tests;
 
 /// The shared chunk mesh, and the strided index buffers over it.
 public class TerrainMeshTests

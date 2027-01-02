@@ -1,9 +1,8 @@
+namespace Diligent.Render;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render;
 
 /// One light, packed exactly as the shader's storage buffer reads it.
 ///

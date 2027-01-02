@@ -1,7 +1,7 @@
+namespace Diligent.Fonts;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Fonts;
 
 /// Renders a parsed font into an atlas.
 ///

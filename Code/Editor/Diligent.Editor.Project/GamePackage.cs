@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,10 +8,7 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Engine.Project;
 using Diligent.Runtime;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project;
 
 /// The game's package as it stands: its id, its name (the folder's and its parts' prefix), its path
 /// in the project, and the parts its manifest lists, in load order.

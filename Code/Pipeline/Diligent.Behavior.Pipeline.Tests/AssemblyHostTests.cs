@@ -1,9 +1,9 @@
+namespace Diligent.Behavior.Pipeline.Tests;
+
 using System;
 using System.IO;
 using System.Reflection;
 using Xunit;
-
-namespace Diligent.Behavior.Pipeline.Tests;
 
 /// Registering a game's classes so the engine can MAKE them, which is a different thing from
 /// describing them and the thing a running editor needs.

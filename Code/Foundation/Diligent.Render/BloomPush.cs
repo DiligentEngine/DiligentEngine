@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Render;
 
 /// What a bloom pass pushes to its shader.
 [StructLayout(LayoutKind.Sequential)]

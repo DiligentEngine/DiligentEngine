@@ -1,11 +1,11 @@
-using System;
+namespace Diligent.Shaders.Pipeline;
+
+using global::System;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Pipeline.Core;
 using Diligent.Shaders.Resource;
-
-namespace Diligent.Shaders.Pipeline;
 
 /// Cooks a shader asset: reads its one file (a low-level shader, or a surface shader assembled from
 /// the engine's templates into its forward, depth and pick programs), replaces its properties block

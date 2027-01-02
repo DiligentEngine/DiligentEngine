@@ -1,9 +1,9 @@
+namespace Diligent.RHI.DX12;
+
 using System;
 using Diligent.Core;
 using Windows.Win32.Foundation;
 using Windows.Win32.Graphics.Direct3D12;
-
-namespace Diligent.RHI.DX12;
 
 /// The pipeline cache, which on D3D12 is a PIPELINE LIBRARY.
 ///

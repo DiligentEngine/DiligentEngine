@@ -1,8 +1,8 @@
+namespace Diligent.Audio;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.Audio;
 
 // What the engine asks of an audio library: an output (a device, or none) mixing a small graph of
 // nodes. Groups nest and carry a gain; voices play decoded PCM or pull it from a stream the engine

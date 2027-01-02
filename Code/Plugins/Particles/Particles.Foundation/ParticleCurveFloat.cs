@@ -1,11 +1,11 @@
+namespace Particles;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Math;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Particles;
 
 /// A scalar curve over normalised lifetime: Core's CurveKeys, sampled by EvaluateCurve, so a
 /// key can be constant, linear or cubic and keeps a tangent mode.

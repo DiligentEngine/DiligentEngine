@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Net.Tests;
+
+using Xunit;
 
 /// The bit layer: widths, typed helpers, varints, quantisation and overflow safety.
 public class WireTests

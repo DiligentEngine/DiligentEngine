@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Fonts.Tests;
+
+using Xunit;
 
 /// The service that has no fonts.
 public class NullFontServiceTests

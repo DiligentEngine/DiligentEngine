@@ -1,3 +1,8 @@
+// The namespace is DockingTests, not Docking.Tests: the module's own static class is Docking, and
+// a namespace of that name would shadow it here.
+
+namespace Diligent.GUI.DockingTests;
+
 using System;
 using System.Text;
 using Diligent.Core;
@@ -5,10 +10,6 @@ using Diligent.Core.Serialization;
 using Xunit;
 using static Diligent.Xml.Serialization.XmlFormat;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
-
-// The namespace is DockingTests, not Docking.Tests: the module's own static class is Docking, and
-// a namespace of that name would shadow it here.
-namespace Diligent.GUI.DockingTests;
 
 /// A dock layout saved and restored: through the engine's text serializer and back whole; another
 /// version refused; a broken layout refused and the current one left as it was; panels not

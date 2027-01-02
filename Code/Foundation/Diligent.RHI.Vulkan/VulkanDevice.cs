@@ -1,10 +1,10 @@
+namespace Diligent.RHI.Vulkan;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using Diligent.Core;
 using Evergine.Bindings.Vulkan;
-
-namespace Diligent.RHI.Vulkan;
 
 /// The logical device: queues, enabled features, and everything created from it.
 public sealed unsafe class VulkanDevice : IDevice, IDisposable

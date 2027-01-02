@@ -1,9 +1,9 @@
+namespace Diligent.VFS.Pak;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.IO;
-
-namespace Diligent.VFS.Pak;
 
 /// The .pak archive format.
 ///

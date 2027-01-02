@@ -1,3 +1,5 @@
+namespace Diligent.Settings.Tests;
+
 using System;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -5,8 +7,6 @@ using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Xunit;
 using static Diligent.Xml.Serialization.XmlFormat;
-
-namespace Diligent.Settings.Tests;
 
 /// The typed settings store. Both backends are exercised, because the store's whole point is that
 /// it is not tied to one, and the two disagree in exactly the place that matters: a text backend

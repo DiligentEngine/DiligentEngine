@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 /// A length layout reads, in one of the kinds LayoutLengthKind names.
 public struct LayoutLength : IEquatable<LayoutLength>

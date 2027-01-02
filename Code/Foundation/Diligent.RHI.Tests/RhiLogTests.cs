@@ -1,8 +1,8 @@
+namespace Diligent.RHI.Tests;
+
 using System;
 using System.IO;
 using Xunit;
-
-namespace Diligent.RHI.Tests;
 
 /// The RHI's log by level: an error to standard error, anything else to standard output, since a
 /// log that files every standard error line as an error (a phone's) would read a backend's

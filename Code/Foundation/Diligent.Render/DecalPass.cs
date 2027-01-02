@@ -1,3 +1,5 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -6,10 +8,7 @@ using Diligent.Core;
 using Diligent.RenderGraph;
 using Diligent.RHI;
 using Diligent.Shaders;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render;
 
 /// Screen space projected decals: a sticker sprayed onto whatever the depth buffer says is
 /// under the box.

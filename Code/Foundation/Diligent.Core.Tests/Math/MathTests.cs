@@ -1,7 +1,7 @@
+namespace Diligent.Core.Tests;
+
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Core.Tests;
 
 /// Scalar math: the helpers, the Round tie rule on both parities and both signs, and the
 /// trigonometry and exponentials.

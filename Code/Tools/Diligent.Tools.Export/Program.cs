@@ -1,3 +1,5 @@
+namespace Diligent.Tools.Export;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -13,8 +15,6 @@ using Diligent.Pipeline.Registration;
 using Diligent.Runtime;
 using Diligent.VFS;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Tools.Export;
 
 /// The command line exporter: a project into a shippable dist through the ONE entry point the
 /// editor's Export menu and the MCP host share.

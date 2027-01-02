@@ -1,7 +1,7 @@
+namespace Diligent.VFS;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.VFS;
 
 /// Capability: change what is on the mount.
 ///

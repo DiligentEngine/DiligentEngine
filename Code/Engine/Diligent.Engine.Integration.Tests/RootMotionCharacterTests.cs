@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Integration.Tests;
+
 using Diligent.Animation;
 using Diligent.Core;
 using Diligent.Engine.Animation;
@@ -6,10 +8,7 @@ using Diligent.Engine.Render;
 using Diligent.Physics;
 using Diligent.Scenes;
 using Xunit;
-
 using Math = Diligent.Core.Math;
-
-namespace Diligent.Engine.Integration.Tests;
 
 /// Root motion through a real character: an animator in Character mode walks the character above it
 /// by the clip, through the scene's character capability, so it still collides; it stops at a wall,

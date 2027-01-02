@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Materials.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -6,8 +8,6 @@ using Diligent.Materials.Pipeline;
 using Diligent.Materials.Resource;
 using Diligent.Shaders;
 using Xunit;
-
-namespace Diligent.Editor.Materials.Tests;
 
 /// The material page's headless edits: named uniforms (an effect group's as `Effect.Property`), the
 /// texture slot table, and the snapshot the undo step carries.

@@ -1,7 +1,7 @@
+namespace Diligent.Imaging;
+
 using System;
 using System.Threading;
-
-namespace Diligent.Imaging;
 
 /// What every kind of image data can answer, whether it owns its pixels or points at someone
 /// else's.

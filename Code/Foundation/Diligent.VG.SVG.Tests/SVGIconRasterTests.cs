@@ -1,11 +1,11 @@
+namespace Diligent.VG.SVG.Tests;
+
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG.SVG.Tests;
 
 /// An icon at the size it is drawn, rasterized here as the GPU samples the batch (each pixel's
 /// centre, coverage interpolated across a triangle, drawn over in order, a centre on an edge two

@@ -1,10 +1,10 @@
+namespace Diligent.Messaging;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Core.Logging;
-
-namespace Diligent.Messaging;
 
 /// A name keyed event bus, and nothing else.
 ///

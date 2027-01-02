@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Core;
+
+using System;
 
 /// An operation that either succeeded or failed with an <see cref="ErrorCode"/>.
 ///

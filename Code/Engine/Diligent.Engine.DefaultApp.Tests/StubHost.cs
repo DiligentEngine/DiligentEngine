@@ -1,10 +1,10 @@
+namespace Diligent.Engine.DefaultApp.Tests;
+
 using Diligent.Graphics;
 using Diligent.Runtime;
 using Diligent.Runtime.Client;
 using Diligent.Shell;
 using Xunit;
-
-namespace Diligent.Engine.DefaultApp.Tests;
 
 /// A headless host: no shell, no graphics, no windows, which is exactly the shape a command line or
 /// test process presents. A null graphics device also exercises the texture factory's gating.

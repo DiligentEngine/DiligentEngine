@@ -1,11 +1,11 @@
+namespace Imgui;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Runtime.CompilerServices;
 using Diligent.Runtime;
 using Diligent.Runtime.Client;
-
-namespace Imgui;
 
 /// Imgui.Engine's part. Its load adds the ImguiSubsystem to the process's subsystems, from the
 /// client services a windowed application offers (its graphics device and data mount); a process

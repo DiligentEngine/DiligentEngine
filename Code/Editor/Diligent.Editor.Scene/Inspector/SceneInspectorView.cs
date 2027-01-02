@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -16,8 +18,6 @@ using Diligent.Scenes.Resource;
 using Button = Diligent.GUI.Button;
 using GuiImage = Diligent.GUI.Image;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.Scene;
 
 // The inspector inside a scene page, one per page, on the GUI's property grid. It shows the page's
 // selection: its head (the type icon, the name, the kind; several selected say how many), and one

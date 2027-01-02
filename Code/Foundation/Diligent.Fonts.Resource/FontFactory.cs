@@ -1,3 +1,5 @@
+namespace Diligent.Fonts.Resource;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -7,8 +9,6 @@ using Diligent.Fonts.Coverage;
 using Diligent.Fonts.DistanceField;
 using Diligent.Imaging;
 using Diligent.Resource;
-
-namespace Diligent.Fonts.Resource;
 
 /// Builds a cooked FontResource into a runtime Font.
 ///

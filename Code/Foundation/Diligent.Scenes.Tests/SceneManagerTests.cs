@@ -1,8 +1,8 @@
+namespace Diligent.Scenes.Tests;
+
 using Diligent.Core;
 using Diligent.Run;
 using Xunit;
-
-namespace Diligent.Scenes.Tests;
 
 /// A group of scenes: creation, the active set and the current scene, the assembly hooks, the
 /// group time term, and the teardown.

@@ -1,4 +1,6 @@
-using System.Text;
+namespace Diligent.Shaders.Pipeline.Tests;
+
+using global::System.Text;
 using Diligent.Core;
 using Diligent.Content;
 using Diligent.Core.Serialization;
@@ -8,8 +10,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.IO.Path;
-
-namespace Diligent.Shaders.Pipeline.Tests;
 
 /// File > New's Shader and a dropped .hlsl: the starter compiles against the engine's library, a new
 /// shader links its starter and takes its instance's name, and a dropped file is staged and linked

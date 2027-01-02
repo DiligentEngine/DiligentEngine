@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Scene;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Scene;
 
 /// The per scene view toggles a scene page keeps: what the viewport overlays.
 public struct SceneOverlaySettings

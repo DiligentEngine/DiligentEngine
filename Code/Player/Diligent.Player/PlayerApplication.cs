@@ -1,3 +1,5 @@
+namespace Diligent.Player;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -22,13 +24,9 @@ using Diligent.Scenes;
 using Diligent.Settings;
 using Diligent.VFS;
 using Diligent.VFS.Pak;
-
 using static Diligent.Core.SystemPaths;
 using static Diligent.Xml.Serialization.XmlFormat;
-
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Player;
 
 /// The generic game runner: a project with NO native game code at all.
 ///

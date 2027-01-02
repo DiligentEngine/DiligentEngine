@@ -1,11 +1,11 @@
+namespace Diligent.Profiling.GUI.Tests;
+
 using System;
 using System.Text;
 using Diligent.Core;
 using Diligent.GUI;
 using Diligent.Profiling.Tests;
 using Xunit;
-
-namespace Diligent.Profiling.GUI.Tests;
 
 /// The scope table and the scope's detail: the call tree of the frames chosen (each thread a group,
 /// the GPU's passes one, a scope's runs in one place one row, self time its children's taken out);

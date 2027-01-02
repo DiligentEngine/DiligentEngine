@@ -1,7 +1,7 @@
+namespace Diligent.Resource;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Resource;
 
 /// One asynchronous load in flight.
 ///

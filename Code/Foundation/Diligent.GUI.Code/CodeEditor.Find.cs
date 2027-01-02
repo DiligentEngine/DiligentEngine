@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-
-namespace Diligent.GUI;
 
 // The code editor's find bar, its matches, the gutter's markers and the host's diagnostics.
 public partial class CodeEditor

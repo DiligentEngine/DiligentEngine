@@ -1,9 +1,9 @@
+namespace Diligent.Profiling;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using SeekOrigin = System.IO.SeekOrigin;
-
-namespace Diligent.Profiling;
 
 /// The one encoding of profiler frames: a capture file (.aeprofile) is a stream saved, and later a
 /// socket carries the same bytes. A stream is a header (the recording process: application,

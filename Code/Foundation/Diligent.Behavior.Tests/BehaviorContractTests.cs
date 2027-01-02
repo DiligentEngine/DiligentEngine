@@ -1,11 +1,11 @@
+namespace Diligent.Behavior.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Behavior.Tests;
 
 /// The contract a game's classes derive from: what a behaviour listens for, what it exposes, the
 /// registry a host makes it through, and the value all three carry.

@@ -1,10 +1,10 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Graphics;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // DockHostWindows: a DockArea's floats as OS windows, on the GUI's host. Each floating surface's
 // content goes in a root of the host's GUI, in a window the host opens for it (through the

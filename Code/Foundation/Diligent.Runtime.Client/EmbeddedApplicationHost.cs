@@ -1,10 +1,10 @@
+namespace Diligent.Runtime.Client;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Graphics;
 using Diligent.Shell;
-
-namespace Diligent.Runtime.Client;
 
 /// The editor embedding adapter.
 ///

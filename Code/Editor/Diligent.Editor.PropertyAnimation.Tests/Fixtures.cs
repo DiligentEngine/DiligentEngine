@@ -1,7 +1,7 @@
+namespace Diligent.Editor.PropertyAnimation.Tests;
+
 using Diligent.Core;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Editor.PropertyAnimation.Tests;
 
 /// A nested struct, the Light.Tint path.
 public struct TestLight

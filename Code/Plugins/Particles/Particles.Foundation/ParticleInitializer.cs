@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Particles;
+
+using Diligent.Core;
 
 /// Runs ONCE, on one freshly spawned particle.
 ///

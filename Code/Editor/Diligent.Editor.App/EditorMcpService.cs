@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -17,11 +19,8 @@ using Diligent.Pipeline.Importer;
 using Diligent.Profiling;
 using Diligent.Profiling.Capture;
 using Diligent.VFS;
-
 using CorePath = Diligent.Core.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.App;
 
 /// What an EditorMcpService works over. The services are borrowed for its life; the strings and
 /// callbacks are its own. The callbacks are read at each call, not at Start, so the application may

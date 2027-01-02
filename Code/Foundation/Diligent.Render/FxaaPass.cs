@@ -1,11 +1,11 @@
+namespace Diligent.Render;
+
 using System;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
 using Diligent.RenderGraph;
 using Diligent.RHI;
 using Diligent.Shaders;
-
-namespace Diligent.Render;
 
 /// Fast approximate antialiasing: one pass over the tone mapped image that finds the edges by
 /// their luminance and blends along them.

@@ -1,10 +1,10 @@
+namespace Diligent.RHI.Vulkan;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Evergine.Bindings.Vulkan;
-
-namespace Diligent.RHI.Vulkan;
 
 /// The surface's back buffers and the semaphores that order drawing against presenting.
 ///

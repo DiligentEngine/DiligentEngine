@@ -1,7 +1,7 @@
+namespace Diligent.Imaging;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Imaging;
 
 /// Packs several images into one atlas texture, by shelf packing.
 ///

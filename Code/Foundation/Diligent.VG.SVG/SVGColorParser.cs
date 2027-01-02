@@ -1,8 +1,8 @@
+namespace Diligent.VG.SVG;
+
 using System;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG.SVG;
 
 /// Parses an SVG colour string.
 public static class SVGColorParser

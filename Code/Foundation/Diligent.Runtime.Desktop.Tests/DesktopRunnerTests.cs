@@ -1,3 +1,5 @@
+namespace Diligent.Runtime.Desktop.Tests;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Runtime.Client;
@@ -5,8 +7,6 @@ using Diligent.Shell;
 using Diligent.Shell.SDL3;
 using SDL3;
 using Xunit;
-
-namespace Diligent.Runtime.Desktop.Tests;
 
 /// An application that counts frames and asks to stop on a chosen one.
 ///

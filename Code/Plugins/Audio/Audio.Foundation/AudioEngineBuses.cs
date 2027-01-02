@@ -1,7 +1,7 @@
+namespace Diligent.Audio;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Audio;
 
 /// The buses: the fixed four, the named ones, and applying a whole layout.
 public sealed unsafe partial class AudioEngine

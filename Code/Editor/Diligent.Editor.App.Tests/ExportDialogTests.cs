@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -9,8 +11,6 @@ using Diligent.GUI;
 using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The export dialog over its markup (Data/Editor/Export.xml) and a presets controller: the presets
 /// listed and the selected one's settings on the grid in their sections under the card saying how

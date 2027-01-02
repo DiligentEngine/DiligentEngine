@@ -1,9 +1,9 @@
+namespace Terrain;
+
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Pipeline.Importer;
-
-namespace Terrain;
 
 /// Imports an image as splat weights.
 ///

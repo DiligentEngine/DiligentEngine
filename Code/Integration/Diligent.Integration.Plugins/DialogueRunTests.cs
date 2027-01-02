@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Plugins;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -14,8 +16,6 @@ using Diligent.Sequencing.Resource;
 using Diligent.VFS;
 using Dialogue;
 using Xunit;
-
-namespace Diligent.Integration.Plugins;
 
 /// The dialogue runner a run holds, staging in the run's scene. A conversation fades out, plays a
 /// sequence whose binding is named for a speaker and waits for it, fades in, and shows a line on

@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Physics;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
@@ -7,8 +9,6 @@ using Diligent.Physics.Resource;
 using Diligent.Resource;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Physics;
 
 /// An EXTRA shape on a descendant entity, folded into its ancestor body's compound when the scene
 /// starts.

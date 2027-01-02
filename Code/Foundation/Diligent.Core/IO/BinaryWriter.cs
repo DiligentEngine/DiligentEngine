@@ -1,9 +1,9 @@
+namespace Diligent.Core.IO;
+
 using System;
 using System.Buffers;
 using System.Runtime.InteropServices;
 using System.Text;
-
-namespace Diligent.Core.IO;
 
 /// Typed binary output over a stream.
 ///

@@ -1,11 +1,11 @@
+namespace Diligent.ModelImporter.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Models;
 using Xunit;
-
-namespace Diligent.ModelImporter.Tests;
 
 /// Model meshes built by hand.
 ///

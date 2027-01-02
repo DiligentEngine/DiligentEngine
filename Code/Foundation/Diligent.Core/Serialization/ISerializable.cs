@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Diligent.Core.Serialization;
+
+using Diligent.Core.Reflection;
 
 /// A type that describes its own data.
 ///

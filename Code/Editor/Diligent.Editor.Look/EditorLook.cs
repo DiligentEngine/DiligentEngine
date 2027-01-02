@@ -1,9 +1,9 @@
+namespace Diligent.Editor.App;
+
 using System;
 using Diligent.Editor.Core;
 using Diligent.Graphics;
 using Diligent.RHI;
-
-namespace Diligent.Editor.App;
 
 /// An accent Preferences offers: its name and its fill.
 public readonly struct EditorAccent

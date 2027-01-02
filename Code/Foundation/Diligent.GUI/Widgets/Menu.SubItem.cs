@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // An item that owns a nested menu, and a menu's scroll arrow.
 //

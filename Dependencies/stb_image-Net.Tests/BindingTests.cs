@@ -1,10 +1,10 @@
+namespace StbImage.Tests;
+
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
 using Xunit;
 using static StbImage.Stbi;
-
-namespace StbImage.Tests;
 
 /// The binding against the real stb_image, before anything is built on it.
 ///

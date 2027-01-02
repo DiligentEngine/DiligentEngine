@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Fonts;
-
-namespace Diligent.GUI;
 
 // A floating vertical list of rows: a context menu, or a menu dropped from a menu bar.
 //

@@ -1,9 +1,9 @@
+namespace Particles.Tests;
+
 using System.Collections.Generic;
 using Diligent.Editor.App;
 using Xunit;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Particles.Tests;
 
 /// What the particle effect's inspector lists: its authored fields, not the effect the manager
 /// cloned, the instance it simulates, what the clone was made from or a borrowed atlas handle. The

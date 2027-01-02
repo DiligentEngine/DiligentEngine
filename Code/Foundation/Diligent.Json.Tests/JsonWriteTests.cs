@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Json.Tests;
+
+using Xunit;
 
 /// Writing, and the round trip through it.
 public class JsonWriteTests

@@ -1,9 +1,9 @@
+namespace Diligent.Core.Generators.Tests;
+
 using System;
 using System.Reflection;
 using Diligent.Core.Reflection;
 using Xunit;
-
-namespace Diligent.Core.Generators.Tests;
 
 /// The reference walks the generator writes: what they visit, that they compile and register as
 /// their assembly loads, and that a visitor's change reaches the field it was given, a private one

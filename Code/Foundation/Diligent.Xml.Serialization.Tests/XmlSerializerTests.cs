@@ -1,3 +1,5 @@
+namespace Diligent.Xml.Serialization.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -9,8 +11,6 @@ using Xunit;
 using static Diligent.Core.Serialization.Serializing;
 using static Diligent.Xml.Serialization.XmlFormat;
 using SeekOrigin = System.IO.SeekOrigin;
-
-namespace Diligent.Xml.Serialization.Tests;
 
 /// The XML backend, read against what it writes: a text format is only useful if what it wrote is
 /// what it reads.

@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Editor.Core;
 using Diligent.Scenes;
-
-namespace Diligent.Editor.Scene;
 
 /// Destroys a subtree, remembering every entity and serializable component in it so undo rebuilds
 /// it exactly: same guids, same parents, same transforms, same component bytes.

@@ -1,8 +1,8 @@
+namespace Diligent.Net.WebSocket;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Net.WebSocket;
 
 /// ONE datagram socket carrying both native UDP peers and browser websocket peers.
 ///

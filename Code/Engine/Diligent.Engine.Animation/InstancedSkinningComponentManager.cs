@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Animation;
+
 using System;
 using System.Runtime.CompilerServices;
 using Diligent.Animation;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Engine.Render;
 using Diligent.Scenes;
 using static Diligent.Profiling.GlobalProfiler;
-
-namespace Diligent.Engine.Animation;
 
 /// Ticks every crowd in the animation phase, before extraction: advance each clip's clock,
 /// sample each clip at its phases into its block of the pose pool, and hand the pool to the

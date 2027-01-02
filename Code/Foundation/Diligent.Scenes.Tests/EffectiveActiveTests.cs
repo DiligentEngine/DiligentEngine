@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Scenes.Tests;
+
+using Xunit;
 
 /// The EFFECTIVE active state: an entity's own flag AND every ancestor's.
 ///

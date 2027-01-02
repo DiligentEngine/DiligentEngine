@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Project.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
 using Diligent.Core.Logging;
 using Xunit;
-
-namespace Diligent.Editor.Project.Tests;
 
 /// The log capture: full text, the category off the prefix, incremental polling by sequence, an
 /// honest dropped count when the ring overflows, the references a line carries, and the

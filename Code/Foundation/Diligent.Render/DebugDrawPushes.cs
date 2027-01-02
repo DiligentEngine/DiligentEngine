@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Render;
 
 /// What the debug geometry pushes, mirroring debug_geom.vs.hlsl's GeomPush: the view's matrix.
 [StructLayout(LayoutKind.Sequential)]

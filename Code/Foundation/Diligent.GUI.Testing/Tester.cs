@@ -1,3 +1,5 @@
+namespace Diligent.GUI.Testing;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,8 +7,6 @@ using System.Text;
 using Diligent.Core;
 using Diligent.GUI.Inspector;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI.Testing;
 
 /// Drives one root as a user would, a frame after every action on a fixed clock. It holds the root
 /// without owning it: the root must outlive it.

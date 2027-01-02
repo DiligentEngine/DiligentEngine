@@ -1,8 +1,8 @@
+namespace Terrain;
+
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
-
-namespace Terrain;
 
 /// A painted vegetation mask over a terrain's footprint.
 ///

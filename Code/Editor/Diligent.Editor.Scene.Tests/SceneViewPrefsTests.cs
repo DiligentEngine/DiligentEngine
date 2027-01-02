@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System;
 using System.Text;
 using Diligent.Core;
@@ -6,8 +8,6 @@ using Diligent.Core.Serialization;
 using Xunit;
 using static Diligent.Xml.Serialization.XmlFormat;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Scene.Tests;
 
 public class SceneViewPrefsTests
 {

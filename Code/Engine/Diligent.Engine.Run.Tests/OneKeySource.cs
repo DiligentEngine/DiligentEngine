@@ -1,8 +1,8 @@
+namespace Diligent.Engine.Run.Tests;
+
 using Diligent.Input;
 using Diligent.Core;
 using Diligent.Shell;
-
-namespace Diligent.Engine.Run.Tests;
 
 /// One keyboard reporting a single held key, and no other device.
 ///

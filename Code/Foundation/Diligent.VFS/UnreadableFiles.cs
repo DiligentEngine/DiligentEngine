@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.VFS;
+
+using Diligent.Core;
 
 /// A file on a mount that could not be read, moved out of the way so what replaces it never
 /// writes over it, as Core's SetAsideUnreadable does on the disk.

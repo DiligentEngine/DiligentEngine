@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Project.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Runtime;
 using Diligent.VFS;
 using Xunit;
-
-namespace Diligent.Engine.Project.Tests;
 
 /// A part for the status cases.
 public sealed class StatusPart : PluginPart

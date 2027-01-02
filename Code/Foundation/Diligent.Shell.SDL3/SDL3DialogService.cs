@@ -1,11 +1,11 @@
+namespace Diligent.Shell.SDL3;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core.Logging;
-using SDL3;
-
-namespace Diligent.Shell.SDL3;
+using global::SDL3;
 
 /// Native file and folder dialogs.
 ///

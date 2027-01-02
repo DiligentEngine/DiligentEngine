@@ -1,9 +1,9 @@
+namespace Diligent.Animation.Tests;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Animation.Tests;
 
 /// The inverse kinematics solvers: a two bone chain reaches a reachable target exactly from every
 /// side, keeps its bone lengths and bends in the pole's plane; an unreachable target is clamped

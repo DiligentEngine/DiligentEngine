@@ -1,7 +1,7 @@
+namespace Diligent.Runtime.Tests;
+
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.Runtime.Tests;
 
 /// The subsystem manager that owns the engine's subsystems and drives them.
 ///

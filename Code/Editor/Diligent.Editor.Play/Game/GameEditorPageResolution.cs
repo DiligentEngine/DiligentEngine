@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Play;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -9,8 +11,6 @@ using Diligent.Engine.Project;
 using Diligent.GUI;
 using Diligent.VFS;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Play;
 
 /// The Game tab's resolution choice, per project: a section of the project's editor store.
 [Serialized(1)]

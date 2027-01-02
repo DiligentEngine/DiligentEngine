@@ -1,9 +1,9 @@
+namespace Diligent.RHI.Vulkan;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Evergine.Bindings.Vulkan;
-
-namespace Diligent.RHI.Vulkan;
 
 /// A compiled ray tracing pipeline: its shaders, and the groups that address them.
 public sealed unsafe class VulkanRayTracingPipeline : IRayTracingPipeline

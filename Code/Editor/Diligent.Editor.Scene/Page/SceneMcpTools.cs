@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -18,8 +20,6 @@ using Diligent.Resource;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Scene;
 
 /// The scene editor's live MCP tools, served by the editor's MCP host through the scene editor's
 /// tool contribution: selection_get and selection_set, simulate_start and simulate_stop,

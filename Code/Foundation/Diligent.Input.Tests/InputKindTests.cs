@@ -1,9 +1,9 @@
+namespace Diligent.Input.Tests;
+
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Shell;
 using Xunit;
-
-namespace Diligent.Input.Tests;
 
 /// The input kind in use: the pointer, the keyboard or a pad, from deliberate input only, with a
 /// change told to listeners.

@@ -1,8 +1,8 @@
+namespace Diligent.RHI.DX12.Tests;
+
 using System;
 using Diligent.Core.Logging;
 using Xunit;
-
-namespace Diligent.RHI.DX12.Tests;
 
 /// Catches what D3D12's debug layer said while a case ran.
 ///

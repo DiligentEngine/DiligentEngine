@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Mcp;
+
 using Diligent.Content;
 using Diligent.Editor.Mcp;
 using Diligent.Editor.Project;
@@ -12,8 +14,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Integration.Mcp.McpCalls;
-
-namespace Diligent.Integration.Mcp;
 
 /// project_export: a REAL dist from an authored project, its player published, plus the refusals:
 /// no project, an unknown preset.

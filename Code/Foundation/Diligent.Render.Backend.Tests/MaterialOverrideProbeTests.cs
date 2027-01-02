@@ -1,3 +1,5 @@
+namespace Diligent.Render.Backend.Tests;
+
 using System;
 using System.Text;
 using Diligent.Core;
@@ -8,8 +10,6 @@ using Diligent.RHI;
 using Diligent.RHI.TestSupport;
 using Diligent.Shaders;
 using Xunit;
-
-namespace Diligent.Render.Backend.Tests;
 
 /// A mesh's own material properties (MeshRenderData.Overrides) on real devices: three cards
 /// share one grey material and the middle one overrides its BaseColor. The middle card turns red

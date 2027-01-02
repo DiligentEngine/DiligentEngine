@@ -1,11 +1,11 @@
+namespace Diligent.Pipeline.Importer.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.Pipeline.Importer.Tests;
 
 /// The copy into the project's sources tree that every file importer starts with.
 public sealed class CopyIntoSourcesTests

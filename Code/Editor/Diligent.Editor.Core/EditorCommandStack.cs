@@ -1,7 +1,7 @@
+namespace Diligent.Editor.Core;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Editor.Core;
 
 /// The editor's undo and redo spine:
 ///

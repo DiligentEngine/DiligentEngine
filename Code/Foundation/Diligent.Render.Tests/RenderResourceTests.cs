@@ -1,10 +1,10 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// The shared GPU resources: the buffer pool and the per frame ring.
 public sealed class RenderResourceTests

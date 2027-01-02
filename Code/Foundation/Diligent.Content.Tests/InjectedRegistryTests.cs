@@ -1,8 +1,8 @@
+namespace Diligent.Content.Tests;
+
 using System;
 using Diligent.Core.Serialization;
 using Xunit;
-
-namespace Diligent.Content.Tests;
 
 /// A database resolves stored type names through the registry it was GIVEN, not through a global.
 ///

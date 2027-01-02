@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.GUI;
+
+using System;
 
 // A node's tweens, and a GUI's data value's. These live apart from Node because a tween targets a
 // node and Node itself does not see the tweens.

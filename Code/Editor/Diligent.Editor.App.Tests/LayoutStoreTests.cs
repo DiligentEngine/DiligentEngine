@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -11,8 +13,6 @@ using CorePath = Diligent.Core.IO.Path;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
 using SettingsStore = Diligent.Settings.Settings;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The per-project store: the dock's layout through the file and back into a dock with the same
 /// panels in the same places; with none captured the dock keeps its default; a capture is a copy,

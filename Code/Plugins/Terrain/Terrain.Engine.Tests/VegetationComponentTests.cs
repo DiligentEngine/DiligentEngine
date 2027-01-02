@@ -1,3 +1,5 @@
+namespace Terrain.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -15,8 +17,6 @@ using Diligent.Scenes;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Terrain.Tests;
 
 /// The layer manager: one set per layer and chunk in range, the splat picking the chunks, the
 /// fade prefix, region scoped regrow, the build budget, and what extracts nothing.

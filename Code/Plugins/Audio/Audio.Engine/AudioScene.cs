@@ -1,6 +1,6 @@
-using Diligent.Scenes;
-
 namespace Diligent.Engine.Audio;
+
+using Diligent.Scenes;
 
 /// THE audio manager set for a scene.
 ///

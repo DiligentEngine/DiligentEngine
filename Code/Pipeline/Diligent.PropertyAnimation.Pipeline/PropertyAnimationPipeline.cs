@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.PropertyAnimation.Pipeline;
+
+using Diligent.Core.Serialization;
 
 /// Registration for the property animation authoring types.
 ///

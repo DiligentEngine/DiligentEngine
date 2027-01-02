@@ -1,3 +1,5 @@
+namespace Terrain.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Render;
 using Diligent.RHI;
 using Diligent.RHI.TestSupport;
-
-namespace Terrain.Tests;
 
 /// Renders one terrain scene through the whole frame chain on a real device and measures the
 /// pixels that came out.

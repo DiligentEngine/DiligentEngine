@@ -1,10 +1,10 @@
+namespace Diligent.Pipeline.Core;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.VFS;
-
-namespace Diligent.Pipeline.Core;
 
 /// One way to make a new source asset from nothing (File > New in the editor, asset_create over
 /// MCP): a fresh instance of `TypeName`, seeded with its defaults, under the context's group. A

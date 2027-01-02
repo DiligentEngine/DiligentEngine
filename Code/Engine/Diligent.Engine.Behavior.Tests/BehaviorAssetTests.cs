@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Behavior.Tests;
+
 using System;
 using Diligent.Behavior;
 using Diligent.Content;
@@ -7,8 +9,6 @@ using Diligent.Scenes;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Engine.Behavior.Tests;
 
 /// A behaviour's Ref&lt;T&gt; property is bound by the engine, as a component's reference is: its
 /// start finds the asset, and the asset stays loaded while the behaviour lives.

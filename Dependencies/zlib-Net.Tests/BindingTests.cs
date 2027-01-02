@@ -1,10 +1,10 @@
+namespace Zlib.Tests;
+
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using Xunit;
-
-namespace Zlib.Tests;
 
 /// The binding against the real zlib-c.
 ///

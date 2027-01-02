@@ -1,7 +1,7 @@
+namespace Diligent.VG.Renderer;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.VG.Renderer;
 
 /// One layer blur pass's uniforms (vg_blur.ps's VGBlur), in a VGUniforms sized slot.
 ///

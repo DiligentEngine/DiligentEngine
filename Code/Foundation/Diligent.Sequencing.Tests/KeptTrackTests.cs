@@ -1,12 +1,11 @@
+namespace Diligent.Sequencing.Tests;
+
 using System;
 using Diligent.Core.Serialization;
 using Diligent.Xml;
 using Diligent.Xml.Serialization;
 using Xunit;
-
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Sequencing.Tests;
 
 /// A track kind standing for one a plugin adds: registered, then taken back as the plugin unloads.
 public sealed class GainSequenceTrack : SequenceTrack

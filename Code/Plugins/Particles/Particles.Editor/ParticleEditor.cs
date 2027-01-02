@@ -1,8 +1,8 @@
+namespace Particles;
+
 using System;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
-
-namespace Particles;
 
 /// The particle editor's composition: the particle effect page, its rows' types with it.
 public static class ParticleEditor

@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // What a layout does: a panel docked, moved, floated, closed and shown again; a floating surface
 // or a whole stack moved; the shares set; a stack maximized; a restored layout adopted. Each

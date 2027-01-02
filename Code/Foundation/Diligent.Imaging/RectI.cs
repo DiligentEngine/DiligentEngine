@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Imaging;
+
+using Diligent.Core;
 
 /// An integer rectangle, for a region in pixel space.
 [NoAlloc]

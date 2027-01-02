@@ -1,3 +1,5 @@
+namespace Diligent.Pipeline.Importer;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -6,8 +8,6 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Pipeline.Core;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Pipeline.Importer;
 
 /// The path and plan work every importer repeats.
 ///

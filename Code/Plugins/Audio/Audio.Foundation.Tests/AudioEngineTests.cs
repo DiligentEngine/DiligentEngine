@@ -1,10 +1,9 @@
+namespace Diligent.Audio.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
 using static Diligent.Audio.Tests.AudioEngineFixture;
-
-namespace Diligent.Audio.Tests;
 
 /// The engine's core state machine, pumped headlessly: handles across slot generations, fade then
 /// reap, pause and resume, the voice setters, the buses, and the cursor.

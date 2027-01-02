@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// The cycle's enums: the values something outside the module wrote down, the sentinel that sizes
 /// an array, and DialogRole's two members, which are the only behaviour among the 66.

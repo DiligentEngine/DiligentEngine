@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -14,8 +16,6 @@ using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 using Thread = System.Threading.Thread;
-
-namespace Diligent.Editor.App.Tests;
 
 /// An asset made from a file of its own, as a texture or a sound is.
 [Serialized]

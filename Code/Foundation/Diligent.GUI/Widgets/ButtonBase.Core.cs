@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // The one button core. It activates on a click, Return, Space or the pad's South; `toggle` makes
 // it hold a checked state; `action-on="press"` activates it on the press instead of the release;

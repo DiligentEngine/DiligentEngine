@@ -1,8 +1,8 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// Bind groups kept per view.
 public static class BindGroups

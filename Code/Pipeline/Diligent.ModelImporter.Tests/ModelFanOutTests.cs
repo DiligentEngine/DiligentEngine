@@ -1,3 +1,5 @@
+namespace Diligent.ModelImporter.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -7,8 +9,6 @@ using Diligent.Models;
 using Diligent.Textures.Pipeline;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.ModelImporter.Tests;
 
 /// Dropping a model file: what lands in the project.
 [Collection("ModelImporter")]

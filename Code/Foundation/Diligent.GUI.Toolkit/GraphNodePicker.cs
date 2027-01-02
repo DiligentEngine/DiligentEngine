@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // The node picker of a graph view: the kinds of node a source makes, under their categories, with
 // a search over their names. A graph view opens it from its menu over nothing and when a link is

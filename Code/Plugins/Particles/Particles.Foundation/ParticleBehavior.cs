@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Particles;
+
+using Diligent.Core;
 
 /// Runs EVERY frame, over all live particles.
 ///

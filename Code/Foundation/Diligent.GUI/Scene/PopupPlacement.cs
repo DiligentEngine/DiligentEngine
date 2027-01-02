@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.GUI;
+
+using Diligent.Core;
 
 // Where a popup goes: one helper every popup places itself with, a combo box's list, a menu and
 // its submenus, a tooltip and a context menu. A size goes against an anchor rectangle on a

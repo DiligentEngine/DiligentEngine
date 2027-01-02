@@ -1,8 +1,8 @@
+namespace Diligent.Scenes.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Scenes.Tests;
 
 /// The transform hierarchy: the sibling links, world matrix composition, the dirty cascade, the
 /// previous frame snapshot, recursive destruction and the cycle guard.

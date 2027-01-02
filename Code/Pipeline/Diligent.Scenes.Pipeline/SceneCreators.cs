@@ -1,3 +1,5 @@
+namespace Diligent.Scenes.Pipeline;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
@@ -5,8 +7,6 @@ using Diligent.Core.IO;
 using Diligent.Engine.Render;
 using Diligent.Pipeline.Core;
 using Diligent.Scenes.Resource;
-
-namespace Diligent.Scenes.Pipeline;
 
 /// The scene domain's New Asset creators: a scene seeded with a directional sun under Scenes/, and
 /// a prefab with a single root entity under Prefabs/, unless a group was picked. The sun needs the

@@ -1,8 +1,8 @@
+namespace Diligent.Physics;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.Physics;
 
 /// What a backend's worlds support. Anything not listed is what every backend has: bodies of the
 /// three motion kinds, boxes, spheres, capsules, cooked hulls and meshes, compounds, triggers,

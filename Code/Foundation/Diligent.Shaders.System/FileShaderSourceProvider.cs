@@ -1,11 +1,11 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
+namespace Diligent.Shaders;
+
+using global::System;
+using global::System.Collections.Generic;
+using global::System.Text;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.VFS;
-
-namespace Diligent.Shaders;
 
 /// The DEVELOPMENT source provider: built in shaders as files in a FOLDER OF A MOUNT.
 ///

@@ -1,10 +1,10 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Models.Resource;
 using Diligent.Pipeline.Importer;
-
-namespace Diligent.ModelImporter;
 
 /// What each registered contributor makes for a model's meshes (physics' collision shapes),
 /// recorded in the manifest's extras.

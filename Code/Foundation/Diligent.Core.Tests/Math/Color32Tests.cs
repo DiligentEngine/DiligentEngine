@@ -1,7 +1,7 @@
+namespace Diligent.Core.Tests;
+
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Core.Tests;
 
 /// Packed byte colour and conversions, the sRGB transfer functions and ToLinear.
 public class Color32Tests

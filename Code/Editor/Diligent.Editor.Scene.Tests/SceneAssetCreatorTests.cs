@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
@@ -12,8 +14,6 @@ using Diligent.Scenes.Resource;
 using Xunit;
 using static Diligent.Core.Math;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// The scene and prefab creators (Scenes.Pipeline) over a real project.
 public class SceneAssetCreatorTests

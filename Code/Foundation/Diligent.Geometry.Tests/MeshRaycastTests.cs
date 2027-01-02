@@ -1,8 +1,8 @@
+namespace Diligent.Geometry.Tests;
+
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Geometry.Tests;
 
 /// A ray against a mesh's triangles: the nearest hit, from either side, and its nearest corner.
 public class MeshRaycastTests

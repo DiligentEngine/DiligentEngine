@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
@@ -9,8 +11,6 @@ using Diligent.Fonts;
 using Diligent.Fonts.DistanceField;
 using Diligent.Fonts.TrueType;
 using Diligent.VFS;
-
-namespace Diligent.Editor.App;
 
 /// The disk-backed IFontAtlasCache for the editor's MSDF UI fonts. The startup bake (msdfgen over
 /// two full families) dominates the launch-to-first-frame gap; this caches the baked

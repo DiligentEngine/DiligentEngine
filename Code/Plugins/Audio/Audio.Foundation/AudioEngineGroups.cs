@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.Audio;
+
+using System.Collections.Generic;
 
 /// Scene groups, run groups and the gains that flow down them.
 public sealed unsafe partial class AudioEngine

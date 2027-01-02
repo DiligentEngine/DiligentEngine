@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // DragPreview: what follows the pointer while something is dragged and its source gave no preview
 // of its own. It shows the payload's label with a badge saying what a drop would do now: a plus

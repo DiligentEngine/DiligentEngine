@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Physics;
+
 using System;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -5,8 +7,6 @@ using Diligent.Editor.Scene;
 using Diligent.Engine.Physics;
 using Diligent.Physics;
 using Diligent.Scenes;
-
-namespace Diligent.Editor.Physics;
 
 /// What physics adds to the scene editor, registered through the editor's gizmo providers and
 /// inspector extras so the scene editor names no physics:

@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Physics.Tests;
+
 using Diligent.Core;
 using Diligent.Engine.Composition;
 using Diligent.Engine.Domain;
@@ -7,8 +9,6 @@ using Diligent.Resource;
 using Diligent.Scenes;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Physics.Tests;
 
 /// A heightfield body collides where its terrain is drawn: at its entity's scale, and on the rim
 /// drawn around a hole.

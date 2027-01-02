@@ -1,7 +1,7 @@
+namespace Diligent.Net.WebSocket;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Net.WebSocket;
 
 /// One decoded frame, unmasked.
 public sealed class WsFrame

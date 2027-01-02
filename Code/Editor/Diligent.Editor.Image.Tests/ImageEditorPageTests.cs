@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Image.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -14,8 +16,6 @@ using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 using Label = Diligent.GUI.Label;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.Image.Tests;
 
 /// The image editor's registration, then the page from the image pages' markup
 /// (Data/Editor/ImagePage.xml) over an image in a project: its picture decoded from the source

@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Audio.Pipeline;
+
+using Diligent.Core.Serialization;
 
 /// A named bus the author added, in one of a fixed bank of slots.
 ///

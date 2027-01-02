@@ -1,10 +1,10 @@
+namespace Diligent.VG;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG;
 
 /// Turns filled paths into triangles, with an analytically antialiased fringe.
 ///

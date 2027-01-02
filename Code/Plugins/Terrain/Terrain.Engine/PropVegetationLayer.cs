@@ -1,10 +1,10 @@
+namespace Terrain;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Terrain;
 
 /// A layer of PLACED instances, which the Paint Props brush stamps and the manager buckets
 /// per chunk.

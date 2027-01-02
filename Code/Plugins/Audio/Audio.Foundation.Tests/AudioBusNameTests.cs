@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Audio.Tests;
+
+using Xunit;
 
 /// Naming the fixed buses, which is the seam three readers share: applying a layout, validating a
 /// cooked one, and addressing a bus by string.

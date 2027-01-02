@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Render;
+
 using System;
 using Diligent.Content;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Render.Pipeline;
-
-namespace Diligent.Editor.Render;
 
 /// Opens every previewed settings asset, profiles and quality levels, in the profile page (the
 /// registry matches along the asset type's base chain); a page asks for its services when it is

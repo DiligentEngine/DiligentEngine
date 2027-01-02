@@ -1,10 +1,9 @@
+namespace Diligent.Audio.Resource.Tests;
+
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Xunit;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Audio.Resource.Tests;
 
 /// The cooked mixer's wire: flatten, serialize, read back, rebuild.
 public sealed class AudioBusLayoutSourceTests

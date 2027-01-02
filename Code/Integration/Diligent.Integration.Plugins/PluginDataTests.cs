@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Plugins;
+
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core.IO;
@@ -6,10 +8,7 @@ using Diligent.Engine.DefaultApp;
 using Diligent.Runtime;
 using Diligent.VFS;
 using Xunit;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Integration.Plugins;
 
 /// The official plugin packages' data files: each package's Data/ is laid over the engine's data
 /// root, and a path two of them hold, or one of them and the data root, is refused when it is laid.

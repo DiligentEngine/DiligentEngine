@@ -1,3 +1,5 @@
+namespace Diligent.Textures.Pipeline.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -9,8 +11,6 @@ using Diligent.Pipeline.Core;
 using Diligent.Textures.Resource;
 using Diligent.VFS;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Textures.Pipeline.Tests;
 
 /// A scratch tree, a content database over it, and a build context wired to both.
 ///

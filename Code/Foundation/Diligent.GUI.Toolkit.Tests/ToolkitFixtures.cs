@@ -1,3 +1,8 @@
+// The namespace is ToolkitTests, not Toolkit.Tests: the module's own static class is Toolkit, and a
+// namespace of that name would shadow it here.
+
+namespace Diligent.GUI.ToolkitTests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -7,10 +12,6 @@ using Diligent.Core.Serialization;
 using Diligent.Fonts;
 using Xunit;
 using CoreIO = Diligent.Core.IO;
-
-// The namespace is ToolkitTests, not Toolkit.Tests: the module's own static class is Toolkit, and a
-// namespace of that name would shadow it here.
-namespace Diligent.GUI.ToolkitTests;
 
 /// A font of 6px advance per character, 12px line height (ascent 10, descent 2), no file and no
 /// shaper.

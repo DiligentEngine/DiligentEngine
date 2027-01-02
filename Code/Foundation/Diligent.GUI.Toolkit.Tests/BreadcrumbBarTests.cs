@@ -1,3 +1,5 @@
+namespace Diligent.GUI.ToolkitTests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Fonts;
 using Xunit;
 using static Diligent.GUI.ToolkitTests.ToolkitFixtures;
-
-namespace Diligent.GUI.ToolkitTests;
 
 /// A bar 400 wide at the root's top-left, over a path of five segments.
 public sealed class BreadcrumbBed

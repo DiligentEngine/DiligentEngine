@@ -1,3 +1,5 @@
+namespace Diligent.RHI.DX12;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -7,8 +9,6 @@ using Windows.Win32.Graphics.Direct3D;
 using Windows.Win32.Graphics.Direct3D12;
 using Windows.Win32.Graphics.Dxgi;
 using Windows.Win32.System.Com;
-
-namespace Diligent.RHI.DX12;
 
 /// One physical adapter: what it is, what it supports, and how a device is made on it.
 ///

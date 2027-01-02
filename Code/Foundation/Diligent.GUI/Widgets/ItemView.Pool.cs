@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System.Collections.Generic;
 using ItemId = System.UInt64;
-
-namespace Diligent.GUI;
 
 // Row pooling, and the scroll anchor that keeps the view still while rows measure.
 //

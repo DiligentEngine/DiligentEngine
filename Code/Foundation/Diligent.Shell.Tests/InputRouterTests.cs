@@ -1,8 +1,8 @@
+namespace Diligent.Shell.Tests;
+
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Shell.Tests;
 
 /// The router: hover, focus and capture across a set of surfaces.
 ///

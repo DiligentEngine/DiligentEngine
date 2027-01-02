@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Text;
-
-namespace Diligent.GUI;
 
 // Button prompts. A `prompt` element names an action (and, if it likes, its set) of the game's
 // InputMap and shows the control that does it for the input kind in use: a pad's button while a

@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Terrain;
+
+using Diligent.Core.Serialization;
 
 /// Registration for the vegetation pipeline's asset types.
 public static class VegetationPipeline

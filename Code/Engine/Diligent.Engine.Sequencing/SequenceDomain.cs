@@ -1,10 +1,10 @@
+namespace Diligent.Engine.Sequencing;
+
 using System;
 using Diligent.Core.Reflection;
 using Diligent.Engine.Domain;
 using Diligent.Scenes;
 using Diligent.Sequencing.Resource;
-
-namespace Diligent.Engine.Sequencing;
 
 /// The sequence domain: the scene's player of sequences, the sequence resource, and the catalogs
 /// that describe what a sequence is made of.

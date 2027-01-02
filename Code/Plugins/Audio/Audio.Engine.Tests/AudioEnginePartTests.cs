@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Audio.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -8,8 +10,6 @@ using Diligent.Engine.Domain;
 using Diligent.Runtime;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Engine.Audio.Tests;
 
 /// The audio plugins' Engine parts: what a project that enables them gets, what audio refuses
 /// without a backend, and what leaves with them.

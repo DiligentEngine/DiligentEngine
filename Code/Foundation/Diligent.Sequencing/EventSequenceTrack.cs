@@ -1,13 +1,12 @@
+namespace Diligent.Sequencing;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Scenes;
-
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Sequencing;
 
 /// A named event at a time, with a text value (a cue the game hears).
 [Reflect]

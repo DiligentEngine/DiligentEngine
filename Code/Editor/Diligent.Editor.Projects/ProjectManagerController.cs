@@ -1,14 +1,13 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Globalization;
 using System.Text;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Engine.Project;
-
 using IoPath = System.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Project;
 
 /// The project manager's headless decision layer between the manager UI and the registry and
 /// manifest primitives: the UI renders what this decides, nothing here touches a view, so the open

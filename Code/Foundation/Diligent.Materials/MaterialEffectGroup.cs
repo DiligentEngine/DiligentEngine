@@ -1,9 +1,9 @@
+namespace Diligent.Materials;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Shaders;
-
-namespace Diligent.Materials;
 
 /// One effect's parameters on a material: a group of its own, apart from the shader's properties
 /// and never in the shader's buffer. A material whose shader declares an effect's variant flag

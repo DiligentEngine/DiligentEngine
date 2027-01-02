@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.RHI;
+
+using System;
 
 /// The draw recording surface shared by a render PASS and a render BUNDLE.
 ///

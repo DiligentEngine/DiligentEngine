@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -12,8 +14,6 @@ using Diligent.Render.Pipeline;
 using Diligent.Scenes;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// Scene settings from a profile: while a block's source is a profile, an edit of a value field
 /// lands in the profile (the block's own fields stay the scene's) and undoes; Copy Into Scene and a

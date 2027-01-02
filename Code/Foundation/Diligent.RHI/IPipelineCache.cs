@@ -1,7 +1,7 @@
+namespace Diligent.RHI;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.RHI;
 
 /// Compiled pipeline state kept so the next creation is cheap.
 ///

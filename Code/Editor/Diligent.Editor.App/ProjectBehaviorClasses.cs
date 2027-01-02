@@ -1,11 +1,11 @@
+namespace Diligent.Editor.App;
+
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Diligent.Core.Logging;
 using Diligent.Editor.Core;
 using Diligent.Editor.Project;
-
-namespace Diligent.Editor.App;
 
 /// The editor's report of what the project names as behaviour classes that the game's code, as it
 /// is loaded, does not declare (or declares of another kind): each in the log, and a notice saying

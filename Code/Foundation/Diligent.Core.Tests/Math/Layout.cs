@@ -1,6 +1,6 @@
-using System.Runtime.CompilerServices;
-
 namespace Diligent.Core.Tests;
+
+using System.Runtime.CompilerServices;
 
 /// Field offsets, for the layout cases the Beef checked with offsetof inside Compiler.Assert.
 ///

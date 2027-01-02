@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
@@ -8,10 +10,7 @@ using Diligent.Editor.Project;
 using Diligent.Graphics;
 using Diligent.GUI;
 using Diligent.RHI;
-
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.App;
 
 // EditorPreferencesDialog: the user's own editor settings (the settings store at
 // <user-data>/editor.settings.xml), distinct from Project Settings, which edits the project. A

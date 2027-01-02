@@ -1,10 +1,10 @@
+namespace Diligent.GUI.ToolkitTests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
 using static Diligent.GUI.ToolkitTests.ToolkitFixtures;
-
-namespace Diligent.GUI.ToolkitTests;
 
 /// A curve set's commits, kept (each its own copy).
 public sealed class KeptCurveChanges

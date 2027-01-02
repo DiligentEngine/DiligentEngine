@@ -1,3 +1,5 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -11,8 +13,6 @@ using Diligent.Render;
 using Diligent.Resource;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
-
-namespace Terrain;
 
 /// The scene's render data provider for vegetation.
 ///

@@ -1,10 +1,9 @@
+namespace Diligent.Audio.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
 using static Diligent.Audio.Tests.AudioEngineFixture;
-
-namespace Diligent.Audio.Tests;
 
 /// What a FULL pool does: who is stolen, how the victim's tail is let down, and when a repeat of
 /// one clip folds into the voice already going.

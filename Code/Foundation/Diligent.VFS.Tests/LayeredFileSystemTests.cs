@@ -1,10 +1,10 @@
+namespace Diligent.VFS.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.VFS.Tests;
 
 /// Folders laid over a base and read as one tree: what a plugin package's Data/ is to the data root.
 public class LayeredFileSystemTests

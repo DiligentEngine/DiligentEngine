@@ -1,9 +1,9 @@
+namespace Diligent.Animation.Resource;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Diligent.Animation.Resource;
 
 /// Builds a cooked skeleton into the runtime hierarchy a player poses.
 ///

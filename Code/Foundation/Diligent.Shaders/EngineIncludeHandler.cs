@@ -1,10 +1,10 @@
-using System;
-using System.Collections.Generic;
-using System.Runtime.InteropServices.Marshalling;
-using System.Text;
-using Dxc;
-
 namespace Diligent.Shaders;
+
+using global::System;
+using global::System.Collections.Generic;
+using global::System.Runtime.InteropServices.Marshalling;
+using global::System.Text;
+using Dxc;
 
 /// The one include handler every compile gives DXC.
 ///

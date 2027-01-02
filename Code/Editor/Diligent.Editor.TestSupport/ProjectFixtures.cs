@@ -1,3 +1,5 @@
+namespace Diligent.Editor.TestSupport;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -6,8 +8,6 @@ using Diligent.Editor.Project;
 using Diligent.Engine.Project;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.TestSupport;
 
 /// What the editor's and the project manager's suites do to a project on disk.
 public static class ProjectFixtures

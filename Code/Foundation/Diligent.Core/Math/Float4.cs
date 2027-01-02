@@ -1,9 +1,9 @@
+namespace Diligent.Core;
+
 using System;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Core;
 
 /// 4D float vector: arithmetic, Dot/Length/Normalized, XYZ, component constants. Converts from
 /// Float3.

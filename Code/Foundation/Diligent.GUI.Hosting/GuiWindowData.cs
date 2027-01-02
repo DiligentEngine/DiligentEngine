@@ -1,3 +1,5 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -6,8 +8,6 @@ using Diligent.RenderGraph;
 using Diligent.RHI;
 using Diligent.VG;
 using Diligent.VG.Renderer;
-
-namespace Diligent.GUI;
 
 /// One window's GUI, the payload GuiHost stashes on its RenderWindow.
 ///

@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // What the inspector reads of a styled node: where each value came from, and every declaration
 // that set it.

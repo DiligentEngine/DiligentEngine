@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 /// What a tab torn out of its stack leaves while it is dragged (DockSpace.TornTab).
 public enum DockTornTab : byte

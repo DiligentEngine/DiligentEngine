@@ -1,8 +1,8 @@
+namespace Diligent.Animation.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Animation.Tests;
 
 /// The clip: its tracks, its events, and when they fire.
 public class AnimationClipTests

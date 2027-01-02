@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // How the code editor edits: every caret's edit as one undo step, the selections carried through
 // each, and the rules a language adds to typing.

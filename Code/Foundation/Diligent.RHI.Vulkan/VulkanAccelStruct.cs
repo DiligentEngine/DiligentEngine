@@ -1,7 +1,7 @@
+namespace Diligent.RHI.Vulkan;
+
 using Diligent.Core;
 using Evergine.Bindings.Vulkan;
-
-namespace Diligent.RHI.Vulkan;
 
 /// A ray tracing acceleration structure, and the buffer it lives in.
 ///

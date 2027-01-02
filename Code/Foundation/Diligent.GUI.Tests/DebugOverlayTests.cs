@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.VG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A root 400 by 300 holding a panel at (20, 20), 300 by 200, with three tab stops in a row.
 internal sealed class OverlayBed

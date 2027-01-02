@@ -1,8 +1,8 @@
+namespace Diligent.Pipeline.Cook;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.IO;
-
-namespace Diligent.Pipeline.Cook;
 
 /// Folding a recipe's parts into one number.
 public static class RecipeHash

@@ -1,10 +1,10 @@
+namespace Diligent.Net;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using static Diligent.Core.Math;
-
-namespace Diligent.Net;
 
 /// Packs values to the BIT rather than the byte.
 ///

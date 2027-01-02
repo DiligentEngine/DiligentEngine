@@ -1,11 +1,11 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Json;
 using Diligent.Mcp;
-
-namespace Diligent.Editor.App;
 
 /// What agents did through the editor's MCP host in this run, for the MCP panel and the status bar.
 /// Each tools/call is one entry, added when the host reports it and updated as it finishes, with its

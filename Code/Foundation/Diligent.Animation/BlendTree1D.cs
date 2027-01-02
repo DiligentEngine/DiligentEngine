@@ -1,7 +1,7 @@
+namespace Diligent.Animation;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Animation;
 
 /// Blends clips along ONE axis: a speed parameter walking through idle, walk and run.
 ///

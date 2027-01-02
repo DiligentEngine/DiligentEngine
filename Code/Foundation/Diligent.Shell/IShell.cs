@@ -1,7 +1,7 @@
+namespace Diligent.Shell;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Shell;
 
 /// The raw operating system service: windows, the event pump, run state and input devices.
 ///

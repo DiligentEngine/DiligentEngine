@@ -1,3 +1,5 @@
+namespace Diligent.Sequencing.Pipeline.Tests;
+
 using System;
 using System.Text;
 using Diligent.Core;
@@ -7,8 +9,6 @@ using Diligent.Sequencing.Resource;
 using Diligent.Xml.Serialization;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Sequencing.Pipeline.Tests;
 
 /// A sequence asset saved before a property track's target had a source (version 0: the target under
 /// `component`, a component's name) reads with the target as a component's.

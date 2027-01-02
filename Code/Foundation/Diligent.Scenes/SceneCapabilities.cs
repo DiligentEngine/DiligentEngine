@@ -1,9 +1,9 @@
+namespace Diligent.Scenes;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Resource;
-
-namespace Diligent.Scenes;
 
 /// The scene's fixed, solid surfaces as one system knows them: the world space triangles of what
 /// it owns that does not move and that things stand on or are blocked by (physics: its static,

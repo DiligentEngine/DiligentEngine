@@ -1,11 +1,11 @@
+namespace Diligent.Resource.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Content;
 using Diligent.Core.Logging;
 using Xunit;
-
-namespace Diligent.Resource.Tests;
 
 /// What the cache can be asked about itself: what failed to resolve, what is resident, and what is
 /// only resident because the cache is holding it.

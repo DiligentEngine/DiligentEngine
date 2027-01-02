@@ -1,11 +1,11 @@
+namespace Diligent.Materials.Tests;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Shaders;
 using Xunit;
-
-namespace Diligent.Materials.Tests;
 
 /// Material.Clone: a copy with its own uid and everything else the same, for a caller that draws a
 /// variant without touching the shared material; a change to the copy leaves the original.

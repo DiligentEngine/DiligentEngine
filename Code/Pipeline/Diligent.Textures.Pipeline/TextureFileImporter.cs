@@ -1,3 +1,5 @@
+namespace Diligent.Textures.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,8 +10,6 @@ using Diligent.Core.Reflection;
 using Diligent.Image.DDS;
 using Diligent.Pipeline.Importer;
 using Diligent.Textures.Compression;
-
-namespace Diligent.Textures.Pipeline;
 
 /// Imports an image file as a texture, preset by intent.
 ///

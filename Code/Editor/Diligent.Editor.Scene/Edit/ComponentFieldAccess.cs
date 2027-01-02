@@ -1,8 +1,8 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using Diligent.Core.Reflection;
 using Diligent.Scenes;
-
-namespace Diligent.Editor.Scene;
 
 /// One field of a live component, by its generated accessor, read and written through its
 /// manager.

@@ -1,9 +1,9 @@
+namespace Diligent.Textures.Resource.Tests;
+
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.Textures.Resource.Tests;
 
 /// The cooked record, and the registration without which it cannot be read back.
 public class TextureRecordTests

@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using Diligent.Core.Reflection;
 using Diligent.Editor.Core;
 using Diligent.Scenes;
-
-namespace Diligent.Editor.Scene;
 
 /// Sets one reflected field of a system's settings block. Merges like a scrub: consecutive sets of
 /// one field are one undo step.

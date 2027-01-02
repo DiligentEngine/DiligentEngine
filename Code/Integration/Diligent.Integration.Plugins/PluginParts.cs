@@ -1,11 +1,11 @@
+namespace Diligent.Integration.Plugins;
+
 using System.Runtime.CompilerServices;
 using AudioMiniaudio;
 using Dialogue;
 using Diligent.Audio.Pipeline;
 using Diligent.Editor.Audio;
 using Diligent.Engine.Audio;
-
-namespace Diligent.Integration.Plugins;
 
 /// The linked plugin parts brought into the registry.
 ///

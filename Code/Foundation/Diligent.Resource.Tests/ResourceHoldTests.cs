@@ -1,8 +1,8 @@
+namespace Diligent.Resource.Tests;
+
 using System;
 using System.Runtime.CompilerServices;
 using Xunit;
-
-namespace Diligent.Resource.Tests;
 
 /// What a ResourceHold is for, and how it ends.
 ///

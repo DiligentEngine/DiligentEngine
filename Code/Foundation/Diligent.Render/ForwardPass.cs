@@ -1,11 +1,11 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RenderGraph;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// The forward passes: it declares a view's opaque, blended and post tone mapping work into
 /// the frame graph and, when the graph executes, resolves and emits that view's draws.

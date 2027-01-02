@@ -1,9 +1,9 @@
+namespace Diligent.GUI.ToolkitTests;
+
 using System;
 using System.Globalization;
 using Xunit;
 using static Diligent.GUI.ToolkitTests.ToolkitFixtures;
-
-namespace Diligent.GUI.ToolkitTests;
 
 /// The toolkit's sheet reaches the parts its widgets draw: a sheet styles a widget's `tag::part`
 /// only for the parts its CollectStyleParts names, and the ruler, the dopesheet, the curve view,

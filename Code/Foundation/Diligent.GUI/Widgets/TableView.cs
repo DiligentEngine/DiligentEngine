@@ -1,11 +1,11 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Core;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // A virtualised table over a model. ItemView realises its rows; a row's content is one cell per
 // column. Its header shows the column names and stays at the top while the rows scroll under it,

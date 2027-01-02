@@ -1,3 +1,5 @@
+namespace Terrain.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -12,8 +14,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Terrain.Tests;
 
 /// Baking the palette array, and the image work under it.
 public class TerrainPaletteCookTests

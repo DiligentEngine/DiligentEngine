@@ -1,9 +1,9 @@
+namespace Diligent.Mcp;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading;
-
-namespace Diligent.Mcp;
 
 /// The real pipe: standard input and standard output.
 ///

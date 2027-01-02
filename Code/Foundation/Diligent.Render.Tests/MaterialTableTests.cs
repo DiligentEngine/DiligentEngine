@@ -1,3 +1,5 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Geometry;
@@ -5,8 +7,6 @@ using Diligent.Materials;
 using Diligent.RHI;
 using Diligent.RHI.Null;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// The material table: each material's constants in rows of their own in one buffer, uploaded when
 /// they change and not otherwise, their rows taken again once given back.

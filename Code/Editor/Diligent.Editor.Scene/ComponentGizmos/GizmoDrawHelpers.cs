@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using Diligent.Core;
 using Diligent.Render;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene;
 
 public static class GizmoDrawHelpers
 {

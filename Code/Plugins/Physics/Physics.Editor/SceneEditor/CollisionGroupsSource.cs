@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Physics;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,8 +10,6 @@ using Diligent.Physics;
 using Diligent.GUI;
 using static Diligent.GUI.Toolkit;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.Physics;
 
 /// The physics block's collision groups, rows reflection does not show, a source under the
 /// block's section while the scene is selected: a list of groups, each its name, and beside it a

@@ -1,7 +1,7 @@
+namespace Diligent.Fonts.TrueType.Tests;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Fonts.TrueType.Tests;
 
 /// A stand in for the MSDF baker, so the service's distance field behaviour can be tested
 /// without the real one.

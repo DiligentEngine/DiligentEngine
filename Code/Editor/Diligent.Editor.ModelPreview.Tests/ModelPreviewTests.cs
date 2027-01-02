@@ -1,3 +1,5 @@
+namespace Diligent.Editor.ModelPreview.Tests;
+
 using System;
 using System.Threading;
 using Diligent.Core;
@@ -12,12 +14,9 @@ using Diligent.Resource;
 using Diligent.Scenes;
 using Diligent.VFS;
 using Xunit;
-
 using static Diligent.Core.Math;
 using CorePath = Diligent.Core.IO.Path;
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.ModelPreview.Tests;
 
 /// A model file opened for viewing without a project (the import window's model preview). It opens
 /// into its own cache folder and binds, with its stats counted from the file; opened again it binds

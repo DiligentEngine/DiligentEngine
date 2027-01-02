@@ -1,8 +1,8 @@
+namespace Diligent.Render.Tests;
+
 using Diligent.Materials;
 using Diligent.Shaders;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// Motion vectors: the forward pipeline asks for its NO_MOTION variant when nothing in the view
 /// reads them (no TAA, temporal SSR or SSGI), and always in the colour only transparent pass,

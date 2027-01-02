@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -28,8 +30,6 @@ using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using Diligent.Sequencing.Pipeline;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Scene;
 
 // SceneEditorPage: the scene (and prefab) document editor, on the GUI from markup
 // (Data/Editor/Scene.xml). Each page owns its own live scene, in its own scene manager (several

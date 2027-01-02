@@ -1,3 +1,5 @@
+namespace Diligent.Geometry.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,8 +7,6 @@ using System.Runtime.InteropServices;
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Geometry.Tests;
 
 /// The runtime mesh format: the stream layouts, the index buffer, the geometry operations, and the
 /// design point the whole thing turns on, which is that a SkinnedMesh IS a StaticMesh and its

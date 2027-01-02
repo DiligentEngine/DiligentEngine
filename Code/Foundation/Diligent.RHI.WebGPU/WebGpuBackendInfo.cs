@@ -1,6 +1,6 @@
-using Wgpu;
-
 namespace Diligent.RHI.WebGPU;
+
+using Wgpu;
 
 /// The backend's first foothold: it proves the binding links and reports what the loaded
 /// wgpu-native actually is, which is the one thing worth knowing before any device exists.

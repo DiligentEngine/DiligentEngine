@@ -1,11 +1,11 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Models;
-
-namespace Diligent.ModelImporter;
 
 /// A loaded model's mesh into the cooked geometry sources.
 ///

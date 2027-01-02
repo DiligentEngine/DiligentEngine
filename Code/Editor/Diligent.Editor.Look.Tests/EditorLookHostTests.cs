@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Look.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -17,8 +19,6 @@ using Diligent.Shell.Null;
 using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Look.Tests;
 
 /// The editor's look: the sheet a look makes from the editor's files, the density's sheet after the
 /// editor's so its sizes win, the user's accent as an input after both, the user's theme overrides

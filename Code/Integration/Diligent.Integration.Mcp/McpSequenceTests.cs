@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Mcp;
+
 using System;
 using Diligent.Editor.Mcp;
 using Diligent.Editor.Project;
@@ -10,8 +12,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Integration.Mcp.McpCalls;
-
-namespace Diligent.Integration.Mcp;
 
 /// sequence_read and sequence_edit: an agent authors a cutscene through the real JSON-RPC path,
 /// whatever the track kinds (each says what it holds), and reads it back; a refused edit refuses

@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Integration.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Behavior;
@@ -12,8 +14,6 @@ using Diligent.Run;
 using Diligent.Runtime;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Engine.Integration.Tests;
 
 /// A context with the scene subsystem, one domain's subsystem and the behaviour subsystem started,
 /// and a live scene, acting as its OWN composition root: the domain posts its entity events to the

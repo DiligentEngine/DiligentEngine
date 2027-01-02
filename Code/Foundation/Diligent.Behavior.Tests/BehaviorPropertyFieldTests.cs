@@ -1,11 +1,11 @@
+namespace Diligent.Behavior.Tests;
+
 using System;
 using System.Linq;
 using Diligent.Core;
 using Diligent.Resource;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Behavior.Tests;
 
 /// A behaviour's [BehaviorProperty] fields: every type one may be, read and written where it is
 /// through generated code, beside what a class declares in code.

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
@@ -11,10 +13,7 @@ using Diligent.GUI;
 using Diligent.Http.Client;
 using Diligent.Image.IO;
 using Diligent.Shell;
-
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.App;
 
 // ProjectManagerView: the project manager, the window's whole screen at startup with no project
 // given, and after File > Close Project. Its frame is markup (Data/Editor/ProjectManager.xml): a

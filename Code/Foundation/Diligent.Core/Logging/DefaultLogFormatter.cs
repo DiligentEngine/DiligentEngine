@@ -1,7 +1,7 @@
+namespace Diligent.Core.Logging;
+
 using System;
 using System.Text;
-
-namespace Diligent.Core.Logging;
 
 /// The default line shape: "[name] [level] message", driven by a template so a host can change
 /// the arrangement without writing a formatter.

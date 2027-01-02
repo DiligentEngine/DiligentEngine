@@ -1,10 +1,10 @@
+namespace Diligent.Editor.GUI;
+
 using System;
 using Diligent.Content;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.GUI.Pipeline;
-
-namespace Diligent.Editor.GUI;
 
 /// What the page edits: a document (its markup, previewed as it is) or a sheet (its CSS, previewed
 /// over markup of the page's own).

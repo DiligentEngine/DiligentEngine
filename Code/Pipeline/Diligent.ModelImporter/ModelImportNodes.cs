@@ -1,8 +1,8 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using Diligent.Models;
 using Diligent.Models.Resource;
-
-namespace Diligent.ModelImporter;
 
 /// Recording the node hierarchy the file described.
 ///

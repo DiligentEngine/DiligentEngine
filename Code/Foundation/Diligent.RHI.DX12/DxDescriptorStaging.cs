@@ -1,9 +1,9 @@
+namespace Diligent.RHI.DX12;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Logging;
 using Windows.Win32.Graphics.Direct3D12;
-
-namespace Diligent.RHI.DX12;
 
 /// Copies a bind group's descriptors from the CPU heap into the shader visible one.
 ///

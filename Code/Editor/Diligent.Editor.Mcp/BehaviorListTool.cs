@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using Diligent.Behavior;
 using Diligent.Behavior.Resource;
 using Diligent.Json;
 using Diligent.Mcp;
-
-namespace Diligent.Editor.Mcp;
 
 /// behavior_list: the behaviour classes the game's code declares, by the full type name a scene, a
 /// prefab or the project names them by, each with its kind and its tunable properties.

@@ -1,9 +1,9 @@
+namespace Navigation;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Content;
 using Diligent.Resource;
-
-namespace Navigation;
 
 /// Builds a cooked zone into the loaded navmesh a zone component binds.
 ///

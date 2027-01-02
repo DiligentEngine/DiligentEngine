@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // Touch: fingers, panning, flinging, two-finger gestures, and the files the OS drops.
 //

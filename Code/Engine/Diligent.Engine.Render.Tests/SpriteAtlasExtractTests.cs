@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render.Tests;
+
 using Diligent.Materials;
 using System;
 using Diligent.Content;
@@ -12,10 +14,7 @@ using Diligent.Sprites.Resource;
 using Diligent.Textures.Resource;
 using Diligent.VFS;
 using Xunit;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// A sprite drawing a frame of an atlas, and the pivot a sprite stands on.
 public sealed class SpriteAtlasExtractTests

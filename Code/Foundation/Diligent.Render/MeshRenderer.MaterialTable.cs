@@ -1,3 +1,5 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -6,10 +8,7 @@ using Diligent.Materials;
 using Diligent.Profiling;
 using Diligent.RHI;
 using Diligent.Shaders;
-
 using ShaderStage = Diligent.Shaders.ShaderStage;
-
-namespace Diligent.Render;
 
 /// MeshRenderer: the drawn materials' constants in the material table, for the shaders that read
 /// them there (ShaderFlags.MaterialTable).

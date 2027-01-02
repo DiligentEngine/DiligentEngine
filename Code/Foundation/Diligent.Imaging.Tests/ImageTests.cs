@@ -1,10 +1,10 @@
+namespace Diligent.Imaging.Tests;
+
 using System;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Imaging.Tests;
 
 /// The CPU side image: formats, pixel access, and the manipulation the tools rely on.
 public class ImageTests

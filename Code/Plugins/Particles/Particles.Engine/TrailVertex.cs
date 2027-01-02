@@ -1,7 +1,7 @@
+namespace Particles;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Particles;
 
 /// One ribbon vertex: a world position, a coordinate and a colour, already oriented toward the
 /// camera by the extractor.

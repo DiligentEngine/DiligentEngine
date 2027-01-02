@@ -1,3 +1,5 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -8,8 +10,6 @@ using Diligent.Geometry.Pipeline;
 using Diligent.Models;
 using Diligent.Models.Resource;
 using Diligent.Pipeline.Importer;
-
-namespace Diligent.ModelImporter;
 
 /// Fanning a model's meshes out as mesh assets, folding authored levels of detail into the mesh
 /// they belong to.

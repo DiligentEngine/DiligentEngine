@@ -1,10 +1,10 @@
+namespace Diligent.Sprites.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core;
 using Diligent.Xml;
-
-namespace Diligent.Sprites.Pipeline;
 
 /// A sprite sheet as a property list describes it: the texture file it names, the sheet's size,
 /// and its frames ordered by name, in the frame layouts 0 to 3 sprite sheet tools write. A

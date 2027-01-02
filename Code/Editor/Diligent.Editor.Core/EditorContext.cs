@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Core;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -9,10 +11,7 @@ using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
 using Diligent.Resource;
 using Diligent.Runtime;
-
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Core;
 
 /// A claimant's look at an OpenAsset before it routes to a page; true when it took it.
 public delegate bool OpenAssetInterceptor(Instance instance);

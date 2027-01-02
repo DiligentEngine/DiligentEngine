@@ -1,7 +1,7 @@
+namespace Diligent.Xml;
+
 using System;
 using System.Text;
-
-namespace Diligent.Xml;
 
 /// The XML declaration.
 public sealed class XmlDeclaration : XmlNode

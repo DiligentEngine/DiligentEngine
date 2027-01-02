@@ -1,3 +1,5 @@
+namespace Diligent.Materials.Resource.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.Materials.Resource.Tests;
 
 /// The authored record: capturing a built material into one, and getting it back.
 public class MaterialSourceTests

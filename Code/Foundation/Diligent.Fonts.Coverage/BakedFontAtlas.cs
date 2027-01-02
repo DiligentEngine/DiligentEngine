@@ -1,9 +1,9 @@
+namespace Diligent.Fonts.Coverage;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Fonts.Coverage;
 
 /// An atlas of pre-rasterised eight bit coverage, with a region per glyph.
 public sealed class BakedFontAtlas : IFontAtlas

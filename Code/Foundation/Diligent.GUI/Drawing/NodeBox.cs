@@ -1,11 +1,11 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Imaging;
 using Diligent.VG;
 using Diligent.VG.SVG;
-
-namespace Diligent.GUI;
 
 // NodeBox: a node's box as values, resolved to pixels: background colour and layers (gradients,
 // images), a border width and colour per side, corner radii, and box shadows, and the effects

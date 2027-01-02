@@ -1,8 +1,8 @@
+namespace Diligent.Sequencing.Tests;
+
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Xunit;
-
-namespace Diligent.Sequencing.Tests;
 
 /// The kinds that move a part without keying a property: show and hide it, turn it toward another
 /// part, shake it on top of what else moves it.

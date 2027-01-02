@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.GUI;
+
+using Diligent.Core;
 
 // Laying out a container's children: the flow for the in-flow ones, the insets for the
 // out-of-flow ones, and the content extent a scroll container scrolls over.

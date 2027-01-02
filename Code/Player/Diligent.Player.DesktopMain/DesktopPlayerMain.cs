@@ -1,3 +1,5 @@
+namespace Diligent.Player.DesktopMain;
+
 using System;
 using System.Globalization;
 using Diligent.Core.IO;
@@ -13,11 +15,7 @@ using Diligent.RHI.Capture;
 using Diligent.Shell;
 using Diligent.Shell.SDL3;
 using Diligent.VFS;
-
 using static Diligent.Core.IO.FileSystem;
-
-
-namespace Diligent.Player.DesktopMain;
 
 /// The DESKTOP entry for the player.
 ///

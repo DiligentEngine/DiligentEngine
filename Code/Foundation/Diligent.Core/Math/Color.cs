@@ -1,8 +1,8 @@
+namespace Diligent.Core;
+
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Core;
 
 /// Float RGBA (components typically 0..1). An AUTHORED colour (a component's colour, a material's
 /// colour property, a UI colour) is sRGB: the value a colour picker and a hex code show, the same

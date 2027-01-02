@@ -1,3 +1,5 @@
+namespace Diligent.ModelImporter.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -15,8 +17,6 @@ using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.Math;
 using SourceUsage = Diligent.Textures.Compression.TextureUsage;
-
-namespace Diligent.ModelImporter.Tests;
 
 /// A model whose textures are GPU ready containers: the loader leaves them ON DISK, the import makes
 /// file backed assets at the model relative path, and the cook passes the block compressed levels

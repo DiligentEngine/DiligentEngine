@@ -1,11 +1,11 @@
+namespace Diligent.Editor.App;
+
 using System;
 using Diligent.Behavior;
 using Diligent.Behavior.Resource;
 using Diligent.GUI;
 using ComboBox = Diligent.GUI.ComboBox;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.App;
 
 // A behaviour class row's editor: a string naming a class by its full type name, picked from the
 // classes the game's code declares of the slot's kind, "(none)" first, each by short name with its

@@ -1,9 +1,9 @@
+namespace Particles;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Math;
-
-namespace Particles;
 
 /// Rescales speed to a curve MULTIPLE of the particle's starting speed, keeping whatever
 /// direction the forces have left it pointing.

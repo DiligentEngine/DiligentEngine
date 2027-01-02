@@ -1,8 +1,8 @@
+namespace Diligent.RHI.Vulkan;
+
 using System;
 using Diligent.Core;
 using Evergine.Bindings.Vulkan;
-
-namespace Diligent.RHI.Vulkan;
 
 /// A pipeline layout: the set layouts a pipeline binds, and its push constant ranges.
 public sealed unsafe class VulkanPipelineLayout : IPipelineLayout

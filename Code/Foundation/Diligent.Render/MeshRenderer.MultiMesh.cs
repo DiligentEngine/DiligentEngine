@@ -1,3 +1,5 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -7,8 +9,6 @@ using Diligent.Core;
 using Diligent.Materials;
 using Diligent.Profiling;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// MeshRenderer: the instanced SETS (crowds, vegetation), their persistent per region buffers and
 /// the shared offsets ramp every one of them draws through.

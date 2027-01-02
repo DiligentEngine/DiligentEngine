@@ -1,11 +1,11 @@
+namespace Diligent.I18N;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Hashing;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.I18N;
 
 /// A locale's direction as a table says it, or nothing said.
 public enum TextDirection : byte

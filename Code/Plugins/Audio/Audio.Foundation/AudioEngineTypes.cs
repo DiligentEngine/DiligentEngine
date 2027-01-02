@@ -1,8 +1,8 @@
+namespace Diligent.Audio;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.Audio;
 
 /// The engine's own record types. The Beef declared these nested inside the class; they stay
 /// nested here so none of them is part of the module's surface.

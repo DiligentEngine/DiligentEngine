@@ -1,7 +1,7 @@
+namespace Diligent.Content;
+
 using System;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Content;
 
 /// How a ContentDatabase reads its envelopes' headers, beyond its format.
 public struct ContentScanOptions

@@ -1,11 +1,11 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Fonts;
-
-namespace Diligent.GUI;
 
 // The inline formatter: lays a TextDocument's runs into lines. Text breaks after spaces and at
 // line breaks, runs of different sizes share a baseline (each line as tall as its tallest run, or

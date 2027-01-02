@@ -1,9 +1,9 @@
+namespace Diligent.VG.SVG;
+
 using Diligent.Core;
 using Diligent.Fonts;
 using static Diligent.Core.Float4x4;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG.SVG;
 
 /// Draws a parsed document into a vector graphics context.
 public static class SVGRenderer

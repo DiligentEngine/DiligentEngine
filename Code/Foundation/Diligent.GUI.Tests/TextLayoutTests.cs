@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Diligent.Fonts;
 using Diligent.Fonts.TrueType;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// The inline formatter over the bundled Roboto faces: mixed sizes share a baseline, a paragraph of
 /// three colours wraps inside its width, an icon sits on the baseline, breaks and alignment, and

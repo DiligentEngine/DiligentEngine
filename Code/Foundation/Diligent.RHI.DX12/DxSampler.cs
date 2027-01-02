@@ -1,7 +1,7 @@
+namespace Diligent.RHI.DX12;
+
 using Diligent.Core;
 using Windows.Win32.Graphics.Direct3D12;
-
-namespace Diligent.RHI.DX12;
 
 /// One sampler, which on this backend is a descriptor rather than an object.
 ///

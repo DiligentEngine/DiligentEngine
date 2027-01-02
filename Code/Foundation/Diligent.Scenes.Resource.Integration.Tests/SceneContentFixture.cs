@@ -1,11 +1,10 @@
+namespace Diligent.Scenes.Resource.Integration.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.VFS;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Scenes.Resource.Integration.Tests;
 
 /// A scratch directory, a content database over it, and the scene document types
 /// registered. The real stack: SceneStorage is measured against a database that writes

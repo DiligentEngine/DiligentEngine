@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Animation;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Animation;
 using Diligent.Resource;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Animation;
 
 /// A one-shot a caller asked for (the Animation facade's PlayOneShot), on either kind of
 /// animated entity: the manager starts it over the entity's pose once its clip has loaded, and

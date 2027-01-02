@@ -1,3 +1,5 @@
+namespace Diligent.Models.Resource;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Animation;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.Resource;
-
-namespace Diligent.Models.Resource;
 
 /// The runtime model: the hierarchy, and everything it was assembled from, resolved.
 ///

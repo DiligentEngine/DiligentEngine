@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render.Tests;
+
 using Diligent.Render;
 using Diligent.RHI;
 using Diligent.RHI.Null;
@@ -5,8 +7,6 @@ using Diligent.Scenes;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// A quality level over what a scene asks for: an Off tier turns its effect off, the level sets
 /// the MSAA count and the antialiasing, its shadows Off draws none and its cap shortens their

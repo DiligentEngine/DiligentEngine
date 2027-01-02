@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Globalization;
 using Diligent.Core;
 using Diligent.Render;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene;
 
 /// The gizmo's handles as debug draw: arrows and plane quads for translate, rings for rotate, boxed
 /// axes for scale, plus the drag time span line and angle guide.

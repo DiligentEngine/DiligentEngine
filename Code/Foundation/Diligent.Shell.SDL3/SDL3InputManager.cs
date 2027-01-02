@@ -1,9 +1,9 @@
+namespace Diligent.Shell.SDL3;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using SDL3;
-
-namespace Diligent.Shell.SDL3;
+using global::SDL3;
 
 /// The devices, the frame's event stream, and which window has the pointer and the focus.
 public sealed unsafe class SDL3InputManager : IInputManager

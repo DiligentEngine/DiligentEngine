@@ -1,9 +1,9 @@
+namespace Diligent.Heightfield.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Heightfield.Tests;
 
 /// The grid and the sampling maths over it.
 public class HeightfieldTests

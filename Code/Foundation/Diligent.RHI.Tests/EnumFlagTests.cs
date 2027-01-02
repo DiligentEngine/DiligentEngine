@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.RHI.Tests;
+
+using Xunit;
 
 /// The flag enums, which rely on the language's own operators and HasFlag rather than hand
 /// written ones. Beef declared the operators on some of its enums; [Flags] is what gives C# the

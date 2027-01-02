@@ -1,8 +1,8 @@
+namespace Diligent.Core;
+
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Core;
 
 /// A centre and a Radius.
 [StructLayout(LayoutKind.Sequential)]

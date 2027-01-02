@@ -1,7 +1,7 @@
+namespace Diligent.Content;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Content;
 
 /// What ContentDatabase.Refresh found: the records added, changed and removed by id, and the
 /// envelopes it could not read yet, by path.

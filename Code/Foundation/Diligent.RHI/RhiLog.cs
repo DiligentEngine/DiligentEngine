@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.RHI;
+
+using System;
 
 /// Where the RHI reports what it finds: a misuse the device tables catch (a stale handle used), a
 /// backend's state as it starts. An error goes to standard error, anything else to standard output,

@@ -1,3 +1,5 @@
+namespace Particles;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
@@ -5,8 +7,6 @@ using System.Runtime.CompilerServices;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Runtime;
-
-namespace Particles;
 
 /// Particles.Editor: the Editor part of the engine's official particles package, which only the
 /// editor loads. Load adds the particle effect's page to the editor's page registry and its

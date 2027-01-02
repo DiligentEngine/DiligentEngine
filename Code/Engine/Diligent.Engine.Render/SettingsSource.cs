@@ -1,7 +1,7 @@
+namespace Diligent.Engine.Render;
+
 using Diligent.Core;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Engine.Render;
 
 /// Where a scene settings block's values come from: the scene's own, stored with the scene, or a
 /// shared profile asset the block references. The values live in one place, chosen by this, so

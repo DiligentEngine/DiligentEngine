@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Main;
+
 using System;
 using System.Globalization;
 using Diligent.Core;
@@ -11,8 +13,6 @@ using Diligent.Runtime.Desktop;
 using Diligent.Shell;
 using Diligent.Shell.SDL3;
 using Diligent.VFS;
-
-namespace Diligent.Editor.Main;
 
 /// The editor's whole startup: creates the OS shell and the graphics device and runs
 /// EditorApplication, with every per subsystem editor module assembled through

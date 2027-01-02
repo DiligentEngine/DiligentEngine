@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // A node that scrolls its content, and the bars that show where it is.
 //

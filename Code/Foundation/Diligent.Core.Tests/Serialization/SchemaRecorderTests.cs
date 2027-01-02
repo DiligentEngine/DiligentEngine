@@ -1,3 +1,5 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,8 +7,6 @@ using System.Runtime.InteropServices;
 using Diligent.Core.Serialization;
 using Xunit;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Core.Tests;
 
 /// SchemaRecorder: what a Serialize body writes, recorded in order with kinds, defaults, nesting,
 /// text, guids, blobs and the versioned payload's chain: the wire format taken from the writer.

@@ -1,8 +1,7 @@
-using Diligent.Core.Serialization;
-
-using static Diligent.Core.Serialization.Serializing;
-
 namespace Diligent.Scenes.Resource.Tests;
+
+using Diligent.Core.Serialization;
+using static Diligent.Core.Serialization.Serializing;
 
 /// A serializable value component, naming itself on disk.
 [SerializableComponent("test.Health")]

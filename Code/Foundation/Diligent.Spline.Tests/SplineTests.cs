@@ -1,10 +1,10 @@
+namespace Diligent.Spline.Tests;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Spline.Tests;
 
 /// The authorable spline. The parts worth pinning down are the ones an author would notice: that
 /// the curve passes through its points, that a closed loop actually closes, and that distance

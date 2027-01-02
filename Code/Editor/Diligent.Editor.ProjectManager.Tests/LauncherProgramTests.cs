@@ -1,3 +1,5 @@
+namespace Diligent.Editor.ProjectManager.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using Diligent.Editor.Project;
@@ -5,8 +7,6 @@ using Diligent.Engine.Project;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.ProjectManager.Tests;
 
 /// The launcher headless, in a scratch checkout with its own stores: the recent list read from
 /// projects.xml; the checkout's editor found by configuration; an open recorded, then the editor

@@ -1,8 +1,8 @@
+namespace Diligent.Behavior.Resource;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Logging;
-
-namespace Diligent.Behavior.Resource;
 
 /// The description of each class a registry offers, by the name it is registered under: its kind
 /// and its properties (name, kind, default, how each shows), learned from the class itself.

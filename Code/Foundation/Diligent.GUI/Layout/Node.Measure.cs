@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // Node's measure and arrange: the two halves of a layout pass, and the cache that keeps the first
 // from being run twice for the same question.

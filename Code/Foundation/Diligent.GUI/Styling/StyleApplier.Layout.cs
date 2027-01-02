@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.GUI;
+
+using System;
 
 // The layout fields a sheet sets, taken across only where code has not pinned them.
 //

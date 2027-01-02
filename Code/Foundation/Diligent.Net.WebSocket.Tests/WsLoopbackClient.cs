@@ -1,10 +1,10 @@
+namespace Diligent.Net.WebSocket.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
-
-namespace Diligent.Net.WebSocket.Tests;
 
 /// A browser's half of the conversation, spoken over a real loopback socket.
 ///

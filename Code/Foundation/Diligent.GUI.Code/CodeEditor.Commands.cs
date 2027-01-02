@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // The code editor's commands: the keymap's text commands run at every caret, typing, and its own
 // (comment, indent, move, duplicate, delete, the occurrences, the cursors, the brackets).

@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Core;
+
+using System;
 
 /// This body must not allocate on the managed heap, and an analyzer holds it to that.
 ///

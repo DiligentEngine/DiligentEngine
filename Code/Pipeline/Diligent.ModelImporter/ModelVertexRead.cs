@@ -1,10 +1,10 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Models;
-
-namespace Diligent.ModelImporter;
 
 /// Reading one vertex's components out of a loader's interleaved bytes.
 ///

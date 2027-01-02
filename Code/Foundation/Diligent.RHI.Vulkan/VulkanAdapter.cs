@@ -1,9 +1,9 @@
+namespace Diligent.RHI.Vulkan;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Evergine.Bindings.Vulkan;
-
-namespace Diligent.RHI.Vulkan;
 
 /// One physical device: what it is, what it supports, and how to pick queues and memory
 /// on it.

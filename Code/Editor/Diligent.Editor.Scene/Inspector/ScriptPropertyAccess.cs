@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.Scenes;
-
-namespace Diligent.Editor.Scene;
 
 /// How a script property row reaches its value. THE BEEF'S `BehaviorPropertyValue` is this port's
 /// `BehaviorValue`, the one form a behaviour value takes.

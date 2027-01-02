@@ -1,7 +1,7 @@
+namespace Diligent.Samples.ParticleFX;
+
 using System;
 using Diligent.RHI;
-
-namespace Diligent.Samples.ParticleFX;
 
 /// The explosion's 4x4 flipbook, generated on the CPU and uploaded once.
 ///

@@ -1,10 +1,10 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using ItemId = System.UInt64;
 using Diligent.Core;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // The property grid's rows: what the grid keeps per row, the flat model the item view reads, the
 // split handle dragged at any row's label boundary, a list element's grip, a category's header and

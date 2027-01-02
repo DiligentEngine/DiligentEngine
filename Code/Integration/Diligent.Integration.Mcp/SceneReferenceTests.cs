@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Mcp;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Behavior;
@@ -18,8 +20,6 @@ using Diligent.Xml.Serialization;
 using Xunit;
 using static Diligent.Core.Hashing;
 using static Diligent.Integration.Mcp.McpCalls;
-
-namespace Diligent.Integration.Mcp;
 
 /// The scene format reference: the generated schema's joins, the example's round trip through the
 /// real reader, the determinism contract, and the live surface every host serves.

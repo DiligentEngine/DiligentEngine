@@ -1,10 +1,10 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // Variant + ColorGradient: a small tagged value a Model hands to a view for a cell, the currency
 // of the MVC layer. The common subset of what a cell can be: empty, bool, int, float, string,

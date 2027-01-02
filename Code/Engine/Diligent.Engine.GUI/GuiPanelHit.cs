@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Engine.GUI;
+
+using Diligent.Core;
 
 /// Where a pointer ray met a world panel.
 public struct GuiPanelHit

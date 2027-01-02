@@ -1,7 +1,7 @@
+namespace Terrain;
+
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Terrain;
 
 /// The index buffers of ONE holed chunk, per level of detail.
 ///

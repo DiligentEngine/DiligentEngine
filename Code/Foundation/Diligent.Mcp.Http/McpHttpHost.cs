@@ -1,10 +1,10 @@
+namespace Diligent.Mcp.Http;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Http;
-
-namespace Diligent.Mcp.Http;
 
 /// How the host binds and what it accepts as proof of trust.
 public struct McpHttpConfig

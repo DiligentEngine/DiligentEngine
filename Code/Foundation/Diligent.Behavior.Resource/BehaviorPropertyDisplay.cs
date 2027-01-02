@@ -1,7 +1,7 @@
+namespace Diligent.Behavior.Resource;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Behavior.Resource;
 
 /// How an inspector shows a behaviour's property: what its field's attributes say, as a
 /// component's field's do. A property declared in code says none of it, and shows by its kind.

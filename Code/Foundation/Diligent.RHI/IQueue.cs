@@ -1,7 +1,7 @@
+namespace Diligent.RHI;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.RHI;
 
 /// One hardware queue. Work submitted here runs in order relative to itself and needs explicit
 /// fences to order against another queue.

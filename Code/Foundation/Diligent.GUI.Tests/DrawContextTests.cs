@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System.Collections.Generic;
 using Diligent.VG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// The renderer seam: the clip and culling test every node's draw asks, what a rect is in device
 /// pixels, and the recording a frame does of what it drew and changed.

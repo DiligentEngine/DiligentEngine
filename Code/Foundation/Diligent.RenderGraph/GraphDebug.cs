@@ -1,8 +1,8 @@
+namespace Diligent.RenderGraph;
+
 using System;
 using System.Globalization;
 using System.Text;
-
-namespace Diligent.RenderGraph;
 
 /// Turning a compiled graph into something a person can read.
 public static class GraphDebug

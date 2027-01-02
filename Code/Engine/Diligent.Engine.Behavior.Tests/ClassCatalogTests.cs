@@ -1,9 +1,9 @@
+namespace Diligent.Engine.Behavior.Tests;
+
 using Diligent.Behavior;
 using Diligent.Behavior.Resource;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Engine.Behavior.Tests;
 
 /// A class described from itself: its kind, its properties with their defaults and how each shows,
 /// by the name it is registered under, made again when the registry changes.

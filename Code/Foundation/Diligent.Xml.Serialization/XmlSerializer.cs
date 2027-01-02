@@ -1,3 +1,5 @@
+namespace Diligent.Xml.Serialization;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,8 +7,6 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Xml.Serialization;
 
 /// An XML backend for the format-agnostic serializer contract: the first text one.
 ///

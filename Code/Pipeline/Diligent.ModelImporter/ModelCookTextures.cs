@@ -1,3 +1,5 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -8,8 +10,6 @@ using Diligent.Imaging;
 using Diligent.Models;
 using Diligent.RHI;
 using Diligent.Textures.Resource;
-
-namespace Diligent.ModelImporter;
 
 /// Cooking a model's textures straight into the output database.
 ///

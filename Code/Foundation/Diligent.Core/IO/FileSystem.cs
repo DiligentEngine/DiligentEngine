@@ -1,3 +1,5 @@
+namespace Diligent.Core.IO;
+
 using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
@@ -7,8 +9,6 @@ using System.IO.Enumeration;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
-
-namespace Diligent.Core.IO;
 
 /// Who may read a file a whole-file write makes: whoever its folder lets
 /// (<see cref="FileAccessRule.Shared"/>), or its owner alone

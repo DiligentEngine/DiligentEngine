@@ -1,7 +1,7 @@
+namespace Diligent.Animation;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Animation;
 
 /// Sampling clips into poses, and blending poses together. STATELESS: every one of these is a pure
 /// function of what it is handed, which is what lets the graph call them freely.

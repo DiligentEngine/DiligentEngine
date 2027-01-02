@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Editor.Core;
@@ -5,8 +7,6 @@ using Diligent.GUI;
 using Xunit;
 using Button = Diligent.GUI.Button;
 using KeyCode = Diligent.GUI.KeyCode;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The chord capture button: a click begins a capture, its focus taking every key; the next key
 /// not a modifier is the chord, with the modifiers held; Escape cancels, Delete chooses none, a

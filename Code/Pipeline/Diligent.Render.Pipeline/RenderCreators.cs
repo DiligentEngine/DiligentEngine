@@ -1,7 +1,7 @@
+namespace Diligent.Render.Pipeline;
+
 using System;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Render.Pipeline;
 
 /// The render domain's New Asset creators: the render profiles at the engine's defaults, under
 /// Profiles/, and a quality level at the engine's highest, under Quality/, unless a group was

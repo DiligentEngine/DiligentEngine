@@ -1,11 +1,11 @@
+namespace Diligent.VG.Resource.Tests;
+
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.VG.Resource.Tests;
 
 /// A cooked vector image read back through its factory, and the module the engine composition
 /// takes it from.

@@ -1,8 +1,8 @@
+namespace Diligent.Audio.Resource;
+
 using System;
 using Diligent.Content;
 using Diligent.Resource;
-
-namespace Diligent.Audio.Resource;
 
 /// Builds a cooked mixer layout into the product an engine applies.
 ///

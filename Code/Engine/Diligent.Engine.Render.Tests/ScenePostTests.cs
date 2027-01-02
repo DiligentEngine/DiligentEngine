@@ -1,10 +1,10 @@
+namespace Diligent.Engine.Render.Tests;
+
 using System;
 using Diligent.Render;
 using Xunit;
 using static Diligent.Core.Math;
 using static Diligent.Engine.Render.Tests.Near;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// Turning an authored look into the renderer's per view configuration, and an editor
 /// viewport's ephemeral overrides on top of it.

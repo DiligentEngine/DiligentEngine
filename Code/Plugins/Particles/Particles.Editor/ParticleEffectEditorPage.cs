@@ -1,3 +1,5 @@
+namespace Particles;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -18,8 +20,6 @@ using Diligent.Runtime.Client;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
 using ItemId = System.UInt64;
-
-namespace Particles;
 
 /// A row of the page's tree: what it stands for.
 public enum ParticleRowKind : byte

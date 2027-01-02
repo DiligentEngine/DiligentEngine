@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.RHI.TestSupport;
+
+using System;
 
 /// An RGBA8 image read back off a render target.
 ///

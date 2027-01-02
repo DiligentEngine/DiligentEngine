@@ -1,6 +1,6 @@
-using System.Runtime.CompilerServices;
-
 namespace Diligent.Render;
+
+using System.Runtime.CompilerServices;
 
 /// What one view's shadow composition came to, for the tests and the tools to read back.
 public struct ViewShadowDebug

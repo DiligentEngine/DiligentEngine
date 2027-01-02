@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // What lies under the pointer, which is the same walk as drawing but backwards: the topmost thing
 // drawn is the first thing hit, so children are visited last to first.

@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // ScrollBar: a draggable scroll position over a range: a RangeWidget whose value is the offset and
 // whose page is the visible part, so the value goes no further than the maximum less the page and

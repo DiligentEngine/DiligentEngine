@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Play;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -20,8 +22,6 @@ using Diligent.RHI;
 using Diligent.Runtime.Client;
 using Diligent.Scenes;
 using Diligent.Shell;
-
-namespace Diligent.Editor.Play;
 
 /// What the Game tab asks of the editor.
 public sealed class GameEditorPageServices

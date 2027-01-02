@@ -1,7 +1,7 @@
+namespace Diligent.Xml;
+
 using System;
 using System.Text;
-
-namespace Diligent.Xml;
 
 /// A processing instruction: a target and an opaque payload for whatever handles it.
 public sealed class XmlProcessingInstruction : XmlNode

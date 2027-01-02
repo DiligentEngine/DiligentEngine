@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // The pieces a sheet holds besides its rules: keyframes, font faces, spritesheets, and the records
 // the cascade and the inspector produce.

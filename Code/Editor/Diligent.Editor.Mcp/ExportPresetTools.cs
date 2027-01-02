@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -9,8 +11,6 @@ using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.Pipeline.Core;
 using Diligent.VFS;
-
-namespace Diligent.Editor.Mcp;
 
 /// export_presets and export_preset_set: the project's export targets (export_presets.xml), what
 /// the editor's Export Presets dialog edits, and the templates this machine can export them with.

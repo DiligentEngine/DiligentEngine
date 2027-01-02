@@ -1,8 +1,8 @@
-using System;
-using System.Collections.Generic;
-using Diligent.Core;
-
 namespace Diligent.Shaders;
+
+using global::System;
+using global::System.Collections.Generic;
+using Diligent.Core;
 
 /// THE flag to define-name table, and everything derived from it.
 ///

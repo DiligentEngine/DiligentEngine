@@ -1,3 +1,5 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using Diligent.Core.Serialization;
 using Xunit;
@@ -5,8 +7,6 @@ using BinaryReader = Diligent.Core.IO.BinaryReader;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
 using SeekOrigin = System.IO.SeekOrigin;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Core.Tests;
 
 /// The generated walker: the field list a type is serialized by is read off its declaration
 /// rather than written out by hand.

@@ -1,7 +1,7 @@
+namespace Diligent.Scenes.Resource;
+
 using System;
 using Diligent.Core.IO;
-
-namespace Diligent.Scenes.Resource;
 
 /// A read-only stream over a loaded prefab's payload, which it BORROWS: what
 /// PrefabResource.OpenPayload hands out, so a spawn reads the prefab with no copy and no disk.

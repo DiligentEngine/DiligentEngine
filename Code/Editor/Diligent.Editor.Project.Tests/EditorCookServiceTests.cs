@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -7,10 +9,7 @@ using Diligent.Core.IO;
 using Diligent.Pipeline.Core;
 using Diligent.Render.Pipeline;
 using Xunit;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project.Tests;
 
 /// The cook service: the mutation lock defers structural work, and a real project cooks through the
 /// three phases on a background worker with the badges and the hot reload list following.

@@ -1,11 +1,11 @@
+namespace Diligent.Engine.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Input;
 using Diligent.Shell;
-
-namespace Diligent.Engine.GUI.Tests;
 
 /// A mouse a test moves and presses; a press or release shows as an edge for one frame (the
 /// fixture's Frame carries Down into WasDown after the frame's lane).

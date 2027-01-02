@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Audio;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -11,8 +13,6 @@ using Diligent.Editor.Core;
 using Diligent.GUI;
 using ItemId = System.UInt64;
 using Menu = Diligent.GUI.Menu;
-
-namespace Diligent.Editor.Audio;
 
 /// The mixer's buses, on the GUI from its markup (the package's Data/Editor/BusLayoutPage.xml). The
 /// buses' tree (the four fixed ones, Master and Effects, Music and UI under it, and the custom ones

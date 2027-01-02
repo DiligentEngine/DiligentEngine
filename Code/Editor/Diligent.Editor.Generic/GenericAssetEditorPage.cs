@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Generic;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -11,8 +13,6 @@ using Diligent.Editor.Core;
 using Diligent.GUI;
 using Diligent.Runtime.Client;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.Generic;
 
 /// The fallback property-form editor for every asset without a dedicated page, on the GUI from its
 /// markup (Data/Editor/AssetForm.xml). Registered against `object`, so the registry's nearest-base

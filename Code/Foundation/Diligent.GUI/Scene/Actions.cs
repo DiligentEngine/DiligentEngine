@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.GUI;
+
+using System;
 
 // The action a widget times itself with: TickAction, a function called each frame on its target's
 // clock. What moves properties is the tweens', which took the place of the older engine's Move,

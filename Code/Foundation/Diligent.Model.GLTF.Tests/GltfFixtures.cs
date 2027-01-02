@@ -1,8 +1,8 @@
+namespace Diligent.Model.GLTF.Tests;
+
 using System;
 using System.IO;
 using Diligent.Models;
-
-namespace Diligent.Model.GLTF.Tests;
 
 /// The glTF documents the cases are run against.
 ///

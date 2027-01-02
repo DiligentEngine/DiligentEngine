@@ -1,9 +1,8 @@
+namespace Diligent.Engine.Run.Tests;
+
 using System.Collections.Generic;
 using Xunit;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Engine.Run.Tests;
 
 /// Each player's slots in a folder of their own, the global store shared by all: setting a player,
 /// what a switch lets go of, listing and deleting players, taking older slots into a player's, and

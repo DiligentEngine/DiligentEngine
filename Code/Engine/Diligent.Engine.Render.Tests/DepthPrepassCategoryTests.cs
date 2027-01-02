@@ -1,8 +1,8 @@
+namespace Diligent.Engine.Render.Tests;
+
 using Diligent.Materials;
 using Diligent.Render;
 using Xunit;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// The camera depth prepass holds only what its forward draw will place on exactly the same
 /// depth: an opaque material whose shader moves its vertices with a depth program of its own (a

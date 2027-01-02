@@ -1,11 +1,11 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Fonts;
 using Diligent.Fonts.TrueType;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// overflow-wrap: a word wider than its whole line breaks where the line ends, between graphemes,
 /// instead of running out of its box; a word that fits a line of its own goes to the next line

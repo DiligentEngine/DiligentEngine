@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using Diligent.RenderGraph;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// What a built cluster grid exposes to the forward pass: the buffers, and the parameters the shader
 /// maps a pixel and a depth through to reach its cluster.

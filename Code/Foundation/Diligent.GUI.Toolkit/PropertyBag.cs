@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 /// A source of its own values in memory: properties declared by path, each object's values kept
 /// here, and lists of values (each object's elements its own), or of groups whose fields a list

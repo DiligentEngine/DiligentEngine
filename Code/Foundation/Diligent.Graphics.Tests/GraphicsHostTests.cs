@@ -1,3 +1,5 @@
+namespace Diligent.Graphics.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Graphics.Null;
@@ -9,8 +11,6 @@ using Diligent.RHI.Null;
 using Diligent.Shell;
 using Diligent.Shell.Null;
 using Xunit;
-
-namespace Diligent.Graphics.Tests;
 
 /// The render host over the null RHI and the null shell, with no GPU anywhere.
 ///

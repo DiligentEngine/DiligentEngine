@@ -1,8 +1,8 @@
-using System;
-using SDL3;
-using Xunit;
-
 namespace Diligent.Shell.SDL3.Tests;
+
+using System;
+using global::SDL3;
+using Xunit;
 
 /// The scancode table.
 ///

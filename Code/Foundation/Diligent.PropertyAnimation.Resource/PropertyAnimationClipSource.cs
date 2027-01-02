@@ -1,3 +1,5 @@
+namespace Diligent.PropertyAnimation.Resource;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.PropertyAnimation.Resource;
 
 /// The cooked WIRE for a clip: FLAT PARALLEL ARRAYS, so the serializer never nests.
 ///

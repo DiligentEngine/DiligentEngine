@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Engine.GUI;
+
+using Diligent.Core;
 
 /// Where a billboard shows in a view: the point it hangs from (its bottom centre), in the view's
 /// pixels, and its scale (its distance scale, times the view's fit to its reference resolution

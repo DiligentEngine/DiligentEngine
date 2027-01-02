@@ -1,8 +1,8 @@
+namespace Diligent.Audio.Pipeline;
+
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Audio.Pipeline;
 
 /// An audio file and how it should cook.
 [Category("Audio")]

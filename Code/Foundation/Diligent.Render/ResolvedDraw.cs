@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.Render;
+
+using Diligent.RHI;
 
 /// A FULLY RESOLVED draw: every piece of GPU state settled, ready to emit as pure commands.
 ///

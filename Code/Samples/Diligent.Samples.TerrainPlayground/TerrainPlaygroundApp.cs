@@ -1,3 +1,5 @@
+namespace Diligent.Samples.TerrainPlayground;
+
 using System;
 using System.Globalization;
 using Diligent.Core;
@@ -15,8 +17,6 @@ using Diligent.Scenes;
 using Diligent.Shaders;
 using Imgui;
 using Terrain;
-
-namespace Diligent.Samples.TerrainPlayground;
 
 /// The terrain showcase: a heightfield built IN CODE, wrapped in a resource with no cook behind
 /// it, and drawn by the engine's chunked terrain renderer.

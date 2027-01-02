@@ -1,9 +1,9 @@
+namespace Diligent.RHI.DX12;
+
 using Diligent.Core;
 using Windows.Win32;
 using Windows.Win32.Graphics.Direct3D12;
 using Windows.Win32.Graphics.Dxgi.Common;
-
-namespace Diligent.RHI.DX12;
 
 /// One view onto a texture, as up to four D3D12 descriptors.
 ///

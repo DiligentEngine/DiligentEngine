@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Image;
+
 using System;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Imaging.Pipeline;
-
-namespace Diligent.Editor.Image;
 
 /// The image editor's composition: the asset serializables and its page.
 public static class ImageEditor

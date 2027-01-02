@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// The popups, windows and tabs beyond the ported tests: each element type built by its tag through
 /// its GUI table and its reflected properties set by a sheet's CSS names, and each widget's role; a

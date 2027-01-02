@@ -1,7 +1,7 @@
+namespace Diligent.VG.SVG;
+
 using System;
 using System.Globalization;
-
-namespace Diligent.VG.SVG;
 
 /// The character level scanning every SVG parser here shares.
 ///

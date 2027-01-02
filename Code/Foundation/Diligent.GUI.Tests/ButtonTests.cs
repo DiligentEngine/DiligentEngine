@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// The button core: toggle, activation on the press, repeat on the GUI's clock, groups by a name
 /// or a ButtonGroup, the arrows round a group, and the text, icon and indicator parts.

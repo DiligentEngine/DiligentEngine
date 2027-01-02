@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Shaders;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -18,8 +20,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.Math;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Integration.Shaders;
 
 /// A surface shader renders as the engine's own does: the built-in PBR written as a lit surface
 /// shader (Data/Tests/Shaders/surface_pbr), cooked by the shader pipeline into its forward, depth

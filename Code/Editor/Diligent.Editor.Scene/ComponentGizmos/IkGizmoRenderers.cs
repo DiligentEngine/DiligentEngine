@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Animation;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Engine.Animation;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene;
 
 /// Inverse kinematics on the selected entity: the solve itself while the scene runs, else the chain
 /// where the bind pose puts it, its target and its pole (or up), so a chain is seen before it is

@@ -1,3 +1,5 @@
+namespace Diligent.Engine.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -10,8 +12,6 @@ using Diligent.Run;
 using Diligent.Runtime;
 using Diligent.Scenes;
 using Diligent.VFS;
-
-namespace Diligent.Engine.GUI.Tests;
 
 /// A run of its own, for the run screen tests (an ApplicationRun is the real one).
 public sealed class GuiTestRun : RunBase

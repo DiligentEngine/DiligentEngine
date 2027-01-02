@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.RenderGraph;
+
+using System;
 
 /// A handle to a graph pass.
 ///

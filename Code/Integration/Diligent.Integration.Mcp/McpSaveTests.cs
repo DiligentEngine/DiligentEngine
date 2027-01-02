@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Mcp;
+
 using System.Collections.Generic;
 using Diligent.Editor.Mcp;
 using Diligent.Editor.Project;
@@ -10,8 +12,6 @@ using Diligent.Pipeline.Registration;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Integration.Mcp.McpCalls;
-
-namespace Diligent.Integration.Mcp;
 
 /// An agent sets up play in editor's saves for a test, as a story is set just before a beat:
 /// save_write writes a slot and the global store, save_list orders the slots as the game does,

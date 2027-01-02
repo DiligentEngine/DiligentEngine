@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Editor.Scene;
+
+using Diligent.Core;
 
 /// One frame of pointer and key state for the gizmo controller.
 public struct GizmoFrameInput

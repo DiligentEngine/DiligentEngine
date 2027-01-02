@@ -1,6 +1,6 @@
-using System.Runtime.CompilerServices;
-
 namespace Diligent.Core;
+
+using System.Runtime.CompilerServices;
 
 /// The depth convention: ONE for every projection the engine builds and every depth it reads.
 /// REVERSE-Z: the near plane maps to NDC depth 1, the far plane to 0, a cleared (background)

@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Diligent.Shell;
+
+using Diligent.Core.Reflection;
 
 /// The generated catalog of this module's reflected types: the input codes a binding stores as a
 /// number, so a tool can name the case a number is.

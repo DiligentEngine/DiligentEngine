@@ -1,10 +1,10 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using Xunit;
 using Path = Diligent.Core.IO.Path;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.SystemPaths;
-
-namespace Diligent.Core.Tests;
 
 /// Get and SetEnvironmentVariable, the home folder and the user data directory.
 public class SystemPathsTests

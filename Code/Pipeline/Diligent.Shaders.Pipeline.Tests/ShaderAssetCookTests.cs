@@ -1,6 +1,8 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
+namespace Diligent.Shaders.Pipeline.Tests;
+
+using global::System;
+using global::System.Collections.Generic;
+using global::System.Text;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Logging;
@@ -10,8 +12,6 @@ using Diligent.Shaders.Resource;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Shaders.Pipeline.Tests;
 
 /// The custom shader cook: one .hlsl file with both stages, its properties block and its variant
 /// lattices, through ShaderAssetBuilder into an output content database. A good shader cooks every

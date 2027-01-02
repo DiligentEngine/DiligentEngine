@@ -1,7 +1,7 @@
+namespace Diligent.Core.Logging;
+
 using System;
 using System.Text;
-
-namespace Diligent.Core.Logging;
 
 /// Turns a logger, a level and a message into the line that gets written.
 ///

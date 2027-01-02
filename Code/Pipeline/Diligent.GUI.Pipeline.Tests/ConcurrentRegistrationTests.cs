@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Pipeline.Tests;
+
 using System.Collections.Generic;
 using System.Threading;
 using Xunit;
-
-namespace Diligent.GUI.Pipeline.Tests;
 
 /// Validation on several threads at once, as a cook's workers run it. The element types register on
 /// the first validation of the process, so the registration this measures has to be the first in it:

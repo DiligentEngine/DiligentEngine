@@ -1,8 +1,8 @@
+namespace Diligent.Physics;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.Physics;
 
 /// A physics world: what a backend's world does, whatever library runs it (PhysicsWorld is the
 /// Jolt backend's). Bodies, shapes, joints and characters are handles the world made; only it

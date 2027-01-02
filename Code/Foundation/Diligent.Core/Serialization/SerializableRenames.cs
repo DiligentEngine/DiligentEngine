@@ -1,8 +1,8 @@
+namespace Diligent.Core.Serialization;
+
 using System;
 using System.Collections.Concurrent;
 using System.Threading;
-
-namespace Diligent.Core.Serialization;
 
 /// Serializable types that moved or were renamed. A type's stored identity is its qualified name
 /// (<see cref="TypeId.Of"/>), so a move is a format change: without a rename, what was saved

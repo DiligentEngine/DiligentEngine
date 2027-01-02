@@ -1,8 +1,8 @@
+namespace Diligent.Physics.Pipeline;
+
 using System;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
-
-namespace Diligent.Physics.Pipeline;
 
 /// The physics plugin's New Asset creators: a physical material and a collision shape, each at its
 /// defaults.

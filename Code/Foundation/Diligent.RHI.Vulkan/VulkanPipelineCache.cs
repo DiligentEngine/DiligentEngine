@@ -1,9 +1,9 @@
+namespace Diligent.RHI.Vulkan;
+
 using System;
 using System.Buffers;
 using Diligent.Core;
 using Evergine.Bindings.Vulkan;
-
-namespace Diligent.RHI.Vulkan;
 
 /// A Vulkan pipeline cache.
 ///

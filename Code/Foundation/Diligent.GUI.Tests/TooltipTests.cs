@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Tooltips: the GUI shows the nearest tooltip text up the parent chain from the hovered node after
 /// a delay on its own clock, by the pointer, as a hint popup (a Tooltip, Node's default content);

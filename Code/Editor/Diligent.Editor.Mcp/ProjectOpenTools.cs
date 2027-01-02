@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,8 +8,6 @@ using Diligent.Editor.Project;
 using Diligent.Engine.Project;
 using Diligent.Json;
 using Diligent.Mcp;
-
-namespace Diligent.Editor.Mcp;
 
 /// project_create and project_open: the STDIO host's additions, which let an agent scaffold and open
 /// a project HEADLESSLY, the editor closed. What project_open opens goes into the owner and the

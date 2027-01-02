@@ -1,8 +1,8 @@
+namespace Particles.Tests;
+
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Xunit;
-
-namespace Particles.Tests;
 
 /// The billboard instance's layout is particle_common.hlsli's contract: the vertex layout reads it
 /// as seven float4s, and the shader unpacks each into the fields named here, so every offset is

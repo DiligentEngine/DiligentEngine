@@ -1,3 +1,5 @@
+namespace Navigation;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
@@ -5,8 +7,6 @@ using System.Runtime.CompilerServices;
 using Diligent.Engine.Composition;
 using Diligent.Runtime;
 using Diligent.Scenes;
-
-namespace Navigation;
 
 /// Navigation.Engine: the Engine part of the engine's official navigation package, loaded by
 /// every host whose project enables it. Its load registers the cooked navigation zone's type in

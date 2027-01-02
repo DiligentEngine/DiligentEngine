@@ -1,3 +1,5 @@
+namespace Diligent.Editor.PropertyAnimation;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -10,8 +12,6 @@ using Diligent.PropertyAnimation;
 using Action = System.Action;
 using PropertyValue = Diligent.PropertyAnimation.PropertyValue;
 using Diligent.Scenes;
-
-namespace Diligent.Editor.PropertyAnimation;
 
 /// The property animation panel on the GUI from its markup (Data/Editor/PropertyAnimationPanel.xml),
 /// over the clip document, source, preview and transport, under the scene page's viewport. Its bar

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -9,8 +11,6 @@ using Diligent.Editor.ViewportTools;
 using Diligent.GUI;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// The scene editor's actions over a headless scene page beside a page that is not one: every
 /// action disabled off a scene page; simulate start, pause and stop with their enabled and checked

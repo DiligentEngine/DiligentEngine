@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Text;
 using Diligent.Core;
@@ -15,8 +17,6 @@ using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 using Panel = Diligent.GUI.Panel;
-
-namespace Diligent.Editor.App.Tests;
 
 /// EditorWindow over its look host (whose sheet, present modes and look are its own suite's): with
 /// no window or device it opens no interface, and what it is then asked does nothing; a notice's

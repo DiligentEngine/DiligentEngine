@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Animation.Tests;
+
 using System;
 using Diligent.Animation;
 using Diligent.Content;
@@ -11,8 +13,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Engine.Animation.Tests.Near;
-
-namespace Diligent.Engine.Animation.Tests;
 
 /// Clip events that play effects as data: the event a clip passes spawns its prefab at the bone,
 /// staying where it started or following the bone, through the animation subsystem.

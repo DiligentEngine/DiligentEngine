@@ -1,11 +1,11 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Heightfield;
 using static Diligent.Core.Math;
-
-namespace Terrain;
 
 /// One scattered chunk: the instances in fade order, and what the scatter had to do to fit.
 public sealed class ScatterResult

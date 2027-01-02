@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Render;
+
+using Diligent.Core;
 
 /// A grid drawn on a plane by a shader (the editor's ground grid): a square `Extent` metres across
 /// each way from `Origin`, on the plane spanned by the unit axes `AxisU` and `AxisV`.

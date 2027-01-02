@@ -1,14 +1,13 @@
+namespace Diligent.Audio.Resource.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.VFS;
-
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.Math;
-
-namespace Diligent.Audio.Resource.Tests;
 
 /// A scratch mount, a database, and the three factories a cooked audio asset reaches through: the
 /// clip's, the layout's and the cue's.

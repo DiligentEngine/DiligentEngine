@@ -1,9 +1,9 @@
+namespace Diligent.Run;
+
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using Diligent.Messaging;
-
-namespace Diligent.Run;
 
 /// IRun implemented once: the id, name, state machine, event bus and service table. A run derives
 /// from it (the engine's ApplicationRun does).

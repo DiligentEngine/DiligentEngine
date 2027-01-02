@@ -1,7 +1,7 @@
+namespace Diligent.Resource.Tests;
+
 using System;
 using Xunit;
-
-namespace Diligent.Resource.Tests;
 
 /// Releasing what nothing holds: a loaded resource unheld for UnusedFrames collections is
 /// released, its product parked and its handle kept, so a reference to it reads null and a later

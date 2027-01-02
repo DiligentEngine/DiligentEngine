@@ -1,8 +1,8 @@
+namespace Diligent.Input.Tests;
+
 using System;
 using Diligent.Shell;
 using Xunit;
-
-namespace Diligent.Input.Tests;
 
 /// The scripted mouse keeps the frame's steps as a device does: in order, each where it happened.
 public class ScriptedMouseTests

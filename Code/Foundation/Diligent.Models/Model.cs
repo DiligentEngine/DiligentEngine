@@ -1,10 +1,10 @@
+namespace Diligent.Models;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.Models;
 
 /// A whole imported model: meshes, materials, bones, skins, animations and textures.
 ///

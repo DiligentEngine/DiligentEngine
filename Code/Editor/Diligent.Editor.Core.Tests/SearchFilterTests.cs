@@ -1,7 +1,7 @@
+namespace Diligent.Editor.Core.Tests;
+
 using System;
 using Xunit;
-
-namespace Diligent.Editor.Core.Tests;
 
 /// Every editor filter field finds a thing by its name or its guid.
 public sealed class SearchFilterTests

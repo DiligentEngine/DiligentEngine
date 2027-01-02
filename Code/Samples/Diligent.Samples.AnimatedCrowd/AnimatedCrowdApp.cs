@@ -1,3 +1,5 @@
+namespace Diligent.Samples.AnimatedCrowd;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -20,8 +22,6 @@ using Diligent.Scenes;
 using Diligent.Shell;
 using Imgui;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Samples.AnimatedCrowd;
 
 /// A crowd drawn as INSTANCED SETS rather than entities: one instanced mesh per clip group, and
 /// one shared pose pool animating all of it.

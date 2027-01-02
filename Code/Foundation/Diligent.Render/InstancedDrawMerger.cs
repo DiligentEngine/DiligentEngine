@@ -1,8 +1,8 @@
+namespace Diligent.Render;
+
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Render;
 
 /// A run's per instance record in the pass's layout: sixteen bytes in every pass (the draw offsets,
 /// or the pick's with the entity).

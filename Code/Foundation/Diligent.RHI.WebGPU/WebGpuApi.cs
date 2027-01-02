@@ -1,8 +1,8 @@
+namespace Diligent.RHI.WebGPU;
+
 using System;
 using System.Runtime.InteropServices;
 using Wgpu;
-
-namespace Diligent.RHI.WebGPU;
 
 /// What the backend needs around the raw WebGPU entry points: how a future is waited on, and
 /// the two flags the rest of the backend reads.

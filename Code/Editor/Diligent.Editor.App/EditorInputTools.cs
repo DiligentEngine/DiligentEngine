@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -9,10 +11,7 @@ using Diligent.GUI;
 using Diligent.GUI.Testing;
 using Diligent.Json;
 using Diligent.Mcp;
-
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.App;
 
 // The user's hands over MCP: editor_find, editor_click, editor_hover, editor_scroll, editor_type,
 // editor_key and editor_drop drive the editor's own GUI as a user would, so an agent checks what a

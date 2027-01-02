@@ -1,3 +1,5 @@
+namespace Diligent.Samples.WebTriangle;
+
 using System;
 using System.Text;
 using Diligent.Core;
@@ -5,8 +7,6 @@ using Diligent.RHI;
 using Diligent.RHI.WebGPU;
 using Diligent.Shell;
 using Diligent.Shell.Web;
-
-namespace Diligent.Samples.WebTriangle;
 
 /// The smallest thing that proves the browser stack is wired: a canvas shell, a WebGPU device on
 /// it, a swap chain, and one WGSL triangle recorded into it every frame.

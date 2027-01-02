@@ -1,11 +1,11 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.RenderGraph;
 using Diligent.RHI;
 using Diligent.Shaders;
-
-namespace Diligent.Render;
 
 /// Bends the lit image by the view's distortion offsets: one full screen pass, declared only
 /// when the view has something that distorts (ForwardPass.DeclareDistortion answers the

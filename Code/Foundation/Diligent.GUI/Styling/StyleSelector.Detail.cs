@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
-
-namespace Diligent.GUI;
 
 // The specificity buckets, the pseudo-class names, and the parsing and reading of a compound's
 // parts.

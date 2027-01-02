@@ -1,11 +1,11 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core;
 using Diligent.GUI;
 using Diligent.Json;
-
-namespace Diligent.Editor.App;
 
 /// What the MCP panel shows and does, from the application. One hook not given reads as nothing (no
 /// activity, stopped, no client) and does nothing.

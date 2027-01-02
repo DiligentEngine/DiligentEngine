@@ -1,3 +1,5 @@
+namespace Diligent.GUI.FuzzTests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -10,8 +12,6 @@ using Diligent.VG;
 using Diligent.Xml;
 using Diligent.Xml.Serialization;
 using CoreIO = Diligent.Core.IO;
-
-namespace Diligent.GUI.FuzzTests;
 
 // WHERE THE BEEF FUZZED BYTES, THIS FUZZES CODE UNITS. The Beef's text was a String of `char8`,
 // so the mutator flipped bits in UTF-8 bytes and its token lists carried broken sequences

@@ -1,8 +1,8 @@
+namespace Diligent.GUI.ToolkitTests;
+
 using System.Collections.Generic;
 using Xunit;
 using static Diligent.GUI.ToolkitTests.ToolkitFixtures;
-
-namespace Diligent.GUI.ToolkitTests;
 
 /// Counts what a source tells it.
 public sealed class CountingSourceClient : IPropertySourceClient

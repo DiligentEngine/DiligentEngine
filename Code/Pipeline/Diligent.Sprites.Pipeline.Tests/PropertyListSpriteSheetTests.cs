@@ -1,7 +1,7 @@
+namespace Diligent.Sprites.Pipeline.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Sprites.Pipeline.Tests;
 
 /// Reading a sprite sheet's property list.
 public class PropertyListSpriteSheetTests

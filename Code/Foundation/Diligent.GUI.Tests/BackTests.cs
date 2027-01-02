@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 // The `back` command: Escape, Back (a phone's back button) and the pad's East run it through the
 // keymap; the topmost auto popup answers it by closing, before anything under it; a modal dialog

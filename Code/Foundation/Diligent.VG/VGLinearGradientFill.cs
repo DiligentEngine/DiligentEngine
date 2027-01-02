@@ -1,8 +1,8 @@
+namespace Diligent.VG;
+
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.VG;
 
 /// A gradient along the line between two points.
 ///

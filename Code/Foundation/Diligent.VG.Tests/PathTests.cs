@@ -1,10 +1,10 @@
+namespace Diligent.VG.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG.Tests;
 
 /// The path model: building one, walking it, and the queries over it.
 public class PathTests

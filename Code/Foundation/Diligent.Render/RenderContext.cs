@@ -1,8 +1,8 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.Render;
 
 /// The per worker extraction state: one arena and one item list per slot.
 ///

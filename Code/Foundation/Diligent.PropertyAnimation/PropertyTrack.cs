@@ -1,7 +1,7 @@
+namespace Diligent.PropertyAnimation;
+
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.PropertyAnimation;
 
 /// One animated property.
 ///

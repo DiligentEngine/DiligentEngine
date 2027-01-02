@@ -1,11 +1,12 @@
+// The namespace is DockingTests, not Docking.Tests: the module's own static class is Docking, and
+// a namespace of that name would shadow it here.
+
+namespace Diligent.GUI.DockingTests;
+
 using System;
 using Diligent.Core;
 using Xunit;
 using static Diligent.GUI.DockingTests.DockingFixtures;
-
-// The namespace is DockingTests, not Docking.Tests: the module's own static class is Docking, and
-// a namespace of that name would shadow it here.
-namespace Diligent.GUI.DockingTests;
 
 /// Floating surfaces in one window: a DockArea shows the main surface and each floating one as a
 /// window over it, holding a dock space of its own; the windows follow the layout (made, placed,

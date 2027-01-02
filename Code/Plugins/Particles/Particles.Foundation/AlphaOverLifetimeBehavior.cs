@@ -1,8 +1,8 @@
+namespace Particles;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-
-namespace Particles;
 
 /// Scales ONLY alpha by a curve, leaving the hue to whatever set it: the start alpha a colour
 /// initializer gave each particle times the curve.

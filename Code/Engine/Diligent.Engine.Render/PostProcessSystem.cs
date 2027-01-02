@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Render;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Render;
 
 /// A fade over a view: Color as authored (display values), mixed in by Amount (0 to 1).
 public struct ScreenFade

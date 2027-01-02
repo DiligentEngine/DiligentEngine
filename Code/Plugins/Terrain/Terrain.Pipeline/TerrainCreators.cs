@@ -1,9 +1,9 @@
+namespace Terrain;
+
 using System;
 using Diligent.Content;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
-
-namespace Terrain;
 
 /// The terrain domain's New Asset creators: a terrain and a splatmap (1024 square by default).
 public static class TerrainCreators

@@ -1,10 +1,11 @@
+namespace Diligent.Core.Logging;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
-
-namespace Diligent.Core.Logging;
+using Math = Diligent.Core.Math;
 
 /// Retains the most recent messages, for tools and in-app consoles.
 ///

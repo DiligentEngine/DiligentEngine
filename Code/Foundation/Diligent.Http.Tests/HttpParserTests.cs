@@ -1,10 +1,10 @@
+namespace Diligent.Http.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Xunit;
-
-namespace Diligent.Http.Tests;
 
 /// The incremental parser, which is the piece that has to survive whatever a peer sends.
 public class HttpParserTests

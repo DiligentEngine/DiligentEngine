@@ -1,10 +1,10 @@
+namespace Diligent.Engine.DefaultApp;
+
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Runtime;
 using Diligent.VFS;
-
-namespace Diligent.Engine.DefaultApp;
 
 /// A plugin package's data files: its `Data/` folder laid over the data mount under the plugin's
 /// id, so a file it holds is read at the path it would have under the data root.

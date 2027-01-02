@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.RHI;
+
+using Diligent.Core;
 
 /// The command memory for one queue type. ONE POOL PER THREAD per queue type: a pool is not safe
 /// to record from concurrently, and that is the whole reason it is a separate object rather than

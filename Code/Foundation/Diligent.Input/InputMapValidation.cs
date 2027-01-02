@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Input;
+
+using System;
 
 /// The data errors a map can carry, checked once and shared by every gate.
 ///

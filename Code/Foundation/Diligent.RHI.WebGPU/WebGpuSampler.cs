@@ -1,7 +1,7 @@
+namespace Diligent.RHI.WebGPU;
+
 using Diligent.Core;
 using Wgpu;
-
-namespace Diligent.RHI.WebGPU;
 
 /// How a texture is read: filtering, addressing, and the optional compare.
 ///

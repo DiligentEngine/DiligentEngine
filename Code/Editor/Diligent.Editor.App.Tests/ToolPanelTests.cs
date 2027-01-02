@@ -1,8 +1,8 @@
+namespace Diligent.Editor.App.Tests;
+
 using Diligent.Editor.ViewportTools;
 using Diligent.GUI;
 using Xunit;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The registry (keyed by tool id, idempotent, first wins) and ViewportToolPanelHost are pure
 /// logic, so they exercise headlessly: fake tools drive a ViewportToolManager, fake providers

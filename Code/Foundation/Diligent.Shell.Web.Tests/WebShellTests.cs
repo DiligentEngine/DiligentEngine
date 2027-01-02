@@ -1,9 +1,9 @@
+namespace Diligent.Shell.Web.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Shell.Web.Tests;
 
 /// The shell and its services OFF BROWSER, which is where these tests run.
 ///

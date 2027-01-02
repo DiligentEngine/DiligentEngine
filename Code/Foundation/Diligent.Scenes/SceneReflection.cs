@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Diligent.Scenes;
+
+using Diligent.Core.Reflection;
 
 /// The generated catalog of this module's reflected types.
 ///

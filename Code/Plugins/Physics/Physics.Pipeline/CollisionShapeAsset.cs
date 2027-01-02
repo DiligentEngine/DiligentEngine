@@ -1,9 +1,9 @@
+namespace Diligent.Physics.Pipeline;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Physics.Pipeline;
 
 /// Which mesh to cook a collision shape from, and how.
 ///

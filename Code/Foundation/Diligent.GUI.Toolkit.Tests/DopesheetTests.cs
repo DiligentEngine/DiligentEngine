@@ -1,11 +1,11 @@
+namespace Diligent.GUI.ToolkitTests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core;
 using Xunit;
 using static Diligent.GUI.ToolkitTests.ToolkitFixtures;
-
-namespace Diligent.GUI.ToolkitTests;
 
 /// A 660 by 200 dopesheet, names 160 wide, over 0 to 2 s at 250 px a second: time t on row r at
 /// (160 + 250 t, 10 + 20 r). Its rows: Lamp, color, r, g, intensity, Camera, fov.

@@ -1,3 +1,5 @@
+namespace Diligent.Core.Serialization;
+
 using System;
 using System.Buffers;
 using System.Collections.Generic;
@@ -7,8 +9,6 @@ using BinaryReader = Diligent.Core.IO.BinaryReader;
 using BinaryWriter = Diligent.Core.IO.BinaryWriter;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
 using SeekOrigin = System.IO.SeekOrigin;
-
-namespace Diligent.Core.Serialization;
 
 /// A positional binary backend: values as stored, in the order they are described.
 ///

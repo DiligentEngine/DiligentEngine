@@ -1,7 +1,7 @@
+namespace Diligent.RHI.Vulkan;
+
 using Diligent.Core;
 using Evergine.Bindings.Vulkan;
-
-namespace Diligent.RHI.Vulkan;
 
 /// A view onto part of an image.
 public sealed unsafe class VulkanTextureView : ITextureView

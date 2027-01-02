@@ -1,9 +1,9 @@
+namespace Diligent.Engine.Physics.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Physics;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.Physics.Tests;
 
 /// What one side of a contact was told: the entity, the other side, and a collision's geometry.
 public struct RecordedContact

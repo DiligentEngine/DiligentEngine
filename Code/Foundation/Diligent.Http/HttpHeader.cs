@@ -1,7 +1,7 @@
+namespace Diligent.Http;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Http;
 
 /// One header field.
 public sealed class HttpHeader

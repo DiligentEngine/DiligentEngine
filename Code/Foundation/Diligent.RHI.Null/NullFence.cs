@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.RHI.Null;
+
+using Diligent.RHI;
 
 /// A fence the CPU drives.
 ///

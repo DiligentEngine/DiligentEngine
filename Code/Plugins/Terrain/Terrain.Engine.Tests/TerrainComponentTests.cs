@@ -1,3 +1,5 @@
+namespace Terrain.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
@@ -8,8 +10,6 @@ using Diligent.Render;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using Xunit;
-
-namespace Terrain.Tests;
 
 /// The terrain component's authored state and the GPU height cache behind it.
 public class TerrainComponentTests

@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Text;
 using Diligent.I18N;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// English and Portuguese texts, with English's plural rule.
 internal sealed class TranslationTexts

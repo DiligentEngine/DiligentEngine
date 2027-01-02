@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -11,8 +13,6 @@ using Diligent.Resource;
 using Diligent.Scenes.Resource;
 using static Diligent.Core.Hashing;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene;
 
 /// A mesh asset, centred, in a default PBR material.
 public sealed class MeshThumbnailGenerator : ISceneThumbnailGenerator

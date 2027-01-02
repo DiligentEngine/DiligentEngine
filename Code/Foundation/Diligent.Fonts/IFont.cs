@@ -1,7 +1,7 @@
+namespace Diligent.Fonts;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Fonts;
 
 /// A font that has been loaded and can answer questions about its glyphs.
 ///

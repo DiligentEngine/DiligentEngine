@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -10,8 +12,6 @@ using Diligent.Editor.Project;
 using Diligent.Pipeline.Core;
 using Diligent.VFS;
 using Xunit;
-
-namespace Diligent.Editor.App.Tests;
 
 /// A stored object for the operations' assets, so a duplicate has something to copy.
 [Serialized]

@@ -1,7 +1,7 @@
+namespace Diligent.Geometry;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Geometry;
 
 /// The static vertex stream: 52 bytes, matching the Mesh vertex layout at locations 0..4.
 ///

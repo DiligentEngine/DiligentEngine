@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.GUI.Pipeline.Tests;
+
+using Xunit;
 
 /// The element types register ONCE per process, and the concurrent case measures that first
 /// registration: a class validating beside it would have registered them already. The Beef ordered

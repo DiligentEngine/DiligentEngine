@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.I18N;
-
-namespace Diligent.GUI;
 
 // Node's bindings by name: any reflected property, its type's or a base's, found by its own name
 // or the CSS name markup writes it by, binds to an expression converted to the property's type.

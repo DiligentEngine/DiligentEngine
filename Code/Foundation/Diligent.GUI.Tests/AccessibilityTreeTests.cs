@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A stand-in for a platform's screen reader: it listens (while Listening), and keeps a copy of
 /// every update and announcement it is given.

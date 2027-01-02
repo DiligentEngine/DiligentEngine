@@ -1,11 +1,10 @@
+namespace Diligent.RHI.WebGPU;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Wgpu;
-
 using static Wgpu.WgpuConstants;
-
-namespace Diligent.RHI.WebGPU;
 
 /// Records commands once, for a pass to replay many times.
 ///

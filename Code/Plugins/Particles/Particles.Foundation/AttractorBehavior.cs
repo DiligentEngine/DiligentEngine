@@ -1,9 +1,9 @@
+namespace Particles;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Math;
-
-namespace Particles;
 
 /// Pulls particles toward a point, or pushes them away when the strength is negative.
 [DisplayName("Attractor")]

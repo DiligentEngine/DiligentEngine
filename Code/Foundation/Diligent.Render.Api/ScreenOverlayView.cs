@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// Everything a SCREEN overlay source needs to draw into one window target.
 ///

@@ -1,9 +1,9 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Text;
 using Diligent.GUI;
 using Diligent.Core;
-
-namespace Diligent.Editor.App;
 
 // The name prompt: a small window over its markup (Data/Editor/NamePrompt.xml) that asks for one
 // name, for whatever is about to be made where the user already is (a new group in the Assets panel

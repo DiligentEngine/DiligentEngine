@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -12,10 +14,7 @@ using Diligent.Graphics;
 using Diligent.GUI;
 using Diligent.Resource;
 using Diligent.Runtime.Client;
-
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.App;
 
 /// What an EditorPages works over. The services are borrowed for its life; the delegates are its
 /// own.

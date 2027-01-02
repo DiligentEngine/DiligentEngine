@@ -1,7 +1,7 @@
+namespace Diligent.Core.Serialization;
+
 using System;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Core.Serialization;
 
 /// Generates a Serialize body that walks the type's instance fields, and adds
 /// <see cref="ISerializable"/>.

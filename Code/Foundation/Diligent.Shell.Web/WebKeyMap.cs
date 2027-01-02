@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Shell.Web;
+
+using System;
 
 /// Turns a DOM KeyboardEvent.code into a KeyCode.
 ///

@@ -1,8 +1,8 @@
+namespace Diligent.VFS;
+
 using System;
 using System.Collections.Generic;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.VFS;
 
 /// A stat-sweep change source over a filesystem that can enumerate and stat.
 ///

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -12,8 +14,6 @@ using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
-
-namespace Diligent.Editor.Mcp;
 
 /// What validating a scene stream found: whether it parsed, the reason when not, the warnings the
 /// reader raised on the way (a genuinely unknown component type, a duplicate entity id), and the

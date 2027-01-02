@@ -1,7 +1,7 @@
+namespace Particles;
+
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Particles;
 
 /// Particle state held structure of arrays: one typed stream per attribute in a fixed slot
 /// table indexed by ParticleStreamId, with ONE alive count shared across all of them.

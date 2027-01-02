@@ -1,9 +1,9 @@
+namespace Diligent.Content.Tests;
+
 using System;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Xunit;
-
-namespace Diligent.Content.Tests;
 
 /// A primary database over a fallback: the primary answers first, and the fallback only for the
 /// stored types its predicate lets through.

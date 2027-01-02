@@ -1,9 +1,9 @@
+namespace Diligent.VG;
+
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG;
 
 /// A gradient outward from a centre: a circle, or an ellipse when RadiusY is set.
 public sealed class VGRadialGradientFill : IVGFill

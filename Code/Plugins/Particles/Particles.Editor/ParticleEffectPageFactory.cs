@@ -1,10 +1,10 @@
+namespace Particles;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using Diligent.Content;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
-
-namespace Particles;
 
 /// Opens a ParticleEffectAsset in the particle page; a page asks for its services when it is made.
 public sealed class ParticleEffectPageFactory : IEditorPageFactory

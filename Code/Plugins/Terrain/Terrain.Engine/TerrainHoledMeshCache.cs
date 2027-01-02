@@ -1,9 +1,9 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.RHI;
-
-namespace Terrain;
 
 /// The holed chunks' index buffers, cached per heightfield.
 ///

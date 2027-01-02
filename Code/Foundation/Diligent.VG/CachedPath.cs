@@ -1,9 +1,9 @@
+namespace Diligent.VG;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.VG;
 
 /// One path's tessellated geometry, kept for reuse across frames.
 ///

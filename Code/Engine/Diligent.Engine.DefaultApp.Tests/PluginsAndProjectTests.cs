@@ -1,3 +1,5 @@
+namespace Diligent.Engine.DefaultApp.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
@@ -11,13 +13,9 @@ using Diligent.Runtime.Client;
 using Diligent.Scenes.Resource;
 using Diligent.VFS;
 using Xunit;
-
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Xml.Serialization.XmlFormat;
-
 using Math = Diligent.Core.Math;
-
-namespace Diligent.Engine.DefaultApp.Tests;
 
 /// A game run from its project folder gives its application one database for the resources: its
 /// cooked products over its sources (LayeredContentDatabase). The manager the application makes

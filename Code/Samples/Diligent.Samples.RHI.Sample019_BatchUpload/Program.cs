@@ -1,11 +1,11 @@
+namespace Diligent.Samples.RHI.Sample019_BatchUpload;
+
 using System;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample019_BatchUpload;
 
 /// One transfer batch carrying vertices, indices and a texture, submitted ASYNCHRONOUSLY.
 ///

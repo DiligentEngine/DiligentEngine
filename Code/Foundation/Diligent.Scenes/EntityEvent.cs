@@ -1,9 +1,9 @@
+namespace Diligent.Scenes;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Scenes;
 
 /// What one value of an entity event is.
 public enum EntityEventArgKind

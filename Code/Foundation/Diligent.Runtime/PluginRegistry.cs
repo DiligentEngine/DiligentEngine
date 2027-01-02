@@ -1,9 +1,9 @@
+namespace Diligent.Runtime;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.Loader;
 using System.Text;
-
-namespace Diligent.Runtime;
 
 /// The plugin parts compiled into this binary. Each part registers an instance of itself here as
 /// the assembly loads, so a binary's registry is exactly the parts it links: a host takes its

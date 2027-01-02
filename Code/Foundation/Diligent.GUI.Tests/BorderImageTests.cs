@@ -1,3 +1,5 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -6,8 +8,6 @@ using Diligent.Imaging;
 using Diligent.VG;
 using Diligent.VG.SVG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A 64 by 32 atlas, whatever path is asked for (each asking remembered).
 internal sealed class BorderAtlas : ResourceProvider

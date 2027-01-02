@@ -1,8 +1,8 @@
+namespace Diligent.Fonts;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.IO;
-
-namespace Diligent.Fonts;
 
 /// Turns the bytes of a source format font (TTF, OTF) into something queryable.
 ///

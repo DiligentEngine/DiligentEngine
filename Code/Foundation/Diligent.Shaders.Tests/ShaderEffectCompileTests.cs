@@ -1,9 +1,9 @@
-using System;
-using System.Text;
+namespace Diligent.Shaders.Tests;
+
+using global::System;
+using global::System.Text;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Shaders.Tests;
 
 /// Effect blocks through the compiler: an include's "effect" block is expanded by the
 /// engine's include handler on the cook's disk route and the editor's resolver route alike,

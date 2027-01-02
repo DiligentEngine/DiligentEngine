@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Diligent.Audio.Pipeline;
+
+using Diligent.Core.Reflection;
 
 /// The generated catalog of this module's reflected types: the audio import options, which is
 /// what an agent reads before writing an importer setting and what the importer's own inspector

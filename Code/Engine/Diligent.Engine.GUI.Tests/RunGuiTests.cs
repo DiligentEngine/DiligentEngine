@@ -1,9 +1,9 @@
+namespace Diligent.Engine.GUI.Tests;
+
 using Diligent.Engine.GUI;
 using Diligent.GUI;
 using Diligent.Run;
 using Xunit;
-
-namespace Diligent.Engine.GUI.Tests;
 
 /// A run's GUI, which is how a GAME'S OWN CODE reaches its interface: a behaviour has its host's
 /// services, its run's, then the application's, and the GUI offered none until this.

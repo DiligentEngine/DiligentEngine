@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
-
-namespace Diligent.GUI;
 
 // IModel: the abstract data source a model-backed view renders. A model exposes rows of cells
 // under a parent (RowCount by ColumnCount; a flat model has the top level alone), returns a

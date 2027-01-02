@@ -1,8 +1,8 @@
+namespace Diligent.Scenes.Resource.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Scenes.Resource.Tests;
 
 /// What an inspector asks to mark a field as overridden.
 ///

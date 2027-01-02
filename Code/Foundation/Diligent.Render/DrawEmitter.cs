@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using System;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// Replaying resolved draws into a command sink.
 public static class DrawEmitter

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -10,8 +12,6 @@ using Diligent.Editor.Project;
 using Diligent.Resource;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The editor-wide actions: each menu registers what the application can run, with its id, label,
 /// menu path, order and keys; one it gives nothing for is left out; one that needs a project is

@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render.Tests;
+
 using Diligent.Core;
 using Diligent.Render;
 using Diligent.RHI;
@@ -5,8 +7,6 @@ using Diligent.RHI.Null;
 using Diligent.Scenes;
 using Diligent.VFS;
 using Xunit;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// The view's position rides on a scene's snapshot before the providers extract into it, for
 /// those that thin by distance (vegetation's fade). The camera was resolved only after

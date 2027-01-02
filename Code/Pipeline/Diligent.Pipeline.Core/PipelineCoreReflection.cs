@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Diligent.Pipeline.Core;
+
+using Diligent.Core.Reflection;
 
 /// The generated catalog of this module's reflected types: the asset, which is the envelope every
 /// authored thing is stored in and the shape an agent edits through asset_data_write.

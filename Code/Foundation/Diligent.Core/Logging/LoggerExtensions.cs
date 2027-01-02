@@ -1,7 +1,7 @@
+namespace Diligent.Core.Logging;
+
 using System;
 using System.Runtime.CompilerServices;
-
-namespace Diligent.Core.Logging;
 
 /// The frontend, as extensions so it exists once for every <see cref="ILogger"/> rather than
 /// being repeated per implementation or forced through a base class.

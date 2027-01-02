@@ -1,7 +1,7 @@
+namespace Diligent.Core;
+
 using System;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Core;
 
 /// A native library this process has open, and the addresses of the functions in it.
 ///

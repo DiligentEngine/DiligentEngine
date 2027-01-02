@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 /// A 2D affine transform, the primitive Transformable composes and hands to the VG backed
 /// DrawContext. Stored as 6 floats in column-vector affine form (eepp/SFML style):

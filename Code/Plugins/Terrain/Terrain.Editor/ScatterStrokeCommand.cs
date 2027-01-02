@@ -1,10 +1,10 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.Scenes;
-
-namespace Terrain;
 
 /// One prop stroke as one undo step: the layer's whole instance list before and after.
 ///

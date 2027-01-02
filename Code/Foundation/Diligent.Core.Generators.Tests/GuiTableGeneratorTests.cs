@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Core.Generators.Tests;
+
+using Xunit;
 
 /// What the GUI table generator emits for a [GuiReflect] type, read as text.
 ///

@@ -1,7 +1,7 @@
+namespace Diligent.Resource;
+
 using System;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Resource;
 
 /// The resource reference a component holds.
 ///

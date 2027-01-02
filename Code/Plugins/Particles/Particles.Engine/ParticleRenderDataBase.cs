@@ -1,6 +1,6 @@
-using Diligent.Render;
-
 namespace Particles;
+
+using Diligent.Render;
 
 /// What both particle render data kinds share.
 ///

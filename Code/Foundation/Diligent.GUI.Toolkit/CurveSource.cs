@@ -1,10 +1,10 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // What a curve view reads: curves of Core's `CurveKey`s, the one model, so what is edited is what
 // plays; the toolkit has no curve type of its own. A source says which curves there are and each

@@ -1,6 +1,6 @@
-using Evergine.Bindings.Vulkan;
-
 namespace Diligent.RHI.Vulkan;
+
+using Evergine.Bindings.Vulkan;
 
 /// A presentable surface over a native window.
 public sealed unsafe class VulkanSurface : ISurface

@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Pipeline;
+
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Pipeline.Importer;
-
-namespace Diligent.GUI.Pipeline;
 
 /// Imports a dropped `.xml` or `.css`: STAGED into the sources tree and LINKED, as a document or a
 /// sheet by its extension.

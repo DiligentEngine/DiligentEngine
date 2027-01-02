@@ -1,7 +1,7 @@
+namespace Diligent.Profiling.Tests;
+
 using System.Diagnostics;
 using Xunit;
-
-namespace Diligent.Profiling.Tests;
 
 /// `[Conditional]` is what makes an uninstrumented build free, so it is worth pinning down rather
 /// than assuming. Without the symbol it removes the call at the CALL SITE, which means the

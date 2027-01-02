@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.GUI;
+
+using System;
 
 // A compound selector's pseudo-classes, its `an+b` patterns and its attribute tests.
 //

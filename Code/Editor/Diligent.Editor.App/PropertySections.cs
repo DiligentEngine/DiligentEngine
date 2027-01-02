@@ -1,8 +1,8 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using Diligent.GUI;
-
-namespace Diligent.Editor.App;
 
 /// A property source made of others, one section each, for an editor's grid to show what no one
 /// source stands for (a scene inspector: an entity's name, its transform and each of its components,

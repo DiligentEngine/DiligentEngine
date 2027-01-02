@@ -1,6 +1,6 @@
-using Diligent.Input;
-
 namespace Diligent.Samples.InputActions;
+
+using Diligent.Input;
 
 /// Short names for the binding sources, for the panel.
 public static class BindingLabels

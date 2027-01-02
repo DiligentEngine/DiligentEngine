@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Input.Pipeline.Tests;
+
+using Xunit;
 
 /// The authored input map.
 public sealed class InputMapAssetTests

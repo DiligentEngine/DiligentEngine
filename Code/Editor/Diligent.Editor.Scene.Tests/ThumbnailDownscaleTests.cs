@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System;
 using System.Buffers.Binary;
 using Diligent.Editor.Core;
 using Diligent.Editor.Preview;
 using Xunit;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// The thumbnail stage renders into a float target, which holds LINEAR values since the
 /// tonemap encodes for display once. Its downscale averages in linear light and then encodes,

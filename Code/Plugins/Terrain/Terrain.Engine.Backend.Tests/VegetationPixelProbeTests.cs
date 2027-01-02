@@ -1,3 +1,5 @@
+namespace Terrain.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Geometry;
@@ -10,8 +12,6 @@ using Diligent.RHI.TestSupport;
 using Diligent.Scenes;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Terrain.Tests;
 
 /// Splat driven grass, accepted at the texel on a real device: it draws on the painted half
 /// only, thins with distance through the fade prefix, and disappears beyond the fade.

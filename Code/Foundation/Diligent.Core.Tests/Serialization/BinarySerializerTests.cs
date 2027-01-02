@@ -1,3 +1,5 @@
+namespace Diligent.Core.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
 using Xunit;
@@ -5,8 +7,6 @@ using BinaryWriter = Diligent.Core.IO.BinaryWriter;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
 using SeekOrigin = System.IO.SeekOrigin;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Core.Tests;
 
 public class BinarySerializerTests
 {

@@ -1,9 +1,9 @@
+namespace Diligent.Animation.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Animation.Tests;
 
 /// The pose modifier stage: a modifier changes the pose between the sample and the palette, every
 /// evaluation, so its change survives the next sample and the sampled pose stays as sampled;

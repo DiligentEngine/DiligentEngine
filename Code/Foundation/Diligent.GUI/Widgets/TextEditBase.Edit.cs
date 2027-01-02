@@ -1,6 +1,6 @@
-using System.Text;
-
 namespace Diligent.GUI;
+
+using System.Text;
 
 // The edit cycle: a command runs on the model, what changed is shown, followed and reported.
 //

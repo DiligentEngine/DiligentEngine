@@ -1,8 +1,8 @@
+namespace Diligent.Editor.Project.Tests;
+
 using System.Collections.Generic;
 using System.IO;
 using Xunit;
-
-namespace Diligent.Editor.Project.Tests;
 
 /// The project's code folders as a tree: what is listed and in what order, and how it follows the
 /// files a sweep of the code watch finds changed.

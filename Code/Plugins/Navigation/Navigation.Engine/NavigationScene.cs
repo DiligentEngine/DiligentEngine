@@ -1,7 +1,7 @@
+namespace Navigation;
+
 using System;
 using Diligent.Scenes;
-
-namespace Navigation;
 
 /// THE navigation manager set for a scene.
 ///

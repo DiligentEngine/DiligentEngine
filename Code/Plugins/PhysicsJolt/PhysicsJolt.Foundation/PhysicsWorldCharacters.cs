@@ -1,13 +1,12 @@
+namespace Diligent.Physics;
+
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using JoltC;
-
 using static Diligent.Core.Math;
 using static JoltC.JoltCNative;
-
-namespace Diligent.Physics;
 
 /// Character controllers: swept capsules with slope, stair and floor handling.
 public sealed unsafe partial class PhysicsWorld

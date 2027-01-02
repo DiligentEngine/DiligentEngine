@@ -1,8 +1,8 @@
+namespace Diligent.RHI.DX12.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.RHI.DX12.Tests;
 
 /// Bringing the backend up: the DXGI factory, the adapters on it, and what they report.
 ///

@@ -1,11 +1,11 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// A GPU buffer of records of one kind, brought up to date from a CPU copy once a frame: only the
 /// changed records are copied, through a staging ring, as runs of neighbouring slots (or one span

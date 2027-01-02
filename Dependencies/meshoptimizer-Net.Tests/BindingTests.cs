@@ -1,10 +1,10 @@
+namespace MeshOptimizer.Tests;
+
 using System;
 using System.Collections.Generic;
 using Xunit;
 
 using static MeshOptimizer.MeshOptimizerNative;
-
-namespace MeshOptimizer.Tests;
 
 /// Drives the binding against the real meshoptimizer, on a generated grid mesh.
 ///

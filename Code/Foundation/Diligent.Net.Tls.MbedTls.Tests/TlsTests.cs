@@ -1,13 +1,12 @@
+namespace Diligent.Net.Tls.MbedTls.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using System.Threading;
 using Xunit;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Net.Tls.MbedTls.Tests;
 
 /// The TLS seam over its Mbed TLS backend, headless: a client and a server session wired by an
 /// in-memory pipe, the server's certificate made by the test. A handshake and data both ways (TLS

@@ -1,9 +1,9 @@
+namespace Terrain;
+
 using System;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Editor.ViewportTools;
-
-namespace Terrain;
 
 /// The vegetation editor's composition: the scene view's brushes (paint vegetation, paint
 /// props) and their panels, process wide, and the vegetation mask's page. Each registration has

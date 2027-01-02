@@ -1,7 +1,7 @@
+namespace Diligent.Editor.Tests;
+
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Editor.Tests;
 
 /// A concrete asset: the source file the base carries plus one setting.
 [Serialized(1)]

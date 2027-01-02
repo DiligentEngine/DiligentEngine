@@ -1,3 +1,5 @@
+namespace Diligent.Heightfield.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -6,8 +8,6 @@ using Diligent.Core.IO;
 using Diligent.Heightfield.Resource;
 using Diligent.Image.IO;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Heightfield.Pipeline;
 
 /// Cooks a heightfield into its metadata object plus a heights stream.
 public sealed class HeightfieldAssetBuilder : IAssetBuilder

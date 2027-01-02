@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Diligent.VG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Image content drawn into a rect: the tint state it keeps, and what a drawable that cannot tint
 /// does when asked to.

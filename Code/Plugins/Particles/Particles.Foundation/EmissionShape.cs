@@ -1,11 +1,11 @@
+namespace Particles;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Math;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Particles;
 
 /// The volume a system spawns into: a tagged shape that answers a position and an outward
 /// direction for one particle.

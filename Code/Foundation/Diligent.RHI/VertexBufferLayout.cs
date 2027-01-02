@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.RHI;
+
+using System;
 
 /// How one bound vertex buffer is read.
 public struct VertexBufferLayout

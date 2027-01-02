@@ -1,8 +1,8 @@
+namespace Navigation;
+
 using System;
 using Diligent.Core;
 using Diligent.Pipeline.Core;
-
-namespace Navigation;
 
 /// Cooks a zone's baked navmesh into its product.
 public sealed class NavigationZoneAssetBuilder : IAssetBuilder

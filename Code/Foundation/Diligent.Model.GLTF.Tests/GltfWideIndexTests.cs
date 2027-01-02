@@ -1,13 +1,12 @@
+namespace Diligent.Model.GLTF.Tests;
+
 using System.Collections.Generic;
 using System.IO;
 using Diligent.Core;
 using Diligent.Models;
 using Xunit;
-
 using static Diligent.Core.Math;
 using static Diligent.Model.GLTF.Tests.GltfFixtures;
-
-namespace Diligent.Model.GLTF.Tests;
 
 /// The wide index path, and the external buffer path.
 ///

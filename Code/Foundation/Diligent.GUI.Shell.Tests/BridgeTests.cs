@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Shell.Tests;
+
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Shell.Tests;
 
 /// GuiInputBridge: synthetic platform InputEvents translated into EventDispatcher injections
 /// (hover, click, key, text, pad, touch, drops), the enums mapped, a ContentFit applied; and

@@ -1,8 +1,8 @@
+namespace Diligent.VG;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG;
 
 /// Reduces a path to polylines, one per subpath.
 ///

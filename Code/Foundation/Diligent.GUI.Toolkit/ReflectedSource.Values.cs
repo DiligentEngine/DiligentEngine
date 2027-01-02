@@ -1,3 +1,5 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,8 +7,6 @@ using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // The reflected source's values: a place read and written through its links, the grid's Variant
 // either way, a compound's parts, each object's value as the format's text, the lists, the

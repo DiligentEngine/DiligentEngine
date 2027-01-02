@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Engine.GUI.Tests;
+
+using Xunit;
 
 /// The cases that stand up a whole engine context, in one collection so they do not run beside
 /// each other.

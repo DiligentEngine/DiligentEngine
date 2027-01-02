@@ -1,10 +1,9 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render.Tests;
 
 /// Fitting the shadow maps.
 public sealed class ShadowMathTests

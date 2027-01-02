@@ -1,9 +1,9 @@
+namespace Diligent.Materials.PipelineCache.Tests;
+
 using System;
 using Diligent.RHI;
 using Diligent.RHI.Null;
 using Diligent.Shaders;
-
-namespace Diligent.Materials.PipelineCache.Tests;
 
 /// A null device, a shader system fed from a COOKED PACK, a pipeline layout, and the cache.
 ///

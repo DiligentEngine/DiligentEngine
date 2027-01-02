@@ -1,8 +1,7 @@
-using System;
-
-using static Diligent.Core.IO.FileSystem;
-
 namespace Diligent.Engine.Project.Tests;
+
+using System;
+using static Diligent.Core.IO.FileSystem;
 
 /// A scratch directory, fresh at construction and gone at disposal.
 ///

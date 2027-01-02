@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render.Tests;
+
 using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Materials;
@@ -6,8 +8,6 @@ using Diligent.RHI;
 using Diligent.Scenes;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// What is entered is what is seen: every authored colour is sRGB, like an sRGB image, and the
 /// renderer works in linear. Extraction is where the one decode happens.

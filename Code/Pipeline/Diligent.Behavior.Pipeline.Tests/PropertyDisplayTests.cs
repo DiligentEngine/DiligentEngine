@@ -1,10 +1,10 @@
+namespace Diligent.Behavior.Pipeline.Tests;
+
 using System;
 using System.Linq;
 using Diligent.Core;
 using Diligent.Resource;
 using Xunit;
-
-namespace Diligent.Behavior.Pipeline.Tests;
 
 /// How a [BehaviorProperty] field shows, read from its attributes as the class is described and
 /// described. This suite's own assembly is the one described, compiled with

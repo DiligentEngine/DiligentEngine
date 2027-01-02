@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System;
 using Diligent.Editor.Core;
 using Diligent.GUI;
 using Xunit;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// The scene's tree as the hierarchy and the entity picker share it: the scene's row on top, the
 /// roots in list order and each one's children under it; an inactive entity marked, an unnamed one

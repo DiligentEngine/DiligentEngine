@@ -1,3 +1,5 @@
+namespace Diligent.Editor.ProjectManager.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -10,8 +12,6 @@ using Xunit;
 using Button = Diligent.GUI.Button;
 using CorePath = Diligent.Core.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.ProjectManager.Tests;
 
 /// The manager's behaviour against a host that records what it was asked, over a GUI of its own
 /// and the editors listed in a scratch registry: a folder with no project is not handed on; a

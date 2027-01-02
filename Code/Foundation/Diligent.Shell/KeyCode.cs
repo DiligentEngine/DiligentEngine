@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Diligent.Shell;
+
+using Diligent.Core.Reflection;
 
 /// A physical key, independent of layout and of any modifier.
 ///

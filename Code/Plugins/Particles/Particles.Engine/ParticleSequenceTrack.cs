@@ -1,3 +1,5 @@
+namespace Particles;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -7,10 +9,7 @@ using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.Scenes;
 using Diligent.Sequencing;
-
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Particles;
 
 /// A span in which a particle track's effect plays.
 [Reflect]

@@ -1,3 +1,5 @@
+namespace Diligent.VG.Renderer;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -7,8 +9,6 @@ using Diligent.Imaging;
 using Diligent.RHI;
 using Diligent.Textures;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG.Renderer;
 
 /// Draws a batch through the RHI.
 ///

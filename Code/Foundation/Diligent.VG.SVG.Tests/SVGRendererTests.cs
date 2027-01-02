@@ -1,10 +1,10 @@
+namespace Diligent.VG.SVG.Tests;
+
 using System;
 using System.Globalization;
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG.SVG.Tests;
 
 /// Drawing a parsed document into a context.
 public class SVGRendererTests

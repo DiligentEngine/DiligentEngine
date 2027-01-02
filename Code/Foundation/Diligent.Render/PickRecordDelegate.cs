@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// The record callback a pick pass runs: `viewProj` is the CROPPED world to clip, `rect` the
 /// request, whose size is the target's; `viewContext` is what DeclarePasses was handed.

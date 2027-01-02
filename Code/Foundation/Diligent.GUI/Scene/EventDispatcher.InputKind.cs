@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.GUI;
+
+using Diligent.Core;
 
 // What kind of input is driving the GUI, the hooks its root installs, the modal interceptor, and
 // the drag surface a host reads.

@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Gamekit.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Gamekit.Tests;
 
 /// The screen stack: push, pop, replace and clear; covering, blocking and pausing; focus per
 /// screen; `back` from the keys and the pad; the lifecycle events; screens from markup and

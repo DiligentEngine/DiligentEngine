@@ -1,10 +1,10 @@
+namespace Diligent.Fonts.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Fonts.Tests;
 
 /// The helpers every shaper backend shares: hit testing, caret placement, selection rectangles,
 /// and the line and run machinery underneath them.

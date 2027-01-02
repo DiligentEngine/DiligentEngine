@@ -1,7 +1,7 @@
+namespace Diligent.Profiling;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Profiling;
 
 /// A viewer's own copy of frames: the editor's panel records what the store keeps into one of
 /// these, so its pause, its longer history and its selection never touch the store another viewer

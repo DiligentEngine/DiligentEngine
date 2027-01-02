@@ -1,10 +1,10 @@
+namespace Diligent.Integration.Mcp;
+
 using System;
 using System.Diagnostics;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Integration.Mcp;
 
 /// The committed third-party notices (Dependencies/THIRD-PARTY-NOTICES.txt) are what the licence
 /// files beside the dependencies assemble to now: a licence added, updated or removed without

@@ -1,11 +1,10 @@
+namespace Diligent.Physics.Tests;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Xunit;
-
 using static Diligent.Core.Math;
 using static Diligent.Physics.Tests.PhysicsFixture;
-
-namespace Diligent.Physics.Tests;
 
 /// The joints: what they hold, what they drive, and what they let go of.
 [Collection("Physics")]

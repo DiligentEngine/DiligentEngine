@@ -1,11 +1,11 @@
+namespace Diligent.Net.Replication.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Net.Replication.Tests;
 
 /// NetworkId, the replicated field layout harvest, and the codec over the generated field
 /// accessors.

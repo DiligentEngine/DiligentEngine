@@ -1,10 +1,10 @@
+namespace Diligent.Input;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Shell;
-
-namespace Diligent.Input;
 
 /// Human readable names for bindings and the enums around them.
 ///

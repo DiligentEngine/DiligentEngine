@@ -1,3 +1,5 @@
+namespace Diligent.Engine.GUI.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Engine.Render;
@@ -8,10 +10,7 @@ using Diligent.RHI;
 using Diligent.RHI.Null;
 using Diligent.Scenes;
 using Xunit;
-
 using Math = Diligent.Core.Math;
-
-namespace Diligent.Engine.GUI.Tests;
 
 /// The components as the subsystem runs them: a canvas's tree in its scene's root (ordered, shown,
 /// inert, rebuilt, swept, scaled, its own sheet), billboards placed as each view draws, a

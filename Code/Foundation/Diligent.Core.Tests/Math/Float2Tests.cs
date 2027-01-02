@@ -1,8 +1,8 @@
+namespace Diligent.Core.Tests;
+
 using System.Runtime.CompilerServices;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Core.Tests;
 
 /// Distance, DistanceSquared, the operators and the indexer.
 public class Float2Tests

@@ -1,10 +1,10 @@
+namespace Diligent.Behavior.Pipeline.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using Xunit;
-
-namespace Diligent.Behavior.Pipeline.Tests;
 
 /// A whole project's behaviours: its code (the parts of its own plugin packages, the game's
 /// among them) found, built and registered in one call, which is what a host opening a project

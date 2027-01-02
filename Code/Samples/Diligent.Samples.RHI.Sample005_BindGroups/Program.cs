@@ -1,10 +1,10 @@
+namespace Diligent.Samples.RHI.Sample005_BindGroups;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample005_BindGroups;
 
 /// A grid of lit cubes drawn from two bind groups: one shared, one per object.
 ///

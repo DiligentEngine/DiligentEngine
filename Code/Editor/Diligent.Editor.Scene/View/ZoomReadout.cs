@@ -1,6 +1,6 @@
-using System.Globalization;
-
 namespace Diligent.Editor.Scene;
+
+using System.Globalization;
 
 /// A round length at the focus and the pixels it spans on screen.
 public struct ScaleBar

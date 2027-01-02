@@ -1,11 +1,11 @@
+namespace Terrain.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Heightfield;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Terrain.Tests;
 
 /// The scatter's contract: determinism per seed, density to count, the splat, slope and
 /// height rules, normal alignment, the fade math, the chunk touch mapping and the cap.

@@ -1,8 +1,8 @@
+namespace Diligent.Fonts;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.Fonts;
 
 /// A paragraph's resolved embedding levels, one per character: even reads left to right, odd right
 /// to left; the paragraph's own level is its base direction.

@@ -1,9 +1,8 @@
+namespace Diligent.Audio.Tests;
+
 using System;
 using Xunit;
-
 using static Diligent.Audio.Tests.AudioEngineFixture;
-
-namespace Diligent.Audio.Tests;
 
 /// Run groups: everything one running game plays, one level above its scenes. A run's stop, pause,
 /// mute, music and bus gains are its own, reaching its scenes' voices and its custom bus voices

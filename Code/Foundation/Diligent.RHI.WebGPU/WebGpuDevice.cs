@@ -1,9 +1,9 @@
+namespace Diligent.RHI.WebGPU;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Wgpu;
-
-namespace Diligent.RHI.WebGPU;
 
 /// The device.
 ///

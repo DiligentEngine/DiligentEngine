@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -10,8 +12,6 @@ using Diligent.Engine.Behavior;
 using Diligent.GUI;
 using static Diligent.GUI.Toolkit;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.Scene;
 
 // Rows of a scene settings block that reflection does not show, a source under its block's
 // section while the scene is selected, registered by the block's type as inspector extras: the

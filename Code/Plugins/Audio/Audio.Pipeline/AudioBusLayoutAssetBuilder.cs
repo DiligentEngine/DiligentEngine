@@ -1,10 +1,10 @@
+namespace Diligent.Audio.Pipeline;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Pipeline.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.Audio.Pipeline;
 
 /// Folds the flat authored mixer into the wire's generic effect chain.
 public sealed class AudioBusLayoutAssetBuilder : IAssetBuilder

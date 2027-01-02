@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-
-namespace Diligent.Editor.Project;
 
 /// Why an instance seeds the reachable closure.
 public enum ExportRootReason

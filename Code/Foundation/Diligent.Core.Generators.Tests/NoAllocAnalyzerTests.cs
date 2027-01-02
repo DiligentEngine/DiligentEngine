@@ -1,7 +1,7 @@
+namespace Diligent.Core.Generators.Tests;
+
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.Core.Generators.Tests;
 
 /// What [NoAlloc] catches, and just as importantly what it leaves alone.
 ///

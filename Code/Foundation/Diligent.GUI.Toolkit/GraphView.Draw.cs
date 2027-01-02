@@ -1,11 +1,11 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.VG;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // The graph view's drawing: the grid, the frames' boxes, the links under the nodes, and over
 // everything the link being dragged (with a refusal's reason) or the selection box.

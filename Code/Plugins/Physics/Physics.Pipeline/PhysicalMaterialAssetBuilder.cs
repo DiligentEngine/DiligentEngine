@@ -1,9 +1,9 @@
+namespace Diligent.Physics.Pipeline;
+
 using System;
 using Diligent.Core;
 using Diligent.Physics.Resource;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Physics.Pipeline;
 
 /// Cooks the authored surface properties into their product.
 public sealed class PhysicalMaterialAssetBuilder : IAssetBuilder

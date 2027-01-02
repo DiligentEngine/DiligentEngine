@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.GUI;
@@ -5,8 +7,6 @@ using Diligent.Json;
 using Diligent.Mcp;
 using Xunit;
 using static Diligent.Editor.App.Tests.McpCalls;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The MCP action bridge over a real registry: action_list with every declaration's state over
 /// the active page, action_state for one, action_execute through the funnel (a toggle flips, its

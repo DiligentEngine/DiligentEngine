@@ -1,7 +1,7 @@
+namespace Diligent.Engine.Physics;
+
 using Diligent.Engine.Domain;
 using Diligent.Physics.Resource;
-
-namespace Diligent.Engine.Physics;
 
 /// The physics domain the plugin adds to the engine composition: the resource library it brings
 /// (the collision shape's and the physical material's factories) and the catalog that describes its

@@ -1,7 +1,7 @@
+namespace Diligent.Fonts.Tests;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Fonts.Tests;
 
 /// A baker that claims ".fake" and bakes anything into a StubAtlas.
 public sealed class FakeBaker : IFontAtlasBaker, IDisposable

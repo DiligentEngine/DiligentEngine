@@ -1,11 +1,11 @@
+namespace Diligent.Models.Tests;
+
 using System;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Models.Tests;
 
 /// The importer's model representation, written against what the types are actually for.
 public class ModelTests

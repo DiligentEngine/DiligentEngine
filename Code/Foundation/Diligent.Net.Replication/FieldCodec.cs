@@ -1,3 +1,5 @@
+namespace Diligent.Net.Replication;
+
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -5,8 +7,6 @@ using System.Runtime.CompilerServices;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Net.Replication;
 
 /// The ordered replicated field layout for a component type, harvested once from its generated
 /// field accessors (FieldAccessors) and cached: reflected, the harvest found no fields in a

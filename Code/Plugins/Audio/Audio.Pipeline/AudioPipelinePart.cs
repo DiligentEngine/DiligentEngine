@@ -1,3 +1,5 @@
+namespace Diligent.Audio.Pipeline;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
@@ -6,8 +8,6 @@ using Diligent.Audio.Resource;
 using Diligent.Core.Reflection;
 using Diligent.Pipeline.Importer;
 using Diligent.Runtime;
-
-namespace Diligent.Audio.Pipeline;
 
 /// Audio.Pipeline: the Pipeline part of the engine's official audio package, the part the editor
 /// and the command-line tools load. Its load registers the audio assets' and the cooked records'

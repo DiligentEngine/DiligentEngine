@@ -1,11 +1,11 @@
+namespace Diligent.Animation.Resource.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Xml;
 using Diligent.Xml.Serialization;
 using Xunit;
-
-namespace Diligent.Animation.Resource.Tests;
 
 /// The root motion cook: a root's travel bakes into the clip's curve (at its keys and a fixed rate)
 /// and leaves the pose in place, keeping what was not extracted; yaw is unwrapped; the armature's

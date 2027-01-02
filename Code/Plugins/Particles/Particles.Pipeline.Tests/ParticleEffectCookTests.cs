@@ -1,3 +1,5 @@
+namespace Particles.Tests;
+
 using System;
 using System.Text;
 using Diligent.Content;
@@ -13,8 +15,6 @@ using Diligent.VFS;
 using Diligent.Xml.Serialization;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Particles.Tests;
 
 /// An AUTHORED effect through the cook and back.
 ///

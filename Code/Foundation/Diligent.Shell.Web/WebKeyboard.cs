@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Shell.Web;
+
+using System;
 
 /// The keyboard, as a fold over the frame's DOM key events.
 ///

@@ -1,13 +1,12 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using Diligent.Editor.Project;
 using Diligent.Pipeline.Importer;
 using Diligent.Runtime;
-
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Mcp;
 
 /// The paths the shared surface needs that only a host can discover, each host its own way: the
 /// stdio host walks up from its executable, and the editor knows its data root.

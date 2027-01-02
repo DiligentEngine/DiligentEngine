@@ -1,8 +1,8 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Core.Tests;
 
 /// The cross-type bounding volume tests that do not belong to a single type: AABB against planes
 /// and spheres, TransformAABB, GetCorners, and the ContainmentType forms.

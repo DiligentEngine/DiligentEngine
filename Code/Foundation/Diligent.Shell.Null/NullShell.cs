@@ -1,7 +1,7 @@
+namespace Diligent.Shell.Null;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Shell.Null;
 
 /// A shell with no operating system behind it, for tests, tools and headless servers.
 ///

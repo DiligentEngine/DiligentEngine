@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Navigation;
+
+using Diligent.Core.Serialization;
 
 /// Registers the navigation editor's section types, as the plugin's Editor part loads; a section
 /// the user's settings file kept before then is read on its first ask. Listed rather than

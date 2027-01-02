@@ -1,10 +1,10 @@
+namespace Diligent.Textures.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using static Diligent.Core.Math;
-
-namespace Diligent.Textures.Pipeline;
 
 /// Building a mip chain at cook time.
 ///

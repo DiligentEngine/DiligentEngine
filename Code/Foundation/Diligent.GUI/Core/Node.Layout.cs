@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.GUI;
+
+using System;
 
 // What a node asks of layout, and how it asks for one: the layout record itself, the dirty marks
 // a pass reads, and the walk up through the containers whose own size follows what is inside them.

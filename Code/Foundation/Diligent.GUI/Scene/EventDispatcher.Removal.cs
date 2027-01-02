@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.GUI;
+
+using System.Collections.Generic;
 
 // What the dispatcher lets go of when a subtree leaves the tree, is made inert, or starts to
 // leave. This is the one method Node calls on the way out, and the order inside it matters.

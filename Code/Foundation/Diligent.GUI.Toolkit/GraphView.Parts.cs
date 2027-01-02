@@ -1,11 +1,11 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.VG;
 using CoreMath = Diligent.Core.Math;
 using GraphId = System.UInt64;
-
-namespace Diligent.GUI;
 
 // The graph view's widgets: a pin's row, a node's header, a node, and a frame. The view fills each
 // from the source and places them on the canvas.

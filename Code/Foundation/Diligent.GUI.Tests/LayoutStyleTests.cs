@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// What a node asks of layout: the lengths, the grid tracks, the constraints a container
 /// measures with, the slot set that records what code pinned, and the record itself.

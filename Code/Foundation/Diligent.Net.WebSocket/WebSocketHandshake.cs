@@ -1,9 +1,9 @@
+namespace Diligent.Net.WebSocket;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Http;
-
-namespace Diligent.Net.WebSocket;
 
 /// The upgrade handshake: validation, the accept value, and the two responses.
 ///

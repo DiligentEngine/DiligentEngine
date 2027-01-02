@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.Materials;
+
+using Diligent.RHI;
 
 /// Where a material instance is in the material table of the renderer that draws with it: its
 /// values' rows, its effects' before its own constants, and its textures' shared group. The renderer's own bookkeeping, kept on the

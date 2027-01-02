@@ -1,8 +1,8 @@
+namespace Diligent.Fonts.DistanceField.Baker.Tests;
+
 using System.IO;
 using Diligent.Core;
 using Diligent.Fonts.TrueType;
-
-namespace Diligent.Fonts.DistanceField.Baker.Tests;
 
 /// Finds and loads the Roboto the bakes run over.
 internal static class TestFont

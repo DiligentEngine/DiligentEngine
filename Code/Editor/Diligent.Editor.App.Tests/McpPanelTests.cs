@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,8 +8,6 @@ using Diligent.Json;
 using Diligent.Mcp;
 using Xunit;
 using Button = Diligent.GUI.Button;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The MCP panel over its markup (Data/Editor/Mcp.xml): the bar following the host (listening
 /// with its client, stopped, a start that could not listen), Start, Stop and Copy Connect

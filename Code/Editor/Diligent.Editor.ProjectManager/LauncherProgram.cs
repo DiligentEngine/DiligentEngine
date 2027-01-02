@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -14,12 +16,9 @@ using Diligent.RHI;
 using Diligent.RHI.Capture;
 using Diligent.Runtime.Client;
 using Diligent.VFS;
-
 using static Diligent.Xml.Serialization.XmlFormat;
 using CorePath = Diligent.Core.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.App;
 
 /// What the launcher runs with: the command line's choices and the files it keeps. Every path left
 /// empty is the user's own.

@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Pipeline.Importer.Tests;
+
+using Xunit;
 
 /// The path work every importer builds on: the lowercase extension routing keys on, and the name
 /// and stem an instance is called after.

@@ -1,7 +1,7 @@
+namespace Diligent.Animation.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Animation.Tests;
 
 /// The hierarchy: the lookups, the evaluation order, and the matrices a pose becomes.
 public class SkeletonTests

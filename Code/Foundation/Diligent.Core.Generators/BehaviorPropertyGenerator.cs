@@ -1,10 +1,10 @@
+namespace Diligent.Core.Generators;
+
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis;
-
-namespace Diligent.Core.Generators;
 
 /// Emits what reads and writes a behaviour's [BehaviorProperty] fields, registered with
 /// BehaviorFields from a module initializer.

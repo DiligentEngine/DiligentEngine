@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Input.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Input;
 using Diligent.Shell;
 using Xunit;
-
-namespace Diligent.Engine.Input.Tests;
 
 /// A fitted source maps the fingers as it maps the mouse: in render pixels for the UI, and
 /// normalized over the image for the touch regions.

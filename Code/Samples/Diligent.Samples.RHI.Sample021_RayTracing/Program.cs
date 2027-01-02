@@ -1,11 +1,11 @@
+namespace Diligent.Samples.RHI.Sample021_RayTracing;
+
 using System;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample021_RayTracing;
 
 /// A triangle traced with real rays rather than rasterised.
 ///

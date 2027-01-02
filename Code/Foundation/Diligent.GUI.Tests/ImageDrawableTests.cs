@@ -1,10 +1,10 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Imaging;
 using Diligent.VG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// The image drawable, which is image content: an Image widget's picture, or an icon. A node's own
 /// look is its box. Its tint state, its intrinsic size and the geometry it draws, with no GPU: a

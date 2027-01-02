@@ -1,3 +1,5 @@
+namespace Diligent.Samples.AnimStressTest;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -18,8 +20,6 @@ using Diligent.Scenes;
 using Diligent.Shell;
 using Imgui;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Samples.AnimStressTest;
 
 /// A skinning benchmark: a square grid of the same character, each with its own animation
 /// player over ONE shared skeleton, mesh and clip set.

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,8 +10,6 @@ using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
-
-namespace Diligent.Editor.Mcp;
 
 /// asset_creators / asset_create: every asset kind the editor's File &gt; New makes, made by an agent.
 /// The creators are the pipeline's (PipelineRegistration.RegisterAllCreators) and the host's

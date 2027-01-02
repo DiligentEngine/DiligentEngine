@@ -1,7 +1,7 @@
+namespace Diligent.Render.Tests;
+
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// Emission with an encoder's DrawEmitState: a run of draws records only what differs from the
 /// draw before (the pipeline, each bind group with its dynamic offset, the cut-out push, the

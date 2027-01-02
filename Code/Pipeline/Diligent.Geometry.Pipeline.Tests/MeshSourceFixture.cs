@@ -1,8 +1,8 @@
+namespace Diligent.Geometry.Pipeline.Tests;
+
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Geometry.Pipeline.Tests;
 
 /// Mesh sources built by hand, and the comparisons the optimiser cases need.
 ///

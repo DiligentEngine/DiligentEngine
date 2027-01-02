@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -18,8 +20,6 @@ using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
 using Thread = System.Threading.Thread;
-
-namespace Diligent.Editor.App.Tests;
 
 /// EditorMcpService, headless, over REAL loopback against a scratch project: the command line's
 /// port before the preference's, the host's surface (the engine tools, host_info, the pages, the

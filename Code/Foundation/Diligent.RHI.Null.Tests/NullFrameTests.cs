@@ -1,9 +1,9 @@
+namespace Diligent.RHI.Null.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.RHI.Null.Tests;
 
 /// The pieces a frame loop actually drives: surface, swap chain, pool, encoder, queue and fence.
 /// This is what makes the null backend worth having, so it is walked end to end.

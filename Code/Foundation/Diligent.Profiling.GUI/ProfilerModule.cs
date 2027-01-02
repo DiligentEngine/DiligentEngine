@@ -1,6 +1,6 @@
-using Diligent.GUI;
-
 namespace Diligent.Profiling.GUI;
+
+using Diligent.GUI;
 
 // Profiling.GUI: the profiler's views on the GUI: the frame strip, the counters, the timeline, the
 // scope table and a scope's detail, each reading an IProfileSource through one focus, so they work

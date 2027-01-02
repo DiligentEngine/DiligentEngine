@@ -1,3 +1,5 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -6,8 +8,6 @@ using System.Text;
 using Diligent.Core;
 using Diligent.Fonts;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // The debug overlay's input half, drawn by a root over its tree in its own space: the focus path,
 // the tab order, the last directional move, and the node under the pointer.

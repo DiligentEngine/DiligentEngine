@@ -1,7 +1,7 @@
+namespace Diligent.Run;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Run;
 
 /// What a run defers while its scripts run. A script may destroy an entity, destroy or replace a
 /// scene, or stop its networking from anywhere it runs: an update, the fixed step, an event

@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Diligent.Imaging;
 using Diligent.VG.SVG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// The seam the GUI asks a vector picture through, and the region an atlas answers with.
 ///

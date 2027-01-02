@@ -1,3 +1,5 @@
+namespace Diligent.GUI.CodeTests;
+
 using System;
 using System.Text;
 using Diligent.Core;
@@ -5,8 +7,6 @@ using Diligent.GUI;
 using Diligent.VG;
 using Xunit;
 using static Diligent.GUI.CodeTests.CodeFixtures;
-
-namespace Diligent.GUI.CodeTests;
 
 /// Folding and soft wrap, with the sandbox's definitions: ranges from brackets past strings, by
 /// indentation where the language folds so, from regions, or the host's; a folded range's lines

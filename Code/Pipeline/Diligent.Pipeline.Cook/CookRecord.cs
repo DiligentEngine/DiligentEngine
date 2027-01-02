@@ -1,8 +1,8 @@
+namespace Diligent.Pipeline.Cook;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Pipeline.Cook;
 
 /// One source asset's last cook.
 [Serialized]

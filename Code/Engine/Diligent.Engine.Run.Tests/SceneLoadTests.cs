@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Run.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Resource;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using Xunit;
-
-namespace Diligent.Engine.Run.Tests;
 
 /// The scene load orchestration the run owns: the synchronous path, the streaming one, and the
 /// ticket registry that sits over it.

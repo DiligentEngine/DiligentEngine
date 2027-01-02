@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Input.Tests;
+
+using Xunit;
 
 /// A pointer lock is asked of the runtime and reaches the mouse through the next update's devices,
 /// as a rumble reaches its pad.

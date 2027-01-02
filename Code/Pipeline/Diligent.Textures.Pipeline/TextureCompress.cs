@@ -1,3 +1,5 @@
+namespace Diligent.Textures.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -7,8 +9,6 @@ using Diligent.RHI;
 using Diligent.Textures.Compression;
 using static Diligent.RHI.TextureFormats;
 using SourceUsage = Diligent.Textures.Compression.TextureUsage;
-
-namespace Diligent.Textures.Pipeline;
 
 /// Turning a cooked texture's pixels into block bytes when the policy says to.
 ///

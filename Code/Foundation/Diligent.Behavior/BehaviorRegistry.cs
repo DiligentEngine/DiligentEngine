@@ -1,7 +1,7 @@
+namespace Diligent.Behavior;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Behavior;
 
 /// Every behaviour class a host can make, by the name an asset calls it ("Holdout.Turret").
 ///

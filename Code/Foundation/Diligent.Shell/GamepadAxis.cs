@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Diligent.Shell;
+
+using Diligent.Core.Reflection;
 
 /// A gamepad axis. Sticks report -1 to 1; triggers report 0 to 1.
 /// REFLECTED so an agent can name its cases: an input map stores the number, and

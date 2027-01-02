@@ -1,10 +1,10 @@
+namespace Diligent.Animation.Pipeline;
+
 using System;
 using Diligent.Animation.Resource;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Animation.Pipeline;
 
 /// The authored clip, whose source is the cooked wire, baked for root motion when the clip asks.
 ///

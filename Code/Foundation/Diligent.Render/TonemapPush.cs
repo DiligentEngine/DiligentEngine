@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Render;
 
 /// What the tonemap pass pushes, mirroring tonemap.ps.hlsl's TonemapPush: exposure, bloom, the
 /// coordinate transform, occlusion, the two mode flags, the auto exposure window, the grading,

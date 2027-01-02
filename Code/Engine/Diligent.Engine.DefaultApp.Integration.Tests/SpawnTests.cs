@@ -1,3 +1,5 @@
+namespace Diligent.Engine.DefaultApp.Integration.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
@@ -5,8 +7,6 @@ using Diligent.Resource;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using Xunit;
-
-namespace Diligent.Engine.DefaultApp.Integration.Tests;
 
 /// The client side net spawn resolver, against a REAL content database and the resource manager
 /// that loads its prefabs.

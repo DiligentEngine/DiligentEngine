@@ -1,3 +1,5 @@
+namespace Diligent.VFS.Zip.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -10,8 +12,6 @@ using Xunit;
 using FileMode = Diligent.Core.IO.FileMode;
 using Path = Diligent.Core.IO.Path;
 using SeekOrigin = System.IO.SeekOrigin;
-
-namespace Diligent.VFS.Zip.Tests;
 
 /// The files under one folder of a zip, read through the VFS: Data/Tests/Zip's project.zip, whose
 /// Game/ holds a stored noise.bin and a deflated Level1.scene.

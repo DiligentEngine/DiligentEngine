@@ -1,9 +1,9 @@
+namespace Diligent.RHI.Vulkan;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Evergine.Bindings.Vulkan;
-
-namespace Diligent.RHI.Vulkan;
 
 /// Stages CPU writes in one host-visible buffer and copies them all in one submission.
 ///

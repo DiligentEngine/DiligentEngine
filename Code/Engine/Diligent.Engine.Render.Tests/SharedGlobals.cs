@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Engine.Render.Tests;
+
+using Xunit;
 
 /// The collection every suite joins that touches PROCESS WIDE state, which here is the job
 /// system (GlobalJobSystem.Init and Shutdown): its pool is one per process, and xunit runs test

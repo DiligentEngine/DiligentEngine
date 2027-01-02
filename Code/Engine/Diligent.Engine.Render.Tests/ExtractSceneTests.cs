@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Geometry;
@@ -7,8 +9,6 @@ using Diligent.Scenes;
 using Xunit;
 using static Diligent.Core.Math;
 using static Diligent.Engine.Render.Tests.Near;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// The scene to renderer bridge: entities with meshes and a camera go in, an ExtractedScene
 /// the scene agnostic renderer can consume comes out.

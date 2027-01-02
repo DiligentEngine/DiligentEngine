@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Models.Resource;
+
+using Diligent.Core;
 
 /// One node of an imported hierarchy: where it sits, and what it draws.
 public sealed class ModelNode

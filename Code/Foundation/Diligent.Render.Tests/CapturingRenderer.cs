@@ -1,8 +1,8 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.Render.Tests;
 
 /// A renderer that records the CONTEXT it was handed rather than drawing anything.
 ///

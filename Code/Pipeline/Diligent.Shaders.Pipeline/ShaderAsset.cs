@@ -1,8 +1,8 @@
+namespace Diligent.Shaders.Pipeline;
+
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Shaders.Pipeline;
 
 /// A custom shader: its logical name, ONE .hlsl file holding both stages (the file name a plain
 /// asset carries, mount relative at cook time), and the entry point each stage's function is called

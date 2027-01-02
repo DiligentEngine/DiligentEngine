@@ -1,13 +1,12 @@
+namespace Diligent.Imaging.Resource.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.VFS;
 using Xunit;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Imaging.Resource.Tests;
 
 /// A cooked CPU image: its header out of the envelope, its pixels out of the stream.
 public class ImageResourceTests

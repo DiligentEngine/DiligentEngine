@@ -1,13 +1,12 @@
+namespace Diligent.Render;
+
 using System;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
 using Diligent.RenderGraph;
 using Diligent.RHI;
 using Diligent.Shaders;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render;
 
 /// Clustered light assignment: the screen is divided into tiles and the depth range into
 /// slices, and a compute pass works out which lights touch each cluster.

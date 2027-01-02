@@ -1,9 +1,9 @@
+namespace Diligent.Runtime.Web.Tests;
+
 using System;
 using Diligent.Runtime.Client;
 using Diligent.Shell.Web;
 using Xunit;
-
-namespace Diligent.Runtime.Web.Tests;
 
 /// An application that records whether the host ever reached it.
 ///

@@ -1,10 +1,10 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Pipeline.Core;
-
-namespace Terrain;
 
 /// Cooks a terrain: its references pass straight through, and its paint palette becomes the
 /// texture arrays the renderer samples.

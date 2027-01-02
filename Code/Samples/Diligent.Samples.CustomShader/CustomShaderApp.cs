@@ -1,3 +1,5 @@
+namespace Diligent.Samples.CustomShader;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -17,8 +19,6 @@ using Diligent.Scenes;
 using Diligent.Shaders;
 using Diligent.Shell;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Samples.CustomShader;
 
 /// A LOW-LEVEL custom shader end to end: a toon (cel) shader, one file with VSMain and PSMain
 /// (Data/Samples/Shaders/toon/toon.hlsl), registered with the render subsystem's shader system

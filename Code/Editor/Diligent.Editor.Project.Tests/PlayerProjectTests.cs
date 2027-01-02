@@ -1,11 +1,10 @@
+namespace Diligent.Editor.Project.Tests;
+
 using System;
 using Diligent.Behavior.Pipeline;
 using Xunit;
-
 using FileSystem = Diligent.Core.IO.FileSystem;
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project.Tests;
 
 /// The player an export generates: its project links the startup and the parts and keeps the
 /// parts through trimming, and its Main registers the game's classes and loads the parts by name

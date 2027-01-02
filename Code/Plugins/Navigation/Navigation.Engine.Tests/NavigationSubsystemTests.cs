@@ -1,9 +1,9 @@
+namespace Navigation.Tests;
+
 using Diligent.Engine.Scenes;
 using Diligent.Runtime;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Navigation.Tests;
 
 /// The subsystem a run gets with the plugin: it watches every scene for the debug overlay, the
 /// ones already live when it joins (the plugin enabled after they were made) included.

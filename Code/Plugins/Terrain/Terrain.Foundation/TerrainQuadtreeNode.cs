@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Terrain;
+
+using Diligent.Core;
 
 /// One quadtree node over the chunk grid.
 ///

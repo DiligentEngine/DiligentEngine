@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// The item views beyond what their own tests show: a range and every item picked from the keys, a
 /// tree walked by its arrows, a table's cell edited in place into its model's column, rows

@@ -1,10 +1,10 @@
+namespace Diligent.Engine.Run.Tests;
+
 using System;
 using Diligent.Input;
 using Diligent.Core;
 using Diligent.Shell;
 using Xunit;
-
-namespace Diligent.Engine.Run.Tests;
 
 /// A mouse that records the lock asked of it, and no other device.
 public sealed class LockMouseSource : IInputSourceProvider

@@ -1,6 +1,6 @@
-using static Diligent.Core.Hashing;
-
 namespace Diligent.Render;
+
+using static Diligent.Core.Hashing;
 
 /// Picking a skinned instance's pose out of the shared palettes, and the helpers for authoring a
 /// layout aware pick.

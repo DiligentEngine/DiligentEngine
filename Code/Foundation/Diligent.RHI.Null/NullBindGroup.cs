@@ -1,9 +1,9 @@
+namespace Diligent.RHI.Null;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.RHI;
-
-namespace Diligent.RHI.Null;
 
 public sealed class NullBindGroup : IBindGroup
 {

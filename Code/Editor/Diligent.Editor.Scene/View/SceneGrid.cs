@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Editor.Scene;
+
+using Diligent.Core;
 
 /// The plane the scene grid lies on, through the world origin.
 public enum GridPlane : byte

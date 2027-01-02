@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Mcp;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -20,8 +22,6 @@ using Diligent.VG.Pipeline;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Integration.Mcp.McpCalls;
-
-namespace Diligent.Integration.Mcp;
 
 /// ONE sequence through the tools in the order the guide teaches: create, open, import a real
 /// source, cook it clean, write a scene from a real save, validate it by guid, and read the

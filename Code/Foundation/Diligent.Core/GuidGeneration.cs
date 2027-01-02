@@ -1,7 +1,7 @@
+namespace Diligent.Core;
+
 using System;
 using System.Buffers.Binary;
-
-namespace Diligent.Core;
 
 /// Generating a Guid from a CALLER OWNED random source, or from the OS.
 ///

@@ -1,10 +1,10 @@
+namespace Diligent.Graphics.Gpu.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Graphics;
 using Diligent.Graphics.Gpu;
 using Xunit;
-
-namespace Diligent.Graphics.Gpu.Tests;
 
 /// Backend SELECTION, which is this module's entire job: it is the one place a backend is named,
 /// so what is worth asserting is that each name reaches the backend it names and that each

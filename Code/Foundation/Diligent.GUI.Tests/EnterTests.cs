@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 // Entering: Node.Enter puts a node in `:entering` while the sheet's entrance plays (a keyframe
 // animation, or values it starts from), then moves it to its own style and tells `entered` once

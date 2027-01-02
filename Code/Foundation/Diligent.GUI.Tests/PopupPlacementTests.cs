@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Where a popup goes: the side it prefers, the flip when that side has no room, the shrink to
 /// what room there is, the clamp into the bounds, and the logical sides read in the direction the

@@ -1,3 +1,5 @@
+namespace Diligent.Animation.Resource.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
@@ -5,8 +7,6 @@ using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.VFS;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Animation.Resource.Tests;
 
 /// A scratch mount, a database, and the three factories cooked animation content is built through.
 ///

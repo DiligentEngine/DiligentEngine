@@ -1,3 +1,5 @@
+namespace Diligent.Editor.PropertyAnimation;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,8 +8,6 @@ using Diligent.Core;
 using Diligent.GUI;
 using Diligent.PropertyAnimation;
 using PropertyValue = Diligent.PropertyAnimation.PropertyValue;
-
-namespace Diligent.Editor.PropertyAnimation;
 
 /// The clip as the toolkit's dopesheet and curve view see it: a channel per scalar curve of each
 /// track (a Float3's x, y, z, a Color's r, g, b, a) and a rotation track one channel of its keys;

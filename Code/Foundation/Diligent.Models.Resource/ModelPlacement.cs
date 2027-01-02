@@ -1,7 +1,7 @@
+namespace Diligent.Models.Resource;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Models.Resource;
 
 /// Where a model's nodes go when it is put into a scene: one rule for the project's model prefab
 /// and a host spawning a cooked model at run time.

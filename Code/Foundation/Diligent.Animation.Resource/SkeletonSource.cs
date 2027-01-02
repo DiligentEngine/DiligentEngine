@@ -1,9 +1,9 @@
+namespace Diligent.Animation.Resource;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Animation.Resource;
 
 /// Which property a cooked track drives. The VALUE is the wire, so a new kind is appended.
 public enum TrackKind : byte

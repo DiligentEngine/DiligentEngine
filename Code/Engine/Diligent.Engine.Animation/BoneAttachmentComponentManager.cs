@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Animation;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -7,8 +9,6 @@ using Diligent.Core.Logging;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
 using static Diligent.Profiling.GlobalProfiler;
-
-namespace Diligent.Engine.Animation;
 
 /// Moves every bone attachment to its bone, in PostUpdate after the animators whose palettes it
 /// reads, through the animator's model entity (the first mesh entity, as IK uses it).

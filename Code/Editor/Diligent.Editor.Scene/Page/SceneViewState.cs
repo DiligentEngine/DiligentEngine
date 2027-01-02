@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Editor.Camera;
 using static Diligent.Core.Math;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Scene;
 
 /// The page's three panes' shares of its width.
 public struct ScenePaneWeights

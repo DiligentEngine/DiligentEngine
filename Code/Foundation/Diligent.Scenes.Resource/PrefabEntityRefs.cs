@@ -1,8 +1,8 @@
+namespace Diligent.Scenes.Resource;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Scenes.Resource;
 
 /// Rewriting the entity references INSIDE a component when a prefab is spawned.
 ///

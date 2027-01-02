@@ -1,9 +1,9 @@
+namespace Diligent.Scenes;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Run;
-
-namespace Diligent.Scenes;
 
 /// A GROUP of scenes, as a first class object.
 ///

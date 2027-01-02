@@ -1,10 +1,10 @@
+namespace Diligent.Materials.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.RHI.Null;
 using Xunit;
-
-namespace Diligent.Materials.Tests;
 
 /// Inferring a bind group layout from a material's declarations, and building an instance's GPU
 /// resources from it.

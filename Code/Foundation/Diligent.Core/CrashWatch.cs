@@ -1,3 +1,5 @@
+namespace Diligent.Core;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -8,8 +10,6 @@ using Path = Diligent.Core.IO.Path;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
-
-namespace Diligent.Core;
 
 /// Runs a program under a watcher that reports how it crashed, a native fault included.
 ///

@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Profiling;
+
+using System;
 
 /// What every profiler view reads: frames by number and the tables their ids point into. Today a
 /// source is the live store in this process or a capture read from a file (ProfileCapture); later

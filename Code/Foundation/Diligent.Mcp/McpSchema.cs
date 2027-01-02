@@ -1,9 +1,9 @@
+namespace Diligent.Mcp;
+
 using System;
 using System.Globalization;
 using System.Text;
 using Diligent.Json;
-
-namespace Diligent.Mcp;
 
 /// Validation against the schema subset SchemaBuilder emits.
 public static class McpSchema

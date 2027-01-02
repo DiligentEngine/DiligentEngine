@@ -1,8 +1,8 @@
+namespace Diligent.Geometry.Pipeline;
+
 using System;
 using Diligent.Content;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Geometry.Pipeline;
 
 /// The geometry domain's New Asset creators: one per primitive shape, a static mesh under Meshes/
 /// unless a group was picked.

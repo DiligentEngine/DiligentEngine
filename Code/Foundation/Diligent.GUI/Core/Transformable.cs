@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.GUI;
+
+using Diligent.Core;
 
 /// 2D position, rotation and scale with a lazily recomputed combined Transform2D (and its
 /// inverse). The math base of Node. Ported from eepp's Math::Transformable; rotation is RADIANS

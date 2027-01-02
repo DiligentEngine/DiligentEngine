@@ -1,7 +1,7 @@
+namespace Diligent.RHI.WebGPU;
+
 using System.Collections.Generic;
 using Wgpu;
-
-namespace Diligent.RHI.WebGPU;
 
 /// A timeline fence, kept on the CPU.
 ///

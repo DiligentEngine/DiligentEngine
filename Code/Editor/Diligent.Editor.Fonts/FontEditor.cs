@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Fonts;
+
 using System;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Fonts.Pipeline;
-
-namespace Diligent.Editor.Fonts;
 
 /// The font editor's composition: the asset serializables, its page and its thumbnail generator
 /// when the context has a thumbnail service.

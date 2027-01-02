@@ -1,7 +1,7 @@
+namespace Diligent.Resource;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Resource;
 
 /// A replaceable slot holding one runtime product.
 ///

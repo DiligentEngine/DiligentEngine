@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Texture;
+
 using System;
 using System.Globalization;
 using Diligent.Imaging;
@@ -5,8 +7,6 @@ using Diligent.RHI;
 using Diligent.Textures.Compression;
 using Diligent.Textures.Pipeline;
 using SourceUsage = Diligent.Textures.Compression.TextureUsage;
-
-namespace Diligent.Editor.Texture;
 
 /// The texture page's headless halves: what a usage implies, the notice on a mismatch, the cooked
 /// format read out.

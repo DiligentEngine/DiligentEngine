@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.RHI;
+
+using System;
 
 /// What a build should optimise for, and what it must leave possible afterwards.
 ///

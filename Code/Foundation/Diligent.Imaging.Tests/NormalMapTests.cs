@@ -1,10 +1,10 @@
+namespace Diligent.Imaging.Tests;
+
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Imaging.Tests;
 
 /// The procedural normal maps.
 ///

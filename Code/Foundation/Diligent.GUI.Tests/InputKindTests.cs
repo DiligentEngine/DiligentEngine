@@ -1,11 +1,11 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
 using Xunit;
 using GuiInputKind = Diligent.GUI.InputKind;
-
-namespace Diligent.GUI.Tests;
 
 // The input kind: what drives the GUI now (the pointer, the keys, a pad), from what reaches it or a
 // host's word; the focus ring, the cursor and a sheet's @media (input: ...) follow it.

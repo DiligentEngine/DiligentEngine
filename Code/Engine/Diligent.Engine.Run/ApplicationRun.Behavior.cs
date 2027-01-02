@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Run;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Behavior;
@@ -9,8 +11,6 @@ using Diligent.Input;
 using Diligent.Resource;
 using Diligent.Run;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.Run;
 
 // The run behaviour: the game's own orchestrator, which drives boot and level flow. It lives for
 // the run, across scene loads, and hears the run bus as a scene's behaviours hear their scene's.

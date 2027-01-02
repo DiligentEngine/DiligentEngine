@@ -1,7 +1,7 @@
+namespace Diligent.RHI.Null;
+
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.RHI.Null;
 
 /// A swap chain that cycles an index over back buffers that do not exist.
 ///

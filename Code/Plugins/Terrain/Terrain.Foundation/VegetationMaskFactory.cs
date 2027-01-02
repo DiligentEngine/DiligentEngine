@@ -1,8 +1,8 @@
+namespace Terrain;
+
 using System;
 using Diligent.Content;
 using Diligent.Resource;
-
-namespace Terrain;
 
 /// Builds a cooked mask, the metadata plus its density sidecar, into a runtime mask.
 ///

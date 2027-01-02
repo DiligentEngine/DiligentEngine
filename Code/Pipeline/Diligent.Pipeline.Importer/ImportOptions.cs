@@ -1,3 +1,5 @@
+namespace Diligent.Pipeline.Importer;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,8 +7,6 @@ using System.Text;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Pipeline.Importer;
 
 /// One setting of an import's options: its field, and the object holding it (the options
 /// themselves, or settings something else added to them, ImportOptions.AddSettings). Default: none.

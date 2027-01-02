@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Pipeline.Importer.Tests;
+
+using Xunit;
 
 /// The collection the cases that use SourcedAsset join, which must not run beside each other.
 ///

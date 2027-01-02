@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // Label: text in a widget. It shapes and draws one Text, sizes itself from it, clamps its lines,
 // and in rich mode treats its text as markup whose links report themselves as events.

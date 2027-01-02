@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Fonts;
+
+using Diligent.Core;
 
 /// Where one glyph lives in an atlas texture, and how to place it.
 [NoAlloc]

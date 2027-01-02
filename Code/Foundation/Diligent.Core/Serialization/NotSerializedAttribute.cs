@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Core.Serialization;
+
+using System;
 
 /// Keeps a field OUT of the body [Serializable] generates.
 ///

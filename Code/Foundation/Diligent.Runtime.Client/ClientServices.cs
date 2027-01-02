@@ -1,6 +1,6 @@
-using Diligent.VFS;
-
 namespace Diligent.Runtime.Client;
+
+using Diligent.VFS;
 
 /// What a windowed application offers the plugins its process enables: the application host it
 /// runs on (the graphics device, the shell, the subsystems) and the data mount engine data is

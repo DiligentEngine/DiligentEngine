@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.PropertyAnimation;
+
+using Diligent.Core;
 
 /// What a track animates.
 ///

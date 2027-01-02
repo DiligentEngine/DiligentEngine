@@ -1,3 +1,5 @@
+namespace Diligent.VFS.Zip;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,8 +10,6 @@ using Diligent.Core.IO;
 using Diligent.Zip;
 using FileMode = Diligent.Core.IO.FileMode;
 using SeekOrigin = System.IO.SeekOrigin;
-
-namespace Diligent.VFS.Zip;
 
 /// A read-only VFS backend over the files under one folder of a zip archive (an Android APK's
 /// assets/Game/, say).

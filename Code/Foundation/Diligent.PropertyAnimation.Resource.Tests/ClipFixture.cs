@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.PropertyAnimation.Resource.Tests;
+
+using Diligent.Core;
 
 /// A representative clip: a vector track, a colour track and a rotation one, which between them
 /// exercise every kind and the channel cursor's walk back.

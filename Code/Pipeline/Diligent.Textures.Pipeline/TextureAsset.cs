@@ -1,3 +1,5 @@
+namespace Diligent.Textures.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -7,8 +9,6 @@ using Diligent.Imaging;
 using Diligent.Pipeline.Core;
 using Diligent.Textures.Compression;
 using static Diligent.Core.Math;
-
-namespace Diligent.Textures.Pipeline;
 
 /// An image file and how it should become a GPU texture.
 ///

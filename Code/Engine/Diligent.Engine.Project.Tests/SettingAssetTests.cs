@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Project.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
@@ -5,8 +7,6 @@ using Diligent.Runtime;
 using Diligent.Settings;
 using Xunit;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Project.Tests;
 
 /// The fixture plugin's settings: one asset, a list of them, and a value that is no asset.
 public sealed class LampSettings : ISerializable

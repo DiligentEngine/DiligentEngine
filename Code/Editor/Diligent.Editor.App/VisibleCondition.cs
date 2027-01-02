@@ -1,7 +1,7 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Globalization;
-
-namespace Diligent.Editor.App;
 
 /// A [VisibleWhen] condition: "prop", or "prop=1,2" of its raw integer. One that does not read so
 /// (no name, an empty or non-integer value) hides nothing.

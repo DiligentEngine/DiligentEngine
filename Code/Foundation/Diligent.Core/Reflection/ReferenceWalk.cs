@@ -1,8 +1,8 @@
+namespace Diligent.Core.Reflection;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-
-namespace Diligent.Core.Reflection;
 
 /// What a reference walk is told of each reference it meets, by the reference's id, which it may
 /// change: a resource reference (a Ref&lt;T&gt;), an entity reference (an EntityRef), and an id

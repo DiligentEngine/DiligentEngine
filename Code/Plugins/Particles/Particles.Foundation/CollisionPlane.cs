@@ -1,9 +1,9 @@
+namespace Particles;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Particles;
 
 /// A world space half space. A point with Dot(Normal, p) below Distance is BEHIND the plane,
 /// which is what counts as penetrating it.

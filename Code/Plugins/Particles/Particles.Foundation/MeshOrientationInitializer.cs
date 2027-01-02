@@ -1,8 +1,8 @@
+namespace Particles;
+
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Math;
-
-namespace Particles;
 
 /// Picks the axis a mesh particle spins about.
 [DisplayName("Mesh Orientation")]

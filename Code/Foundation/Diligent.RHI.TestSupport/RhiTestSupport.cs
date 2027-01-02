@@ -1,7 +1,7 @@
+namespace Diligent.RHI.TestSupport;
+
 using System;
 using Diligent.RHI;
-
-namespace Diligent.RHI.TestSupport;
 
 /// A small, backend agnostic substrate for offscreen render tests: make a device, and read a
 /// rendered colour target back into something a test can probe.

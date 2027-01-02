@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Render.Tests;
+
 using Diligent.Core.Serialization;
 using Diligent.Render;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using Xunit;
 using static Diligent.Engine.Render.Tests.Near;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// The authored look and the authored environment ride the SCENE: what an artist sets in the
 /// editor is what the runtime reads back.

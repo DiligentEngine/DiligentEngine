@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.RHI;
 using Diligent.Shaders;
 using Diligent.VFS;
-
-namespace Diligent.GUI;
 
 // The VG shaders a host draws the GUI with.
 //

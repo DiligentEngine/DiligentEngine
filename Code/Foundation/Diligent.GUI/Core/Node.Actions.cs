@@ -1,6 +1,6 @@
-using Diligent.VG;
-
 namespace Diligent.GUI;
+
+using Diligent.VG;
 
 // Running an action on a node, and the chrome measurements the box and the scrollbars both read.
 //

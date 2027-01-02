@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Geometry;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using Diligent.Content;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Geometry.Pipeline;
-
-namespace Diligent.Editor.Geometry;
 
 /// Opens a mesh asset, static or skinned (one factory per type), in the mesh viewer; a page asks for
 /// its services when it is made.

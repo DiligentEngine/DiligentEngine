@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -17,8 +19,6 @@ using Diligent.Net.Replication;
 using Diligent.Resource;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// The scene editor's MCP tools over a real EditorContext holding pages that implement
 /// ISceneEditorPage (a headless scene and edit context behind each) beside one that does not:

@@ -1,8 +1,8 @@
+namespace Diligent.Editor.App;
+
 using System;
 using Diligent.Editor.Core;
 using Diligent.GUI;
-
-namespace Diligent.Editor.App;
 
 // ShortcutCaptureButton: a button that shows a chord and, once clicked, takes the next key the user
 // presses as the new one, with the modifiers held. While it waits its focus captures every key

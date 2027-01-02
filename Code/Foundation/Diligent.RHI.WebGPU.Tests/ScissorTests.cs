@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.RHI.WebGPU.Tests;
+
+using Xunit;
 
 /// A scissor reaching past the target, before it, or wholly outside it is clipped to the render
 /// area, without an error.

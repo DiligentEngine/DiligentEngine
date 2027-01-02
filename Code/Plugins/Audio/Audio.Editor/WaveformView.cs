@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Audio;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.GUI;
-
-namespace Diligent.Editor.Audio;
 
 /// A clip's peak waveform, a widget of the editor's on the GUI: symmetric bars per bucket about the
 /// middle line, and a playhead at a fraction of the clip while it plays. It can draw the clip as an

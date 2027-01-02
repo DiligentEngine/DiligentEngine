@@ -1,11 +1,11 @@
+namespace Diligent.RHI.WebGPU;
+
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Wgpu;
-
-namespace Diligent.RHI.WebGPU;
 
 /// A buffer, with the Map emulation that makes WebGPU keep the RHI's contract.
 ///

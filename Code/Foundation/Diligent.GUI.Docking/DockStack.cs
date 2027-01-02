@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 /// A stack as a DockSpace shows it: a TabView whose drops are the layout's to decide (its middle
 /// tabs a dragged panel in, an edge band puts it beside).

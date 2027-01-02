@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -11,10 +13,7 @@ using Diligent.Shaders.Resource;
 using Diligent.VFS;
 using Diligent.VFS.Pak;
 using Xunit;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project.Tests;
 
 /// What a dist carries of its shaders: the engine's corpus and the project's own, cooked to
 /// bytecode in the dist's pack, with their HLSL left out of the pak; and the web path, whose pack

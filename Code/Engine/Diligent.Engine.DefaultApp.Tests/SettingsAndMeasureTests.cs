@@ -1,3 +1,5 @@
+namespace Diligent.Engine.DefaultApp.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -9,13 +11,9 @@ using Diligent.Profiling;
 using Diligent.Resource;
 using Diligent.VFS;
 using Xunit;
-
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Xml.Serialization.XmlFormat;
-
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Engine.DefaultApp.Tests;
 
 /// How a run's window presents: the mode it starts in (a command line's for one run, else the
 /// player's saved choice or a Game tab's for the session, else the project's setting), the modes a

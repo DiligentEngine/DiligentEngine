@@ -1,3 +1,5 @@
+namespace Diligent.Textures.Pipeline.Tests;
+
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
@@ -5,8 +7,6 @@ using Diligent.RHI;
 using Diligent.RHI.Null;
 using Diligent.Textures.Resource;
 using Xunit;
-
-namespace Diligent.Textures.Pipeline.Tests;
 
 /// A render texture asset: authored, not imported. It cooks to the record its factory makes a render
 /// target of, refuses a size past the limit at the cook, and round-trips as authored.

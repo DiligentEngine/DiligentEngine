@@ -1,3 +1,5 @@
+namespace Diligent.Zip;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,8 +10,6 @@ using Zlib;
 using static Diligent.Core.IO.FileSystem;
 using Path = Diligent.Core.IO.Path;
 using SeekOrigin = System.IO.SeekOrigin;
-
-namespace Diligent.Zip;
 
 /// One file or folder in an archive, as its central directory names it.
 public sealed class ZipEntry
@@ -56,7 +56,7 @@ public static class Zip
             while (at < bytes.Length)
             {
                 int piece = int.Min(bytes.Length - at, 1 << 30);
-                value = Zlib.Zlib.z_crc32(value, start + at, (uint)piece);
+                value = Zlib.z_crc32(value, start + at, (uint)piece);
                 at += piece;
             }
         }
@@ -380,16 +380,16 @@ public sealed class ZipArchive
                 z.NextOut = output;
                 z.AvailOut = (uint)outBytes.Count;
 
-                bool started = Zlib.Zlib.z_inflateInit2(&z, -Zlib.Zlib.MAX_WBITS)
-                    == Zlib.Zlib.Z_OK;
+                bool started = Zlib.z_inflateInit2(&z, -Zlib.MAX_WBITS)
+                    == Zlib.Z_OK;
                 int result = started
-                    ? Zlib.Zlib.z_inflate(&z, Zlib.Zlib.Z_FINISH)
-                    : Zlib.Zlib.Z_MEM_ERROR;
-                whole = (result == Zlib.Zlib.Z_STREAM_END)
+                    ? Zlib.z_inflate(&z, Zlib.Z_FINISH)
+                    : Zlib.Z_MEM_ERROR;
+                whole = (result == Zlib.Z_STREAM_END)
                     && ((ulong)z.TotalOut.Value == entry.Size);
                 if (started)
                 {
-                    _ = Zlib.Zlib.z_inflateEnd(&z);
+                    _ = Zlib.z_inflateEnd(&z);
                 }
             }
 

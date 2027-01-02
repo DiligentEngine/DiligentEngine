@@ -1,8 +1,8 @@
+namespace Diligent.Textures;
+
 using System;
 using Diligent.Imaging;
 using Diligent.RHI;
-
-namespace Diligent.Textures;
 
 /// A CPU side description of pixel data staged for upload.
 ///

@@ -1,10 +1,9 @@
+namespace Diligent.Engine.Run.Tests;
+
 using System.Collections.Generic;
 using System.Text;
 using Xunit;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Engine.Run.Tests;
 
 /// A run's saves: the global store and the slots in one folder. Slots apart from the global store,
 /// opened, read, listed by the time saved inside each, copied, deleted; names folded; the two write

@@ -1,10 +1,10 @@
+namespace Diligent.Textures.Compression.Tests;
+
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.RHI;
 using Xunit;
 using static Diligent.Textures.Compression.TextureCompression;
-
-namespace Diligent.Textures.Compression.Tests;
 
 /// The engine's own BC6H encoder, measured against the vendored reference decoder.
 ///

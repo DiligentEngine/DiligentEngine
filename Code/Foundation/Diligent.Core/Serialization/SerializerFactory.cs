@@ -1,6 +1,6 @@
-using Diligent.Core.IO;
-
 namespace Diligent.Core.Serialization;
+
+using Diligent.Core.IO;
 
 /// Makes a serializer for a stream and a direction.
 ///

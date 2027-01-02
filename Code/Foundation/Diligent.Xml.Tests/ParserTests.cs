@@ -1,8 +1,8 @@
+namespace Diligent.Xml.Tests;
+
 using System.Collections.Generic;
 using System.Text;
 using Xunit;
-
-namespace Diligent.Xml.Tests;
 
 /// Reading documents: every construct, the settings that change what is kept, and what each
 /// malformed document answers with.

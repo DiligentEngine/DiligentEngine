@@ -1,10 +1,10 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// Every material's constants in one GPU buffer of sixteen byte rows.
 ///

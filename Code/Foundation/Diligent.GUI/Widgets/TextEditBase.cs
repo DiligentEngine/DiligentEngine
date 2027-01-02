@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // What the text field and the text area share: the editing model, the keys that drive it, the
 // caret and selection it draws, and the IME it hosts.

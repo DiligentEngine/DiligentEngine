@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-
-namespace Diligent.GUI;
 
 // DockLayoutDocument: a dock layout as the engine's serializer reads and writes it.
 //

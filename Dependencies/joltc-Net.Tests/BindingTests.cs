@@ -1,9 +1,9 @@
+namespace JoltC.Tests;
+
 using System;
 using Xunit;
 
 using static JoltC.JoltCNative;
-
-namespace JoltC.Tests;
 
 /// Drives the binding against the real joltc, by running a physics simulation.
 ///

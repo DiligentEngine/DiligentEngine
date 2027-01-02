@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Core;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -7,8 +9,6 @@ using Diligent.Image.IO;
 using Diligent.Imaging;
 using Diligent.VFS;
 using Diligent.VG.SVG;
-
-namespace Diligent.Editor.Core;
 
 /// The editor's own files: its sheets, markup and icons under Data/Editor and the fonts they name,
 /// given to the GUI as its resource provider, and reloaded as they change on disk, the editor's

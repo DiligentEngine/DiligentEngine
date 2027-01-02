@@ -1,6 +1,6 @@
-using static Diligent.Core.Math;
-
 namespace Diligent.Audio;
+
+using static Diligent.Core.Math;
 
 /// A Schroeder reverberator: eight damped combs in parallel into four allpasses in series, per
 /// channel, with the right channel's buffers offset so the two decorrelate.

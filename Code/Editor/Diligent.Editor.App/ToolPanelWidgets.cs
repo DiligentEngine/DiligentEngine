@@ -1,9 +1,9 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.GUI;
-
-namespace Diligent.Editor.App;
 
 // What every viewport tool's panel is made of, so every panel reads the same (not three mode-picker
 // styles, nor two ways to build a check row): a segmented row of exclusive choices (a mode, a layer,

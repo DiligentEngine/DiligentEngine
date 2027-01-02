@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -8,8 +10,6 @@ using Diligent.Editor.Core;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Editor.Scene;
 
 /// Pastes a component blob (its manager's id, then the component's bytes) onto an entity, adding or
 /// overwriting. Undo removes what was added, or restores the exact prior bytes.

@@ -1,9 +1,9 @@
+namespace Diligent.Pipeline.Cook.Tests;
+
 using System;
 using System.Text;
 using Diligent.Content;
 using Xunit;
-
-namespace Diligent.Pipeline.Cook.Tests;
 
 /// What a plan decides needs cooking, and what a cook leaves behind.
 [Collection(CookCollection.Name)]

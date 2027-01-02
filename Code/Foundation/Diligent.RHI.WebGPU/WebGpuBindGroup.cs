@@ -1,10 +1,9 @@
+namespace Diligent.RHI.WebGPU;
+
 using System;
 using Diligent.Core;
 using Wgpu;
-
 using static Wgpu.WgpuConstants;
-
-namespace Diligent.RHI.WebGPU;
 
 /// What a bind group actually holds.
 ///

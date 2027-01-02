@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Fonts;
-
-namespace Diligent.GUI;
 
 // The glue that makes a StyleSheet live on a widget tree: it resolves each UIWidget against the
 // sheet and the media context, applies the result, and by keeping the last applied style per

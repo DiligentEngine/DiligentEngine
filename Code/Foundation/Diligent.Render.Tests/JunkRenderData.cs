@@ -1,7 +1,7 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using System.Runtime.CompilerServices;
-
-namespace Diligent.Render.Tests;
 
 /// An external renderer's Opaque data: the base fields, and a payload that is NOT mesh data.
 ///

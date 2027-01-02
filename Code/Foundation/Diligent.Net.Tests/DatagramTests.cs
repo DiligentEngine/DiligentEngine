@@ -1,7 +1,7 @@
+namespace Diligent.Net.Tests;
+
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.Net.Tests;
 
 /// The in memory unreliable datagram sim.
 public class DatagramTests

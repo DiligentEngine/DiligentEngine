@@ -1,8 +1,8 @@
+namespace Diligent.VG.Tests;
+
 using Diligent.Core;
 using Diligent.Imaging;
 using Xunit;
-
-namespace Diligent.VG.Tests;
 
 /// The batch a context fills and a renderer walks, and the clip stack that writes into it.
 public class BatchTests

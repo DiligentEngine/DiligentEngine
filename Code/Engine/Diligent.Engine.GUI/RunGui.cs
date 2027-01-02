@@ -1,10 +1,10 @@
+namespace Diligent.Engine.GUI;
+
 using System;
 using Diligent.GUI;
 using Diligent.Run;
 using Diligent.Runtime;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.GUI;
 
 /// A run's GUI, as `RunAudio` is its audio and `RunInput` its input: what a GAME'S OWN CODE reaches
 /// its interface through.

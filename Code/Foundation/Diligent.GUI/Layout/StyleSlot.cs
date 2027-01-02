@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Runtime.CompilerServices;
-
-namespace Diligent.GUI;
 
 /// The properties a sheet may set through a node's setters, one bit each: code that sets one
 /// makes it its own, as CSS's inline style, and the sheet leaves it be (Node pins it).

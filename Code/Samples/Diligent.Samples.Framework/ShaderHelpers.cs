@@ -1,11 +1,11 @@
+namespace Diligent.Samples.Framework;
+
 using System;
 using System.Globalization;
 using System.Text;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Shaders;
-
-namespace Diligent.Samples.Framework;
 
 /// Compiling HLSL straight to a shader module.
 ///

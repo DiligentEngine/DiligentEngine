@@ -1,7 +1,7 @@
+namespace Diligent.Xml.Tests;
+
 using System.Text;
 using Xunit;
-
-namespace Diligent.Xml.Tests;
 
 /// The scanning primitives: whitespace, names, values, references and the bodies of the
 /// constructs that have an explicit close.

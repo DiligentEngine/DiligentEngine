@@ -1,8 +1,8 @@
+namespace Diligent.RHI.DX12;
+
 using Windows.Win32.Graphics.Direct3D;
 using Windows.Win32.Graphics.Direct3D12;
 using Windows.Win32.Graphics.Dxgi.Common;
-
-namespace Diligent.RHI.DX12;
 
 /// Turning RHI enumerations into their DX12 and DXGI counterparts.
 ///

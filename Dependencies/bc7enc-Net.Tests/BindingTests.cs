@@ -1,8 +1,8 @@
+namespace Bc7Enc.Tests;
+
 using Xunit;
 
 using static Bc7Enc.Bc7EncNative;
-
-namespace Bc7Enc.Tests;
 
 /// Drives the binding against the real library: every encoder is round tripped through its own
 /// decoder.

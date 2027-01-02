@@ -1,11 +1,11 @@
+namespace Diligent.Graphics;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Profiling;
 using Diligent.RHI;
 using Diligent.Shell;
-
-namespace Diligent.Graphics;
 
 /// One window's presentation target: its surface, its swap chain, and a per frame ring of command
 /// pools and fences.

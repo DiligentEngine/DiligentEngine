@@ -1,10 +1,10 @@
+namespace Diligent.VFS.Tests;
+
 using System;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Xunit;
 using SeekOrigin = System.IO.SeekOrigin;
-
-namespace Diligent.VFS.Tests;
 
 /// The normalization contract, the accessors, and the wire shape stored asset data depends on.
 public class SourcePathTests

@@ -1,9 +1,9 @@
+namespace Diligent.Samples.GUISandbox;
+
 using System;
 using System.Globalization;
 using Diligent.Core;
 using Diligent.GUI;
-
-namespace Diligent.Samples.GUISandbox;
 
 // The pages' behaviour that their scripts held. Each page's markup came with a pages/<id>.as the
 // Beef ran through the GUI's script surface; this port runs no scripts, so what those files did is

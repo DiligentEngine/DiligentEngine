@@ -1,10 +1,10 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// The typed style values: colours in every notation, var() substitution, and the value grammars
 /// the box properties need, which are angles, shadows, filters, transforms, gradients, background

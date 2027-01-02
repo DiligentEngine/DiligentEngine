@@ -1,9 +1,9 @@
+namespace Diligent.Fonts.TrueType.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Xunit;
-
-namespace Diligent.Fonts.TrueType.Tests;
 
 /// The wiring: what this backend claims, and that bringing it up is enough for a .ttf to load
 /// without anything naming this library.

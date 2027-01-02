@@ -1,11 +1,10 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render;
 
 /// Immediate mode debug drawing.
 ///

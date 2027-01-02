@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Physics.Resource;
+
+using Diligent.Core.Serialization;
 
 /// The cooked record for a surface's properties, which a rigid body references instead of
 /// authoring them inline on every collider that shares them.

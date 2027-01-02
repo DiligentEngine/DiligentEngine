@@ -1,10 +1,10 @@
-using System;
-using System.Collections.Generic;
+namespace Diligent.Shaders.Tests;
+
+using global::System;
+using global::System.Collections.Generic;
 using Diligent.Core.IO;
 using Xunit;
-using SeekOrigin = System.IO.SeekOrigin;
-
-namespace Diligent.Shaders.Tests;
+using SeekOrigin = global::System.IO.SeekOrigin;
 
 /// The cooked pack: what a shipped build reads instead of compiling.
 public class CookedShaderPackTests

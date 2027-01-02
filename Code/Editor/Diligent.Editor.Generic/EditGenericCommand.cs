@@ -1,7 +1,7 @@
+namespace Diligent.Editor.Generic;
+
 using System.Collections.Generic;
 using Diligent.Editor.Core;
-
-namespace Diligent.Editor.Generic;
 
 /// One undo step of the generic page: the whole object's binary snapshot before and after,
 /// coalesced per field so a scrub is one step.

@@ -1,8 +1,8 @@
+namespace Terrain;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Terrain;
 
 /// The placement source: what decides whether a candidate point grows.
 public enum VegetationPlacement : byte

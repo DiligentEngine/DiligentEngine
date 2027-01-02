@@ -1,10 +1,10 @@
+namespace Diligent.Core.Generators.Tests;
+
 using System;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Xunit;
-
-namespace Diligent.Core.Generators.Tests;
 
 /// What the descriptor generator WRITES.
 ///

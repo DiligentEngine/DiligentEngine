@@ -1,10 +1,10 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.RenderGraph;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// GPU picking: which entity is under a pixel, or inside a rect, of a view, answered by the GPU.
 ///

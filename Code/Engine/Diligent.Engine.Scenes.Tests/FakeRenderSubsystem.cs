@@ -1,7 +1,7 @@
+namespace Diligent.Engine.Scenes.Tests;
+
 using Diligent.Runtime;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.Scenes.Tests;
 
 /// An application level subsystem that REACTS to the scene lifecycle and leaves assembly to the
 /// composition, which is the split a real domain has.

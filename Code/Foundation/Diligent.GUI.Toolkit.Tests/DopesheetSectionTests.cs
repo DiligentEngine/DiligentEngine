@@ -1,10 +1,10 @@
+namespace Diligent.GUI.ToolkitTests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
 using static Diligent.GUI.ToolkitTests.ToolkitFixtures;
-
-namespace Diligent.GUI.ToolkitTests;
 
 /// Channels "Actor.walk" (keys at 0.4 and 1.2) and "Actor.clips" (sections 0.2 for 0.6, "wave", and
 /// 1.0 for 0.4, "bow"); rows Actor, walk, clips.

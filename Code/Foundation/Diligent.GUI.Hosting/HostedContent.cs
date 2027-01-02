@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.VG.Renderer;
-
-namespace Diligent.GUI;
 
 // IHostedContent: what a node shows that is drawn outside the GUI's batch (a 3D scene into a
 // target of its own, GUI.Viewport's Viewport).

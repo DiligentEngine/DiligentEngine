@@ -1,9 +1,9 @@
+namespace Diligent.RenderGraph;
+
 using System;
 using Diligent.Core;
 using Diligent.Profiling;
 using Diligent.RHI;
-
-namespace Diligent.RenderGraph;
 
 /// Times GPU work recorded outside any render graph as one named pass of the profiler's frame: a
 /// window's UI (`gui.window`), a game's screen overlays (`gui.screen`). The same queries and clock

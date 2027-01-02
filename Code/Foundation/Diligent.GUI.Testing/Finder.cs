@@ -1,11 +1,11 @@
+namespace Diligent.GUI.Testing;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
 using Diligent.GUI.Inspector;
 using Diligent.Imaging;
-
-namespace Diligent.GUI.Testing;
 
 // Helpers for tests of GUIs built with the GUI.
 //

@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // What a node asks of layout, one record on every node, filled from its sheet, its markup or
 // code: how it sizes (width, height, min, max: a length, a percentage of its container, or auto),

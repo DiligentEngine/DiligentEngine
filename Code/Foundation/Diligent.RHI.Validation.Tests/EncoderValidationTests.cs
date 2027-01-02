@@ -1,8 +1,8 @@
+namespace Diligent.RHI.Validation.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.RHI.Validation.Tests;
 
 /// The encoder rules: recording state, pass lifetime, and what a draw needs before it runs.
 [Collection("Validation")]

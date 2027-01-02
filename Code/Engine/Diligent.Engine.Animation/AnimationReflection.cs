@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Diligent.Engine.Animation;
+
+using Diligent.Core.Reflection;
 
 /// The generated catalog of this module's reflected types: the animation components (skeletal
 /// animation, the graph, instanced skinning, bone attachment, the property animator and the three

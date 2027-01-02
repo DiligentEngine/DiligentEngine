@@ -1,7 +1,7 @@
+namespace Diligent.VG;
+
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.VG;
 
 /// Builds a path, one command at a time.
 ///

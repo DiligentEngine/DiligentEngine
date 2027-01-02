@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Projects.Tests;
+
 using System;
 using Diligent.Core.IO;
 using Diligent.Editor.Project;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Projects.Tests;
 
 /// Where an Android build's tools are: the SDK the editor's preferences name, else ANDROID_HOME, and
 /// the NDK.

@@ -1,3 +1,5 @@
+namespace Particles;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -8,8 +10,6 @@ using Diligent.Textures.Resource;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Particles;
 
 /// The effect's wire, in ONE bidirectional body per level.
 ///

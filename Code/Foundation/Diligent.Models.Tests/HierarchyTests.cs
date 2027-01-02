@@ -1,10 +1,10 @@
+namespace Diligent.Models.Tests;
+
 using System.Globalization;
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
 using static Diligent.Models.Tests.ModelTests;
-
-namespace Diligent.Models.Tests;
 
 /// The bone hierarchy, the animation channels, and the model's own containers.
 public class HierarchyTests

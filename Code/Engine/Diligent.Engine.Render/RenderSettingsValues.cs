@@ -1,10 +1,10 @@
+namespace Diligent.Engine.Render;
+
 using System;
 using System.Runtime.CompilerServices;
 using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Render;
 
 /// The value fields of the environment and post settings blocks, in one order for the scene's
 /// block and the profile records, so a field added to a block reaches its profile. The block's

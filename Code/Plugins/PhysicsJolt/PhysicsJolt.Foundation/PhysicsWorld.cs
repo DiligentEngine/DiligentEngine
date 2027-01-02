@@ -1,14 +1,13 @@
+namespace Diligent.Physics;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using JoltC;
-
 using static Diligent.Core.Math;
 using static JoltC.JoltCNative;
-
-namespace Diligent.Physics;
 
 /// The Jolt world: the `jolt` backend's IPhysicsWorld (see IPhysicsWorld for each call). None of
 /// Jolt's types appear in this surface: a body is a handle, and the shapes, queries and events all

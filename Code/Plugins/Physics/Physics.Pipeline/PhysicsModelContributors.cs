@@ -1,3 +1,5 @@
+namespace Diligent.Physics.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -9,8 +11,6 @@ using Diligent.Models;
 using Diligent.Models.Resource;
 using Diligent.Pipeline.Importer;
 using Diligent.Scenes.Pipeline;
-
-namespace Diligent.Physics.Pipeline;
 
 /// Physics' settings in a model import: whether each static mesh gets a collision shape, and which
 /// kind. The names are the ones the model import's own settings had, so what an import recorded

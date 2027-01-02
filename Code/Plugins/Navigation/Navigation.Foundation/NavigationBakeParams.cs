@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Navigation;
+
+using Diligent.Core;
 
 /// The agent profile a navmesh is baked FOR.
 ///

@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Fonts.Pipeline;
+
+using Diligent.Core.Serialization;
 
 /// Registration for the font authoring types.
 [SerializableRegistry]

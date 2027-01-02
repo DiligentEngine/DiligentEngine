@@ -1,9 +1,10 @@
+namespace Diligent.Core.Serialization;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Core.Serialization;
+using Math = Diligent.Core.Math;
 
 /// Describes a type's data once, running either direction and working for any backend.
 ///

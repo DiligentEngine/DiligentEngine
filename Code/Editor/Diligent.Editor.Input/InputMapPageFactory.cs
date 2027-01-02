@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Input;
+
 using System;
 using Diligent.Content;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Input.Pipeline;
-
-namespace Diligent.Editor.Input;
 
 /// Opens an InputMapAsset in the input map page; a page asks for its services when it is made.
 public sealed class InputMapPageFactory : IEditorPageFactory

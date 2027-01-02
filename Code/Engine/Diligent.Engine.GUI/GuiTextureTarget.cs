@@ -1,9 +1,9 @@
+namespace Diligent.Engine.GUI;
+
 using Diligent.GUI;
 using Diligent.RHI;
 using Diligent.Scenes;
 using Diligent.VG.Renderer;
-
-namespace Diligent.Engine.GUI;
 
 /// A texture a canvas or a panel draws into: the sampled texture, and the multisampled colour and
 /// stencil its pass resolves from (none: a plain pass straight into it). The render state's.

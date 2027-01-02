@@ -1,8 +1,8 @@
+namespace Particles.Tests;
+
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Particles.Tests;
 
 /// The value types: ranges, curves, emission shapes and the flipbook grid.
 public class ParticleValueTests

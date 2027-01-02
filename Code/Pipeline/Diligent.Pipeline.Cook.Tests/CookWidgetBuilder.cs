@@ -1,9 +1,9 @@
+namespace Diligent.Pipeline.Cook.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Pipeline.Cook.Tests;
 
 /// Cooks the setting plus the size of its source file, so a case can tell which of the two changed
 /// from the number alone.

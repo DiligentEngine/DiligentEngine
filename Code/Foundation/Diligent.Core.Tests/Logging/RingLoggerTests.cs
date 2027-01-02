@@ -1,8 +1,8 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using Diligent.Core.Logging;
 using Xunit;
-
-namespace Diligent.Core.Tests;
 
 /// Retained messages, for tools and in-app consoles: the ring keeps the most recent records.
 public class RingLoggerTests

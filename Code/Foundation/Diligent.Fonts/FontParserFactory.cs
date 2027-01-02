@@ -1,9 +1,9 @@
+namespace Diligent.Fonts;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.IO;
-
-namespace Diligent.Fonts;
 
 /// The registered parsers, and dispatch to them by file extension.
 ///

@@ -1,11 +1,11 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Globalization;
 using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.Editor.Core;
 using Xunit;
-
-namespace Diligent.Editor.App.Tests;
 
 /// code_reload: the reload starts on the call's first entry, the call stays open while the reload
 /// runs, and answers with its outcome once the editor says it has ended.

@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.GUI.Tests;
+
+using Xunit;
 
 /// A GUI's commands by id, each observable: the set itself, apart from the dispatcher and the
 /// markup.

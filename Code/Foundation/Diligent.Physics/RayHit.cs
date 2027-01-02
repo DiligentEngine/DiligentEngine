@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Physics;
+
+using Diligent.Core;
 
 /// What a ray or a shape sweep found.
 public struct RayHit

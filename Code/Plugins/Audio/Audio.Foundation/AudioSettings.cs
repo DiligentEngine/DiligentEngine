@@ -1,9 +1,9 @@
+namespace Diligent.Audio;
+
 using System;
 using Diligent.Core.Serialization;
 using Diligent.Settings;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Audio;
 
 /// The audio plugin's project settings, read from the project's entry for the plugin when it loads
 /// (PluginContext.Settings&lt;T&gt;) and edited in Project Settings.

@@ -1,8 +1,8 @@
+namespace Diligent.Fonts.Tests;
+
 using System;
 using Xunit;
 using static Diligent.Fonts.TextUtil;
-
-namespace Diligent.Fonts.Tests;
 
 /// Decoding text for shaping, and fitting text into a box.
 ///

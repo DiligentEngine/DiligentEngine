@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Audio;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -10,8 +12,6 @@ using Diligent.Engine.Audio;
 using Diligent.GUI;
 using Diligent.Runtime.Client;
 using Random = Diligent.Core.Random;
-
-namespace Diligent.Editor.Audio;
 
 /// A sound cue on the GUI from its markup (the package's Data/Editor/SoundCuePage.xml). The cue on
 /// the grid: how it picks (at random never the same twice running, at random, or in order), its

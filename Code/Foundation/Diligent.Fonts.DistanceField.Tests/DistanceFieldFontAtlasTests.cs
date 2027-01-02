@@ -1,7 +1,7 @@
+namespace Diligent.Fonts.DistanceField.Tests;
+
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.Fonts.DistanceField.Tests;
 
 /// The runtime half: reading a distance field atlas back, with no baker in sight.
 public class DistanceFieldFontAtlasTests

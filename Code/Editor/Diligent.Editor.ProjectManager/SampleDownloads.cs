@@ -1,12 +1,11 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using Diligent.Http;
 using Diligent.Json;
-
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.App;
 
 /// One sample game a release offers.
 public sealed class SampleInfo

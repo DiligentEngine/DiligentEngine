@@ -1,10 +1,10 @@
+namespace Diligent.ModelImporter.Tests;
+
 using Diligent.Core;
 using Diligent.Models;
 using Diligent.Pipeline.Importer;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.ModelImporter.Tests;
 
 /// A model's Scale and Up axis at import: each root node and the keys that move it are scaled and
 /// turned before the import fans out, and the scale's note says how tall the model comes in.

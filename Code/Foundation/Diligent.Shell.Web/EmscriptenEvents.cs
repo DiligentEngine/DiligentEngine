@@ -1,6 +1,6 @@
-using System.Runtime.InteropServices;
-
 namespace Diligent.Shell.Web;
+
+using System.Runtime.InteropServices;
 
 /// html5.h's event structs, FIELD FOR FIELD, because the browser writes them and hands over a
 /// pointer: a field out of place reads the next one's bytes. Checked against the emsdk's own

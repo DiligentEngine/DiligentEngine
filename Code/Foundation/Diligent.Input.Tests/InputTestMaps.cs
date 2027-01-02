@@ -1,6 +1,6 @@
-using Diligent.Shell;
-
 namespace Diligent.Input.Tests;
+
+using Diligent.Shell;
 
 /// Maps the runtime tests are measured against.
 internal static class InputTestMaps

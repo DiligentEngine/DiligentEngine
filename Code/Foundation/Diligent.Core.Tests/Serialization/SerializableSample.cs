@@ -1,7 +1,7 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Core.Tests;
 
 /// A type whose Serialize body is generated from its fields.
 ///

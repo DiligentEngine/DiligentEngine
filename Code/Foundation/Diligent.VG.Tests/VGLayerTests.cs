@@ -1,10 +1,10 @@
+namespace Diligent.VG.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG.Tests;
 
 /// Offscreen layers (VGContext.PushLayer): a group drawn into a target of its own and composited
 /// once, so it fades as one.

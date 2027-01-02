@@ -1,8 +1,8 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Core.Tests;
 
 /// The gradient: colour stops and alpha stops apart, blended in sRGB values, as light, in OKLab,
 /// or held; the ends clamped; no stops white and opaque.

@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // A drag's layer in the top layer: the root's size, passing the pointer through, with its children
 // (the preview, the hint) each at the point the dispatcher gives it, at its own size.

@@ -1,9 +1,9 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// The probe system's per scene record ranges and its capture queue.
 public sealed class ReflectionProbeSystemTests

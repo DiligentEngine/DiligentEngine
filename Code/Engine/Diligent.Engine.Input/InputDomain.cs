@@ -1,8 +1,8 @@
+namespace Diligent.Engine.Input;
+
 using Diligent.Core.Reflection;
 using Diligent.Engine.Domain;
 using Diligent.Input.Resource;
-
-namespace Diligent.Engine.Input;
 
 /// The input domain's declaration for the engine composition: no scene content, the resource
 /// libraries it brings, and the catalogs describing the codes an input map stores as numbers.

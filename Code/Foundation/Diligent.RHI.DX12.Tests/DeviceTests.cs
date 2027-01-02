@@ -1,8 +1,8 @@
+namespace Diligent.RHI.DX12.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.RHI.DX12.Tests;
 
 /// The device: its queues, what it reports, and what it refuses.
 ///

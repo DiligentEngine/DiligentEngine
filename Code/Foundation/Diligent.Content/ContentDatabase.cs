@@ -1,3 +1,5 @@
+namespace Diligent.Content;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -6,8 +8,6 @@ using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
 using Diligent.VFS;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.Content;
 
 /// A hierarchical store of serializable objects, addressed by identity or by path.
 ///

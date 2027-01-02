@@ -1,11 +1,11 @@
+namespace Diligent.Net.WebSocket.Tests;
+
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using Xunit;
-
-namespace Diligent.Net.WebSocket.Tests;
 
 /// The gateway and the hybrid socket over REAL loopback sockets.
 ///

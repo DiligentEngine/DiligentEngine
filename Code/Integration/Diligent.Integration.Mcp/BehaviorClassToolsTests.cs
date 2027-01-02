@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Mcp;
+
 using Diligent.Behavior;
 using Diligent.Behavior.Resource;
 using Diligent.Content;
@@ -14,8 +16,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Integration.Mcp.McpCalls;
-
-namespace Diligent.Integration.Mcp;
 
 /// The tools that speak of the game's behaviour classes: behavior_list says what the code declares,
 /// by full type name, kind and properties; scene_validate and project_health say where a scene,

@@ -1,12 +1,11 @@
+namespace Diligent.Engine.Run.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Scenes.Resource;
 using Diligent.VFS;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Engine.Run.Tests;
 
 /// A scratch directory, a content database over it, and the scene document types registered: what
 /// the load orchestration needs on the other side of the content boundary, since loading a scene is

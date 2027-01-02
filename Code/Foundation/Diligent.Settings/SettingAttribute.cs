@@ -1,7 +1,7 @@
+namespace Diligent.Settings;
+
 using System;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Settings;
 
 /// A field a settings editor offers: its label and, for an asset setting (a guid or a list of
 /// them), the asset type it takes and what unset means. The Project Settings dialog builds its

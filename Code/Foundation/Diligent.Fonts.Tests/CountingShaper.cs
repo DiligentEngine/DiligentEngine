@@ -1,7 +1,7 @@
+namespace Diligent.Fonts.Tests;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Fonts.Tests;
 
 /// A shaper that records how many codepoints the reachable-glyph sweep offered it, and whether it
 /// was released. Everything else it inherits.

@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Diligent.VG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Slider tests: value clamping and the change callbacks, drag-to-set, and pointer capture (a drag
 /// keeps tracking after the cursor leaves the slider), keys and the wheel, Escape putting a drag

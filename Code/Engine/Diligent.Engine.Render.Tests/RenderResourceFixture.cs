@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
@@ -5,8 +7,6 @@ using Diligent.Geometry;
 using Diligent.Resource;
 using Diligent.VFS;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// A scratch mount, a content database over it and a resource manager with the mesh factories
 /// registered: the whole stack, so a reference is measured against the real resolve rather

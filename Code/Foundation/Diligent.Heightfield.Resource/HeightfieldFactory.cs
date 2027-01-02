@@ -1,9 +1,9 @@
+namespace Diligent.Heightfield.Resource;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.IO;
 using Diligent.Resource;
-
-namespace Diligent.Heightfield.Resource;
 
 /// Builds a cooked heightfield, its metadata plus its sample stream, into a runtime grid.
 ///

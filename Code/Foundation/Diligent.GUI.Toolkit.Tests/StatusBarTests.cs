@@ -1,10 +1,10 @@
+namespace Diligent.GUI.ToolkitTests;
+
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core;
 using Xunit;
 using static Diligent.GUI.ToolkitTests.ToolkitFixtures;
-
-namespace Diligent.GUI.ToolkitTests;
 
 /// A status bar 600 by 24 in a root 800 by 600.
 public sealed class StatusBed

@@ -1,8 +1,8 @@
+namespace Particles;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-
-namespace Particles;
 
 /// Drives size from curves sampled at normalised lifetime: Size sets both axes, or, with
 /// SeparateAxes, X while SizeY sets Y. An absolute size, not a multiplier.

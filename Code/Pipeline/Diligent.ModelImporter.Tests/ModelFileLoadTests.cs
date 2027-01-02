@@ -1,3 +1,5 @@
+namespace Diligent.ModelImporter.Tests;
+
 using System;
 using System.Threading.Tasks;
 using Diligent.Models;
@@ -5,8 +7,6 @@ using Diligent.Models.IO;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.Path;
-
-namespace Diligent.ModelImporter.Tests;
 
 /// A loader stand-in that claims glTF and counts the loads that reach it.
 internal sealed class ClaimingLoader : IModelLoader

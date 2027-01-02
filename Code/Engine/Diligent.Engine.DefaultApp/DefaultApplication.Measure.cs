@@ -1,14 +1,12 @@
+namespace Diligent.Engine.DefaultApp;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Profiling;
 using Diligent.Runtime.Client;
-
-
 using Math = Diligent.Core.Math;
-
-namespace Diligent.Engine.DefaultApp;
 
 /// `--measure` with a frame count: after a warm-up, the average of that many frames from the
 /// profiler (every CPU scope and GPU pass, per frame), printed, written to the file

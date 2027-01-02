@@ -1,7 +1,7 @@
+namespace Diligent.Shell.Web;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Shell.Web;
 
 /// The mouse, as a fold over the frame's DOM pointer events.
 ///

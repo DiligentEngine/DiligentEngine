@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -9,8 +11,6 @@ using Diligent.Profiling.GUI;
 using Xunit;
 using Panel = Diligent.GUI.Panel;
 using Profiler = Diligent.Profiling.Profiler;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The editor's Profiler page over its markup (Data/Editor/Profiler.xml), on a case's own store:
 /// Record arms it and copies settled frames into the page's recording, following the newest until

@@ -1,11 +1,11 @@
+namespace Diligent.Sprites;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Sprites;
 
 /// A name a clip raises as it shows one of its frames.
 [Serialized]

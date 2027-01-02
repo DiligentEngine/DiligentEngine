@@ -1,3 +1,5 @@
+namespace Particles.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -14,8 +16,6 @@ using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 using ItemId = System.UInt64;
-
-namespace Particles.Tests;
 
 /// The particle effect page over its markup (in the package's Data/Editor/ParticleEffectPage.xml)
 /// and a scratch project, without a host (no preview): the default system the seed and Add System

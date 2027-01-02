@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Engine.Sequencing;
+
+using System;
 
 /// The names a play reports under. As entity events (an owner's, or an event track's actor) a
 /// behavior hears them as OnSequenceEvent(name, value), OnSequenceHeld(marker) and

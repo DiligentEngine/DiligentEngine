@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Geometry;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -18,8 +20,6 @@ using Diligent.Resource;
 using Diligent.Runtime.Client;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Geometry;
 
 /// The mesh viewer, on the preview pages' markup (Data/Editor/PreviewPage.xml): the cooked product
 /// on a preview entity, following reloads by product identity, beside the asset's fields and its

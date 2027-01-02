@@ -1,3 +1,5 @@
+namespace Diligent.Behavior.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -5,8 +7,6 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using Diligent.Core.Logging;
-
-namespace Diligent.Behavior.Pipeline;
 
 /// Builds a game's own C# project with `dotnet build`.
 ///

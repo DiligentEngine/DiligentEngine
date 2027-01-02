@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Audio;
+
+using System;
 
 /// Naming the fixed buses.
 public static class AudioBusNames

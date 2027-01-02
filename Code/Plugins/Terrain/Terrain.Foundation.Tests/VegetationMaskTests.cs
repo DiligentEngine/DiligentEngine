@@ -1,8 +1,8 @@
+namespace Terrain.Tests;
+
 using System;
 using Diligent.Core.Serialization;
 using Xunit;
-
-namespace Terrain.Tests;
 
 /// The painted mask: its planes and bounds, the brush operations, and the cooked round trip.
 public class VegetationMaskTests

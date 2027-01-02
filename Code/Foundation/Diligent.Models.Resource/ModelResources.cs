@@ -1,8 +1,8 @@
+namespace Diligent.Models.Resource;
+
 using System;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Diligent.Models.Resource;
 
 /// Registration for the model resource types.
 ///

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -12,8 +14,6 @@ using Diligent.Editor.Project;
 using Diligent.Engine.Project;
 using Diligent.GUI;
 using Diligent.Settings;
-
-namespace Diligent.Editor.App;
 
 /// The Project panel with a project open, in two columns over its markup
 /// (Data/Editor/ProjectHome.xml). On the left the project: its picture, name, location (under ~) and

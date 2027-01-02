@@ -1,7 +1,7 @@
+namespace Diligent.Scenes.Resource;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Scenes.Resource;
 
 /// Asking what an instance has changed.
 ///

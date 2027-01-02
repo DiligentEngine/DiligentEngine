@@ -1,3 +1,5 @@
+namespace Diligent.Engine.DefaultApp.Integration.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
@@ -6,10 +8,7 @@ using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using Diligent.VFS;
 using Xunit;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Engine.DefaultApp.Integration.Tests;
 
 /// A scratch directory, a content database that writes into it, the scene document types
 /// registered, and a resource manager over the database that loads its prefabs.

@@ -1,7 +1,7 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Render.Tests;
 
 /// A minimal EXTERNAL renderer: it claims Opaque and draws nothing.
 ///

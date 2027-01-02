@@ -1,11 +1,11 @@
+namespace Diligent.Engine.GUI;
+
 using Diligent.Core;
 using Diligent.Engine.Render;
 using Diligent.GUI;
 using Diligent.RHI;
 using Diligent.Scenes;
 using Diligent.VG.Renderer;
-
-namespace Diligent.Engine.GUI;
 
 /// The textures: a canvas in RenderTexture mode and a world panel each draw into a texture of their
 /// own once a frame, before the scene, after the frame's bakes; their entity's sprite (or decal)

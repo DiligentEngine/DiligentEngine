@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
@@ -5,8 +7,6 @@ using Diligent.Editor.Core;
 using Diligent.GUI;
 using Xunit;
 using KeyCode = Diligent.GUI.KeyCode;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The command palette over a registry and its own markup (Data/Editor/CommandPalette.xml): the
 /// rows a query yields and their order, what a row shows (its label, its menu path, its chord; a

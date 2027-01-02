@@ -1,3 +1,5 @@
+namespace Diligent.GUI.CodeTests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -5,8 +7,6 @@ using Diligent.GUI;
 using Xunit;
 using static Diligent.GUI.CodeTests.CodeFixtures;
 using static Diligent.GUI.CodeTests.LanguageFixtures;
-
-namespace Diligent.GUI.CodeTests;
 
 /// What the scenario tests reach only on the way: the names of tokens, kinds and severities; how
 /// an edit carries a position; an anchor set past the end; a whole text replaced; numbers' shapes;

@@ -1,8 +1,8 @@
+namespace Diligent.Editor.App.Tests;
+
 using Diligent.GUI;
 using Xunit;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.App.Tests;
 
 /// A grid's rows besides values: a notice row shows what its value says; an action row is a button
 /// its value names, whose click commits the row as it is (the source's keeper runs the action),

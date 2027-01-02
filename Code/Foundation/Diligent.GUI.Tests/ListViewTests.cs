@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// ListView: virtualization (only visible rows realized), single selection via mouse and keyboard,
 /// wheel and scroll-into-view, reacting to model updates; and the item view's multi-selection.

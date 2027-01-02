@@ -1,11 +1,11 @@
+namespace Dialogue;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Settings;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Dialogue;
 
 /// The dialogue plugin's project settings, read from the project's entry for the plugin when it
 /// loads (PluginContext.Settings&lt;T&gt;) and edited in Project Settings. Each field marked

@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Spline;
+
+using Diligent.Core;
 
 /// A position on the curve and the parameter it was found at.
 public struct SplineSample

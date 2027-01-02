@@ -1,11 +1,11 @@
+namespace Terrain.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Heightfield.Resource;
 using Diligent.Resource;
 using Xunit;
-
-namespace Terrain.Tests;
 
 /// The terrain cook: an authored terrain into a product that binds its shared grid and carries
 /// every reference it was given.

@@ -1,10 +1,10 @@
+namespace Diligent.Net.WebSocket.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Http;
 using Xunit;
-
-namespace Diligent.Net.WebSocket.Tests;
 
 /// Upgrade validation: what counts as a websocket handshake and what does not.
 public class WebSocketHandshakeTests

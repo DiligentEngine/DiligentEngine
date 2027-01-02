@@ -1,6 +1,6 @@
-using Evergine.Bindings.Vulkan;
-
 namespace Diligent.RHI.Vulkan;
+
+using Evergine.Bindings.Vulkan;
 
 /// Turning a resource state into the stage, access and image layout a Vulkan barrier needs.
 public static class VulkanBarrierHelper

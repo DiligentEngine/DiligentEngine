@@ -1,7 +1,7 @@
+namespace Diligent.Fonts;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Fonts;
 
 /// The process-wide choice of text shaper: a backend registers how to make one, the one registered
 /// last wins (a fuller shaper over the basic one), and font services ask here for the shaper each

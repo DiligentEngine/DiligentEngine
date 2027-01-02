@@ -1,9 +1,9 @@
+namespace Diligent.RHI.WebGPU;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Wgpu;
-
-namespace Diligent.RHI.WebGPU;
 
 /// The uniform buffer push constant fallback, shared by the pass encoders.
 ///

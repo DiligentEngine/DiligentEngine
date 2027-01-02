@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Render;
 
 /// The distortion apply's constants: the view's rectangle of the images, in texture
 /// coordinates, which a bent sample is kept inside so a split screen view never reads its

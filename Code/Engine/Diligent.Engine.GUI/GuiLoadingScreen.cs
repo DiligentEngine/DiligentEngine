@@ -1,6 +1,6 @@
-using Diligent.GUI;
-
 namespace Diligent.Engine.GUI;
+
+using Diligent.GUI;
 
 /// The loading screen a game shows while its first scene loads when it authors none (its
 /// GuiLoadingDocumentId is unset), on the GUI: the engine logo (the SVG text; left out when empty

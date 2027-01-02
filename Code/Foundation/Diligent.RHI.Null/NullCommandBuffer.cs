@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.RHI.Null;
+
+using Diligent.RHI;
 
 public sealed class NullCommandBuffer : ICommandBuffer
 {

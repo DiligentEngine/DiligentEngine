@@ -1,7 +1,7 @@
+namespace Diligent.Render.Tests;
+
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// The sort keys, and the sort over them.
 public sealed class SortKeyTests

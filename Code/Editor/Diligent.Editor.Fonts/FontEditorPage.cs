@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Fonts;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -9,8 +11,6 @@ using Diligent.Fonts.DistanceField.Baker;
 using Diligent.Fonts.Pipeline;
 using Diligent.GUI;
 using Diligent.Imaging;
-
-namespace Diligent.Editor.Fonts;
 
 /// The font page, on the image pages' markup (Data/Editor/ImagePage.xml): the baked atlas in the
 /// picture, beside the asset's fields and, in a section of its own, the raster ramp's sizes as one

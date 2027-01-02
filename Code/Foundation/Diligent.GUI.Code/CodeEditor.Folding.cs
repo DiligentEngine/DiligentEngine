@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // The code editor's folds and the map from lines to rows: the ranges (the host's or the
 // language's), which are folded, and which row each line starts on.

@@ -1,9 +1,9 @@
+namespace Diligent.RenderGraph;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-
-namespace Diligent.RenderGraph;
 
 /// Checks a compiled graph for the mistakes the declarations make possible.
 ///

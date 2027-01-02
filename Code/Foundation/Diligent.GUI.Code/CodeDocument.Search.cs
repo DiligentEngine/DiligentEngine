@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.GUI;
+
+using System;
 
 // A document's search: a needle found from a place, forward and round, case folded for ASCII
 // letters unless asked, and only where no name runs on either side when whole words are asked.

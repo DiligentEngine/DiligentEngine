@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 // The compile time GUI table: a property written down once serves sheets, markup and bindings.
 // Ported from the Beef's GuiReflectTests, which declared types carrying [GuiReflect] and checked

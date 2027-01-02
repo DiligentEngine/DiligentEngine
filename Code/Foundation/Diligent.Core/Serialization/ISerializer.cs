@@ -1,7 +1,7 @@
+namespace Diligent.Core.Serialization;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Core.Serialization;
 
 /// The serialization contract: mode aware, format agnostic.
 ///

@@ -1,3 +1,5 @@
+namespace Terrain.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Editor.ViewportTools;
 using Diligent.Geometry;
 using Diligent.Scenes;
-
-namespace Terrain.Tests;
 
 /// A headless scene with one terrain carrying a vegetation component and a mask.
 ///

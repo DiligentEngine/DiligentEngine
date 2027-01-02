@@ -1,11 +1,11 @@
+namespace Diligent.ModelImporter.Tests;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Geometry;
 using Diligent.Models;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.ModelImporter.Tests;
 
 /// Attaching authored levels of detail to the mesh they belong to.
 [Collection("ModelImporter")]

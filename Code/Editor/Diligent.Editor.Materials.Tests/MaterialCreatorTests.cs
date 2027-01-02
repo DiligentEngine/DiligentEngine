@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Materials.Tests;
+
 using Diligent.Content;
 using Diligent.Core.IO;
 using Diligent.Editor.Core;
@@ -6,8 +8,6 @@ using Diligent.Materials.Pipeline;
 using Diligent.Pipeline.Core;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Materials.Tests;
 
 /// The material creators (Materials.Pipeline) over a real project, run as File > New runs them.
 public class MaterialCreatorTests

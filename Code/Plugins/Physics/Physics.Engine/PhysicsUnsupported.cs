@@ -1,8 +1,8 @@
+namespace Diligent.Engine.Physics;
+
 using System;
 using System.Text;
 using Diligent.Physics;
-
-namespace Diligent.Engine.Physics;
 
 /// What a backend (with its features) cannot run of a component as authored, said for the log and
 /// the inspector, appended; nothing when it runs all of it. A shape kind it lacks leaves the body

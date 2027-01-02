@@ -1,3 +1,5 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -8,8 +10,6 @@ using Diligent.Resource;
 using Diligent.Scenes;
 using Diligent.Shell;
 using static Diligent.Core.Math;
-
-namespace Terrain;
 
 /// The terrain splat brush: paints a palette layer into the top four weights under the
 /// cursor, erases back to the base, or smooths a painted seam. Stamps are spaced along the

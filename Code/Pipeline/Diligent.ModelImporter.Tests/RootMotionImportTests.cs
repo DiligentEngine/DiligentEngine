@@ -1,3 +1,5 @@
+namespace Diligent.ModelImporter.Tests;
+
 using System;
 using Diligent.Animation.Pipeline;
 using Diligent.Content;
@@ -6,8 +8,6 @@ using Diligent.Models;
 using Diligent.Pipeline.Importer;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.ModelImporter.Tests;
 
 /// The import side of root motion: the armature node (the skeleton's parent) animated in the file
 /// keeps its channels as model tracks (bone minus one), the clip names its skeleton and the

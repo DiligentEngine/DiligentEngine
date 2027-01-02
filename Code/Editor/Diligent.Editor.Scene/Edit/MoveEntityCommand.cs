@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.Scenes;
-
-namespace Diligent.Editor.Scene;
 
 /// Sibling reordering: puts an entity immediately before `sibling`, under the sibling's parent, or
 /// at the end of the root list when the sibling is nil. The world transform is kept only when the

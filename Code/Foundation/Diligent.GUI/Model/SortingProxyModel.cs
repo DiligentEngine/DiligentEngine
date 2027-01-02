@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System.Collections.Generic;
 using System.Text;
-
-namespace Diligent.GUI;
 
 // SortingProxyModel: wraps a source model and presents the same columns with the rows reordered by
 // a sort column. It is both an IModel, which a view binds to, and an IModelClient of the source,

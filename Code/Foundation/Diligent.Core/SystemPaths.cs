@@ -1,7 +1,7 @@
+namespace Diligent.Core;
+
 using System;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.Core;
 
 /// The few things about the host a program has to ask for by name.
 ///

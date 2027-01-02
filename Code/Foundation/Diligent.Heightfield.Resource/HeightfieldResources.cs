@@ -1,8 +1,8 @@
+namespace Diligent.Heightfield.Resource;
+
 using System;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Diligent.Heightfield.Resource;
 
 /// Registration for the heightfield resource types.
 ///

@@ -1,11 +1,11 @@
+namespace Diligent.Shell.SDL3;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using SDL3;
+using global::SDL3;
 using Diligent.Core;
-
-namespace Diligent.Shell.SDL3;
 
 /// The desktop shell: one SDL3 backend covering Wayland, X11, Win32 and Cocoa.
 ///

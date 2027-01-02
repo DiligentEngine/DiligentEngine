@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // A node's part in a drag: offering one, answering what a drop would do, and hearing how it ended.
 //

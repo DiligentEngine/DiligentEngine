@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Behavior;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.Behavior;
 
 /// The behaviours on an entity: an ORDERED list, run in that order.
 ///

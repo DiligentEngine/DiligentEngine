@@ -1,9 +1,9 @@
+namespace Diligent.VG.Renderer.Tests;
+
 using System;
 using Diligent.RHI;
 using Diligent.RHI.Null;
 using Xunit;
-
-namespace Diligent.VG.Renderer.Tests;
 
 /// A null device, two shader modules, and a renderer brought up on them.
 ///

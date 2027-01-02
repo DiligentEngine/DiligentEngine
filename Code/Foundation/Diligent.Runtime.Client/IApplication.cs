@@ -1,6 +1,6 @@
-using Diligent.Graphics;
-
 namespace Diligent.Runtime.Client;
+
+using Diligent.Graphics;
 
 /// The application, which IS the game or the tool. Exactly one per host.
 ///

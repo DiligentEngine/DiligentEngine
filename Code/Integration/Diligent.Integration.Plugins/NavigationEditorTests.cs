@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Plugins;
+
 using System;
 using System.Runtime.CompilerServices;
 using Diligent.Editor.App;
@@ -15,8 +17,6 @@ using Diligent.Shell;
 using Navigation;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Integration.Plugins;
 
 /// The navigation plugin's Editor part in an editor session. Opening a project that enables the
 /// plugin adds the Navigation preferences, the zone's gizmo, its Bake Navigation action and the

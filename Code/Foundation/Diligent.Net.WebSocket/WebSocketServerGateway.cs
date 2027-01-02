@@ -1,11 +1,11 @@
+namespace Diligent.Net.WebSocket;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Diligent.Http;
 using Diligent.Net.Tls;
-
-namespace Diligent.Net.WebSocket;
 
 /// The pump model websocket server: accept, upgrade, decode frames, queue events.
 ///

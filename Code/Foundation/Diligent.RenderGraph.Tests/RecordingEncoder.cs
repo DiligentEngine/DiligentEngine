@@ -1,8 +1,8 @@
+namespace Diligent.RenderGraph.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.RHI;
-
-namespace Diligent.RenderGraph.Tests;
 
 /// A command encoder that RECORDS the barriers and stubs the rest.
 ///

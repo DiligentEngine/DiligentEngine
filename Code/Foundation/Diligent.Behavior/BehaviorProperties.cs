@@ -1,9 +1,9 @@
+namespace Diligent.Behavior;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Resource;
-
-namespace Diligent.Behavior;
 
 /// One tunable a behaviour exposes: the name an authored override and a replicated value name it
 /// by, what kind it holds, whether it travels with a networked entity, and how to read and write

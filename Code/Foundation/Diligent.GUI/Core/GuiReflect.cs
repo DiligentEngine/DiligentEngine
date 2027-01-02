@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // The GUI's reflection: a property written down once, with its CSS name and its flags, serving the
 // style applier (a sheet sets any property it names), the markup loader (an element built by its

@@ -1,11 +1,10 @@
+namespace Diligent.Physics;
+
 using Diligent.Core;
 using Diligent.Core.Logging;
 using JoltC;
-
 using static Diligent.Core.Math;
 using static JoltC.JoltCNative;
-
-namespace Diligent.Physics;
 
 /// Bodies: making them, moving them and reading them back.
 ///

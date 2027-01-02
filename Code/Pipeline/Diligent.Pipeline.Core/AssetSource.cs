@@ -1,9 +1,9 @@
+namespace Diligent.Pipeline.Core;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.IO;
-
-namespace Diligent.Pipeline.Core;
 
 /// Reading a builder's source bytes, THROUGH THE MOUNT rather than off a path.
 ///

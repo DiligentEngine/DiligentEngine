@@ -1,3 +1,5 @@
+namespace Diligent.Samples.RenderStressTest;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -14,8 +16,6 @@ using Diligent.Samples.Common;
 using Diligent.Scenes;
 using Diligent.Shell;
 using Imgui;
-
-namespace Diligent.Samples.RenderStressTest;
 
 /// A deliberate worst case for the renderer: a flat grid of spheres arranged so the camera sees
 /// ALL of them at once, which is what takes frustum culling out of the picture.

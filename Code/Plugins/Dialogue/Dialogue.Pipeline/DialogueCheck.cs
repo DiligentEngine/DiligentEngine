@@ -1,11 +1,11 @@
+namespace Dialogue;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-
-namespace Dialogue;
 
 /// One of the project's dialogue assets: the name a conversation calls it by, and the asset.
 [DisplayName("Dialogue Asset")]

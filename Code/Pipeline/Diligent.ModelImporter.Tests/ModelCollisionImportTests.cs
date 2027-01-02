@@ -1,3 +1,5 @@
+namespace Diligent.ModelImporter.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -10,8 +12,6 @@ using Diligent.Xml;
 using Diligent.Xml.Serialization;
 using Xunit;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.ModelImporter.Tests;
 
 /// Physics' collision shapes in a model import, a contributor's part: its settings beside the
 /// model's, its parts in the plan, and its shapes recorded in the manifest. Registered for a test

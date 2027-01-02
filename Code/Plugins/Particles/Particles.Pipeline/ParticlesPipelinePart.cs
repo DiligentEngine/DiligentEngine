@@ -1,11 +1,11 @@
+namespace Particles;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Runtime.CompilerServices;
 using Diligent.Pipeline.Importer;
 using Diligent.Runtime;
-
-namespace Particles;
 
 /// Particles.Pipeline: the Pipeline part of the engine's official particles package, the part the
 /// editor and the command-line tools load. Its load registers the particle effect's asset type

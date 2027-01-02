@@ -1,9 +1,9 @@
+namespace Diligent.RHI.Validation.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-
-namespace Diligent.RHI.Validation.Tests;
 
 /// Catches what the validation layer reports, so a test can drive misuse and assert on the
 /// diagnosis rather than on a side effect.

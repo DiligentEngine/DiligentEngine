@@ -1,11 +1,11 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// Uploads a mesh's streams on first use and keeps them while the mesh lives.
 ///

@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Tabs: a TabBar of real tab elements and a TabView pairing it with pages. Selection by the press,
 /// the keys and Ctrl+Tab; closing as a request with a display policy; reordering by a drag across a

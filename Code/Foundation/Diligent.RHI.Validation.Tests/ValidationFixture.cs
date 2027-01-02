@@ -1,10 +1,10 @@
+namespace Diligent.RHI.Validation.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.RHI.Null;
 using Xunit;
-
-namespace Diligent.RHI.Validation.Tests;
 
 /// A validated backend over the null one, plus a capture of what it reports.
 ///

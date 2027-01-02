@@ -1,8 +1,8 @@
+namespace Diligent.Sprites.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Sprites.Tests;
 
 /// The clip clock, its events, the frames a prefix names and the quad a frame draws as.
 public class SpriteClipTests

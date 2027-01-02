@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Materials.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -17,8 +19,6 @@ using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Materials.Tests;
 
 /// The material page from the preview pages' markup (Data/Editor/PreviewPage.xml) over a PBR
 /// material in a project, with no host (so no preview): its rows laid out from its shader's table

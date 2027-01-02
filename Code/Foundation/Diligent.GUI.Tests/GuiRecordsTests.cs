@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A reflected type's table: finding a property by either of its names, the walk up to a base's
 /// table, reading and writing through the thunks, a value struct's fields written through a copy,

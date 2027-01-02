@@ -1,6 +1,6 @@
-using Diligent.Core.IO;
-
 namespace Diligent.Core.Serialization;
+
+using Diligent.Core.IO;
 
 /// Owns a serializer and whatever intermediate state has to outlive it.
 ///

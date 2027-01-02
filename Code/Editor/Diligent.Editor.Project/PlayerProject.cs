@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,10 +8,7 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Engine.Project;
 using Diligent.Runtime;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project;
 
 /// One behaviour class a generated player registers: the name the engine knows it by and its full
 /// type name, as the cook's description of the game's code gives them.

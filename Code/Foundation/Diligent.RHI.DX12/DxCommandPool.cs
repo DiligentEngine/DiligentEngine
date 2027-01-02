@@ -1,10 +1,10 @@
+namespace Diligent.RHI.DX12;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Windows.Win32.Graphics.Direct3D12;
-
-namespace Diligent.RHI.DX12;
 
 /// One command allocator, the encoders recording into it, and the descriptor staging they
 /// share.

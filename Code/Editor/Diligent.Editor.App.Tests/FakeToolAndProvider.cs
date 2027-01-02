@@ -1,8 +1,8 @@
+namespace Diligent.Editor.App.Tests;
+
 using Diligent.Editor.ViewportTools;
 using Diligent.GUI;
 using Diligent.Render;
-
-namespace Diligent.Editor.App.Tests;
 
 /// A viewport tool that only carries an id; the panel seam keys on Id alone.
 internal sealed class FakeTool(string id) : IViewportTool

@@ -1,3 +1,5 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
@@ -7,8 +9,6 @@ using BinaryWriter = Diligent.Core.IO.BinaryWriter;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
 using SeekOrigin = System.IO.SeekOrigin;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Core.Tests;
 
 /// Framed regions are what let a build read a file containing a payload whose type it does not
 /// have: the region is length prefixed, so it can be skipped or captured whole without

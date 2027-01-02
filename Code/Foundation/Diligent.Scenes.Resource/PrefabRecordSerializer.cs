@@ -1,12 +1,11 @@
+namespace Diligent.Scenes.Resource;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
-
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Scenes.Resource;
 
 /// The wire form of one prefab instance: which prefab, where it sits, its member map, and
 /// what it overrides.

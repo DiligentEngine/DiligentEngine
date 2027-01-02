@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-
-namespace Diligent.GUI;
 
 // What a sheet's declarations name that nothing takes: a cook warns of a typo (`colour: red`) the
 // style pass would drop without a word. A name stands when the style table has it (a property or

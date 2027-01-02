@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Physics;
+
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Physics;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.Physics;
 
 /// The pool of physics bodies, and the static level geometry they make: the static, solid bodies'
 /// collision shapes, which the navigation bake reads. It measures its entities for the scene too

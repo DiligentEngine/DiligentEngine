@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Render.Tests;
+
+using Xunit;
 
 /// The collection every suite joins that touches PROCESS WIDE state.
 ///

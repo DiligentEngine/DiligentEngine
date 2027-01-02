@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Composition.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Engine.Domain;
 using Diligent.Resource;
 using Xunit;
-
-namespace Diligent.Engine.Composition.Tests;
 
 /// The composition root's tripwires: one list of domains answering every facet. A domain, a
 /// resource module or a factory added or lost changes a count here DELIBERATELY.

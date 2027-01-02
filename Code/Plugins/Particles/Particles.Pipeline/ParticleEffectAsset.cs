@@ -1,11 +1,11 @@
+namespace Particles;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Particles;
 
 /// The authored effect.
 ///

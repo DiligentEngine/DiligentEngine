@@ -1,9 +1,9 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using Diligent.Core;
 using Diligent.Models.Resource;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.ModelImporter;
 
 /// Writes the manifest through: the authored manifest IS the cooked one.
 public sealed class ModelManifestAssetBuilder : IAssetBuilder

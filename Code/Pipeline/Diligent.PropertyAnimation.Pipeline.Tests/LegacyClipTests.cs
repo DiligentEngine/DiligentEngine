@@ -1,3 +1,5 @@
+namespace Diligent.PropertyAnimation.Pipeline.Tests;
+
 using System;
 using System.Text;
 using Diligent.Content;
@@ -8,8 +10,6 @@ using Diligent.Xml.Serialization;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.Math;
-
-namespace Diligent.PropertyAnimation.Pipeline.Tests;
 
 /// A clip asset saved before a track's target had a source (version 0: its targets under
 /// `trackComponent`, each a component's name) reads with each target as a component's, and is

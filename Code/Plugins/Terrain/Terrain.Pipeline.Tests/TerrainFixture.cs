@@ -1,3 +1,5 @@
+namespace Terrain.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -10,8 +12,6 @@ using Diligent.Pipeline.Core;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Terrain.Tests;
 
 /// A scratch database for the terrain cook, with the shared grid it references.
 ///

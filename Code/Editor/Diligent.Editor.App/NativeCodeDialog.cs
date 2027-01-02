@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,8 +7,6 @@ using System.Text;
 using Diligent.GUI;
 using Diligent.Runtime;
 using Diligent.Core;
-
-namespace Diligent.Editor.App;
 
 // Add Native Code's dialog: a small window over its markup (Data/Editor/AddNativeCode.xml) that asks
 // which parts of the game's plugin package to scaffold, a check box per part kind. A part the package

@@ -1,7 +1,7 @@
+namespace Diligent.I18N;
+
 using System;
 using System.Text;
-
-namespace Diligent.I18N;
 
 /// Locale ids shaped as BCP 47 (`en`, `pt-BR`, `zh-Hans-CN`), with no database of locales: a
 /// locale's parent, a normal form for comparing, and whether an id has the shape. Which way a

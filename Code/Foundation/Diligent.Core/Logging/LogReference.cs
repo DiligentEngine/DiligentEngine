@@ -1,8 +1,8 @@
+namespace Diligent.Core.Logging;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-
-namespace Diligent.Core.Logging;
 
 /// A place a log line points at, which a tool can follow (open the file at the line, select the
 /// asset): its kind and its fields, in the order the kind gives them. Start and Length are the

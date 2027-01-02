@@ -1,7 +1,7 @@
+namespace Diligent.Editor.App.Tests;
+
 using System.Text;
 using Diligent.GUI;
-
-namespace Diligent.Editor.App.Tests;
 
 /// A GUI menu's rows, for comparing whole menus at once.
 internal static class MenuRows

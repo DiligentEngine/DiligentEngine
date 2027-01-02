@@ -1,3 +1,5 @@
+namespace Diligent.ModelImporter.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Pipeline.Importer;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.ModelImporter.Tests;
 
 /// What the import dialog offers, and what turning it off actually stops.
 [Collection("ModelImporter")]

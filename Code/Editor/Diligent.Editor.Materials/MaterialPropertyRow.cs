@@ -1,6 +1,6 @@
-using Diligent.Materials;
-
 namespace Diligent.Editor.Materials;
+
+using Diligent.Materials;
 
 /// The row a material property gets on the material page, by its declared type: a colour picker
 /// only for a declared colour (which shows the sRGB value as entered), a picker plus an intensity

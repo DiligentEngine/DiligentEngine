@@ -1,8 +1,8 @@
+namespace Diligent.VFS.Tests;
+
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.VFS.Tests;
 
 /// Setting a file aside: the Beef shipped this untested, and it is the one thing standing between
 /// a file that could not be read and whatever would otherwise be written over it.

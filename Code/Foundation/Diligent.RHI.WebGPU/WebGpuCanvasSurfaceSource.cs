@@ -1,7 +1,7 @@
+namespace Diligent.RHI.WebGPU;
+
 using System.Runtime.InteropServices;
 using Wgpu;
-
-namespace Diligent.RHI.WebGPU;
 
 /// emdawnwebgpu's canvas surface source, which wgpu-native's headers do not declare.
 ///

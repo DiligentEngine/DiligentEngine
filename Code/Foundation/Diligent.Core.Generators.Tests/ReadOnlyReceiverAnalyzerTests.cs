@@ -1,7 +1,7 @@
+namespace Diligent.Core.Generators.Tests;
+
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.Core.Generators.Tests;
 
 /// A struct reached to read and then written through one of its methods: the write lands in a copy
 /// the compiler makes without a word. Each form that is refused sits beside the one that is right.

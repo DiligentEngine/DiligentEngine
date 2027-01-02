@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// UINode and UIWidget: padding and content bounds, and the CSS identity surface (tag, id,
 /// classes).

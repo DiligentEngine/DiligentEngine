@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Audio;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -12,8 +14,6 @@ using Diligent.GUI;
 using Diligent.Pipeline.Importer;
 using Label = Diligent.GUI.Label;
 using Panel = Diligent.GUI.Panel;
-
-namespace Diligent.Editor.Audio;
 
 // The import window's preview of a sound file: its waveform, with Play and Stop over it and a
 // playhead while it plays, and the facts the decoder gives: its length, its channels and rate, and

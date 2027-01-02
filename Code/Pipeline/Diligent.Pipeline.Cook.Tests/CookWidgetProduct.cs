@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Pipeline.Cook.Tests;
+
+using Diligent.Core.Serialization;
 
 /// What every stand in builder here cooks to, so a case can read one number back and know which
 /// inputs reached the build.

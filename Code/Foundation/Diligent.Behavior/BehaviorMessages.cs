@@ -1,7 +1,7 @@
+namespace Diligent.Behavior;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Behavior;
 
 /// What one behaviour listens for: the messages sent to its entity and the events published on its
 /// scene's bus, each by name, with the method that handles it.

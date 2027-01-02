@@ -1,11 +1,11 @@
+namespace Diligent.VFS.Pak.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core.IO;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.VFS.Pak.Tests;
 
 /// Building, reading, enumerating and refusing a .pak archive.
 public class PakTests

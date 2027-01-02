@@ -1,9 +1,9 @@
+namespace Diligent.Engine.Spline;
+
 using Diligent.Core;
 using Diligent.Scenes;
 using Diligent.Spline;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Spline;
 
 /// The pool of authored curves.
 ///

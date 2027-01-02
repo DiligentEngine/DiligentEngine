@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -6,12 +8,9 @@ using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
 using Diligent.Engine.Project;
 using Diligent.VFS;
-
 using static Diligent.Xml.Serialization.XmlFormat;
 using IoPath = System.IO.Path;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Project;
 
 /// One answer: whether the user lets MCP tools reach `Folder` for the project at `Project` (both
 /// absolute and normalised).

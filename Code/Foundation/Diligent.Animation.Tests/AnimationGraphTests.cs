@@ -1,8 +1,8 @@
+namespace Diligent.Animation.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Animation.Tests;
 
 /// The graph stack: masks, parameters, conditions, transitions, states, layers, the blend trees,
 /// and the player that runs them.

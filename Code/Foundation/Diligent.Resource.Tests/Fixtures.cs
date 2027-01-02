@@ -1,3 +1,5 @@
+namespace Diligent.Resource.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -6,8 +8,6 @@ using Diligent.Core.Serialization;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Resource.Tests;
 
 /// The registry for this project's serializable types, generated from the declarations.
 [SerializableRegistry]

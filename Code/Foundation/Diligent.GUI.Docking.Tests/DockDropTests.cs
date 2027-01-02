@@ -1,10 +1,11 @@
+// The namespace is DockingTests, not Docking.Tests: the module's own static class is Docking, and
+// a namespace of that name would shadow it here.
+
+namespace Diligent.GUI.DockingTests;
+
 using Diligent.Core;
 using Xunit;
 using static Diligent.GUI.DockingTests.DockingFixtures;
-
-// The namespace is DockingTests, not Docking.Tests: the module's own static class is Docking, and
-// a namespace of that name would shadow it here.
-namespace Diligent.GUI.DockingTests;
 
 /// Drag to dock within one window: a tab torn from a stack's strip carries its panel; over a strip
 /// it goes in at a tab's place, over a stack's middle into it, over its edge band beside it, over

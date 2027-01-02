@@ -1,11 +1,11 @@
+namespace Diligent.Fonts.Resource.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Fonts.Coverage;
 using Diligent.Resource;
 using Xunit;
-
-namespace Diligent.Fonts.Resource.Tests;
 
 /// Resolving (family, size) over bound products, which is what the UI actually asks of a font: a
 /// name and a size, never a file.

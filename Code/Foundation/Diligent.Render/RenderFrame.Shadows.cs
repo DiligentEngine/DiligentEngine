@@ -1,12 +1,11 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
-
 using static Diligent.Core.Hashing;
-
-namespace Diligent.Render;
 
 /// The per scene shadow inputs: each scene's camera independent caster list, the signature that
 /// invalidates its cached atlas tiles, and the frame's tile layout across the one atlas.

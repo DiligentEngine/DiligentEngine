@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Xunit;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI.Tests;
 
 /// A widget with a property a sheet sets by its CSS name (`gauge-level`), its own value 5.
 [GuiReflect]

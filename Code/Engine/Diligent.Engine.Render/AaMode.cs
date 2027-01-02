@@ -1,7 +1,7 @@
+namespace Diligent.Engine.Render;
+
 using Diligent.Core;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Engine.Render;
 
 /// The anti aliasing path, as ONE enum because the two are exclusive: a frame is smoothed
 /// spatially or temporally, never both.

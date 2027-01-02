@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.GUI;
+
+using Diligent.Core;
 
 // A single-line editable text control, over the editing model and keys TextEditBase gives it. Its
 // text sits on one line, centred down its height, and scrolls across to keep the caret in view;

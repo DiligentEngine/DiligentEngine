@@ -1,3 +1,5 @@
+namespace Diligent.Render.Backend.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Geometry;
@@ -6,8 +8,6 @@ using Diligent.Materials.PipelineCache;
 using Diligent.RHI;
 using Diligent.RHI.TestSupport;
 using Xunit;
-
-namespace Diligent.Render.Backend.Tests;
 
 /// The colour pipeline on a real device: what is entered is what is seen. Authored colours are
 /// sRGB, the same encoding as an sRGB image, and every path decodes them once on the way to the

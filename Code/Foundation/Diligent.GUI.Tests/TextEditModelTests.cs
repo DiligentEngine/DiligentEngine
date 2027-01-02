@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using System.Text;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// The editing model: graphemes and words, each command on multi-byte and combining text, undo
 /// folding, the filter and the length limit, read-only and password rules, and the editing keys

@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Spline.Tests;
+
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
@@ -5,8 +7,6 @@ using Diligent.Scenes;
 using Diligent.Spline;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Spline.Tests;
 
 /// The authored curve as scene data, and the follower that walks it.
 public sealed class SplineComponentTests

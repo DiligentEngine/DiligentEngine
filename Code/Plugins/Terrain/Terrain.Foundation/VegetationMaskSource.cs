@@ -1,7 +1,7 @@
+namespace Terrain;
+
 using System;
 using Diligent.Core.Serialization;
-
-namespace Terrain;
 
 /// The cooked mask METADATA: the raster's dimensions and its plane count, nothing else.
 ///

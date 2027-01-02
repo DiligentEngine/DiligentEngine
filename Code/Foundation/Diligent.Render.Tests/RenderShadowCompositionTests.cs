@@ -1,13 +1,12 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.RHI;
 using Xunit;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render.Tests;
 
 /// The per scene shadow composition, which is what a frame rendering SEVERAL SCENES side by
 /// side depends on.

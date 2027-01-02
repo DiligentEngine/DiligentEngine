@@ -1,10 +1,10 @@
+namespace Diligent.RHI.WebGPU.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using Wgpu;
 using Xunit;
-
-namespace Diligent.RHI.WebGPU.Tests;
 
 /// The conversion tables, which need no device and so are checked here rather than through a
 /// draw.

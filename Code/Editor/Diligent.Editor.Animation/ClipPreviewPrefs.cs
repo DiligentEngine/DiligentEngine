@@ -1,7 +1,7 @@
+namespace Diligent.Editor.Animation;
+
 using System;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Animation;
 
 /// Reading and upserting a clip's preview rig in a settings store.
 public static class ClipPreviewPrefs

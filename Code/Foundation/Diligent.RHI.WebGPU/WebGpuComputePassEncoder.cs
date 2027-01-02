@@ -1,7 +1,7 @@
+namespace Diligent.RHI.WebGPU;
+
 using System;
 using Wgpu;
-
-namespace Diligent.RHI.WebGPU;
 
 /// A compute pass.
 public sealed unsafe class WebGpuComputePassEncoder : IComputePassEncoder

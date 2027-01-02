@@ -1,8 +1,8 @@
+namespace Diligent.Audio.Resource;
+
 using System;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Diligent.Audio.Resource;
 
 /// Registration for the audio resource types.
 ///

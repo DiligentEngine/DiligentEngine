@@ -1,8 +1,8 @@
+namespace Diligent.Input.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Shell;
-
-namespace Diligent.Input.Tests;
 
 /// Every synthetic device behind one provider.
 internal sealed class FakeDevices : IInputSourceProvider

@@ -1,10 +1,10 @@
+namespace Diligent.Materials;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.Materials;
 
 /// Owns the GPU side of material instances, and INFERS the bind group layout from a material's
 /// declared properties.

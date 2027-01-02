@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Shell;
+
+using System;
 
 /// The modifier keys and locks held when an input event was produced.
 ///

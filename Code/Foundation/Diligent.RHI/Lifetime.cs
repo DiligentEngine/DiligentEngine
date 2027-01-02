@@ -1,11 +1,11 @@
+namespace Diligent.RHI;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using Diligent.Core;
-
-namespace Diligent.RHI;
 
 /// When a destroyed resource may really be freed.
 ///

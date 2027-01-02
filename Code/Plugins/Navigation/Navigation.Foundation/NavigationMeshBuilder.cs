@@ -1,3 +1,5 @@
+namespace Navigation;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using RecastNavigation;
 using static RecastNavigation.Detour;
 using static RecastNavigation.Recast;
-
-namespace Navigation;
 
 /// The bake.
 ///

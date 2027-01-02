@@ -1,11 +1,11 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Fonts;
 using Diligent.VG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A font of 6px advance per code unit and 12px line height (ascent 10, descent 2), with no file
 /// and no shaper: its pieces lay out unshaped.

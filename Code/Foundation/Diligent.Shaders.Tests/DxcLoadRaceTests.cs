@@ -1,8 +1,8 @@
-using System.Collections.Generic;
-using System.Threading;
-using Xunit;
-
 namespace Diligent.Shaders.Tests;
+
+using global::System.Collections.Generic;
+using global::System.Threading;
+using Xunit;
 
 /// Compilers started on several threads at once, as a cook's workers start them: each must
 /// find dxcompiler, not only the first to ask for it.

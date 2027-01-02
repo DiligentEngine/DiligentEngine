@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Diligent.Engine.Animation;
+
+using Diligent.Core.Reflection;
 
 /// What a property animator does when its clip reaches an end.
 [Reflect]

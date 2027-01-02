@@ -1,8 +1,8 @@
+namespace Diligent.Editor.Generic;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Editor.Generic;
 
 /// Feeds recorded fields back through a Serialize, in read mode, with one field patched. A shape
 /// mismatch flips the replay inert: the object keeps its live values from there.

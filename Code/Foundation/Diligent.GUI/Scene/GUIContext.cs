@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Fonts;
 using Diligent.I18N;
-
-namespace Diligent.GUI;
 
 // GUIContext: one GUI, of any number of roots, which may be windows, render targets, or a panel
 // in the world. It holds what belongs to the GUI rather than to a window: the animation clock,

@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
 using Diligent.Scenes;
-
-namespace Diligent.Editor.Scene;
 
 /// A scene system's settings block, named by its type.
 ///

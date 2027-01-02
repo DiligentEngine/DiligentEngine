@@ -1,9 +1,9 @@
+namespace Diligent.Samples.RHI.Sample018_Bindless;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample018_Bindless;
 
 /// Four quads sampling four different textures from ONE unbounded array, indexed by a push
 /// constant.

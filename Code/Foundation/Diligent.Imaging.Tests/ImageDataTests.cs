@@ -1,8 +1,8 @@
+namespace Diligent.Imaging.Tests;
+
 using System;
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.Imaging.Tests;
 
 /// The ImageData family: the abstract base every consumer takes, the plain owning buffer, and the
 /// borrowed view.

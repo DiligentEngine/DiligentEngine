@@ -1,3 +1,5 @@
+namespace Diligent.Physics.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -9,8 +11,6 @@ using Diligent.Geometry;
 using Diligent.Geometry.Pipeline;
 using Diligent.Physics.Resource;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Physics.Pipeline;
 
 /// Cooks a mesh into a collision shape.
 public sealed class CollisionShapeAssetBuilder : IAssetBuilder

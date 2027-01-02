@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.Settings;
+
+using System.Collections.Generic;
 
 /// A section kept verbatim because no type of that name was registered when it loaded.
 ///

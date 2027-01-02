@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Profiling;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // Drawing a node and its subtree: its box under what it draws itself, then its children back to
 // front, then whatever it draws above them.

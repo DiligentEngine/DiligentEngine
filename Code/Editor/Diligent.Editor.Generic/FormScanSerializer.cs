@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Generic;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Editor.Generic;
 
 /// Records every value a Serialize produces, in write mode, as an ordinal field list.
 internal sealed class FormScanSerializer : Serializer

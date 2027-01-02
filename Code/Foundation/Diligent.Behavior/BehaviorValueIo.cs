@@ -1,11 +1,11 @@
+namespace Diligent.Behavior;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Behavior;
 
 /// One format for a behaviour value, read and written two ways.
 ///

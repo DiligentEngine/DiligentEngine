@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System.Text;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A library's widget with a property of its own, styled by the name it declares.
 [GuiReflect]

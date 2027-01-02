@@ -1,10 +1,10 @@
+namespace Diligent.Scenes.Resource.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Xunit;
-
-namespace Diligent.Scenes.Resource.Tests;
 
 /// A field naming a scene (SceneRef): a reference to tooling, set by id and never bound, kept with
 /// its component, and reported to a pruned export by the component's manager.

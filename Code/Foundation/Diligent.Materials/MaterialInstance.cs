@@ -1,11 +1,11 @@
+namespace Diligent.Materials;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.Materials;
 
 /// A per use copy of a material's properties, with overrides and dirty tracking.
 ///

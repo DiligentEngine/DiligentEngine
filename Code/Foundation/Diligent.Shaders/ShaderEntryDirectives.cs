@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.Shaders;
+
+using global::System.Collections.Generic;
 
 /// One "// entry:" line of a shader the RHI binds directly: the stage, and the function it
 /// names. A ray tracing library's entry names none ("// entry: raygen"), and Entry is empty.

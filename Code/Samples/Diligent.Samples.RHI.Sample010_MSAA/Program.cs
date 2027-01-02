@@ -1,10 +1,10 @@
+namespace Diligent.Samples.RHI.Sample010_MSAA;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample010_MSAA;
 
 /// Four times multisampling, resolved to the swap chain.
 ///

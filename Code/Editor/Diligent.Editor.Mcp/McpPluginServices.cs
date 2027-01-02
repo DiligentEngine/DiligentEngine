@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Logging;
 using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.Runtime;
-
-namespace Diligent.Editor.Mcp;
 
 /// Where a Tooling part registers its tools: the server being served and the session its tools work
 /// through.

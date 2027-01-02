@@ -1,3 +1,5 @@
+namespace Diligent.Samples.WebScene.Web;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Logging;
@@ -6,8 +8,6 @@ using Diligent.Graphics.Gpu;
 using Diligent.Runtime.Web;
 using Diligent.Samples.WebScene;
 using Diligent.Shell.Web;
-
-namespace Diligent.Samples.WebScene.Web;
 
 /// The BROWSER entry for WebScene, over the same Diligent.Samples.WebScene.App the desktop entry
 /// uses.

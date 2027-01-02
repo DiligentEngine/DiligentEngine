@@ -1,11 +1,11 @@
+namespace Diligent.Scenes.Tests;
+
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
 using Diligent.Profiling;
 using Diligent.Run;
 using Xunit;
-
-namespace Diligent.Scenes.Tests;
 
 /// Systems wired into a scene: ownership and lookup, the phase ordered update, deferred
 /// destruction, component freeing, the notifications, UpdateOrder and simulation gating.

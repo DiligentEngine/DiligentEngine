@@ -1,7 +1,7 @@
+namespace Diligent.Xml.Tests;
+
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.Xml.Tests;
 
 /// Reading an XML property list into plain values.
 public class PropertyListTests

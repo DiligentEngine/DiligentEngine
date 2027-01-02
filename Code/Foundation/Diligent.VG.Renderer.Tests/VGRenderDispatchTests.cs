@@ -1,11 +1,11 @@
+namespace Diligent.VG.Renderer.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Imaging;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.VG.Renderer.Tests;
 
 /// Dispatching a slice into a pass, and the cases where a command must be skipped rather than
 /// drawn with the wrong pipeline.

@@ -1,3 +1,5 @@
+namespace Diligent.Render.Backend.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -7,8 +9,6 @@ using Diligent.Materials.PipelineCache;
 using Diligent.RHI;
 using Diligent.Shaders;
 using Xunit;
-
-namespace Diligent.Render.Backend.Tests;
 
 /// GPU picking proven at the texel on real devices, through the FULL frame chain: the pick
 /// system's cropped id pass, the graph copy, and the ring retired readback.

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -25,11 +27,8 @@ using Diligent.Scenes;
 using Diligent.Engine.Scenes;
 using Diligent.Scenes.Resource;
 using Diligent.Settings;
-
 using CorePath = Diligent.Core.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.App;
 
 /// What an EditorSession works over. The services are borrowed for its life; the delegates are its
 /// own.

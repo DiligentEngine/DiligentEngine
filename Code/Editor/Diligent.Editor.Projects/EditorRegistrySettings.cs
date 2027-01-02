@@ -1,7 +1,7 @@
+namespace Diligent.Editor.Project;
+
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Editor.Project;
 
 /// The editors this user has: the one section of editors.xml (EditorRegistry). Launchers and
 /// editors of different versions read and write it, so none of its types bumps its version: each

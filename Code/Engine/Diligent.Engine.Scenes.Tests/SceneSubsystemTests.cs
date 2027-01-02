@@ -1,9 +1,9 @@
+namespace Diligent.Engine.Scenes.Tests;
+
 using System;
 using Diligent.Runtime;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Engine.Scenes.Tests;
 
 /// The application level scene driver: an owner registers its OWN manager, the subsystem
 /// assembles every scene from the composition, fans the observer stages, and ticks each manager

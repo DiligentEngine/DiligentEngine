@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -14,10 +16,7 @@ using Diligent.Runtime;
 using Diligent.Shaders.Resource;
 using Diligent.VFS;
 using Diligent.VFS.Pak;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project;
 
 /// The export: a project into a shippable dist. Cook everything, or the reachable closure of the
 /// entry points when the preset prunes; stage the scenes as binary products; pack the cooked

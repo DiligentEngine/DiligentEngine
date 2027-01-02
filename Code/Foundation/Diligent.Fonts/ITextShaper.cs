@@ -1,8 +1,8 @@
+namespace Diligent.Fonts;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.Fonts;
 
 /// Turns text into positioned glyphs, and answers the questions an editable text control asks of
 /// a laid out line.

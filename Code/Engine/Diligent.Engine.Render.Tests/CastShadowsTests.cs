@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -10,8 +12,6 @@ using Diligent.Scenes.Resource;
 using Xunit;
 using static Diligent.Core.Serialization.Serializing;
 using static Diligent.Engine.Render.Tests.Near;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// A mesh or an instanced set that casts no shadow: the switch reaches its draw, is saved with
 /// the scene, and a record saved before the switch reads as casting.

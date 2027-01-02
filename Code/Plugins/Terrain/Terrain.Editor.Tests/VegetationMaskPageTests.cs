@@ -1,3 +1,5 @@
+namespace Terrain.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -12,8 +14,6 @@ using Diligent.Imaging;
 using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Terrain.Tests;
 
 /// The vegetation mask page over its markup (Data/Editor/ImagePage.xml) and a scratch project,
 /// without a host: a painted mask's planes one at a time, the density under the pointer, its size

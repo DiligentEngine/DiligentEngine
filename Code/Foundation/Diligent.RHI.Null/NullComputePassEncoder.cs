@@ -1,7 +1,7 @@
+namespace Diligent.RHI.Null;
+
 using System;
 using Diligent.RHI;
-
-namespace Diligent.RHI.Null;
 
 public sealed unsafe class NullComputePassEncoder : IComputePassEncoder
 {

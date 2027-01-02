@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Imaging;
+
+using System;
 
 /// Owns a CPU side pixel buffer, and nothing else.
 ///

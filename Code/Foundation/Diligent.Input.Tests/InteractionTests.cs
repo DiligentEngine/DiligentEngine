@@ -1,7 +1,7 @@
+namespace Diligent.Input.Tests;
+
 using Diligent.Shell;
 using Xunit;
-
-namespace Diligent.Input.Tests;
 
 /// The press state machines, so a game does not write the same timing logic for every ability it
 /// has.

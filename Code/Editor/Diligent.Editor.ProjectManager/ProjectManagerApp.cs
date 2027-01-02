@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,10 +10,7 @@ using Diligent.Engine.Project;
 using Diligent.GUI;
 using Diligent.Http.Client;
 using Diligent.Shell;
-
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.App;
 
 /// What a ProjectManagerApp works over, and what its host does for it. The registry is borrowed;
 /// the delegates are its own.

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Look;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -16,10 +18,7 @@ using Diligent.GUI;
 using Diligent.Profiling;
 using Diligent.Runtime.Client;
 using Diligent.VFS;
-
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Look;
 
 /// The GUI on a window, looking as the editor does: the GUI host (the window's input, frames,
 /// renderer and picture baker), the fonts the sheet names, the editor's own files under the data

@@ -1,8 +1,8 @@
+namespace Diligent.Engine.Animation.Tests;
+
 using System;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Engine.Animation.Tests;
 
 /// The meshes an animator manager poses, recorded afresh each frame: their version moves when one
 /// starts or stops being posed, and stays when the same meshes are posed again (whoever poses

@@ -1,3 +1,5 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -5,8 +7,6 @@ using Diligent.Content;
 using Diligent.Core.IO;
 using Diligent.Resource;
 using Diligent.Textures.Resource;
-
-namespace Terrain;
 
 /// Resolves a cooked terrain into the runtime one, binding each referenced resource through
 /// the manager so the dependency edges are recorded and a reload of a heightfield or a

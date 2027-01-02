@@ -1,3 +1,5 @@
+namespace Diligent.Pipeline.Cook.Tests;
+
 using System;
 using System.Text;
 using Diligent.Content;
@@ -8,8 +10,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.Pipeline.Cook.Tests;
 
 /// A scratch project with the four mounts a cook needs: the source content, the cooked products, the
 /// source files, and the cache the pipeline database lives in.

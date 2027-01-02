@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Core.Reflection;
+
+using System;
 
 /// Marks what says its users are read by name at run time, so generated field accessors and
 /// attributes are registered for them (MemberAccessGenerator), as for a component or a [Reflect]

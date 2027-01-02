@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Render;
 
 /// A registry of overlay sources, kept sorted by their order.
 ///

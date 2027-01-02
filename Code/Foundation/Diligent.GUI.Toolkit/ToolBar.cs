@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 /// A bar of tool buttons, menu buttons, separators, spacers and any other widget.
 [GuiReflect(true)]

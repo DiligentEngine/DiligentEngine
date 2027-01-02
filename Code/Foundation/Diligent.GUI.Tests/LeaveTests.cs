@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 // Node.Leave puts a node in `:leaving`, where the sheet's exit transition or animation plays, keeps
 // input off it, and removes it once that ends; `transitionend` and `animationend` tell a node a

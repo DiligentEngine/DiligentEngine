@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Animation.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Animation.Pipeline;
@@ -15,8 +17,6 @@ using static Diligent.Xml.Serialization.XmlFormat;
 using CorePath = Diligent.Core.IO.Path;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Animation.Tests;
 
 /// The animation clip page over its markup (Data/Editor/AnimationClipPage.xml) and a scratch
 /// project, without a host (nothing cooked: nothing plays): the clip's rows its own, its facts read

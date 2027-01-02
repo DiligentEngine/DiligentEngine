@@ -1,6 +1,6 @@
-using static Diligent.Core.Math;
-
 namespace Diligent.Engine.Animation.Tests;
+
+using static Diligent.Core.Math;
 
 /// The float comparison this suite's cases use, which the Beef declared as a private static in
 /// each of its test classes.

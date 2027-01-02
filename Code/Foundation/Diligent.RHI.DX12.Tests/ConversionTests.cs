@@ -1,10 +1,10 @@
+namespace Diligent.RHI.DX12.Tests;
+
 using System;
 using Windows.Win32.Graphics.Direct3D;
 using Windows.Win32.Graphics.Direct3D12;
 using Windows.Win32.Graphics.Dxgi.Common;
 using Xunit;
-
-namespace Diligent.RHI.DX12.Tests;
 
 /// The conversion tables, which need no device and so are checked here rather than through a
 /// draw.

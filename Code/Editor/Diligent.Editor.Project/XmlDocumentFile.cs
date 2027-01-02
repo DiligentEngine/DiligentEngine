@@ -1,12 +1,11 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.VFS;
-
 using static Diligent.Xml.Serialization.XmlFormat;
-
-namespace Diligent.Editor.Project;
 
 /// One versioned serializable root as an XML file on a mount: the manifest's shape, for the export
 /// presets, the templates and the export roots. A file written under another data version is

@@ -1,10 +1,10 @@
+namespace Diligent.Net;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Core.Logging;
-
-namespace Diligent.Net;
 
 /// Reliable UDP over the unreliable datagram substrate.
 ///

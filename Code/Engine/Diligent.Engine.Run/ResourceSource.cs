@@ -1,7 +1,7 @@
+namespace Diligent.Engine.Run;
+
 using System;
 using Diligent.Resource;
-
-namespace Diligent.Engine.Run;
 
 /// The application's resource manager as a run's own code finds it (an application service, found
 /// through the run's host): read per call, since a host may hand over another manager after startup

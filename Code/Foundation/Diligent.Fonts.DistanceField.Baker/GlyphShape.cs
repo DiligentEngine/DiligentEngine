@@ -1,10 +1,9 @@
+namespace Diligent.Fonts.DistanceField.Baker;
+
 using StbTrueType;
 using MsdfGen;
-
 using static StbTrueType.StbTrueTypeNative;
 using static MsdfGen.MsdfGenNative;
-
-namespace Diligent.Fonts.DistanceField.Baker;
 
 /// Turns a stb_truetype glyph outline into an msdfgen shape.
 internal static unsafe class GlyphShape

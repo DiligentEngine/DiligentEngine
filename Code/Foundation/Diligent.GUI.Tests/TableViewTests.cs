@@ -1,9 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI.Tests;
 
 // TableModel + TableView tests: multi-column data, virtualized rows with a header, single selection
 // (mouse + keyboard), and header-click reporting (for sorting).

@@ -1,8 +1,8 @@
+namespace Diligent.Scenes.Resource.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Scenes.Resource.Tests;
 
 /// Capture, spawn, and the deltas derived from what an instance became.
 public class PrefabTests

@@ -1,7 +1,7 @@
+namespace Diligent.Sprites;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Sprites;
 
 /// What a frame draws as: a quad of `Size` world units whose centre lies `Offset` from the
 /// entity along the quad's right and up, and the part of the sheet it samples, as an origin and

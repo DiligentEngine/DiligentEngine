@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.VFS;
+
+using System.Collections.Generic;
 
 /// Per-mount notifier for content changes, polled by whoever cares.
 public interface IChangeSource

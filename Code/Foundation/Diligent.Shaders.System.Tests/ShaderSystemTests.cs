@@ -1,9 +1,10 @@
+namespace Diligent.Shaders.System.Tests;
+
 using Diligent.RHI;
 using Xunit;
 using ShaderCompiler = Diligent.Shaders.ShaderCompiler;
 using ShaderSystem = Diligent.Shaders.ShaderSystem;
-
-namespace Diligent.Shaders.System.Tests;
+using ShaderStage = Diligent.Shaders.ShaderStage;
 
 /// Compile on demand, the cooked pack path, and the canonicalization both share.
 public class ShaderSystemTests : IClassFixture<NullDeviceFixture>

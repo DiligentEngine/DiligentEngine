@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -11,8 +13,6 @@ using Diligent.GUI;
 using Diligent.Pipeline.Core;
 using Diligent.Profiling;
 using Diligent.Runtime.Client;
-
-namespace Diligent.Editor.App;
 
 // What a page over an asset written as code does whatever its code is: a script, a shader, a GUI
 // document or sheet. The asset names its source file (under the project's Sources); the page reads

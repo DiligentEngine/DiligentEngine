@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,10 +10,7 @@ using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
 using Diligent.Runtime;
 using Xunit;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project.Tests;
 
 /// A part of the four-part plugin: records its kind as it loads and unloads.
 public sealed class FourPartsPart : PluginPart

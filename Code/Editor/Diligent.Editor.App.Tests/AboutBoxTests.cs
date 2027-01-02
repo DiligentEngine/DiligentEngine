@@ -1,9 +1,9 @@
+namespace Diligent.Editor.App.Tests;
+
 using System.Globalization;
 using Diligent.Engine.Project;
 using Diligent.GUI;
 using Xunit;
-
-namespace Diligent.Editor.App.Tests;
 
 /// Help > About: the box shows the engine's name and the build's identity, and Copy Version hands
 /// that line to the clipboard's caller; OK copies nothing.

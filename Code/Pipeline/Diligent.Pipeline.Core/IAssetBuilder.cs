@@ -1,8 +1,8 @@
+namespace Diligent.Pipeline.Core;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.Pipeline.Core;
 
 /// Cooks one source asset type into a runtime resource.
 ///

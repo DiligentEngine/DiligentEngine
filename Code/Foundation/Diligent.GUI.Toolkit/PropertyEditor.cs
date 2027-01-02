@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-
-namespace Diligent.GUI;
 
 // A property grid's editors: the value part of a row, bound to one property at a time (rows are
 // pooled, so an editor shows one property, then another), editing through its host as gestures

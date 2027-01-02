@@ -1,7 +1,7 @@
+namespace Diligent.Fonts;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Fonts;
 
 /// A texture of pre-rendered glyphs, and where each one sits in it.
 public interface IFontAtlas

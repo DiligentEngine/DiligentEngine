@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Editor.Camera;
 using Diligent.Editor.Core;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
-
-namespace Diligent.Editor.Scene;
 
 /// The ids, in one place: the toolbar and the hierarchy name what they show by these.
 public static class SceneActionIds

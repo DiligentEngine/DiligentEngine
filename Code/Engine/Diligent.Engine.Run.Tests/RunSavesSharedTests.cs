@@ -1,9 +1,8 @@
+namespace Diligent.Engine.Run.Tests;
+
 using Diligent.Input;
 using Xunit;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Engine.Run.Tests;
 
 /// Two copies of a game on one saves folder (two play-in-editor instances, or a game started twice):
 /// each copy's writes to the global store keep what the other wrote since, values and removals

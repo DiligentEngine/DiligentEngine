@@ -1,10 +1,10 @@
+namespace Imgui;
+
 using System;
 using System.Text;
 using CImGui;
 using Diligent.Core;
 using static CImGui.CImGuiNative;
-
-namespace Imgui;
 
 /// The managed face of the handful of cimgui entry points a debug panel uses.
 ///

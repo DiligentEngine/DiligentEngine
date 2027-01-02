@@ -1,11 +1,11 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core;
 using Diligent.VG;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // What the code editor measures, places and draws: its scroll extent and find bar, the lines in
 // view with their selections, matches, brackets, diagnostics, carets and whitespace, and the

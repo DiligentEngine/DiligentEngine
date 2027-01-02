@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-
-namespace Diligent.GUI;
 
 // TableModel: a concrete multi-column model, named columns and a grid of Variant cells, each row
 // with an id of its own. Each cell may be any Variant (string, number, bool), so numeric columns

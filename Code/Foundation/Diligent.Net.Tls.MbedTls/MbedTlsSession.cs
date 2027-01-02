@@ -1,13 +1,12 @@
+namespace Diligent.Net.Tls.MbedTls;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
 using Diligent.Core;
-
-using static MbedTls.MbedTlsNative;
-
-namespace Diligent.Net.Tls.MbedTls;
+using static global::MbedTls.MbedTlsNative;
 
 /// One connection's TLS through Mbed TLS, over the shim's in-memory buffers.
 ///

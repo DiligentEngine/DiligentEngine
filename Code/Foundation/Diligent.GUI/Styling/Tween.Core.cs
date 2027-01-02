@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // Motion as an API: a tween moves one property of a node toward a value on its GUI's clock, eased
 // by a CSS easing or a named curve.

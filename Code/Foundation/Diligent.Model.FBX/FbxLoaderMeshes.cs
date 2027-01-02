@@ -1,14 +1,13 @@
+namespace Diligent.Model.FBX;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Models;
 using Ufbx;
-
 using static Diligent.Core.Math;
 using static Ufbx.UfbxNative;
-
-namespace Diligent.Model.FBX;
 
 /// Meshes: triangulated, deduplicated and indexed out of FBX's per face corner geometry.
 public sealed unsafe partial class FbxLoader

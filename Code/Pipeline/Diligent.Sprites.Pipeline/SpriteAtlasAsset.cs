@@ -1,11 +1,11 @@
+namespace Diligent.Sprites.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
 using Diligent.VFS;
-
-namespace Diligent.Sprites.Pipeline;
 
 /// A sprite sheet: the texture its frames lie on, the frames themselves, the scale they draw at
 /// and the clips that play them. The frames are the asset's own, in our format; an importer fills

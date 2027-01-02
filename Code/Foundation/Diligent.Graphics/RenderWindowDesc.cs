@@ -1,7 +1,7 @@
+namespace Diligent.Graphics;
+
 using System;
 using Diligent.RHI;
-
-namespace Diligent.Graphics;
 
 /// How one window presents. The SAME descriptor the main window and every runtime window are
 /// configured with, so there is one path rather than a special case.

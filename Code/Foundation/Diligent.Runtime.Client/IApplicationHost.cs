@@ -1,8 +1,8 @@
+namespace Diligent.Runtime.Client;
+
 using Diligent.Core;
 using Diligent.Graphics;
 using Diligent.Shell;
-
-namespace Diligent.Runtime.Client;
 
 /// The host as the application sees it.
 ///

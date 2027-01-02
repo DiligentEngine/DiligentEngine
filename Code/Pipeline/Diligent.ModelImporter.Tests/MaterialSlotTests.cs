@@ -1,11 +1,11 @@
+namespace Diligent.ModelImporter.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Geometry;
 using Diligent.Models;
 using Diligent.Models.Resource;
 using Xunit;
-
-namespace Diligent.ModelImporter.Tests;
 
 /// The per mesh material slots: what a mesh's parts claim, and what its cooked submeshes index once
 /// they are remapped onto those slots.

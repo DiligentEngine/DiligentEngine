@@ -1,3 +1,5 @@
+namespace Diligent.Editor.GUI.Tests;
+
 using System;
 using Diligent.Engine.GUI;
 using Diligent.Graphics;
@@ -5,8 +7,6 @@ using Diligent.Runtime;
 using Diligent.Runtime.Client;
 using Diligent.Shell;
 using Diligent.VFS;
-
-namespace Diligent.Editor.GUI.Tests;
 
 /// A headless host whose subsystem manager has the GUI, started, reading its built-in font through
 /// the data root: what a page's preview builds in. No shell, graphics or windows, so a page never

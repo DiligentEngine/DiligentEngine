@@ -1,10 +1,10 @@
+namespace Diligent.Samples.RHI.Sample001_Triangle;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample001_Triangle;
 
 /// A coloured triangle from a vertex buffer through a render pipeline.
 ///

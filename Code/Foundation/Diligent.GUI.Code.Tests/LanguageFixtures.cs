@@ -1,10 +1,10 @@
+namespace Diligent.GUI.CodeTests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.GUI;
 using Xunit;
-
-namespace Diligent.GUI.CodeTests;
 
 /// The language builders and run checks the language and unit suites share. They sit here rather
 /// than on a test class because xUnit refuses public methods there that are not cases.

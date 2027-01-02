@@ -1,7 +1,7 @@
+namespace Diligent.Engine.Run;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Engine.Run;
 
 /// How a run's window presents, reached by a game as `Display`: what an options menu's frame rate
 /// setting lists, the mode the window presents in, and a switch.

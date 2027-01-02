@@ -1,11 +1,11 @@
+namespace Diligent.Profiling.Capture;
+
 using System;
 using System.Globalization;
 using System.Text;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using FileMode = Diligent.Core.IO.FileMode;
-
-namespace Diligent.Profiling.Capture;
 
 /// A capture of the next few seconds, written as a file: started by a key or a flag in any player
 /// (or by a tool), it arms the profiler, lets the time run, waits a few frames more for the last

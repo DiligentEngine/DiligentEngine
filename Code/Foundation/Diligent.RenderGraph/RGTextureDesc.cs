@@ -1,7 +1,7 @@
+namespace Diligent.RenderGraph;
+
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.RenderGraph;
 
 /// A transient texture the graph creates and destroys.
 ///

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,8 +10,6 @@ using Diligent.Engine.Behavior;
 using Diligent.Engine.Composition;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
-
-namespace Diligent.Editor.Project;
 
 /// A behaviour class a scene, a prefab or the project names that would not run: where it is named
 /// and why.

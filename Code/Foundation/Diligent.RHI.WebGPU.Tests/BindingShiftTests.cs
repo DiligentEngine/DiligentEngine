@@ -1,8 +1,8 @@
+namespace Diligent.RHI.WebGPU.Tests;
+
 using System;
 using Wgpu;
 using Xunit;
-
-namespace Diligent.RHI.WebGPU.Tests;
 
 /// The register space shift, end to end.
 ///

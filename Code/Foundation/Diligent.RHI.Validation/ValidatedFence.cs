@@ -1,6 +1,6 @@
-using System.Globalization;
-
 namespace Diligent.RHI.Validation;
+
+using System.Globalization;
 
 /// Watches a fence's timeline for the two ways it goes wrong.
 public sealed class ValidatedFence : IFence

@@ -1,9 +1,9 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Editor.Core;
 using Diligent.Resource;
-
-namespace Terrain;
 
 /// One splat stroke as one undo step: the touched region of BOTH rasters, weights and
 /// slot indices, before and after, written back with a version bump so the GPU splat

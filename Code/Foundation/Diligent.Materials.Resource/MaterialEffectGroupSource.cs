@@ -1,8 +1,8 @@
+namespace Diligent.Materials.Resource;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Materials.Resource;
 
 /// One effect group of a material as stored: the effect's name and variant flag, its gate's
 /// index, its buffer's size, its parameters' names, types, offsets and sizes, and the material's

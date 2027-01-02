@@ -1,10 +1,10 @@
+namespace Diligent.Materials.Pipeline;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Logging;
 using Diligent.Materials.Resource;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Materials.Pipeline;
 
 /// The materials domain's New Asset creators, from the runtime presets: a material on each built-in
 /// ("PBR Material" on "forward", "Unlit Material", "Phong Material"). Under Materials/ unless a

@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Diligent.Mcp.Reflection.Tests;
+
+using Diligent.Core.Reflection;
 
 /// The generated catalog of this project's reflected fixtures.
 ///

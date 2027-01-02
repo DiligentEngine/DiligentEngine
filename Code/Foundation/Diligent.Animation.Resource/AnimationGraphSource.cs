@@ -1,10 +1,10 @@
+namespace Diligent.Animation.Resource;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Diligent.Animation.Resource;
 
 /// The cooked WIRE for a graph: FLAT PARALLEL ARRAYS all the way down, so the serializer never
 /// nests.

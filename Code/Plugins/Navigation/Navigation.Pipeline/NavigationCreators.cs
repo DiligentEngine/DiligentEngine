@@ -1,9 +1,9 @@
+namespace Navigation;
+
 using System;
 using Diligent.Content;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
-
-namespace Navigation;
 
 /// The navigation domain's New Asset creator: an empty zone, which Bake fills with its navmesh
 /// sidecar later.

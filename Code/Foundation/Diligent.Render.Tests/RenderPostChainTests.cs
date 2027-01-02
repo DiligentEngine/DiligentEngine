@@ -1,11 +1,11 @@
+namespace Diligent.Render.Tests;
+
 using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.RenderGraph;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// The post chain: which passes a view's own settings put into the graph.
 ///

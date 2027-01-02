@@ -1,9 +1,8 @@
+namespace Diligent.Audio.Tests;
+
 using System;
 using Xunit;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Audio.Tests;
 
 /// The reverberator's maths, with no audio backend anywhere near it.
 public sealed unsafe class FreeverbTests

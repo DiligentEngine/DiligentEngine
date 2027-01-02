@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Render;
 
 /// One sprite's instance record (144 bytes). The vertex layout reads it as nine float4s at
 /// locations nought to eight; sprite.vs.hlsl names each attribute for the fields it carries, so

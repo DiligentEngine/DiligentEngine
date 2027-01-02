@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Animation.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -16,8 +18,6 @@ using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.Animation.Tests;
 
 /// The skeleton page over its markup (Data/Editor/SkeletonPage.xml) and a scratch project, without
 /// a host (no preview): the bones a tree under their parents, read from the asset; the chosen

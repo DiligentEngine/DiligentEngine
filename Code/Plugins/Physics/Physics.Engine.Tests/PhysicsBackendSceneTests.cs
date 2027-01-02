@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Physics.Tests;
+
 using System;
 using System.Text;
 using Diligent.Core;
 using Diligent.Physics;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Engine.Physics.Tests;
 
 /// A scene's world comes from the active backend.
 [Collection("EnginePhysics")]

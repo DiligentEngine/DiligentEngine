@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,8 +7,6 @@ using Diligent.Core.Logging;
 using Diligent.GUI;
 using Diligent.Xml;
 using Diligent.Xml.Serialization;
-
-namespace Diligent.Editor.App;
 
 /// The code editors' languages by id, for the code pages. A language is a data file of
 /// Data/Editor/Code, one for the editor and the GUI sandbox alike (the user's choice, 2026-10-26),

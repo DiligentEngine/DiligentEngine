@@ -1,7 +1,7 @@
+namespace Diligent.Input.Tests;
+
 using Diligent.Shell;
 using Xunit;
-
-namespace Diligent.Input.Tests;
 
 /// Listening for the next physical input, for a rebind screen.
 public class BindingCaptureTests

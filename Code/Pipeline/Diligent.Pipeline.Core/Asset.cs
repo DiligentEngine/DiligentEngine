@@ -1,9 +1,9 @@
+namespace Diligent.Pipeline.Core;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.VFS;
-
-namespace Diligent.Pipeline.Core;
 
 /// The SOURCE side of an asset: it names an external source file, and a concrete asset adds
 /// whatever import settings it has.

@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // What a property grid reads: a source of properties over one object or several. A property is one
 // value (a bool, an integer, a float, a string, an enum or flags) at a path; a group (a vector's

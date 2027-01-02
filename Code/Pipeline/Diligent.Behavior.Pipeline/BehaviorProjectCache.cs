@@ -1,8 +1,8 @@
+namespace Diligent.Behavior.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using System.IO;
-
-namespace Diligent.Behavior.Pipeline;
 
 /// One build per game project per process, shared by every caller that describes it.
 ///

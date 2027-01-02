@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Xml;
-
-namespace Diligent.GUI;
 
 // Inflating one element, and its subtree, into widgets.
 //

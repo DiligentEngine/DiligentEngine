@@ -1,8 +1,8 @@
+namespace Diligent.Editor.Render;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Editor.Render;
 
 /// The scene a profile is previewed on (nil: the built-in scene).
 [Serialized(1)]

@@ -1,3 +1,5 @@
+namespace Diligent.Engine.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -21,10 +23,7 @@ using Diligent.Runtime;
 using Diligent.Render;
 using Diligent.Scenes;
 using Diligent.VFS;
-
 using static Diligent.Profiling.GlobalProfiler;
-
-namespace Diligent.Engine.GUI;
 
 /// The engine's GUI on Diligent.GUI: every game's interface.
 ///

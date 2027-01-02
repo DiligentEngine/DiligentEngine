@@ -1,3 +1,5 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Geometry;
@@ -5,8 +7,6 @@ using Diligent.Materials;
 using Diligent.RenderGraph;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// The distortion layer's place in a view's graph: declared only when the view draws something
 /// that distorts, between the blended work and the tone map, and its draws handed the offset

@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Render;
 
 /// What the temporal resolve pushes to its shader.
 [StructLayout(LayoutKind.Sequential)]

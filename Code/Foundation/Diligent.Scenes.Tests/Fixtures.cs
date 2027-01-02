@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.Scenes.Tests;
+
+using System.Collections.Generic;
 
 /// A plain value component, which is all a component is meant to be.
 public struct Health

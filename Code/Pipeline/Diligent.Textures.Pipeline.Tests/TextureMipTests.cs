@@ -1,3 +1,5 @@
+namespace Diligent.Textures.Pipeline.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -5,8 +7,6 @@ using Diligent.Content;
 using Diligent.Imaging;
 using Diligent.Textures.Resource;
 using Xunit;
-
-namespace Diligent.Textures.Pipeline.Tests;
 
 /// The mip chain the cook builds.
 ///

@@ -1,10 +1,10 @@
+namespace Diligent.Engine.Run.Tests;
+
 using System.Threading;
 using Diligent.Engine.Net;
 using Diligent.Net.Manager;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Engine.Run.Tests;
 
 /// A run's networking: the role lifecycle, which scene a fresh endpoint replicates, and the edges
 /// at which the replicated scene's fixed lane is wired to the endpoint and unwired from it.

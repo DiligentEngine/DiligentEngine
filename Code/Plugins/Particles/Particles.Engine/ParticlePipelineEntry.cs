@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Particles;
+
+using Diligent.RHI;
 
 /// One cached pipeline, with what it was built for.
 ///

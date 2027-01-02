@@ -1,8 +1,8 @@
+namespace Diligent.VG.Tests;
+
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG.Tests;
 
 /// The box shadow primitive: four quadrant quads carrying the rounded box distance operand in
 /// sigma units, which is what lets the shader finish the distance per pixel.

@@ -1,8 +1,9 @@
+namespace Diligent.Textures.Compression.Tests;
+
 using Diligent.RHI;
 using Xunit;
 using static Diligent.Textures.Compression.TextureCompression;
-
-namespace Diligent.Textures.Compression.Tests;
+using TextureUsage = Diligent.Textures.Compression.TextureUsage;
 
 /// The format policy: what a source's semantics plus a target's capabilities cook to, and the exact
 /// byte count the chosen format then occupies.

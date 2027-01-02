@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.GUI.Hosting.Tests;
+
+using Xunit;
 
 /// The atlas's shelf packer: pictures in rows across a page, each row as tall as the first it
 /// took; a picture on the shortest row it fits wasting no more than a third, else a new row under

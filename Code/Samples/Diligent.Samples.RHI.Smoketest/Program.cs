@@ -1,3 +1,5 @@
+namespace Diligent.Samples.RHI.Smoketest;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
@@ -10,8 +12,6 @@ using Diligent.RHI.WebGPU;
 using Diligent.Shaders;
 using Diligent.Shell;
 using Diligent.Shell.SDL3;
-
-namespace Diligent.Samples.RHI.Smoketest;
 
 /// Creates one of everything the RHI offers, prints what came back, and destroys it.
 ///

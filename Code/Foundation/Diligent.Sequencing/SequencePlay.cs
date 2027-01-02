@@ -1,9 +1,9 @@
+namespace Diligent.Sequencing;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Logging;
 using Diligent.Scenes;
-
-namespace Diligent.Sequencing;
 
 /// One running instance of a sequence on a scene: its time, which entity fills each name, and a
 /// runner per track that applies the track at each step and releases what it did when the play

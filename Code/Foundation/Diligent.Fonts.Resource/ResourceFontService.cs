@@ -1,11 +1,11 @@
+namespace Diligent.Fonts.Resource;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Logging;
 using Diligent.Fonts.TrueType;
 using Diligent.Imaging;
 using Diligent.Resource;
-
-namespace Diligent.Fonts.Resource;
 
 /// Resolves (family, size) over bound Font PRODUCTS.
 ///

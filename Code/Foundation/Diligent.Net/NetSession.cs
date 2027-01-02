@@ -1,8 +1,8 @@
+namespace Diligent.Net;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Net;
 
 /// Roles, a peer registry and the connect and disconnect lifecycle over the reliable transport.
 ///

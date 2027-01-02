@@ -1,9 +1,8 @@
+namespace Diligent.Physics;
+
 using Diligent.Core;
 using JoltC;
-
 using static JoltC.JoltCNative;
-
-namespace Diligent.Physics;
 
 /// One worker pool for every world. Each world made its own, a thread per core per world, so a
 /// game with a few scenes ran several pools' worth of threads. Refcounted by the worlds: made

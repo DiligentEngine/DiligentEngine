@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Mcp;
+
 using System;
 using Diligent.Behavior.Resource;
 using Diligent.Content;
@@ -15,8 +17,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Integration.Mcp.McpCalls;
-
-namespace Diligent.Integration.Mcp;
 
 /// A fixture plugin's settings naming assets, as the dialogue's name its cast.
 public sealed class BellSettings : ISerializable

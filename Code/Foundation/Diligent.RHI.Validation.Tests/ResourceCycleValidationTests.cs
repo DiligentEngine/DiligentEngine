@@ -1,9 +1,9 @@
+namespace Diligent.RHI.Validation.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI.Null;
 using Xunit;
-
-namespace Diligent.RHI.Validation.Tests;
 
 /// The rules over things with a CYCLE: fences, swap chains, submissions and uploads. These are
 /// the ones a backend punishes with a hang rather than an error.

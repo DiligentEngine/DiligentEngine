@@ -1,3 +1,5 @@
+namespace Diligent.Runtime.Client.Tests;
+
 using System;
 using Diligent.Profiling;
 using Diligent.RHI;
@@ -6,8 +8,6 @@ using Xunit;
 
 // BufferHandle is a `global using` inside Diligent.RHI, so a consumer names the alias itself.
 using BufferHandle = Diligent.Core.Handle<Diligent.RHI.BufferTag>;
-
-namespace Diligent.Runtime.Client.Tests;
 
 /// The device's counts to the profiler once a frame, on the Null device (which counts what it
 /// is asked to do): a frame's counters are what that frame recorded (the differences of the

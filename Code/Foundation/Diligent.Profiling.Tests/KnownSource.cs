@@ -1,8 +1,8 @@
+namespace Diligent.Profiling.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Profiling.Tests;
 
 /// A profile source of hand-made frames on a millisecond clock (a tick is a millisecond), so a
 /// test's numbers come out exact.

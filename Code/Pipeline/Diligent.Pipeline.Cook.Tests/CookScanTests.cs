@@ -1,8 +1,8 @@
+namespace Diligent.Pipeline.Cook.Tests;
+
 using System;
 using Diligent.Content;
 using Xunit;
-
-namespace Diligent.Pipeline.Cook.Tests;
 
 /// A plan reads only the assets that changed: a record keeps an asset's scan with its envelope, and
 /// a builder whose scan reads only the asset has it taken again while the envelope holds.

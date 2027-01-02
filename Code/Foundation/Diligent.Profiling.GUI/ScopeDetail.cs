@@ -1,11 +1,11 @@
+namespace Diligent.Profiling.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core;
 using Diligent.GUI;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.Profiling.GUI;
 
 // The name chosen, apart: its calls, total, mean and longest over the frames chosen (the span's,
 // when one is marked) and the lanes it ran in; what it was called from; its children by name with

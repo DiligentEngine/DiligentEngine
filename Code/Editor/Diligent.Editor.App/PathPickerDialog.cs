@@ -1,12 +1,11 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.VFS;
-
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.App;
 
 // The path picker: the picker over the files under a folder whose extension is one of those asked
 // (ignoring case; none asked: every file), so a field that names a file can only name one that is

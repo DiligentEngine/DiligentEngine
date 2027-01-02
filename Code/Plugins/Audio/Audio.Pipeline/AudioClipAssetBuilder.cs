@@ -1,3 +1,5 @@
+namespace Diligent.Audio.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -6,8 +8,6 @@ using Diligent.Core.Logging;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
 using static Diligent.Core.Math;
-
-namespace Diligent.Audio.Pipeline;
 
 /// Cooks an audio clip into its record plus the container bytes a runtime decodes.
 ///

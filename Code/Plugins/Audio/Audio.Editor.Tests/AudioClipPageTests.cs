@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Audio.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Audio;
@@ -12,8 +14,6 @@ using Diligent.Runtime;
 using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Audio.Tests;
 
 /// The audio clip page over its markup (in the package's Data/Editor/AudioClipPage.xml) and a
 /// scratch project, with no host (no audio engine: nothing plays): the source read into its

@@ -1,3 +1,5 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -7,8 +9,6 @@ using Diligent.Profiling;
 using Diligent.RHI;
 using Diligent.Shaders;
 using static Diligent.Core.Math;
-
-namespace Diligent.Render;
 
 /// MeshRenderer: the retained mesh scenes. Their records on the GPU, their batches grouped and
 /// sorted per pass, and the batch draws the forward and the depth only passes take from them.

@@ -1,3 +1,5 @@
+namespace Diligent.Fonts.Pipeline.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -14,8 +16,6 @@ using Diligent.Xml.Serialization;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.Math;
-
-namespace Diligent.Fonts.Pipeline.Tests;
 
 /// The font cook: a typeface file baked into a rasteriser free product.
 ///

@@ -1,10 +1,10 @@
+namespace Diligent.Editor.App.Tests;
+
 using System.Globalization;
 using System.Text;
 using Diligent.Editor.Core;
 using Diligent.GUI;
 using Xunit;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The menu bar generated from the action registry: menus in first-appearance order or the
 /// declared one, items by order band with separators and their chords, nested paths as submenus,

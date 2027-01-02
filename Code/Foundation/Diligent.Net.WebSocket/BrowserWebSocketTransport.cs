@@ -1,11 +1,11 @@
+namespace Diligent.Net.WebSocket;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Net.WebSockets;
 using System.Threading;
 using System.Threading.Tasks;
-
-namespace Diligent.Net.WebSocket;
 
 /// The browser half of the client socket: the browser's own WebSocket.
 ///

@@ -1,3 +1,5 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -7,8 +9,6 @@ using Diligent.Profiling;
 using Diligent.RenderGraph;
 using Diligent.RHI;
 using Diligent.Scenes;
-
-namespace Diligent.Render;
 
 /// The SINGLE per frame driver.
 ///

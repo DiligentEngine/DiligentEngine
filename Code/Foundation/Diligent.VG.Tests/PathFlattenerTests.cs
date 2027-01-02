@@ -1,9 +1,9 @@
+namespace Diligent.VG.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG.Tests;
 
 /// Reducing a path to polylines, and the deduplication that keeps degenerate edges out of the
 /// tessellators.

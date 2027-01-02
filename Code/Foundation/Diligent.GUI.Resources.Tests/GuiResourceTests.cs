@@ -1,11 +1,11 @@
+namespace Diligent.GUI.Resources.Tests;
+
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.GUI.Resources.Tests;
 
 /// A cooked GUI document and style sheet read back through their factories, their text intact, and
 /// the module the engine composition takes them from.

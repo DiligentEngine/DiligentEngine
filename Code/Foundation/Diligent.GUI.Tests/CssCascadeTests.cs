@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// CSS !important and custom properties, end to end through the parser, the cascade and the
 /// resolve.

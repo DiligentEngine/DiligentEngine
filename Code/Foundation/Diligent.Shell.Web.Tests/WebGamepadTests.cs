@@ -1,7 +1,7 @@
+namespace Diligent.Shell.Web.Tests;
+
 using System;
 using Xunit;
-
-namespace Diligent.Shell.Web.Tests;
 
 /// The gamepad as the W3C STANDARD MAPPING reads it. Ingest takes the browser's struct, so these
 /// build one by hand: that is the whole interface between the browser and the pad, and the table

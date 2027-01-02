@@ -1,13 +1,12 @@
+namespace Diligent.Model.GLTF.Tests;
+
 using System;
 using System.IO;
 using Diligent.Core;
 using Diligent.Models;
 using Xunit;
-
 using static Diligent.Core.Math;
 using static Diligent.Model.GLTF.Tests.GltfFixtures;
-
-namespace Diligent.Model.GLTF.Tests;
 
 /// One document exercised from several angles: node transforms in both spellings, several
 /// primitives merged into one mesh, a primitive with no indices, missing attributes filled with

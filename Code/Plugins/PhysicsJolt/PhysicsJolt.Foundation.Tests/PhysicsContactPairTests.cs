@@ -1,10 +1,9 @@
+namespace Diligent.Physics.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
 using static Diligent.Physics.Tests.PhysicsFixture;
-
-namespace Diligent.Physics.Tests;
 
 /// Contacts per body pair: begun once however many sub-shapes touch, kept through the bodies'
 /// sleep, and a sensor's ended as a trigger exit.

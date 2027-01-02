@@ -1,8 +1,8 @@
+namespace Diligent.Render;
+
 using System;
 using System.Runtime.CompilerServices;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// What a bind group was built from: each view it binds that can change between frames, with its
 /// texture's generation, and the one buffer it binds that can (a scene's sky lighting, with its

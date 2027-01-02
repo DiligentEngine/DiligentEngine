@@ -1,6 +1,6 @@
-using Diligent.Scenes;
-
 namespace Diligent.Engine.Physics;
+
+using Diligent.Scenes;
 
 /// Packing an entity handle into a body's user word, and back.
 ///

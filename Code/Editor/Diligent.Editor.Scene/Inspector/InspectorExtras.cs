@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -6,8 +8,6 @@ using Diligent.Engine.Behavior;
 using Diligent.Engine.Sequencing;
 using Diligent.GUI;
 using Diligent.Scenes;
-
-namespace Diligent.Editor.Scene;
 
 // What a section in the inspector shows besides its reflected rows, a component's or, while the
 // scene is selected, a settings block's: notices that hold while something is so (a rigid body with

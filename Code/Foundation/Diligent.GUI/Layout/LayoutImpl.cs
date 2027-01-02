@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // The layout engine: the display kinds Node's measure and arrange run. Flex is CSS's algorithm,
 // with base sizes, lines, grow and shrink with minimums freezing, stretch, justify and align;

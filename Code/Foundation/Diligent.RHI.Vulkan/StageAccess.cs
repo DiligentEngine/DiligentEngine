@@ -1,6 +1,6 @@
-using Evergine.Bindings.Vulkan;
-
 namespace Diligent.RHI.Vulkan;
+
+using Evergine.Bindings.Vulkan;
 
 /// The pipeline stages and access kinds one resource state implies.
 ///

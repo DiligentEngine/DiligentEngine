@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Geometry.Tests;
+
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
@@ -8,8 +10,6 @@ using Diligent.Pipeline.Importer;
 using Diligent.VFS;
 using Xunit;
 using IoPath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Geometry.Tests;
 
 /// The import window's preview of a model file, without a host (no view): the file is read on the
 /// editor's task pool, cooked into its cache folder and bound, and its facts and clips show; opened

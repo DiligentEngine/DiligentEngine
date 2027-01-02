@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Project.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Settings;
 using Xunit;
-
-namespace Diligent.Engine.Project.Tests;
 
 /// The settings describe themselves: the dialog and the MCP tools read these, so a setting added
 /// with a [Setting] is offered by both, and one without is offered by neither.

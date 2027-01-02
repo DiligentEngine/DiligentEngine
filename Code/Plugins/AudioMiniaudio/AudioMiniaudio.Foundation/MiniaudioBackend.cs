@@ -1,13 +1,12 @@
+namespace Diligent.Audio;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using MiniAudio;
-
 using static MiniAudio.MiniAudioNative;
-
-namespace Diligent.Audio;
 
 /// The miniaudio backend: an IAudioOutput over a miniaudio engine. Groups are its sound groups,
 /// voices its sounds over decoded frames the engine holds or over a callback reading the engine's

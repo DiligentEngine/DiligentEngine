@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Render;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Render;
 using Diligent.Resource;
 using Diligent.Textures.Resource;
-
-namespace Diligent.Engine.Render;
 
 /// The authored LOOK of a scene: exposure, tonemap, bloom, occlusion, reflections and how the
 /// antialiasing looks (which one runs is the quality level's).

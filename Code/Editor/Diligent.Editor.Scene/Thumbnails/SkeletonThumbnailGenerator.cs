@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -12,8 +14,6 @@ using Diligent.Resource;
 using Diligent.Scenes.Pipeline;
 using Diligent.Scenes.Resource;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene;
 
 /// A skeleton's bind pose as a mesh of bone octahedra, one per parented bone.
 public sealed class SkeletonThumbnailGenerator : ISceneThumbnailGenerator

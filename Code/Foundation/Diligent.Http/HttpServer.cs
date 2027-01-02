@@ -1,11 +1,11 @@
+namespace Diligent.Http;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading;
 using Diligent.Core.Logging;
 using Diligent.Net;
-
-namespace Diligent.Http;
 
 /// The pump model HTTP server.
 ///

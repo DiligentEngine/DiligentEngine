@@ -1,3 +1,5 @@
+namespace Diligent.Samples.GUISandbox;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -11,8 +13,6 @@ using Diligent.Image.IO;
 using Diligent.Imaging;
 using CoreIO = Diligent.Core.IO;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.Samples.GUISandbox;
 
 /// The sandbox's checks, each a command-line mode: --keys (typed and pointed input), --sweep and
 /// --soak (every widget clicked, every page walked by keys and the pad), --mirror-audit (every page

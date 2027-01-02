@@ -1,11 +1,10 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Engine.Project;
 using Diligent.VFS;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project;
 
 /// The watch on a project's code: Code/ and Plugins/, their .cs and .csproj files and each
 /// package's Plugin.xml, what a save in an outside editor or the editor's own changes. A build's

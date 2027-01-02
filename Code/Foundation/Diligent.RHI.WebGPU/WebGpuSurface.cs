@@ -1,6 +1,6 @@
-using Wgpu;
-
 namespace Diligent.RHI.WebGPU;
+
+using Wgpu;
 
 /// A WebGPU surface: the window the swapchain will present to.
 ///

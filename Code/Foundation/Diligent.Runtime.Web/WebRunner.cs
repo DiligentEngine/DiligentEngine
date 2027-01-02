@@ -1,11 +1,11 @@
+namespace Diligent.Runtime.Web;
+
 using System;
 using System.Diagnostics;
 using Diligent.Graphics;
 using Diligent.Runtime.Client;
 using Diligent.Shell;
 using Diligent.Shell.Web;
-
-namespace Diligent.Runtime.Web;
 
 /// The BROWSER execution model: one frame per requestAnimationFrame, driven by the page.
 ///

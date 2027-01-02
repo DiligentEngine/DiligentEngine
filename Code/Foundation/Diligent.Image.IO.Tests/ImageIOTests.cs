@@ -1,3 +1,5 @@
+namespace Diligent.Image.IO.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -7,8 +9,6 @@ using Diligent.Image.DDS;
 using Diligent.Imaging;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Image.IO.Tests;
 
 /// Decoding, against real encoded bytes.
 public unsafe class ImageIOTests

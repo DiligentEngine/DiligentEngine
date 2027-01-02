@@ -1,10 +1,9 @@
+namespace Diligent.Physics.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
 using static Diligent.Physics.Tests.PhysicsFixture;
-
-namespace Diligent.Physics.Tests;
 
 /// Backends register by id and say what their worlds support; the first registered is active
 /// until another is chosen.

@@ -1,8 +1,8 @@
+namespace Diligent.Shell.Web;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.Shell.Web;
 
 /// One canvas, one window.
 ///

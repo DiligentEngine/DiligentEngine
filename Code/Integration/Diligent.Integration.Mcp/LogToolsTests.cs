@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Mcp;
+
 using System;
 using Diligent.Core.Logging;
 using Diligent.Editor.Mcp;
@@ -7,8 +9,6 @@ using Diligent.Mcp;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Integration.Mcp.McpCalls;
-
-namespace Diligent.Integration.Mcp;
 
 /// The log tools as the correlation loop: a marker, the engine's lines after it, the filters, a
 /// quiet high water read, and the known issues register.

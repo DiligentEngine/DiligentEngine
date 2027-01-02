@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Composition;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Engine.Domain;
@@ -5,8 +7,6 @@ using Diligent.Engine.Run;
 using Diligent.Engine.Scenes;
 using Diligent.Runtime;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.Composition;
 
 /// Told as a plugin's domain joins the composition and as it leaves, so what a host made from the
 /// composition (its resource factories) follows it whenever the plugin loads: before the host made

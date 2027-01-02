@@ -1,9 +1,9 @@
+namespace Diligent.Animation;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Animation;
 
 /// The skeletal hierarchy: the bones, and the matrices a pose turns into.
 ///

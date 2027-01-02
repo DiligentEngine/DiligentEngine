@@ -1,6 +1,6 @@
-using static JoltC.JoltCNative;
-
 namespace Diligent.Physics;
+
+using static JoltC.JoltCNative;
 
 /// The backend's PROCESS WIDE bring up: its allocator, factory and type registry.
 ///

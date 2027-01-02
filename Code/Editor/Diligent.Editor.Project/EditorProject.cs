@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -11,11 +13,8 @@ using Diligent.Engine.Project;
 using Diligent.Pipeline.Core;
 using Diligent.Runtime;
 using Diligent.VFS;
-
 using static Diligent.Xml.Serialization.XmlFormat;
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project;
 
 /// One of the project's quality levels as the editor offers it: its id and its asset's path.
 public sealed class ProjectQualityLevel

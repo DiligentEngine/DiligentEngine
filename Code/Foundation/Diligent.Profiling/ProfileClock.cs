@@ -1,6 +1,6 @@
-using System.Diagnostics;
-
 namespace Diligent.Profiling;
+
+using System.Diagnostics;
 
 /// The profiler's time base: a monotonic counter in microseconds, ABSOLUTE, so a GPU's calibrated
 /// timestamps (IQueue.CalibrateTimestamps) land on it.

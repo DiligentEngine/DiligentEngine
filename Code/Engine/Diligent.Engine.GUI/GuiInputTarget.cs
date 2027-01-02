@@ -1,7 +1,7 @@
+namespace Diligent.Engine.GUI;
+
 using Diligent.Core;
 using Diligent.GUI;
-
-namespace Diligent.Engine.GUI;
 
 /// Where the pointer goes this frame: a root, and the point in it (a panel's in its pixels).
 public struct GuiInputTarget

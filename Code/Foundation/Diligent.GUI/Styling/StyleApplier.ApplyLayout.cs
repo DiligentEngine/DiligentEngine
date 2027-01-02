@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // The layout half of ApplyStyle: the sheet's layout values over the node's own, then each field
 // code pinned as code left it.

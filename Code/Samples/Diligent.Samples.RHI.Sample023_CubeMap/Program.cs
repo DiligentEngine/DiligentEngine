@@ -1,10 +1,10 @@
+namespace Diligent.Samples.RHI.Sample023_CubeMap;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample023_CubeMap;
 
 /// What both shaders are handed each frame.
 [StructLayout(LayoutKind.Sequential)]

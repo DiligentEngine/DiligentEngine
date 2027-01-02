@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using Diligent.Core;
@@ -7,8 +9,6 @@ using Diligent.Engine.Behavior;
 using Diligent.Resource;
 using Diligent.Run;
 using Diligent.Scenes.Resource;
-
-namespace Diligent.Editor.Scene;
 
 /// A scene page's run: its Simulate's behaviours, screens and sounds. It holds a behaviour host and
 /// nothing a game has besides (no input map, save, network or `Run` service), as Simulate has none

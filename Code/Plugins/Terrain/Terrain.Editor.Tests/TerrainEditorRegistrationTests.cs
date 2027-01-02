@@ -1,10 +1,10 @@
+namespace Terrain.Tests;
+
 using System;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Editor.ViewportTools;
 using Xunit;
-
-namespace Terrain.Tests;
 
 /// What the terrain plugin's Editor part registers, and the counterpart that takes each back as
 /// the plugin unloads: the brushes, their panels, the splatmap thumbnails, the pages and the

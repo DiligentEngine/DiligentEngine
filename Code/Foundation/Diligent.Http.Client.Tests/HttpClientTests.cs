@@ -1,3 +1,5 @@
+namespace Diligent.Http.Client.Tests;
+
 using System;
 using System.Globalization;
 using System.Text;
@@ -6,8 +8,6 @@ using Diligent.Net;
 using Diligent.Net.Tls;
 using Diligent.Net.Tls.MbedTls;
 using Xunit;
-
-namespace Diligent.Http.Client.Tests;
 
 /// The native HTTP client against real loopback servers: the engine's HttpServer for GET, POST,
 /// redirects (followed, a POST turned GET by 303, a loop stopped), a timeout, a cancel and the

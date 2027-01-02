@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System;
 using Diligent.Behavior;
 using Diligent.Behavior.Resource;
 using Diligent.Core;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// Behaviour classes the inspector tests show, registered in a registry of the test's own.
 public static class InspectedBehaviors

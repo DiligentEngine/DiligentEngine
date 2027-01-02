@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Diligent.Imaging;
 using Diligent.VG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Image widget tests: object-fit and object-position place the picture as CSS places a replaced
 /// element's (fill, contain, cover, none, scale-down), sized by one axis it keeps its aspect ratio,

@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Mcp;
+
 using System;
 using Diligent.Audio.Pipeline;
 using Diligent.Behavior.Resource;
@@ -17,8 +19,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Integration.Mcp.McpCalls;
-
-namespace Diligent.Integration.Mcp;
 
 /// asset_uses across every edge kind on a real project: an asset to asset edge (a material's
 /// texture, through the builder's ScanDependencies), a scene to asset edge (a mesh component's

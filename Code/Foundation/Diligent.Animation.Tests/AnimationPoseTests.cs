@@ -1,7 +1,7 @@
+namespace Diligent.Animation.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Animation.Tests;
 
 /// The pose view, which owns nothing and counts what it points at.
 public class AnimationPoseTests

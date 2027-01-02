@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using Diligent.Behavior;
 using Diligent.Core;
 using Diligent.Json;
-
-namespace Diligent.Editor.Mcp;
 
 /// A behaviour value as the MCP tools speak it: a number, a bool, a string, [x, y, z] or
 /// [x, y, z, w], an asset or entity guid, null for none. An entity is its authored guid here; a

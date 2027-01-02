@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Render;
+
+using Diligent.Core;
 
 /// One piece of text anchored at a world position, projected to the screen when it is drawn.
 public struct Debug3DTextCommand

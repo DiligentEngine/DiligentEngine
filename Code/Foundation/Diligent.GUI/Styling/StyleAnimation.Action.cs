@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // A widget whose style moves gets one of these: an action on its SceneRoot's clock, so a GUI's
 // time is its own, holding the style the sheet wants and a track per moving property. Each tick it

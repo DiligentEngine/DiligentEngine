@@ -1,3 +1,5 @@
+namespace Diligent.Materials.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,8 +8,6 @@ using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Shaders;
 using Xunit;
-
-namespace Diligent.Materials.Tests;
 
 /// Effect groups: a material carries an effect's parameters as a group of its own, apart from the
 /// shader's properties and its buffer, addressed as `Effect.Property`; an instance overrides them

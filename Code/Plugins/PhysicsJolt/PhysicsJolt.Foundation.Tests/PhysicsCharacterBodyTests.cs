@@ -1,10 +1,9 @@
+namespace Diligent.Physics.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
 using static Diligent.Physics.Tests.PhysicsFixture;
-
-namespace Diligent.Physics.Tests;
 
 /// A character is in the world through an inner body of its capsule, and a ray or sweep passes out
 /// of the body it starts inside, so the character's own probes still work.

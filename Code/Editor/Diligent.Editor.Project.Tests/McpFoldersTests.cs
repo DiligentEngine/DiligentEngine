@@ -1,15 +1,14 @@
+namespace Diligent.Editor.Project.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using Diligent.Engine.Project;
 using Diligent.VFS;
 using Xunit;
-
 using IoPath = System.IO.Path;
 using Path = Diligent.Core.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Project.Tests;
 
 /// A project's MCP folders: the folders outside it its tools work in, each reached only once the
 /// user approved it for that project. The answers are the user's, in their data, never the

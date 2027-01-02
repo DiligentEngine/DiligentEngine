@@ -1,3 +1,5 @@
+namespace Diligent.Runtime.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -5,8 +7,6 @@ using System.Runtime.CompilerServices;
 using System.Runtime.Loader;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Runtime.Tests;
 
 /// The fixture packages' manifests, as their parts carry them.
 ///

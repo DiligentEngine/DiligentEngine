@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Mcp;
+
 using System;
 using Diligent.Content;
 using Diligent.Editor.Mcp;
@@ -13,8 +15,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Integration.Mcp.McpCalls;
-
-namespace Diligent.Integration.Mcp;
 
 /// asset_delete: an unused asset goes; one the project still uses is refused with its users
 /// named, and nothing changes; force deletes it anyway.

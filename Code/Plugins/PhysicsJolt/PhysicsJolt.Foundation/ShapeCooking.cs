@@ -1,13 +1,12 @@
+namespace Diligent.Physics;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using JoltC;
-
 using static Diligent.Core.Math;
 using static JoltC.JoltCNative;
-
-namespace Diligent.Physics;
 
 /// Offline shape cooking, for the builder and the editor; what it makes feeds ShapeKind.Cooked.
 ///

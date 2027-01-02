@@ -1,10 +1,10 @@
+namespace Diligent.Scenes.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Xunit;
-
-namespace Diligent.Scenes.Tests;
 
 /// The entity table: handles, generations, the persistent id map, names, the active flags and the
 /// revision counter.

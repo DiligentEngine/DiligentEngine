@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Heightfield;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -10,8 +12,6 @@ using Diligent.Editor.Core;
 using Diligent.Heightfield.Pipeline;
 using Diligent.Image.IO;
 using Diligent.Imaging;
-
-namespace Diligent.Editor.Heightfield;
 
 /// The heightfield page, on the image pages' markup (Data/Editor/ImagePage.xml): the source
 /// heightmap in the picture, from its own lowest sample (black) to its highest (white), so a low

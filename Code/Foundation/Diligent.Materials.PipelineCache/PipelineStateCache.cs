@@ -1,10 +1,10 @@
+namespace Diligent.Materials.PipelineCache;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Materials;
 using Diligent.RHI;
 using Diligent.Shaders;
-
-namespace Diligent.Materials.PipelineCache;
 
 /// The render side pipeline cache: a pipeline config, the layout it draws through and the
 /// target format it writes, mapped to a compiled render pipeline.

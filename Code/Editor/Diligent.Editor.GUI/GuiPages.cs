@@ -1,9 +1,9 @@
+namespace Diligent.Editor.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Editor.App;
 using Diligent.GUI;
-
-namespace Diligent.Editor.GUI;
 
 /// What the GUI asset page shares with a test: the markup a sheet first previews over, the name its
 /// problems go under, and the cook's diagnostics as the page's problems.

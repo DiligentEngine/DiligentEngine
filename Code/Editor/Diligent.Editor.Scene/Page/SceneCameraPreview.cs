@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
@@ -10,8 +12,6 @@ using Diligent.Render;
 using Diligent.Scenes;
 using GuiImage = Diligent.GUI.Image;
 using GuiViewport = Diligent.GUI.Viewport;
-
-namespace Diligent.Editor.Scene;
 
 // The camera preview in the HUD's bottom end (the mock's scene.xml): what a scene camera sees while
 // the scene is edited from elsewhere. It shows the selected camera, or the one pinned (a pin wins

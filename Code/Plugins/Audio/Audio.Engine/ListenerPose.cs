@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Engine.Audio;
+
+using Diligent.Core;
 
 /// One listener's world pose for a frame.
 public struct ListenerPose

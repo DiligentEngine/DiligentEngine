@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI.Tests;
 
 /// What the selector, sheet, cascade and parser suites share.
 ///

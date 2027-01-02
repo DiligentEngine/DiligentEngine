@@ -1,7 +1,7 @@
+namespace Diligent.RHI;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.RHI;
 
 /// One graphics API's entry point: it enumerates adapters and makes surfaces.
 public interface IBackend

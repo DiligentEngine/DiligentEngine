@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -21,8 +23,6 @@ using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using static Diligent.Core.Math;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Render;
 
 /// A profile's values as the grid shows them: its settings type's fields, the block's own left out
 /// (those marked [SceneOnly]: its source, its profile reference), which are a scene's and not a

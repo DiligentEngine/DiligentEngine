@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using Diligent.Core;
 using Diligent.Engine.Render;
@@ -6,8 +8,6 @@ using Diligent.Scenes;
 using Diligent.Spline;
 using static Diligent.Core.Math;
 using static Diligent.Editor.Scene.GizmoDrawHelpers;
-
-namespace Diligent.Editor.Scene;
 
 /// A directional light's arrow, a point light's range sphere, a spot light's cone.
 public sealed class LightGizmoRenderer : IGizmoRenderer

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using System.Globalization;
 using System.Text;
@@ -6,10 +8,7 @@ using Diligent.Engine.Project;
 using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.VFS;
-
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Mcp;
 
 /// project_export: preset resolution and the result shape here, the work through the host's
 /// operations (inline on the stdio host, the editor's export job otherwise), which reach the ONE

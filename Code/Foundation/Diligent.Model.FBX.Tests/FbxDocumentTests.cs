@@ -1,10 +1,9 @@
+namespace Diligent.Model.FBX.Tests;
+
 using System.IO;
 using Diligent.Models;
 using Xunit;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Model.FBX.Tests;
 
 /// What OBJ cannot express, driven with small ASCII FBX documents: skeleton bones, a held
 /// animation channel, and the opacity rules.

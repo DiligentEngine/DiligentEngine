@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using Diligent.RenderGraph;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// What the shadow passes expose to the forward pass.
 public struct ShadowBinding

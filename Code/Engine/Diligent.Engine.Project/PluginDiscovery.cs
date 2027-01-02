@@ -1,12 +1,11 @@
+namespace Diligent.Engine.Project;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core.IO;
 using Diligent.Runtime;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Engine.Project;
 
 /// A plugin a project could enable and does not: a package in its Plugins folder that no entry
 /// names, or a plugin the binary links that no entry enables. `Problem` says why one is not offered

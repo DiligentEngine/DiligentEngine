@@ -1,7 +1,7 @@
+namespace Diligent.Models.IO;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Models.IO;
 
 /// The set of registered loaders, and dispatch by file extension.
 ///

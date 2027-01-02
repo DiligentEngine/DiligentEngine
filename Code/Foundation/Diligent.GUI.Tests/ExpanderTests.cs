@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Expander: HTML's details element. Its header toggles `open` and reports `toggle`; one of a name
 /// per GUI open at a time; content built on first open; an optional eased height.

@@ -1,11 +1,11 @@
+namespace Terrain;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Terrain;
 
 /// A terrain on an entity.
 ///

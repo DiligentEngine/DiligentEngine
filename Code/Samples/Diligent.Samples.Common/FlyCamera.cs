@@ -1,8 +1,8 @@
+namespace Diligent.Samples.Common;
+
 using Diligent.Core;
 using Diligent.Shell;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.Samples.Common;
 
 /// The free fly camera every dev sample uses: WASD and QE to move, hold the right button or press
 /// Tab to look, Shift to move fast, Alt with the left button to orbit, the middle button to pan and

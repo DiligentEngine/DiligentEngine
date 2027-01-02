@@ -1,12 +1,11 @@
+namespace Diligent.Heightfield.Resource.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.VFS;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Heightfield.Resource.Tests;
 
 /// A scratch mount, a content database over it, and the heightfield factory: the real cook
 /// and bind path rather than a stand in for it.

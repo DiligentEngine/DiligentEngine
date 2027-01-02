@@ -1,3 +1,5 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -6,8 +8,6 @@ using Diligent.Imaging;
 using Diligent.VG;
 using Xunit;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI.Tests;
 
 // Culling: a node whose subtree's ink misses the clip is not drawn, and culling never changes what
 // shows. The differential test draws the same tree with culling off and on and requires the same

@@ -1,7 +1,7 @@
+namespace Diligent.Spline;
+
 using Diligent.Core;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Spline;
 
 /// One authored point: a position and its two handles.
 ///

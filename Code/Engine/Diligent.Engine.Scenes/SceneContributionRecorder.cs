@@ -1,9 +1,9 @@
+namespace Diligent.Engine.Scenes;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Runtime;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.Scenes;
 
 /// Records the scene managers a plugin contributes, so unloading it takes them back out.
 ///

@@ -1,10 +1,10 @@
+namespace Diligent.PropertyAnimation;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.PropertyAnimation;
 
 /// One property track, keyed: its source and target, its kind, each channel's keys and the
 /// quaternion keys. For data that holds tracks one by one (a sequence's property tracks); a clip's

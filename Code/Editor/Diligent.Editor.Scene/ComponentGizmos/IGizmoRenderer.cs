@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using Diligent.Core;
 using Diligent.Render;
 using Diligent.Scenes;
-
-namespace Diligent.Editor.Scene;
 
 /// Draws the viewport gizmo for one component type.
 ///

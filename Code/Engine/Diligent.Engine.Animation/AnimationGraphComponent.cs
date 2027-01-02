@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Animation;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Animation;
@@ -7,8 +9,6 @@ using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Animation;
 
 /// State machine driven skeletal animation: a graph player over a shared skeleton and graph
 /// evaluates transitions, blend trees and layer blending each frame, and produces the per bone

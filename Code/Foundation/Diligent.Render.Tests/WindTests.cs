@@ -1,3 +1,5 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -5,8 +7,6 @@ using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.Shaders;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// Effects: which materials select an effect's variant (an effect group whose gate is above
 /// nought turns its flag on), the flag's name in the variant table, and PBR's buffer, which no

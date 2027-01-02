@@ -1,3 +1,5 @@
+namespace Dialogue.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Runtime;
 using Diligent.Settings;
 using Xunit;
-
-namespace Dialogue.Tests;
 
 /// The dialogue plugin's settings, as the project's entry for the plugin holds them and as Project
 /// Settings shows them.

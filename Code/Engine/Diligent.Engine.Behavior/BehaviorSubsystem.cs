@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Behavior;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Engine.Scenes;
 using Diligent.Run;
 using Diligent.Runtime;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.Behavior;
 
 /// Behaviours at runtime: the host each scene's behaviours run on, wired into the scene's system
 /// when the scene composes. A scene's RUN holds its host (an application run registers one among

@@ -1,9 +1,9 @@
+namespace Diligent.Samples.RHI.Sample014_Blit;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample014_Blit;
 
 /// A spinning triangle rendered small and blitted up to fill the window.
 ///

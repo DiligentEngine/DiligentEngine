@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Audio.Tests;
+
 using System.Collections.Generic;
 using Diligent.Audio;
 using Diligent.Editor.Core;
 using Diligent.Engine.Audio;
 using Xunit;
-
-namespace Diligent.Editor.Audio.Tests;
 
 /// The clip thumbnail and the audition's voice. (The pages' registrations are their own tests'; the
 /// bus layout's rules are BusLayoutPageTests'.)

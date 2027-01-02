@@ -1,8 +1,8 @@
+namespace Diligent.Core;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Core;
 
 /// An ordered scalar curve.
 ///

@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render.Tests;
+
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Diligent.Core.Serialization;
@@ -6,8 +8,6 @@ using Diligent.Scenes;
 using Diligent.Sprites;
 using Diligent.Sprites.Resource;
 using Xunit;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// A sprite animator playing its sprite's atlas clips through a running scene.
 public sealed class SpriteAnimatorTests

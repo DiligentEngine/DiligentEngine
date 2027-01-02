@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Diligent.ModelImporter;
+
+using Diligent.Core.Reflection;
 
 /// The generated catalog of this module's reflected types: the model import options, the clip
 /// import settings a model's animations take, and the up axis an authoring tool wrote.

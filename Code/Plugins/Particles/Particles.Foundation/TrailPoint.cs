@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Particles;
+
+using Diligent.Core;
 
 /// One recorded point along a particle's trail.
 public struct TrailPoint

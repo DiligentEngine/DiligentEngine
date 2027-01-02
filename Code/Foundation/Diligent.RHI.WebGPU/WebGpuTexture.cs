@@ -1,7 +1,7 @@
+namespace Diligent.RHI.WebGPU;
+
 using Diligent.Core;
 using Wgpu;
-
-namespace Diligent.RHI.WebGPU;
 
 /// A texture, either created here or WRAPPED around one the surface owns.
 public sealed unsafe class WebGpuTexture : ITexture

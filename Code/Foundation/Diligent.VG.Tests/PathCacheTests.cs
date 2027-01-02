@@ -1,8 +1,8 @@
+namespace Diligent.VG.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.VG.Tests;
 
 /// Reusing tessellated geometry across frames.
 public class PathCacheTests

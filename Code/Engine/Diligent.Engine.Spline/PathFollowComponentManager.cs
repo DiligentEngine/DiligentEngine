@@ -1,10 +1,10 @@
+namespace Diligent.Engine.Spline;
+
 using System;
 using Diligent.Core;
 using Diligent.Scenes;
 using Diligent.Spline;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Spline;
 
 /// Advances every follower, and only while the scene is simulating: edit mode never moves them,
 /// which is what keeps an authored start offset where the designer put it.

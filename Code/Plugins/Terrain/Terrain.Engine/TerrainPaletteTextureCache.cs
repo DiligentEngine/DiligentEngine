@@ -1,10 +1,10 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Terrain;
 
 /// Owns and caches the palette texture ARRAYS and the tile scale buffer for one terrain.
 ///

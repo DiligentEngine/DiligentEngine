@@ -1,8 +1,8 @@
+namespace Diligent.Audio.Resource;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Audio.Resource;
 
 /// The cooked WIRE for a cue: the variants as PARALLEL ARRAYS of clip id and weight.
 ///

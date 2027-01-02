@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Physics.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -7,8 +9,6 @@ using Diligent.Geometry;
 using Diligent.Physics.Pipeline;
 using Diligent.Physics.Resource;
 using Xunit;
-
-namespace Diligent.Editor.Physics.Tests;
 
 /// The collision shape editor's registration, labels and outline mesh.
 public class CollisionShapeEditorTests

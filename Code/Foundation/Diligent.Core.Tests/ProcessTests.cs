@@ -1,11 +1,11 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using System.Globalization;
 using System.Threading;
 using Xunit;
 using Path = Diligent.Core.IO.Path;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Core.Tests;
 
 /// Running a child process, and starting one without waiting.
 ///

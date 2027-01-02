@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.Scenes;
-
-namespace Diligent.Editor.Scene;
 
 /// Reparents an entity, keeping it where it is in the world. Undo restores the exact old local
 /// transform and sibling slot rather than decomposing a world matrix back, so a reparent-undo round

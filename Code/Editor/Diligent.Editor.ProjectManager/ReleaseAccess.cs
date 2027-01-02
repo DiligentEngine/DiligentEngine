@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Globalization;
 using Diligent.Core.Logging;
@@ -6,8 +8,6 @@ using Diligent.Http;
 using Diligent.Http.Client;
 using Diligent.Net.Tls;
 using Diligent.Net.Tls.MbedTls;
-
-namespace Diligent.Editor.App;
 
 /// Where the project manager reaches this release's files, and the client it reaches them with:
 /// the Samples tab's network, which the editor's manager and the launcher share. The client is

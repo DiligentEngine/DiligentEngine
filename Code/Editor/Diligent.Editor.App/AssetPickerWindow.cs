@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -8,8 +10,6 @@ using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Editor.Core;
 using Diligent.GUI;
-
-namespace Diligent.Editor.App;
 
 // An asset slot's pick, shaped as the assets browser (the mock's asset-picker.xml): the project's
 // groups a tree at its side (Favourites and All first), what the chosen group holds of the slot's

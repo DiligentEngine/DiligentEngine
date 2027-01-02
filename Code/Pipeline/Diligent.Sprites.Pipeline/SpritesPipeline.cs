@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Sprites.Pipeline;
+
+using Diligent.Core.Serialization;
 
 /// Registration for the sprite atlas's authoring types.
 [SerializableRegistry]

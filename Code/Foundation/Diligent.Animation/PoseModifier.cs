@@ -1,9 +1,9 @@
+namespace Diligent.Animation;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Animation;
 
 /// The model space (skeleton space) matrices of a pose: built in full once per evaluation, then
 /// rebuilt from a changed bone downward as the modifiers change it, so N chains do not cost N full

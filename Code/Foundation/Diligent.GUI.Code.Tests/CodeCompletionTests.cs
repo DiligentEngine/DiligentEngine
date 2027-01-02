@@ -1,11 +1,11 @@
+namespace Diligent.GUI.CodeTests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.GUI;
 using Xunit;
 using static Diligent.GUI.CodeTests.CodeFixtures;
-
-namespace Diligent.GUI.CodeTests;
 
 /// The language service, with a service of the test's own over the sandbox's AngelScript: the fuzzy
 /// match and its order; a name typed opens the list, more letters filter it, Up and Down go round

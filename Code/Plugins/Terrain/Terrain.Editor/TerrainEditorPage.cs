@@ -1,3 +1,5 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -16,8 +18,6 @@ using Diligent.Scenes;
 using Diligent.Graphics;
 using Diligent.Shell;
 using static Diligent.Core.Math;
-
-namespace Terrain;
 
 /// A terrain on the GUI from the preview pages' markup (Data/Editor/PreviewPage.xml). The cooked
 /// terrain on a preview lit by a sun (its self-shadowing shown), beside its rows. The asset keeps

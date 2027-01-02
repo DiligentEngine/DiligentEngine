@@ -1,10 +1,10 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.VG;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // The gradient view edits one of Core's gradients as a value: its colour stops (sRGB) and alpha
 // stops apart, and the space they blend in, drawn with Core's EvaluateGradient so what is edited is

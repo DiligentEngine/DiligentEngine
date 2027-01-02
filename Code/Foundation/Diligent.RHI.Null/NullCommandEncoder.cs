@@ -1,7 +1,7 @@
+namespace Diligent.RHI.Null;
+
 using System;
 using Diligent.RHI;
-
-namespace Diligent.RHI.Null;
 
 /// Records nothing, and implements the ray tracing seam so a caller casting to
 /// IRayTracingEncoderExt succeeds.

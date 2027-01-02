@@ -1,3 +1,5 @@
+namespace Diligent.Materials.Resource.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
@@ -8,10 +10,7 @@ using Diligent.Shaders;
 using Diligent.Shaders.Resource;
 using Diligent.Textures.Resource;
 using Diligent.VFS;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Materials.Resource.Tests;
 
 /// A scratch mount, a database, a null device, and the three factories a material's build
 /// reaches through: its own, the shader's, and the texture's.

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Core.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -7,12 +9,8 @@ using Diligent.Resource;
 using Diligent.Scenes;
 using Diligent.VFS;
 using Xunit;
-
 using static Diligent.Xml.Serialization.XmlFormat;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Core.Tests;
 
 /// A page factory's primary type, with a subclass for the nearest type contest.
 public class BaseAsset

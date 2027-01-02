@@ -1,8 +1,8 @@
+namespace Particles;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-
-namespace Particles;
 
 /// Integrates the rotation stream, with the curve SCALING the per particle rate rather than
 /// setting the angle.

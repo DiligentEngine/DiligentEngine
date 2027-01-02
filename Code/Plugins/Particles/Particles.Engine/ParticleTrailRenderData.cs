@@ -1,8 +1,8 @@
+namespace Particles;
+
 using System;
 using Diligent.Materials;
 using Diligent.RHI;
-
-namespace Particles;
 
 /// A batched ribbon for one system: a borrowed triangle list the manager's scratch owns for
 /// the frame, as the billboard batch carries its instances.

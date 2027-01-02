@@ -1,7 +1,7 @@
+namespace Diligent.Behavior;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Behavior;
 
 /// How an inspector shows a [BehaviorProperty] field: what its attributes say, read when the game
 /// is compiled and written into its generated registration, so neither the editor nor the player

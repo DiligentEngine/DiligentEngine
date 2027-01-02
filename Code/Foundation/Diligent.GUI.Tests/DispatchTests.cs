@@ -1,10 +1,10 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.VG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A widget with a tooltip whose content is a probe, in place of the Tooltip Node makes by default.
 internal sealed class TipWidget : UIWidget

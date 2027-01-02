@@ -1,10 +1,10 @@
+namespace Diligent.Input.Tests;
+
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Shell;
 using Xunit;
-
-namespace Diligent.Input.Tests;
 
 /// Bindings and the enums around them, rendered as labels.
 public class BindingNamesTests

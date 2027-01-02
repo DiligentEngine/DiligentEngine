@@ -1,8 +1,8 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using Diligent.RHI;
-
-namespace Terrain;
 
 /// Owns and caches the per raster GPU texture PAIRS: the blend weights and the layer indices.
 ///

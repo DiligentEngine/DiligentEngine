@@ -1,11 +1,11 @@
+namespace Dxc.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.Marshalling;
 using System.Text;
 using Xunit;
-
-namespace Dxc.Tests;
 
 /// An include handler written in C#, which is the half of this binding DXC calls rather
 /// than the half the engine calls.

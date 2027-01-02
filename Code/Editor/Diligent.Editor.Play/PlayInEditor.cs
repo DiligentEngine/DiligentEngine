@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Play;
+
 using System;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Engine.DefaultApp;
 using Diligent.Engine.Run;
 using Diligent.Runtime.Client;
-
-namespace Diligent.Editor.Play;
 
 /// Wires play in editor into the editor, beside the scene editor: the Game tab's factory (Play and
 /// Play New Instance open one, each on the editor's GUI from its markup), its stored resolution

@@ -1,7 +1,7 @@
+namespace Terrain.Tests;
+
 using System;
 using Diligent.Editor.Core;
-
-namespace Terrain.Tests;
 
 /// Records what a brush registers, keeping the last closure so a test can run it against
 /// a real database.

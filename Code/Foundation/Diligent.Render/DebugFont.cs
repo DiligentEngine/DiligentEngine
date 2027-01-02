@@ -1,8 +1,8 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.Render;
 
 /// The embedded eight by eight bitmap font the debug text is drawn with.
 ///

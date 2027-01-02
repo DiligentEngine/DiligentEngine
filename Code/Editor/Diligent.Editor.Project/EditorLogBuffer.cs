@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using Diligent.Core.Logging;
-
-namespace Diligent.Editor.Project;
 
 /// The log capture every editor domain host uses (the editor application's console panel, the MCP
 /// hosts' log_read, the cook and export tools): ONE thread safe bounded logger, added to the global

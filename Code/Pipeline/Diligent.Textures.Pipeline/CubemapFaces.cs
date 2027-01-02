@@ -1,9 +1,9 @@
+namespace Diligent.Textures.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.IO;
-
-namespace Diligent.Textures.Pipeline;
 
 /// Deriving a cubemap's six face paths from any one of them.
 ///

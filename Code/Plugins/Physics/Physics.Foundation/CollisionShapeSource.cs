@@ -1,9 +1,9 @@
+namespace Diligent.Physics.Resource;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Physics.Resource;
 
 /// The cooked record for a collision shape: the geometry (the truth, in no backend's terms) and
 /// one backend's prepared form of it as a cache. Points are flat floats, three per point; the

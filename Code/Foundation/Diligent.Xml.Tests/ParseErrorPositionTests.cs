@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Xml.Tests;
+
+using Xunit;
 
 /// Where a parse failed, not just that it did.
 ///

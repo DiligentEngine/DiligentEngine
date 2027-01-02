@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Projects.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -9,12 +11,9 @@ using Diligent.Editor.Project;
 using Diligent.Engine.Project;
 using Diligent.VFS;
 using Xunit;
-
 using static Diligent.Xml.Serialization.XmlFormat;
 using IoPath = System.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Projects.Tests;
 
 /// The project registry and the manager controller: recency ordering, removal, the store round
 /// trip, when each was opened and its pin, relocating, arranging and saying when, the probe, the

@@ -1,11 +1,11 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Importer;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.ModelImporter;
 
 /// Which way is up in a model file whose loader reads it as Y up but whose content is not (an
 /// export whose Z-up axis was not written into the file). Its cases are reflected: the import

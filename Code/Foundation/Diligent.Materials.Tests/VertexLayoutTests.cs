@@ -1,8 +1,8 @@
+namespace Diligent.Materials.Tests;
+
 using System;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.Materials.Tests;
 
 /// The predefined vertex layouts: the ONE place that says what a mesh vertex looks like.
 public class VertexLayoutTests

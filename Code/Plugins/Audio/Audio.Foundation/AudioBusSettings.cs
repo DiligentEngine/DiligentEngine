@@ -1,7 +1,7 @@
+namespace Diligent.Audio;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Audio;
 
 /// One bus's tuning: its level, whether it is silenced, and its chain.
 public sealed class AudioBusSettings

@@ -1,3 +1,5 @@
+namespace Diligent.Zip.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -10,8 +12,6 @@ using static Diligent.Core.IO.FileSystem;
 using FileMode = Diligent.Core.IO.FileMode;
 using Path = Diligent.Core.IO.Path;
 using SeekOrigin = System.IO.SeekOrigin;
-
-namespace Diligent.Zip.Tests;
 
 /// Zip archives made by the system's tools (Data/Tests/Zip, from make-fixtures.sh): Info-ZIP's zip
 /// with deflated, stored and empty files and folders; one stored outright; Python's zipfile for a

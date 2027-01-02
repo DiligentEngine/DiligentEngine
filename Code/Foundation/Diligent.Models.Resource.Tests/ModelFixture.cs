@@ -1,3 +1,5 @@
+namespace Diligent.Models.Resource.Tests;
+
 using System;
 using Diligent.Animation;
 using Diligent.Animation.Resource;
@@ -7,10 +9,7 @@ using Diligent.Core.Serialization;
 using Diligent.Geometry;
 using Diligent.Resource;
 using Diligent.VFS;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Models.Resource.Tests;
 
 /// A scratch database and the factories a model's build reaches through.
 ///

@@ -1,10 +1,10 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // Splitter: panes side by side (or one above another) with a handle between each two that resizes
 // them. The one splitter: docking's splits and every other split are this widget.

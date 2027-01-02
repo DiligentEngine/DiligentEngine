@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // MediaQuery and MediaContext: `@media` condition evaluation. A comma list of queries, any one
 // matching, each optionally `not`, a media type (`all`, `screen`; `print` never) and feature tests

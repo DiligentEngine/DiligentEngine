@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// Prefab instances through the edit context: spawn, replace, and revert to baseline.
 public class EditContextPrefabTests

@@ -1,11 +1,11 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.RenderGraph;
 using Diligent.RHI;
 using Diligent.Shaders;
-
-namespace Diligent.Render;
 
 /// The bloom pyramid: what is bright enough to bloom is halved down a chain of targets and
 /// then added back up it, which spreads a highlight over a wide radius for the cost of a few

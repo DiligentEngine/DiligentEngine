@@ -1,7 +1,7 @@
+namespace Terrain;
+
 using System.Collections.Generic;
 using Diligent.Resource;
-
-namespace Terrain;
 
 /// The runtime terrain: the resolved references the renderer draws with.
 ///

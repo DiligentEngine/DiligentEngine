@@ -1,9 +1,9 @@
+namespace Diligent.Engine.Run.Tests;
+
 using System.Threading;
 using Diligent.Core;
 using Diligent.Net;
 using Xunit;
-
-namespace Diligent.Engine.Run.Tests;
 
 /// A ws:// join address: a native client joins the host's browser gateway, at the game port + 1
 /// (the StartServer convention) since the address names none.

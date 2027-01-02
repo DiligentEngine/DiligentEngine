@@ -1,7 +1,7 @@
+namespace Terrain;
+
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Terrain;
 
 /// The chunk model built for one heightfield: the grid, the tree over it, and the bounds that
 /// contain the lot.

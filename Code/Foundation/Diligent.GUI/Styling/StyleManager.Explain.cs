@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // Why a widget looks the way it does: every property something sets on it, each with its value and
 // where that value came from.

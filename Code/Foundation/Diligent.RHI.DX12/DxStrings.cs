@@ -1,8 +1,8 @@
+namespace Diligent.RHI.DX12;
+
 using System;
 using System.Text;
 using Windows.Win32.Graphics.Direct3D;
-
-namespace Diligent.RHI.DX12;
 
 /// Reading D3D's own error text.
 ///

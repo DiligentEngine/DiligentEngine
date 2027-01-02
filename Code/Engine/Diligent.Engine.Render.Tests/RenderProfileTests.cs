@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
@@ -9,8 +11,6 @@ using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.Math;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// Render profiles: a scene's environment and post settings take their values from the scene
 /// or from a shared profile, chosen by the block's source. The values in effect drive

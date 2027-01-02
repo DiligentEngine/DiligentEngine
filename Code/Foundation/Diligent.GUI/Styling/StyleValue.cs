@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // Typed CSS values: what a declaration becomes once parsed, so a sheet parses each declaration
 // once and the cascade, the applier and transitions work on values, not text. Also the value

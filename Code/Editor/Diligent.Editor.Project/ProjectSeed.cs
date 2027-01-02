@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Logging;
@@ -10,8 +12,6 @@ using Diligent.Pipeline.Importer;
 using Diligent.Render.Pipeline;
 using Diligent.Textures.Pipeline;
 using Diligent.VFS;
-
-namespace Diligent.Editor.Project;
 
 /// The starter content a new project is seeded with: the one function both the editor's New Project
 /// and the MCP project_create run. A project made over MCP had none, so its exported game showed no

@@ -1,11 +1,11 @@
+namespace Diligent.Profiling.GUI.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.GUI;
 using Diligent.Profiling.Tests;
 using Xunit;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.Profiling.GUI.Tests;
 
 /// The timeline: the frames chosen as lanes (each thread, then the GPU) with their scopes by depth,
 /// fitted when the frames change; scopes too narrow to draw gathered into one block with their

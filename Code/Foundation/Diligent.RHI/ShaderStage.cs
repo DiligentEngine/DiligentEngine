@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.RHI;
+
+using System;
 
 /// Which shader stages a binding or a push constant range is visible to.
 ///

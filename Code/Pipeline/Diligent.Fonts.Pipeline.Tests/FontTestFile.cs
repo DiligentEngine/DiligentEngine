@@ -1,8 +1,8 @@
+namespace Diligent.Fonts.Pipeline.Tests;
+
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core.IO;
-
-namespace Diligent.Fonts.Pipeline.Tests;
 
 /// Finding the typeface these cases bake.
 ///

@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Play;
+
 using System;
 using Diligent.Core;
 using Diligent.Input;
 using Diligent.Shell;
-
-namespace Diligent.Editor.Play;
 
 /// The game's input, read through the viewport's surface so the run only sees the mouse while it
 /// hovers the viewport, and the keys, gamepads and event stream only while the viewport is the

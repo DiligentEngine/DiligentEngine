@@ -1,8 +1,8 @@
+namespace Diligent.Pipeline.Importer.Tests;
+
 using Diligent.Pipeline.Core;
 using Diligent.Runtime;
 using Xunit;
-
-namespace Diligent.Pipeline.Importer.Tests;
 
 /// A plugin's Pipeline part: an importer and a creator through the service, and a builder the host
 /// has no registry for.

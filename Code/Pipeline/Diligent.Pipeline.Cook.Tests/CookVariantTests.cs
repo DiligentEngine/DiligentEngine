@@ -1,3 +1,5 @@
+namespace Diligent.Pipeline.Cook.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.IO;
@@ -6,8 +8,6 @@ using Diligent.Pipeline.Core;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Pipeline.Cook.Tests;
 
 /// The variant axis: one source, two targets, and only what actually differs cooking twice.
 [Collection(CookCollection.Name)]

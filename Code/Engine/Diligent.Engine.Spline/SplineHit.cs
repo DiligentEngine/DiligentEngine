@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Engine.Spline;
+
+using Diligent.Core;
 
 /// One sample of a spline, in WORLD space.
 ///

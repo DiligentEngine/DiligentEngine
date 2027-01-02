@@ -1,7 +1,7 @@
+namespace Diligent.Animation;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Animation;
 
 /// Inverse kinematics solvers: pure functions over a skeleton, a LOCAL pose and its model space
 /// matrices (ModelPoseCache), with no physics and no scene. A solve writes local rotations and

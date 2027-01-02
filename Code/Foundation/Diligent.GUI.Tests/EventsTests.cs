@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Events without a scene: the names events, cursors and touch actions go by, the keys that type
 /// text, a drop's effect and a drag payload's paths.

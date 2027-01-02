@@ -1,3 +1,5 @@
+namespace Diligent.Audio.Pipeline.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -10,8 +12,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.Math;
-
-namespace Diligent.Audio.Pipeline.Tests;
 
 /// A sound cue: authored slots into weighted variants that resolve their clips.
 public sealed class SoundCueCookTests

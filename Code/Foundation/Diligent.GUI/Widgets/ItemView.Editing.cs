@@ -1,6 +1,6 @@
-using System.Text;
-
 namespace Diligent.GUI;
+
+using System.Text;
 
 // Editing a cell in place, through one TextField the view keeps and moves.
 //

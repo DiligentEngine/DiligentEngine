@@ -1,11 +1,11 @@
+namespace Diligent.I18N;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Core.Logging;
 using static Diligent.Core.Hashing;
-
-namespace Diligent.I18N;
 
 /// A span pseudolocalization leaves as it is, by its opening and closing marks.
 public sealed class UntouchedSpan

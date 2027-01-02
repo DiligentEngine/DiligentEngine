@@ -1,9 +1,9 @@
+namespace Diligent.Samples.RHI.Sample017_MultiQueue;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample017_MultiQueue;
 
 /// Compute on a DEDICATED queue, feeding the graphics queue through a fence.
 ///

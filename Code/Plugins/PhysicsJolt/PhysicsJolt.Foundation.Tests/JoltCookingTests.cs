@@ -1,10 +1,9 @@
+namespace Diligent.Physics.Tests;
+
 using System;
 using JoltC;
 using Xunit;
-
 using static JoltC.JoltCNative;
-
-namespace Diligent.Physics.Tests;
 
 /// The shape cooking seam joltc itself does not expose: a shape's binary state out to a blob and
 /// back, and the triangles of one for a debug outline.

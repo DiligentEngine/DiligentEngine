@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Globalization;
 using Diligent.Core.IO;
@@ -7,8 +9,6 @@ using Diligent.Profiling;
 using Diligent.Profiling.Capture;
 using Xunit;
 using Profiler = Diligent.Profiling.Profiler;
-
-namespace Diligent.Editor.App.Tests;
 
 /// profiler_capture over a test's own profiler and recorder: it waits for the capture, then
 /// answers a summary of the file written, and says why when it cannot.

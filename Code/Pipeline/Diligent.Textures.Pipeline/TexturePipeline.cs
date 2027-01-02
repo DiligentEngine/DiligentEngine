@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Textures.Pipeline;
+
+using Diligent.Core.Serialization;
 
 /// Registration for the texture authoring types.
 [SerializableRegistry]

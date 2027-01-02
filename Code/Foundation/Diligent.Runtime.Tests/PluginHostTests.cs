@@ -1,10 +1,10 @@
+namespace Diligent.Runtime.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Xunit;
-
-namespace Diligent.Runtime.Tests;
 
 /// A type a part registers, to show the recording reverses it on unload.
 [Serialized]

@@ -1,8 +1,8 @@
+namespace Diligent.Geometry.Pipeline;
+
 using System;
 using Diligent.Core;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Geometry.Pipeline;
 
 /// Cooks a skinned mesh, in lockstep with the static one.
 public sealed class SkinnedMeshAssetBuilder : IAssetBuilder

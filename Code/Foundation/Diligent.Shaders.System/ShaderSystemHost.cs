@@ -1,11 +1,11 @@
-using System;
-using System.Collections.Generic;
-using System.Globalization;
+namespace Diligent.Shaders;
+
+using global::System;
+using global::System.Collections.Generic;
+using global::System.Globalization;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.VFS;
-
-namespace Diligent.Shaders;
 
 /// Builds and owns a ready to use ShaderSystem for a device.
 ///

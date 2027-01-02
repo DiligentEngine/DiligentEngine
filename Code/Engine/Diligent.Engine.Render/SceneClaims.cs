@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.Engine.Render;
+
+using System.Collections.Generic;
 
 /// Claims on something one per scene that several holders may want at once (the view's camera,
 /// its fade), each a value. Of the claims held, the highest order wins (a sequence's play begun

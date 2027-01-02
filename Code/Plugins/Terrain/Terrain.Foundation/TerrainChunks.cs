@@ -1,11 +1,11 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Heightfield;
 using Diligent.Lod;
 using static Diligent.Core.Math;
-
-namespace Terrain;
 
 /// The chunk grid over a heightfield, and the per chunk level of detail selection.
 ///

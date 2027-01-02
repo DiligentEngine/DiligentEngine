@@ -1,11 +1,11 @@
+namespace Diligent.Editor.App.Tests;
+
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core.IO;
 using Diligent.GUI;
 using Diligent.Runtime;
 using Xunit;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The code languages: each of the shared definitions (Editor/Code, under the data root or in a
 /// script plugin's package) read by its id the first time it is asked for and kept, one with no

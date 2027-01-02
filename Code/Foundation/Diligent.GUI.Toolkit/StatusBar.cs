@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // The status bar: items registered by id in a start zone and an end zone (the start zone takes
 // what is left, so the end zone's items keep their place), ordered within their zone, and a

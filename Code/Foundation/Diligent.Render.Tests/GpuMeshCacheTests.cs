@@ -1,3 +1,5 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -5,8 +7,6 @@ using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Geometry;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// The mesh upload cache: a mesh's streams reach the GPU once and are reused after.
 public sealed class GpuMeshCacheTests

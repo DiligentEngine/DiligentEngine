@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.VG;
+
+using Diligent.Core;
 
 /// One colour at a normalised offset along a gradient.
 [NoAlloc]

@@ -1,10 +1,10 @@
+namespace Diligent.ModelImporter.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Pipeline.Importer;
 using Xunit;
-
-namespace Diligent.ModelImporter.Tests;
 
 /// The review dialog's data: what an import WOULD create, and what a decision about it does.
 [Collection("ModelImporter")]

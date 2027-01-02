@@ -1,3 +1,5 @@
+namespace Diligent.Scenes.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Animation.Pipeline;
@@ -13,8 +15,6 @@ using Diligent.Models.Resource;
 using Diligent.Pipeline.Importer;
 using Diligent.Resource;
 using Diligent.Scenes.Resource;
-
-namespace Diligent.Scenes.Pipeline;
 
 /// A model manifest as a prefab or a scene: its node tree under one root, a mesh component per
 /// meshed node with the manifest's materials, what its contributors add (physics' colliders and the

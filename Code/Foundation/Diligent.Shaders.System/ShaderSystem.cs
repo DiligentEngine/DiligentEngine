@@ -1,13 +1,14 @@
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Text;
-using Diligent.Core;
-
 // NOT `using Diligent.RHI`: its ShaderStage is a different type from this module's, and a
 // blanket using makes every mention of the name ambiguous. The RHI types are qualified
 // instead, which is also what marks this file as the seam between the two.
+
 namespace Diligent.Shaders;
+
+using global::System;
+using global::System.Collections.Generic;
+using global::System.Globalization;
+using global::System.Text;
+using Diligent.Core;
 
 /// Compile on demand, then cache, per shader variant.
 ///

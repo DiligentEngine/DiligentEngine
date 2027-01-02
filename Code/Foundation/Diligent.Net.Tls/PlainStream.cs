@@ -1,7 +1,7 @@
+namespace Diligent.Net.Tls;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Net.Tls;
 
 /// A bare TcpSocket as a stream (http://, ws://).
 ///

@@ -1,10 +1,10 @@
+namespace Diligent.Engine.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Shell;
-
-namespace Diligent.Engine.GUI;
 
 /// The mouse as a world panel (or a fitted screen tier) sees it: at the point the pointer falls in
 /// its pixels, with the frame's steps in its pixels too; its buttons, wheel and the rest the real

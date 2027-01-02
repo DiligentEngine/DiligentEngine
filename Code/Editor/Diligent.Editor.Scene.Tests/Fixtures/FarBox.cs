@@ -1,7 +1,7 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using Diligent.Core;
 using Diligent.Scenes;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// Measures every entity as one box far from the origin, as a render or physics domain answers:
 /// content a view must look away from the origin to show.

@@ -1,8 +1,8 @@
+namespace Diligent.RHI.Vulkan.Tests;
+
 using Diligent.RHI;
 using Diligent.RHI.Vulkan;
 using Xunit;
-
-namespace Diligent.RHI.Vulkan.Tests;
 
 /// How HLSL's four register classes are pushed apart into Vulkan's one binding space. Pure; no
 /// device.

@@ -1,8 +1,8 @@
+namespace Diligent.Editor.Materials;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Editor.Materials;
 
 /// One material's stored preview choice, keyed by the material asset's guid: a primitive shape
 /// index, or a mesh asset that overrides it.

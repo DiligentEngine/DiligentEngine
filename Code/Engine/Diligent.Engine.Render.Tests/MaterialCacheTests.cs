@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render.Tests;
+
 using System;
 using Diligent.Geometry;
 using Diligent.Materials;
@@ -5,8 +7,6 @@ using Diligent.Render;
 using Diligent.Resource;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// The per submesh material cache, which extraction refreshes from the refs EVERY frame.
 public sealed class MaterialCacheTests

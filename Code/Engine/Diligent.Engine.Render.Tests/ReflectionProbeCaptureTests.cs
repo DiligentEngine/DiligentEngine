@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render.Tests;
+
 using System.Runtime.CompilerServices;
 using Diligent.Core;
 using Diligent.Core.Serialization;
@@ -5,8 +7,6 @@ using Diligent.Render;
 using Diligent.Scenes;
 using Xunit;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// A caller asks a probe to capture with Capture(); the request count rides the extracted probe
 /// to the probe system, which recaptures on a count it has not seen.

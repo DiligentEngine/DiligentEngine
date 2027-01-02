@@ -1,3 +1,5 @@
+namespace Diligent.Materials.Resource.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -6,8 +8,6 @@ using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.Shaders;
 using Xunit;
-
-namespace Diligent.Materials.Resource.Tests;
 
 /// Effect groups stored: a version three PBR material's wind lanes migrate into a Wind group as
 /// it is read, a material's groups round trip, and the factory with the shader system gives a

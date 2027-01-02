@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -11,8 +13,6 @@ using Diligent.Editor.Project;
 using Diligent.Engine.Project;
 using Diligent.GUI;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.App;
 
 // Export: Project > Export, a window over its markup (Data/Editor/Export.xml). The project's export
 // presets on the left (add, duplicate, remove after asking), each by its platform's icon, warned of

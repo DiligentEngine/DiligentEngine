@@ -1,3 +1,5 @@
+namespace Dialogue;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,8 +8,6 @@ using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Run;
 using Diligent.Scenes;
-
-namespace Dialogue;
 
 /// A line for the game to show. On the run's bus as DialogueLine, which a behaviour's handler for
 /// that event hears.

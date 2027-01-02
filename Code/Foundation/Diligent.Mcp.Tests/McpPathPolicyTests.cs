@@ -1,8 +1,8 @@
+namespace Diligent.Mcp.Tests;
+
 using Diligent.Core.IO;
 using Diligent.Json;
 using Xunit;
-
-namespace Diligent.Mcp.Tests;
 
 /// McpPathPolicy: every path argument was taken as given, so an agent could be led to write a
 /// screenshot over any file, or import one from anywhere. The policy allows the project and the

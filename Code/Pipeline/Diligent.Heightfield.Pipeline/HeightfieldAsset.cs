@@ -1,8 +1,8 @@
+namespace Diligent.Heightfield.Pipeline;
+
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Heightfield.Pipeline;
 
 /// A square heightfield over an XZ footprint, its samples mapped onto a world height range.
 ///

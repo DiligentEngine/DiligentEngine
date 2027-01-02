@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Mcp;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Behavior.Resource;
@@ -12,8 +14,6 @@ using Diligent.Scenes.Resource;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Integration.Mcp.McpCalls;
-
-namespace Diligent.Integration.Mcp;
 
 /// The scene tools as an agent uses them: author, validate, write, read back byte for byte, and
 /// the real refusals, over XML a REAL SaveScene wrote so the tools are proven against the

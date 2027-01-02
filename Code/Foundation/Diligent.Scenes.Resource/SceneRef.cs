@@ -1,9 +1,9 @@
+namespace Diligent.Scenes.Resource;
+
 using System;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Diligent.Scenes.Resource;
 
 /// A field naming a scene (a level's exit, the next course): its id, which a level load takes.
 ///

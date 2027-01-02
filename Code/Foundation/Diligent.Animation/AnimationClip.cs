@@ -1,8 +1,8 @@
+namespace Diligent.Animation;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.Animation;
 
 /// The travel a clip carries for root motion, baked at cook: the root's position and its turn
 /// about +Y at each time, in the space the motion is applied in (model space for a skeleton root

@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A menu bar (2 menus) under a scene root, ready to receive input. No font is set, so each button
 /// is 2 times the padding (24px) wide and the bar is its bar height tall: a deterministic layout.

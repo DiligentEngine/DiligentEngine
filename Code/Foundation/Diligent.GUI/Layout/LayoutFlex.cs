@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // Flex: CSS's flexbox algorithm. Base sizes, then lines, then grow or shrink with minimums
 // freezing, then stretch, justify and align.

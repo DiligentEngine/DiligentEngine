@@ -1,11 +1,11 @@
+namespace Diligent.GUI.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.GUI.Resources;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.GUI.Pipeline;
 
 /// Cooks a linked GUI source after validating it: what cannot be read fails the cook, what was
 /// dropped is a warning with its line, and the text goes through to the cooked record. What the

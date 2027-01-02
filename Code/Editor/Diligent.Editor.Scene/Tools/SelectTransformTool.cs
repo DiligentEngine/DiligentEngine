@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -7,8 +9,6 @@ using Diligent.Render;
 using Diligent.Scenes;
 using Diligent.Shell;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene;
 
 /// The default viewport tool: click picks an entity, Ctrl-click toggles it, empty space clears, a
 /// drag on empty space is a marquee, and the transform gizmo over the selection takes the pointer

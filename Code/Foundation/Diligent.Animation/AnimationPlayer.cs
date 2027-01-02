@@ -1,9 +1,9 @@
+namespace Diligent.Animation;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Animation;
 
 /// Single clip playback for ONE skeleton instance: the clock, the looping, the events, and the
 /// skinning matrices it all turns into.

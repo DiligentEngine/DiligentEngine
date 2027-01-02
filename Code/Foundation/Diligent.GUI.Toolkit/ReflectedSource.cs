@@ -1,11 +1,11 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
 using Diligent.Core.Serialization;
-
-namespace Diligent.GUI;
 
 // The property source over the GUI's reflection: one reflected object or several of one type, their
 // properties as the grid's paths. A type is reflected by its [GuiReflect] table (GuiTypeInfo): its

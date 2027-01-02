@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -7,8 +9,6 @@ using Diligent.Editor.Core;
 using Diligent.Editor.ViewportTools;
 using Diligent.GUI;
 using GuiImage = Diligent.GUI.Image;
-
-namespace Diligent.Editor.Scene;
 
 // The scene page's viewport tools: each an action, `scene.tool.<id>`, toggling it over the page (so
 // the menu bar, the palette, a chord the user binds and MCP reach it; it had only the bar),

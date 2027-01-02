@@ -1,10 +1,10 @@
+namespace Particles;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Pipeline.Core;
 using Diligent.Resource;
-
-namespace Particles;
 
 /// Bakes the authored effect into its cooked resource and resolves its soft references.
 public sealed class ParticleEffectAssetBuilder : IAssetBuilder

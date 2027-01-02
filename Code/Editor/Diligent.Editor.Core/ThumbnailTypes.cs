@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Core;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -6,8 +8,6 @@ using Diligent.Core.IO;
 using Diligent.Resource;
 using Diligent.Scenes;
 using Diligent.VFS;
-
-namespace Diligent.Editor.Core;
 
 /// A shared behaviour debugger breakpoint: a code page's gutter toggles them per source file and
 /// line, a Game run applies them to its debugger. Plain data, so a remote debugger consumes the

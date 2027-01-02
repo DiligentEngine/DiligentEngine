@@ -1,3 +1,5 @@
+namespace Diligent.ModelImporter.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -9,8 +11,6 @@ using Diligent.Pipeline.Importer;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.IO.Path;
-
-namespace Diligent.ModelImporter.Tests;
 
 /// The files a text model points at travel with it.
 ///

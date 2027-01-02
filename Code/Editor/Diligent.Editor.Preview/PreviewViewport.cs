@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Preview;
+
 using System;
 using Diligent.Core;
 using Diligent.Editor.Camera;
@@ -10,8 +12,6 @@ using Diligent.Render;
 using Diligent.Runtime.Client;
 using Diligent.Scenes;
 using Diligent.Shell;
-
-namespace Diligent.Editor.Preview;
 
 /// The shared 3D-preview substrate for the asset pages (mesh, clip, skeleton, material, particle,
 /// animgraph, collision): a GUI Viewport the GUI host binds, places and routes, a private preview

@@ -1,10 +1,10 @@
+namespace Diligent.Samples.RHI.Sample022_StencilOutline;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample022_StencilOutline;
 
 /// What the vertex shader is handed each draw.
 [StructLayout(LayoutKind.Sequential)]

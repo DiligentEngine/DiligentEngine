@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Animation;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Animation;
@@ -7,8 +9,6 @@ using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Animation;
 
 /// Instanced skinning for CROWDS: the companion to an instanced mesh that makes its instances
 /// animate from a few shared poses.

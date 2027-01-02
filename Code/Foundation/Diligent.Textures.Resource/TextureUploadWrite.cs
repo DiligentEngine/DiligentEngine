@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.Textures.Resource;
+
+using Diligent.RHI;
 
 /// One WriteTexture an upload will make: which slice of the cooked payload goes where.
 public struct TextureUploadWrite

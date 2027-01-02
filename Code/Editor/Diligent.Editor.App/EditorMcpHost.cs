@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
@@ -11,10 +13,7 @@ using Diligent.Mcp;
 using Diligent.Mcp.Http;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
-
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.App;
 
 /// What EditorMcpHost.Start binds and writes.
 public struct EditorMcpHostConfig

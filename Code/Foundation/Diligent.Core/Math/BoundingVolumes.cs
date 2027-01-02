@@ -1,7 +1,7 @@
+namespace Diligent.Core;
+
 using System;
 using System.Diagnostics;
-
-namespace Diligent.Core;
 
 /// The cross-type bounding volume tests.
 ///

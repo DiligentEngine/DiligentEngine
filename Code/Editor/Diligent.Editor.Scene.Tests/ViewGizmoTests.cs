@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System.Globalization;
 using Diligent.Core;
 using Diligent.Editor.Camera;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// The orientation gizmo's pure parts: where the knobs sit for a camera, which one a click lands on,
 /// the angles a knob snaps the camera to, and the labels and colours.

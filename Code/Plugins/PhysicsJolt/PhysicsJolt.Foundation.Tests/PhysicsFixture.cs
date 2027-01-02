@@ -1,8 +1,7 @@
-using Diligent.Core;
-
-using static Diligent.Core.Math;
-
 namespace Diligent.Physics.Tests;
+
+using Diligent.Core;
+using static Diligent.Core.Math;
 
 /// What every world test is built out of.
 ///

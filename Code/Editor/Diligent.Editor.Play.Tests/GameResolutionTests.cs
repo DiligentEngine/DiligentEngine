@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Play.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -6,8 +8,6 @@ using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.Engine.Project;
 using Xunit;
-
-namespace Diligent.Editor.Play.Tests;
 
 /// The Game tab's resolution dropdown and how it puts the game on its target.
 public class GameResolutionTests

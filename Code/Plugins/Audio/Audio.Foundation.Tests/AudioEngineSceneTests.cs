@@ -1,11 +1,10 @@
+namespace Diligent.Audio.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
 using static Diligent.Audio.Tests.AudioEngineFixture;
-
-namespace Diligent.Audio.Tests;
 
 /// The per scene machinery: the child groups a scene pauses and tears down, the reverb its zones
 /// drive, the sends its voices feed, the distance filter, music, and the streaming seam.

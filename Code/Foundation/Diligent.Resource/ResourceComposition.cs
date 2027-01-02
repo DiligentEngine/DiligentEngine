@@ -1,8 +1,8 @@
+namespace Diligent.Resource;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Resource;
 
 /// What a host offers the factories that need more than themselves (a graphics device, a shader
 /// system), asked for by type: a factory's description names the service it needs, and the host

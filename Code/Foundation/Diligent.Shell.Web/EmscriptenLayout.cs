@@ -1,8 +1,8 @@
+namespace Diligent.Shell.Web;
+
 using System;
 using System.Runtime.CompilerServices;
 using System.Text;
-
-namespace Diligent.Shell.Web;
 
 /// The fixed arrays html5.h's event structs embed, and the one thing needed to read a string out
 /// of them.

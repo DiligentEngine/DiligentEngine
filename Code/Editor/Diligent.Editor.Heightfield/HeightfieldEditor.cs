@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Heightfield;
+
 using System;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Heightfield.Pipeline;
-
-namespace Diligent.Editor.Heightfield;
 
 /// The heightfield editor's composition: the asset serializables, its page and its thumbnail
 /// generator when the context has a thumbnail service.

@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.RenderGraph;
+
+using System;
 
 /// The slice of a texture an access covers, which is what lets two passes write different shadow
 /// cascades of one array without the solver calling it a hazard.

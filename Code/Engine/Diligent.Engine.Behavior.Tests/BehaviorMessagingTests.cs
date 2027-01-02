@@ -1,9 +1,9 @@
+namespace Diligent.Engine.Behavior.Tests;
+
 using Diligent.Behavior;
 using Diligent.Behavior.Resource;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Engine.Behavior.Tests;
 
 /// What a behaviour hears: messages sent to its entity, events published on its scene's bus, and
 /// the entity events a domain posts, all delivered at the top of a tick and only to what listens.

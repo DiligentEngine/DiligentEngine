@@ -1,11 +1,11 @@
+namespace Terrain.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Heightfield;
 using Diligent.Render;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Terrain.Tests;
 
 /// The GPU splat caches: the weight and index texture PAIR per painted raster, the palette
 /// array and its tile scale buffer, and what a paint or a scale edit does to each.

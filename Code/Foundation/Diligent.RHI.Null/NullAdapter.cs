@@ -1,8 +1,8 @@
+namespace Diligent.RHI.Null;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.RHI.Null;
 
 /// The single adapter the null backend offers, reporting itself as a CPU device.
 ///

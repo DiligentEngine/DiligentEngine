@@ -1,10 +1,10 @@
+namespace Diligent.Materials.Tests;
+
 using System;
 using System.Globalization;
 using Diligent.RHI;
 using Diligent.Shaders;
 using Xunit;
-
-namespace Diligent.Materials.Tests;
 
 /// The pipeline key: what it distinguishes, and what the predefined layouts describe.
 public class PipelineConfigTests

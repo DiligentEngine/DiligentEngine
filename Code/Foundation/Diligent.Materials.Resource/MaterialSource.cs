@@ -1,3 +1,5 @@
+namespace Diligent.Materials.Resource;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.RHI;
 using Diligent.Shaders;
-
-namespace Diligent.Materials.Resource;
 
 /// An authored material: a shader reference, the declared properties, the render state
 /// presets, and the packed default uniform blob.

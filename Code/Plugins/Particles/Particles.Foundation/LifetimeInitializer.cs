@@ -1,7 +1,7 @@
+namespace Particles;
+
 using Diligent.Core.Serialization;
 using static Diligent.Core.Math;
-
-namespace Particles;
 
 /// Sets how long a particle lives, and starts its age at nothing.
 [Diligent.Core.DisplayName("Lifetime")]

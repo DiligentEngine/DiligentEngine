@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Fonts.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using Diligent.Editor.App;
@@ -5,8 +7,6 @@ using Diligent.Editor.Core;
 using Diligent.Fonts.Pipeline;
 using Diligent.VFS;
 using Xunit;
-
-namespace Diligent.Editor.Fonts.Tests;
 
 /// The font editor's registration, size list, the asset's snapshot and thumbnail.
 public class FontEditorTests

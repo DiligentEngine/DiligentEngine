@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Core.Tests;
+
+using Diligent.Core.Serialization;
 
 /// The opt-out: a type whose stored shape is not its field list.
 ///

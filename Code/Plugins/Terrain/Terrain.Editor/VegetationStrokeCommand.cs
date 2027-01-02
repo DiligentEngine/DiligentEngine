@@ -1,9 +1,9 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Editor.Core;
 using Diligent.Resource;
-
-namespace Terrain;
 
 /// One paint stroke as one undo step: the touched region of ONE mask plane, before and
 /// after, written back with a version bump so the scatter regrows.

@@ -1,13 +1,12 @@
+namespace Diligent.Engine.GUI.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using Xunit;
-
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.GUI.Tests;
 
 /// The GUI's components through the scene format: what is authored comes back, under its fixed
 /// keys.

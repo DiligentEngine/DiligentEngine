@@ -1,3 +1,5 @@
+namespace Dialogue;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -6,8 +8,6 @@ using System.Runtime.CompilerServices;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Runtime;
-
-namespace Dialogue;
 
 /// Dialogue.Editor: the Editor part of the engine's official dialogue package, which only the
 /// editor loads. Load adds the dialogue file's, the cast's and the dialogue assets' pages to the

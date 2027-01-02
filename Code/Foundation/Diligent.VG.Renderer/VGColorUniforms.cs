@@ -1,8 +1,8 @@
+namespace Diligent.VG.Renderer;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.VG;
-
-namespace Diligent.VG.Renderer;
 
 /// A layer's colour filter pass's uniform (vg_color.ps's VGColor), in a VGUniforms-sized slot:
 /// the matrix's rows (each output channel's weights on r, g, b, and its offset) and the blend

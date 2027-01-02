@@ -1,9 +1,9 @@
+namespace Terrain;
+
 using System;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Editor.ViewportTools;
-
-namespace Terrain;
 
 /// The terrain editor's composition on the GUI: the scene view's brushes (sculpt, paint layers,
 /// cut holes), their panels, the splatmap thumbnails and the Terrain asset page. Each

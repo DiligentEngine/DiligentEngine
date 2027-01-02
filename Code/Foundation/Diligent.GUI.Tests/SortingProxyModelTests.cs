@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using System.Text;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// SortingProxyModel: reordering a source model's rows by a column (numeric by value, strings
 /// lexically), toggling ascending and descending, mapping proxy rows to source, and re-sorting

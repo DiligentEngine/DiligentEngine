@@ -1,7 +1,7 @@
+namespace Diligent.Core;
+
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Core;
 
 /// Six Planes and eight Corners derived from a view-projection matrix.
 ///

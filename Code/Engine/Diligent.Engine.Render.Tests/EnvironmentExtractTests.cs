@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Render;
@@ -7,8 +9,6 @@ using Diligent.Textures.Resource;
 using Xunit;
 using static Diligent.Core.Math;
 using static Diligent.Engine.Render.Tests.Near;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// The scene's environment reaching the snapshot: the sky product's IDENTITY and shape, and
 /// the lighting dimmers beside it.

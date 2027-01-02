@@ -1,7 +1,7 @@
+namespace Zstd.Tests;
+
 using System.Runtime.InteropServices;
 using Xunit;
-
-namespace Zstd.Tests;
 
 /// The binding against the real zstd-c.
 ///

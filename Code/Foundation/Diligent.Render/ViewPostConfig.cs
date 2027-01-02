@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// The RESOLVED post processing parameters for one view.
 ///

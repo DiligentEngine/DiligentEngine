@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Models.IO;
+
+using System;
 
 /// A loader for one model file format.
 ///

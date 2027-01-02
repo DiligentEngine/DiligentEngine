@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-
-namespace Diligent.GUI;
 
 // ShelfPacker: where the picture baker's atlas puts each picture on a page. Rows (shelves) across
 // the page, each as tall as the first picture it took; a picture goes on the lowest shelf it fits

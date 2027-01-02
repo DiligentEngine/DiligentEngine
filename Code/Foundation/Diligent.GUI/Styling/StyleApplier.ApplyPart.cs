@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.GUI;
+
+using System;
 
 // A pseudo-element style applied to a widget part, such as slider::thumb, checkbox::box or
 // window::title.

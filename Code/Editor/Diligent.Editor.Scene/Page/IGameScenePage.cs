@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using Diligent.Editor.Camera;
 using Diligent.Editor.Core;
 using Diligent.Json;
-
-namespace Diligent.Editor.Scene;
 
 /// A page running the game in a scene (a Game tab), as the scene tools read it: entity_inspect with
 /// `pie` reads the scene of the one with that id. Play in editor implements it, through its

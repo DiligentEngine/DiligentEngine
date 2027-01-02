@@ -1,7 +1,7 @@
+namespace Diligent.Core;
+
 using System;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Core;
 
 /// Which operating system the program runs on, where the framework's own answer is not enough.
 ///

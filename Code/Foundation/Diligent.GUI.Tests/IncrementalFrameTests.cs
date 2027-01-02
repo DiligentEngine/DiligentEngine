@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.VG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 // Incremental frames: a frame restyles only the widgets that changed and their subtrees, lays out
 // only the containers that asked, once per frame, and an idle GUI needs no frame at all.

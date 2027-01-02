@@ -1,9 +1,9 @@
-using System;
+namespace Diligent.Shaders.System.Tests;
+
+using global::System;
 using Diligent.RHI;
 using Diligent.RHI.Null;
 using Xunit;
-
-namespace Diligent.Shaders.System.Tests;
 
 /// One Null backend device, and one DXC compiler, for a whole suite.
 ///

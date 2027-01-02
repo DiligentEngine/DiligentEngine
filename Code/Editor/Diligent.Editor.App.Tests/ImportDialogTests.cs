@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -17,8 +19,6 @@ using Xunit;
 using Label = Diligent.GUI.Label;
 using Panel = Diligent.GUI.Panel;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The type the tests' box files are listed by, so a preview can be registered for it.
 public class ImportPreviewThing : ISerializable

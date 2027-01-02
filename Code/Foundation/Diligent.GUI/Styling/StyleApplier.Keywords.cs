@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.GUI;
+
+using System;
 
 // A sheet's keywords read as the layout's enumerations.
 //

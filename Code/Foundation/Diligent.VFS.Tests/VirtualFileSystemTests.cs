@@ -1,11 +1,11 @@
+namespace Diligent.VFS.Tests;
+
 using System;
 using System.Text;
 using Diligent.Core.IO;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.VFS.Tests;
 
 /// The mount table: what a scheme routes to, what a schemeless path does, and what the router
 /// deliberately does not claim to be.

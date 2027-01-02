@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Particles;
+
+using Diligent.Core.Reflection;
 
 /// How a trail ribbon lays its texture out.
 [Reflect]

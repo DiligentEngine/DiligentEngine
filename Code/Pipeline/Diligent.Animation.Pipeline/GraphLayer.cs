@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.Animation.Pipeline;
+
+using System.Collections.Generic;
 
 /// One layer in the edit model: its states, its transitions and an optional bone mask.
 public sealed class GraphLayer

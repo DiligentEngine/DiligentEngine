@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.RHI.Tests;
+
+using Xunit;
 
 /// Descriptor DEFAULTS and factories.
 ///

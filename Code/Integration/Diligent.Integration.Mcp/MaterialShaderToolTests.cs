@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Mcp;
+
 using Diligent.Editor.Mcp;
 using Diligent.Editor.Project;
 using Diligent.Json;
@@ -9,8 +11,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Integration.Mcp.McpCalls;
-
-namespace Diligent.Integration.Mcp;
 
 /// material_set_shader does what the material page's Shader row does: a material put on a cooked
 /// custom shader is saved in the shader's layout (so its cook has nothing to drop), and put back

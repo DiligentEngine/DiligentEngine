@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Scene;
+
 using System.Collections.Generic;
 using Diligent.Render;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene;
 
 /// Gizmos a module outside the scene editor adds for its components (a plugin's): every scene page
 /// asks each provider for its renderers as it opens, after the built-in ones.

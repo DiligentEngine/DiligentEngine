@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.VG;
+
+using Diligent.Core;
 
 /// One colour everywhere.
 public sealed class VGSolidFill : IVGFill

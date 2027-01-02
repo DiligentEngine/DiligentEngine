@@ -1,11 +1,11 @@
+namespace Diligent.Sprites.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Xml;
 using Diligent.Xml.Serialization;
 using Xunit;
-
-namespace Diligent.Sprites.Tests;
 
 /// A sheet's frames in their stored form: one line a frame in text, fields in binary.
 public class SpriteFrameListTests

@@ -1,8 +1,8 @@
+namespace Diligent.RenderGraph;
+
 using System;
 using System.Collections.Generic;
 using Diligent.RHI;
-
-namespace Diligent.RenderGraph;
 
 /// One pass: what it touches, what it attaches, what it depends on, and the body it records.
 ///

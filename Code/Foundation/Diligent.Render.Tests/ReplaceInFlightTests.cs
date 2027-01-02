@@ -1,3 +1,5 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -5,8 +7,6 @@ using Diligent.RenderGraph;
 using Diligent.RHI;
 using Diligent.RHI.Null;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// Replacing GPU resources while frames in flight may use them: the renderer destroys what it
 /// replaces at once, and the device keeps it until the GPU is done, so nothing waits for the GPU

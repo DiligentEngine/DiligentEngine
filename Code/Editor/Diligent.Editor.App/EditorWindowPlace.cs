@@ -1,10 +1,9 @@
+namespace Diligent.Editor.App;
+
 using System;
 using Diligent.Editor.Core;
 using Diligent.Shell;
-
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.App;
 
 /// The editor's main window between runs: put where the user left it, or on a first run most of
 /// the primary screen, centred and maximized; watched while the editor runs, and remembered when

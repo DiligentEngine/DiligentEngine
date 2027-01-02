@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.GUI;
+
+using System;
 
 /// The value of a slider, a scroll bar, a progress bar or a number field, after Godot's Range: a
 /// value between a minimum and a maximum, snapped to a step, a page (a scroll bar's visible

@@ -1,8 +1,8 @@
+namespace Diligent.Net.Tls;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Net.Tls;
 
 /// A connection's plaintext, over whatever carries it: Pump moves the bytes (and the connect and
 /// the handshake on), then Send and Receive work as a TcpSocket's do (bytes moved, nought for

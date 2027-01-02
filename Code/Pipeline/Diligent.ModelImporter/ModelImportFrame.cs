@@ -1,9 +1,9 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using Diligent.Core;
 using Diligent.Models;
 using static Diligent.Core.Math;
-
-namespace Diligent.ModelImporter;
 
 /// Scale and up axis applied to a loaded model before its import fans out: each root node's
 /// transform, and the keys of the clips that move a root node, so its meshes, skeleton and clips

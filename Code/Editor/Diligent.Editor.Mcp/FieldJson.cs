@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using System.Collections;
 using System.Globalization;
@@ -6,8 +8,6 @@ using Diligent.Core.Reflection;
 using Diligent.Json;
 using Diligent.Resource;
 using Diligent.Scenes;
-
-namespace Diligent.Editor.Mcp;
 
 /// A value's fields as JSON, and a JSON value as what a field takes: what the field property
 /// source reads and writes through, and what entity_inspect reads and component_set writes (a

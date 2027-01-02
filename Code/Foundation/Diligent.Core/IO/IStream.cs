@@ -1,8 +1,8 @@
+namespace Diligent.Core.IO;
+
 using System;
 using System.Runtime.InteropServices;
 using SeekOrigin = System.IO.SeekOrigin;
-
-namespace Diligent.Core.IO;
 
 /// Read, write and seek over a sequence of bytes.
 ///

@@ -1,13 +1,14 @@
-using System;
-using System.Text;
+namespace Diligent.Shaders.System.Tests;
+
+using global::System;
+using global::System.Text;
 using Diligent.Core.IO;
 using Diligent.RHI;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.Shaders.System.Tests;
+using ShaderStage = Diligent.Shaders.ShaderStage;
 
 /// The one place that decides between compiling on demand and serving a cooked pack.
 public class ShaderSystemHostTests : IClassFixture<NullDeviceFixture>

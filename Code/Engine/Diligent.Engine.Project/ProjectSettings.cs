@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Project;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -7,8 +9,6 @@ using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Runtime;
 using Diligent.Settings;
-
-namespace Diligent.Engine.Project;
 
 /// The shared, committed part of a project: the Project.xml payload.
 ///

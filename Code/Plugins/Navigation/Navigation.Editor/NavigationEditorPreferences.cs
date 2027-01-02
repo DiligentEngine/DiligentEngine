@@ -1,8 +1,8 @@
+namespace Navigation;
+
 using System;
 using Diligent.Editor.Core;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Navigation;
 
 /// The Preferences contribution and the live toggle values.
 public static class NavigationEditorPreferences

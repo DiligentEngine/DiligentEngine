@@ -1,8 +1,8 @@
+namespace Diligent.Fonts.Tests;
+
 using System;
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.Fonts.Tests;
 
 /// The xunit collection for the suites that read or write the PROCESS WIDE bidi resolver.
 ///

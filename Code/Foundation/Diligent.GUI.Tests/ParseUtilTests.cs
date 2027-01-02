@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// The two splitters every CSS value parser goes through: the top level split and the function
 /// call split, taken out of StyleValue.bf so that Easing and Motion need not wait for the cycle.

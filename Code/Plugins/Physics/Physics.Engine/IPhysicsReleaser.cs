@@ -1,6 +1,6 @@
-using Diligent.Physics;
-
 namespace Diligent.Engine.Physics;
+
+using Diligent.Physics;
 
 /// Where a physics component's runtime handle goes when the component does (removed, or its entity
 /// destroyed): the scene's physics system, which drops it at its next reconcile in dependency

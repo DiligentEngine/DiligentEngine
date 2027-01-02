@@ -1,9 +1,9 @@
+namespace Diligent.Imaging.Resource;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Diligent.Imaging.Resource;
 
 /// A cooked CPU image: its shape, and the pixels themselves.
 ///

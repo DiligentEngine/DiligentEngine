@@ -1,8 +1,8 @@
+namespace Diligent.Pipeline.Importer;
+
 using System;
 using System.Collections.Generic;
 using System.Threading;
-
-namespace Diligent.Pipeline.Importer;
 
 /// What kind of asset an import plan entry would create, which is how the review dialog groups
 /// them. The built-in kinds are named here; others are registered (ImportResourceKinds: a

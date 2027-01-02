@@ -1,11 +1,12 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using Diligent.Core.IO;
 using Xunit;
 using BufferedStream = Diligent.Core.IO.BufferedStream;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
 using SeekOrigin = System.IO.SeekOrigin;
-
-namespace Diligent.Core.Tests;
+using Math = Diligent.Core.Math;
 
 /// The buffer is deliberately smaller than the payload in every case, so each one crosses the
 /// boundary several times. A buffer bigger than the data would never exercise a refill or a

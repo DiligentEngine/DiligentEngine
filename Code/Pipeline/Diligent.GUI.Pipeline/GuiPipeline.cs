@@ -1,10 +1,10 @@
+namespace Diligent.GUI.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.GUI.Pipeline;
 
 // The GUI's sources, cooked (tooling: never linked by the runtime, nor in a web or shipping build).
 //

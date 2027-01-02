@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Fonts;
+
+using Diligent.Core;
 
 /// Where to draw an underline or a strikethrough, and how thick.
 [NoAlloc]

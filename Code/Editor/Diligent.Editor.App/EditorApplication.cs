@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -25,11 +27,8 @@ using Diligent.Runtime;
 using Diligent.Runtime.Client;
 using Diligent.Shell;
 using Diligent.VFS;
-
 using CorePath = Diligent.Core.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.App;
 
 /// The editor as a runtime IApplication. It keeps the lifecycle alone: it configures the engine,
 /// starts its parts in order, hands each frame to them and shuts them down. The parts are their own

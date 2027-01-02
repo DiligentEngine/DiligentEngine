@@ -1,8 +1,8 @@
+namespace Diligent.Xml.Tests;
+
 using System.Collections.Generic;
 using System.Text;
 using Xunit;
-
-namespace Diligent.Xml.Tests;
 
 /// The node types and the tree they form.
 public class NodeTests

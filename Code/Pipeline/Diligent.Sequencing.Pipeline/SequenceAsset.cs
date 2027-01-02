@@ -1,3 +1,5 @@
+namespace Diligent.Sequencing.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -6,8 +8,6 @@ using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
 using Diligent.Sequencing.Resource;
-
-namespace Diligent.Sequencing.Pipeline;
 
 /// The authored sequence.
 ///

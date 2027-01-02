@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -10,8 +12,6 @@ using Diligent.Scenes.Resource;
 using Diligent.Textures.Resource;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// A camera with a render texture target: never the screen camera, rendered at its texture's
 /// aspect when active and on its interval, its target stored with the scene.

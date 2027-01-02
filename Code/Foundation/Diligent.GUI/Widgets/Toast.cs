@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-
-namespace Diligent.GUI;
 
 // Toasts: short notices that leave by themselves, one host for a game and an editor alike. A
 // ToastHost is a widget the application places over a window: only its cards take the pointer, and

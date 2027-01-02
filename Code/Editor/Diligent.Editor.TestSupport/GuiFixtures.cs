@@ -1,7 +1,7 @@
+namespace Diligent.Editor.TestSupport;
+
 using Diligent.Core;
 using Diligent.GUI;
-
-namespace Diligent.Editor.TestSupport;
 
 /// The GUI a headless case builds its view in.
 ///

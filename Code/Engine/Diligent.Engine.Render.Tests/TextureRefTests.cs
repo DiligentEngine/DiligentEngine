@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render.Tests;
+
 using System;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
@@ -6,8 +8,6 @@ using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using Xunit;
 using static Diligent.Engine.Render.Tests.Near;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// Sprite and decal texture references: the IDS have to survive a scene round trip. Resolving
 /// one to a live product is the texture factory's own path.

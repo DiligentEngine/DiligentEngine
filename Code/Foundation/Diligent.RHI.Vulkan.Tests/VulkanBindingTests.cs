@@ -1,9 +1,9 @@
+namespace Diligent.RHI.Vulkan.Tests;
+
 using System;
 using Diligent.RHI;
 using Diligent.RHI.Vulkan;
 using Xunit;
-
-namespace Diligent.RHI.Vulkan.Tests;
 
 /// Descriptor layouts, pipeline layouts and bind groups, on the real device.
 ///

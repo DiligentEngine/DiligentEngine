@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Profiling;
+
+using System;
 
 /// What ProfileScope hands to a using statement. Closing the block closes the scope, if it opened
 /// one: a scope begun while the profiler was unarmed opened nothing, and closing it after an Arm

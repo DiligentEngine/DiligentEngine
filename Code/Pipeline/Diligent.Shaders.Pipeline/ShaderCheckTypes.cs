@@ -1,6 +1,6 @@
-using System.Globalization;
-
 namespace Diligent.Shaders.Pipeline;
+
+using global::System.Globalization;
 
 /// One error in a shader: where (the file it is in, which may be an engine library file the shader
 /// includes; 1 based line and column, nought when unknown) and what.

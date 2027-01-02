@@ -1,9 +1,9 @@
+namespace Navigation;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
-
-namespace Navigation;
 
 /// The baked navmesh for one zone.
 ///

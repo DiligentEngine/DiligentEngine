@@ -1,10 +1,10 @@
+namespace Diligent.Scenes.Resource;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
-
-namespace Diligent.Scenes.Resource;
 
 /// Putting an instance back to its template, and carrying a template edit out to every
 /// instance of it.

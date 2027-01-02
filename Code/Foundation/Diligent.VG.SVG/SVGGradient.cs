@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.VG.SVG;
+
+using System.Collections.Generic;
 
 /// A parsed gradient definition, resolved against a referencing element later.
 ///

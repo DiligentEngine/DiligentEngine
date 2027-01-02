@@ -1,8 +1,8 @@
+namespace Diligent.Core.Serialization;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-
-namespace Diligent.Core.Serialization;
 
 /// The concrete base backends extend, holding the mode, the data-version scopes and a sticky
 /// error.

@@ -1,11 +1,11 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.GUI;
 using Xunit;
-
-namespace Diligent.Editor.App.Tests;
 
 /// What assets carry when dragged: the payload they make, read back whole; a target that takes
 /// some types taking one or naming why not (several, a type it does not take); anything else not

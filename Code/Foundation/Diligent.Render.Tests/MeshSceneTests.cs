@@ -1,3 +1,5 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -6,8 +8,6 @@ using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// The mesh scene: objects by handle, batches by exact key, a batch's members packed in a
 /// contiguous slot range that grows and shrinks, free ranges merged and compacted, the records and

@@ -1,10 +1,10 @@
+namespace Diligent.Pipeline.Importer;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Pipeline.Importer;
 
 /// Turns one OS file into a source under the project's sources tree plus the typed asset instances
 /// that point at it.

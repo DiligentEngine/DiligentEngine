@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
 using static Diligent.Editor.Scene.Tests.GizmoFixture;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// The gizmo's geometry: ray distances, hover priorities, and the three drag kinds.
 public class GizmoTests

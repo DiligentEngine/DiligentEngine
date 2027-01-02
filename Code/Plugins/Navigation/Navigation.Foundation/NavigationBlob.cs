@@ -1,10 +1,10 @@
+namespace Navigation;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Navigation;
 
 /// The serialized navmesh blob: a self describing header, the tile grid it was baked on, and
 /// one record per non empty tile.

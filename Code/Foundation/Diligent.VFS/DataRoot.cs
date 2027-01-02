@@ -1,10 +1,10 @@
+namespace Diligent.VFS;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.VFS;
 
 /// Finds the data root: the directory holding runtime assets, identified by a marker file.
 ///

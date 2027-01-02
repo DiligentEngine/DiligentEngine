@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.Render;
+
+using Diligent.RHI;
 
 /// One entry of a pass's per format pipeline cache.
 public struct PipelineEntry

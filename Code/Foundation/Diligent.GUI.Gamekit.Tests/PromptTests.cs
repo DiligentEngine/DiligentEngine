@@ -1,9 +1,10 @@
+namespace Diligent.GUI.Gamekit.Tests;
+
 using System;
 using System.Text;
 using Diligent.Input;
 using Xunit;
-
-namespace Diligent.GUI.Gamekit.Tests;
+using InputKind = Diligent.GUI.InputKind;
 
 /// What the prompt tests build bindings and sets with.
 internal static class PromptFixtures

@@ -1,9 +1,9 @@
+namespace Diligent.Integration.Composition;
+
 using Diligent.Engine.Behavior;
 using Diligent.Engine.Composition;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Integration.Composition;
 
 /// The update order across the domains, on a scene composed as a game composes it: the scene's
 /// behaviours run before the systems that act on what one writes, so a destination or a graph

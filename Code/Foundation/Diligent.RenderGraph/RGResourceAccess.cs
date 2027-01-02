@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.RenderGraph;
+
+using Diligent.RHI;
 
 /// One access a pass declared: what it touches, how, and which part of it.
 public struct RGResourceAccess

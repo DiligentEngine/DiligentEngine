@@ -1,9 +1,9 @@
+namespace Diligent.Pipeline.Cook.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Pipeline.Cook.Tests;
 
 /// Cooks a number that ENCODES the target, so a case can see which profile a product was built
 /// under, plus a sidecar so the copy forward path's stream copy is exercised too.

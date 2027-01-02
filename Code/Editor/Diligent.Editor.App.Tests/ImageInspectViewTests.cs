@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -6,8 +8,6 @@ using Diligent.Core.IO;
 using Diligent.GUI;
 using Diligent.Image.IO;
 using Xunit;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The image pages' picture (ImageInspectView): it fits its view, centred, until zoomed or
 /// panned; the wheel zooms about the pointer, a drag pans, Fit and 1:1; a picture of another size

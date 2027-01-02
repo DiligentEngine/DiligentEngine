@@ -1,3 +1,5 @@
+namespace Diligent.Sequencing;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -6,8 +8,6 @@ using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.PropertyAnimation;
 using Diligent.Scenes;
-
-namespace Diligent.Sequencing;
 
 /// Any property a target source finds (a component on the bound entity, or its transform; a
 /// scene's settings), as property animation's track (its keys, its target, its sampling).

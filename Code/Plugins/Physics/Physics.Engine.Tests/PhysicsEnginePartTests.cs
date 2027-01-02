@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Physics.Tests;
+
 using System;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
@@ -8,8 +10,6 @@ using Diligent.Runtime;
 using Diligent.Scenes;
 using PhysicsJolt;
 using Xunit;
-
-namespace Diligent.Engine.Physics.Tests;
 
 /// The physics plugins' Engine parts: what a project that enables them gets, what physics refuses
 /// without a backend, and what leaves with them.

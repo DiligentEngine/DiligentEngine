@@ -1,8 +1,8 @@
+namespace Diligent.VG.SVG;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.VG.SVG;
 
 /// A parsed document: its size, its elements, and the gradients they refer to.
 public sealed class SVGDocument

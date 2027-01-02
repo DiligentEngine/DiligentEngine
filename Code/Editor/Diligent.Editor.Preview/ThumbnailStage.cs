@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Preview;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Logging;
@@ -9,14 +11,10 @@ using Diligent.Imaging;
 using Diligent.Render;
 using Diligent.Resource;
 using Diligent.RHI;
-
 using ResourceState = Diligent.RHI.ResourceState;
 using Diligent.Runtime.Client;
 using Diligent.Scenes;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Preview;
 
 public enum ThumbnailStageState : byte
 {

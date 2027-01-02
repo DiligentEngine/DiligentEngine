@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // The dispatcher's mutable state, kept in one file because reading it together is the only way to
 // see what the thing actually tracks: a pointer, a focus, a press, a drag, a gesture, a tooltip,

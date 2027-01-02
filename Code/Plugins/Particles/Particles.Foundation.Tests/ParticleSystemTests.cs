@@ -1,9 +1,9 @@
+namespace Particles.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Particles.Tests;
 
 /// The per frame loop: emission, integration, ageing, the budget, level of detail and
 /// determinism.

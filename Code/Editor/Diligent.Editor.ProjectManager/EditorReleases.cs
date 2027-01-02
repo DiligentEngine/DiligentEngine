@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,10 +7,7 @@ using Diligent.Editor.Project;
 using Diligent.Engine.Project;
 using Diligent.Json;
 using Diligent.Runtime;
-
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.App;
 
 /// An editor a release offers for this platform, as the release's index
 /// (editors-&lt;platform&gt;.json) gives it.

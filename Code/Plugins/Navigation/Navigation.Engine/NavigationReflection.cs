@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Navigation;
+
+using Diligent.Core.Reflection;
 
 /// The generated catalog of this module's reflected types: the scene's navigation settings, and
 /// the states an agent reports.

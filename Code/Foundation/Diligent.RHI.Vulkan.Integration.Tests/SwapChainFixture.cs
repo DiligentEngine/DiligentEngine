@@ -1,3 +1,5 @@
+namespace Diligent.RHI.Vulkan.Integration.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
@@ -5,8 +7,6 @@ using Diligent.RHI.Vulkan;
 using Diligent.Shell;
 using Diligent.Shell.SDL3;
 using Xunit;
-
-namespace Diligent.RHI.Vulkan.Integration.Tests;
 
 /// A real window, a real surface, and a device that can present to it.
 ///

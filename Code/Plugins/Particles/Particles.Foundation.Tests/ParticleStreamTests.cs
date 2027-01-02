@@ -1,7 +1,7 @@
+namespace Particles.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Particles.Tests;
 
 /// The structure of arrays container: lazy allocation, checked typed access, and the swap
 /// remove that keeps it dense.

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using System.Globalization;
 using System.Text;
@@ -8,8 +10,6 @@ using Diligent.Core.Serialization;
 using Diligent.Editor.Project;
 using Diligent.Json;
 using Diligent.Mcp;
-
-namespace Diligent.Editor.Mcp;
 
 /// asset_data_read / asset_data_write: any asset's stored object as the text its envelope holds, for
 /// the data assets no other tool edits (an input map's actions and bindings, a material's

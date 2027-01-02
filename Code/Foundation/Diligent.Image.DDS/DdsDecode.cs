@@ -1,9 +1,9 @@
+namespace Diligent.Image.DDS;
+
 using System;
 using Diligent.Core;
 using Diligent.Imaging;
 using static Bcdec.Bcdec;
-
-namespace Diligent.Image.DDS;
 
 /// Decoding one DDS level to an Image: the block formats through bcdec, the uncompressed texels by
 /// swizzle.

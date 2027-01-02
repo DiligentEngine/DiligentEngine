@@ -1,8 +1,8 @@
+namespace Diligent.Render;
+
 using System;
 using Diligent.Core.Logging;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// A per frame ring of uniform or storage slots.
 ///

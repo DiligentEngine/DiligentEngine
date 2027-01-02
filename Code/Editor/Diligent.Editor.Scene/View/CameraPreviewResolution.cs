@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Scene;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Scenes;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Scene;
 
 /// What the camera preview should do this frame.
 public struct CameraPreviewResolution

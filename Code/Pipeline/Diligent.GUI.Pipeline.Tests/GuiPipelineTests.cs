@@ -1,3 +1,5 @@
+namespace Diligent.GUI.Pipeline.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -12,8 +14,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.IO.Path;
-
-namespace Diligent.GUI.Pipeline.Tests;
 
 /// The GUI pipeline's tests: a `.xml` document and a `.css` sheet cooked through their validating
 /// builders and loaded as products; what cannot be read fails the cook, what was dropped is said

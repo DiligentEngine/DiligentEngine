@@ -1,7 +1,7 @@
+namespace Diligent.Fonts.TrueType.Tests;
+
 using System.IO;
 using Diligent.Core;
-
-namespace Diligent.Fonts.TrueType.Tests;
 
 /// Finds and loads the Roboto the tests parse.
 ///

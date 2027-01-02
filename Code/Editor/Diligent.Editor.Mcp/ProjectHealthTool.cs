@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Behavior.Resource;
@@ -10,8 +12,6 @@ using Diligent.Pipeline.Cook;
 using Diligent.Pipeline.Core;
 using Diligent.Runtime;
 using Diligent.VFS;
-
-namespace Diligent.Editor.Mcp;
 
 /// project_health: one call = "is this project sound". Sweeps the whole source database with the
 /// SAME live machinery the other tools trust: dangling references (every forward edge whose target

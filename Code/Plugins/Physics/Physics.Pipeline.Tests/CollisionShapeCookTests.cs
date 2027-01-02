@@ -1,3 +1,5 @@
+namespace Diligent.Physics.Pipeline.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
@@ -11,8 +13,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.Math;
-
-namespace Diligent.Physics.Pipeline.Tests;
 
 /// The collision cook from a mesh to a body that simulates.
 ///

@@ -1,9 +1,9 @@
+namespace Diligent.Materials.PipelineCache.Tests;
+
 using Diligent.RHI;
 using Diligent.RHI.Null;
 using Diligent.Shaders;
 using Xunit;
-
-namespace Diligent.Materials.PipelineCache.Tests;
 
 /// Building, caching, and rebuilding a pipeline when its shader is reloaded.
 public class PipelineStateCacheTests

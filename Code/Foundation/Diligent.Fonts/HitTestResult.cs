@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Fonts;
+
+using Diligent.Core;
 
 /// Where a point landed in laid out text: the cluster it hit (its first character) and which
 /// half, so the caret goes before the cluster or after it (ClusterEnd).

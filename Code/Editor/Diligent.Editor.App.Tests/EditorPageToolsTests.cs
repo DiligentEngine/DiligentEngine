@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -15,8 +17,6 @@ using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 using static Diligent.Editor.App.Tests.McpCalls;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The asset the page tools' pages edit. An Asset, so its file name is its source name: the
 /// Beef set the record's source directly through `using internal`, where the port writes the

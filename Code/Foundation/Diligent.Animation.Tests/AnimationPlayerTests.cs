@@ -1,9 +1,9 @@
+namespace Diligent.Animation.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Animation.Tests;
 
 /// Single clip playback: the clock, the looping, the events, and the matrices.
 public class AnimationPlayerTests

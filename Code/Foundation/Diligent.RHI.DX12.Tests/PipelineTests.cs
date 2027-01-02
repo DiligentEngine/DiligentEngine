@@ -1,11 +1,11 @@
+namespace Diligent.RHI.DX12.Tests;
+
 using System;
 using Diligent.Core;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.Graphics.Direct3D;
 using Xunit;
-
-namespace Diligent.RHI.DX12.Tests;
 
 /// A real draw, through a real root signature, read back pixel for pixel.
 ///

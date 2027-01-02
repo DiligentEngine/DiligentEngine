@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Scene;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Render;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene;
 
 /// What a component gizmo draws with and against. Everything borrowed; the registry fills in the
 /// per entity fields as it walks.

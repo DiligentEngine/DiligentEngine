@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Physics;
+
 using System;
 using System.Globalization;
 using Diligent.Content;
@@ -12,8 +14,6 @@ using Diligent.Render;
 using Diligent.Resource;
 using Diligent.Runtime.Client;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Physics;
 
 /// The collision shape page, on the preview pages' markup (Data/Editor/PreviewPage.xml): the
 /// cooked collider's outline drawn in the preview, beside the asset's fields, its source mesh a

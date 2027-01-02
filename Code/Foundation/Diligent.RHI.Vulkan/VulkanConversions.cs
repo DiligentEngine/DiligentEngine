@@ -1,6 +1,6 @@
-using Evergine.Bindings.Vulkan;
-
 namespace Diligent.RHI.Vulkan;
+
+using Evergine.Bindings.Vulkan;
 
 /// Turning RHI enumerations into their Vulkan counterparts.
 ///

@@ -1,3 +1,5 @@
+namespace Navigation.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -8,8 +10,6 @@ using Diligent.Resource;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Navigation.Tests;
 
 /// A cooked navigation zone built into the loaded mesh a component binds.
 public class NavigationResourceTests

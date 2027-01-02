@@ -1,10 +1,10 @@
+namespace Diligent.Mcp.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Json;
 using Xunit;
-
-namespace Diligent.Mcp.Tests;
 
 /// The protocol layer: lifecycle, dispatch, and what each kind of failure looks like on the wire.
 public class McpServerTests

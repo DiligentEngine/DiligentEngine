@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 /// What a dialog's button does, beyond its answer: the sheet styles each by a class of its name.
 public enum DialogRole : byte

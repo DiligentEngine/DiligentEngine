@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Play;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -14,8 +16,6 @@ using Diligent.Input;
 using Diligent.Input.Resource;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
-
-namespace Diligent.Editor.Play;
 
 /// Starting and stopping a run: the default scene into the instance, the run behavior, the input
 /// map, and following the scene the game switches to.

@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Sequencing.Tests;
+
 using System;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
@@ -6,8 +8,6 @@ using Diligent.Sequencing;
 using Diligent.Sequencing.Resource;
 using Xunit;
 using static Diligent.Engine.Sequencing.Tests.SequenceStage;
-
-namespace Diligent.Engine.Sequencing.Tests;
 
 /// The scene's player of sequences: plays step with the scene, report on the run's bus naming their
 /// play, wait at holds, report to an owner or a bound actor, and end on a stop or the scene

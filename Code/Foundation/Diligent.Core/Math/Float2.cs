@@ -1,9 +1,9 @@
+namespace Diligent.Core;
+
 using System;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Core;
 
 /// 2D float vector: arithmetic, Dot/Length/Normalized, Lerp, component constants.
 ///

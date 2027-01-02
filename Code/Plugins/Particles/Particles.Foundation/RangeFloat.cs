@@ -1,8 +1,8 @@
+namespace Particles;
+
 using System;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Particles;
 
 /// A minimum and a maximum, sampled by ONE shared factor.
 ///

@@ -1,3 +1,5 @@
+namespace RecastNavigation.Tests;
+
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -7,8 +9,6 @@ using static RecastNavigation.Detour;
 using static RecastNavigation.DetourCrowd;
 using static RecastNavigation.DetourTileCache;
 using static RecastNavigation.Recast;
-
-namespace RecastNavigation.Tests;
 
 /// The Recast and Detour binding against the real library.
 ///

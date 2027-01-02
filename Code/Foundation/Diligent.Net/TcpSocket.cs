@@ -1,8 +1,8 @@
+namespace Diligent.Net;
+
 using System;
 using System.Net;
 using System.Net.Sockets;
-
-namespace Diligent.Net;
 
 /// A connected TCP stream: a client connection, or one a listener accepted.
 ///

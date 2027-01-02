@@ -1,9 +1,9 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Behavior;
 using Diligent.Behavior.Resource;
-
-namespace Diligent.Editor.App;
 
 /// What a behaviour class row offers: none, then the classes the game declares of the kind the slot
 /// takes, by short name with the namespace beside it; and the class the row names when the game

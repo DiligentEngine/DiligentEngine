@@ -1,12 +1,11 @@
+namespace Diligent.Integration.Plugins;
+
 using System.Collections.Generic;
 using Diligent.Editor.Project;
 using Diligent.Runtime;
 using Diligent.VFS;
 using Xunit;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Integration.Plugins;
 
 /// A project's own plugin package in a headless tool: NativeSample's package (its game, under
 /// Code/NativeSample) loads with the project in the cook and the MCP host, each taking the parts

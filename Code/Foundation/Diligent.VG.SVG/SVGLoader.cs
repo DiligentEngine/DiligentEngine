@@ -1,9 +1,9 @@
+namespace Diligent.VG.SVG;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
-
-namespace Diligent.VG.SVG;
 
 /// Reads an SVG document out of its text.
 ///

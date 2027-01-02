@@ -1,10 +1,10 @@
+namespace Diligent.Settings.Tests;
+
 using System.Globalization;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Xunit;
 using static Diligent.Xml.Serialization.XmlFormat;
-
-namespace Diligent.Settings.Tests;
 
 /// Unknown section passthrough: a build that does not know a section must PRESERVE it rather than
 /// drop it.

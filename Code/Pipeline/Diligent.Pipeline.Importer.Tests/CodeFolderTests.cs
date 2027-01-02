@@ -1,3 +1,5 @@
+namespace Diligent.Pipeline.Importer.Tests;
+
 using System.Text;
 using Diligent.Content;
 using Diligent.Core;
@@ -8,8 +10,6 @@ using Diligent.Xml.Serialization;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.Pipeline.Importer.Tests;
 
 /// Where an import's copies land: in its folder under the sources (an asset group's), and a name
 /// starting Code/ in the project's code folder, beside Sources/.

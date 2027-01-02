@@ -1,12 +1,11 @@
+namespace Diligent.Editor.Audio;
+
 using System;
 using Diligent.Core.Serialization;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Engine.Audio;
-
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Audio;
 
 /// The editor's game audio preference, a section of the per user store (the Preferences dialog's
 /// Game audio category): with several Game tabs running, hear only the focused one (the default) or

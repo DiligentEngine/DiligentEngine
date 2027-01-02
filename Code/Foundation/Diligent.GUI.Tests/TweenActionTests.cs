@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 // Actions on a SceneRoot's clock: tweens of a plain node's reflected properties (x, y, opacity), a
 // sequence of them, waits and calls, a run on a node in no GUI, and a target destroyed before its

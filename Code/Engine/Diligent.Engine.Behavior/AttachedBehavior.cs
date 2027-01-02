@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Behavior;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Behavior;
 using Diligent.Behavior.Resource;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Behavior;
 
 /// One authored value that differs from the class's own default, keyed by the property's name hash
 /// so a rename is detectable rather than silently orphaning it.

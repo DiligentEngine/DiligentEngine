@@ -1,11 +1,11 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Globalization;
 using Diligent.Core;
 using Diligent.GUI;
 using Diligent.Json;
 using Diligent.Mcp;
-
-namespace Diligent.Editor.App;
 
 /// The MCP tools over the editor's dock layout (GUI.Docking's), what only the editor host can serve:
 /// layout_get (the tree of splits, each with any number of children and their weights, and stacks of

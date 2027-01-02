@@ -1,13 +1,12 @@
+namespace Diligent.Editor.Core.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Core.IO;
 using Xunit;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Core.Tests;
 
 /// The thumbnail service: icon first then one ready signal, negatives, the content hash disk cache,
 /// RAM only on an unknown hash, a corrupt file self healing; and the GPU lane's one in flight queue,

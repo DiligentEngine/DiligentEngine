@@ -1,7 +1,7 @@
+namespace Diligent.Net;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Net;
 
 /// A socket on a simulated network. Send routes through the shared network, which applies the
 /// conditions when its clock advances; Receive drains what the network has delivered here.

@@ -1,3 +1,8 @@
+// The namespace is CodeTests, not Code.Tests: the module's own static class is Coding, but the
+// namespace Diligent.GUI.Code would shadow the CodeEditor's own names the same way Docking's did.
+
+namespace Diligent.GUI.CodeTests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -8,10 +13,6 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Xml.Serialization.XmlFormat;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
-
-// The namespace is CodeTests, not Code.Tests: the module's own static class is Coding, but the
-// namespace Diligent.GUI.Code would shadow the CodeEditor's own names the same way Docking's did.
-namespace Diligent.GUI.CodeTests;
 
 /// A font of 6px advance per code unit, 12px line height (ascent 10, descent 2), no file and no
 /// shaper: its pieces lay out unshaped.

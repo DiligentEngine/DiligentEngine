@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Core;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
-
-namespace Diligent.Editor.Core;
 
 /// User facing notification severity; the application maps these to toasts.
 public enum NoticeKind : byte

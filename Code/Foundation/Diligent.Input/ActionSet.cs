@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.Input;
+
+using System.Collections.Generic;
 
 /// A CONTEXT: "Gameplay", "Menu", "Vehicle".
 ///

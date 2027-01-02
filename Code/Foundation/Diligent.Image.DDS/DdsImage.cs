@@ -1,8 +1,8 @@
+namespace Diligent.Image.DDS;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Image.DDS;
 
 /// A parsed DDS: the header's facts, plus the payload bytes exactly as the file holds them.
 ///

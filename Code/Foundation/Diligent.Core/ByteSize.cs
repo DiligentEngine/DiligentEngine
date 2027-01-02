@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Core;
+
+using System;
 
 /// A size in bytes, formatted for a person: "412 KB" below a megabyte (at least 1 KB, never
 /// "0 KB"), then "7.2 MB" to a tenth; 1024-based. The project manager's sample sizes and the

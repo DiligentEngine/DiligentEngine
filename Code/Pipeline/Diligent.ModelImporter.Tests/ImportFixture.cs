@@ -1,3 +1,5 @@
+namespace Diligent.ModelImporter.Tests;
+
 using System;
 using System.Text;
 using Diligent.Animation.Pipeline;
@@ -17,8 +19,6 @@ using Diligent.Textures.Resource;
 using Diligent.VFS;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.IO.Path;
-
-namespace Diligent.ModelImporter.Tests;
 
 /// A scratch project: a source content database, a sources tree, and the context an import lands
 /// against.

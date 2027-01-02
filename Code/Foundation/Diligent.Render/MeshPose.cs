@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Render;
 
 /// A MeshScene object's pose this frame: its palette and last frame's (BORROWED from its animator
 /// for the frame, as an item's are; an empty previous reuses the current), and how many bones each

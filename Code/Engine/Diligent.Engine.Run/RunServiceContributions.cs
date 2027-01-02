@@ -1,8 +1,8 @@
+namespace Diligent.Engine.Run;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Run;
-
-namespace Diligent.Engine.Run;
 
 /// A service every run gets: its type, and what installs one into a run.
 public readonly struct RunServiceContribution

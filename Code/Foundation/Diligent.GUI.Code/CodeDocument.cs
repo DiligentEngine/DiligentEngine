@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // A code editor's document: an array of lines, as every editor surveyed keeps (none but zed, whose
 // rope serves collaboration, a gap buffer or a rope), each line its text and a hash (what a

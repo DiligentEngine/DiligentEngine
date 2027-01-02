@@ -1,3 +1,5 @@
+namespace Diligent.Samples.PhysicsPlayground;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -18,8 +20,6 @@ using Diligent.Shell;
 using Imgui;
 using PhysicsJolt;
 using static Diligent.Core.Math;
-
-namespace Diligent.Samples.PhysicsPlayground;
 
 /// The physics stack with a scene on top of it: a crate wall, a cooked ramp and boulder, a
 /// kinematic sweeper, a motorised hinge, a character, a trigger volume, and raycast shoving.

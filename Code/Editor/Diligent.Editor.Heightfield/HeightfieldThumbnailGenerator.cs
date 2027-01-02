@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Heightfield;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -9,8 +11,6 @@ using Diligent.Heightfield.Pipeline;
 using Diligent.Image.IO;
 using Diligent.Imaging;
 using Diligent.VFS;
-
-namespace Diligent.Editor.Heightfield;
 
 /// A heightfield's thumbnail: the source image, or the embedded "heights" stream, box filtered to
 /// the tile and normalised so a low relief field still fills the ramp.

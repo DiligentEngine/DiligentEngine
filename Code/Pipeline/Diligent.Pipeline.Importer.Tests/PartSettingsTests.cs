@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Pipeline.Importer.Tests;
+
+using Xunit;
 
 /// A part's own settings (ImportPlanEntry.Settings): one object the plan's copies share, taken onto
 /// a fresh plan from a stored one, and what the import reads for that part.

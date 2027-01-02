@@ -1,11 +1,11 @@
+namespace Diligent.Editor.TestSupport;
+
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core.IO;
 using Diligent.GUI;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.TestSupport;
 
 /// The editor's own markup, read from the repository's Data as the window reads it.
 ///

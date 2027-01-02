@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Audio.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -12,8 +14,6 @@ using Diligent.Runtime;
 using Diligent.VFS;
 using Xunit;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.Audio.Tests;
 
 /// The bus layout's rules (the cycle guard, the tree, adding, removing, renaming and moving a bus)
 /// as pure functions over the asset, the assets round-tripping through the pages' undo snapshot, and

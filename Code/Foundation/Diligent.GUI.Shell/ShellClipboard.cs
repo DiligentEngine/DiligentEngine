@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Text;
-
-namespace Diligent.GUI;
 
 /// Adapts the platform shell's process global text clipboard to the GUI core's abstract IClipboard
 /// seam. The app constructs one over its shell and hands it to the dispatcher once

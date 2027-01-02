@@ -1,11 +1,10 @@
+namespace Diligent.Render.Tests;
+
 using Diligent.Core;
 using Diligent.RenderGraph;
 using Diligent.RHI;
 using Xunit;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render.Tests;
 
 /// The environment system's PER SCENE contexts, and when a context rebuilds.
 public sealed class IblSystemTests

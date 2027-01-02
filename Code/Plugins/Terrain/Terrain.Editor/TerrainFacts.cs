@@ -1,8 +1,8 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-
-namespace Terrain;
 
 /// What a cooked terrain is, as the page's read-only rows say it: a name and its value.
 public sealed class TerrainFact

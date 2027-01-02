@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Run;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Behavior;
@@ -11,8 +13,6 @@ using Diligent.Net.Tls.MbedTls;
 using Diligent.Http.Client;
 using Diligent.Run;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.Run;
 
 /// ONE running game, as an object.
 ///

@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.RHI;
+
+using System;
 
 /// Records dispatches inside a compute pass.
 public unsafe interface IComputePassEncoder

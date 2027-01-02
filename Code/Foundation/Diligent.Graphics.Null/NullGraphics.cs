@@ -1,9 +1,9 @@
+namespace Diligent.Graphics.Null;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.RHI.Null;
-
-namespace Diligent.Graphics.Null;
 
 /// A headless GraphicsDevice over the null RHI.
 ///

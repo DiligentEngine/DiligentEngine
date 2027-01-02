@@ -1,8 +1,8 @@
+namespace Diligent.Render;
+
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Scenes;
-
-namespace Diligent.Render;
 
 /// Everything a SCENE overlay source needs to draw into one view's output.
 ///

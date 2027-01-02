@@ -1,7 +1,7 @@
+namespace Particles;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Particles;
 
 /// A distorting ribbon's settings, one per draw, read through the draw's second vertex stream
 /// at the instance rate of its single instance: what particletrail_distortion.vs.hlsl takes at

@@ -1,9 +1,9 @@
+namespace Diligent.Engine.Render.Tests;
+
 using Diligent.Render;
 using Diligent.RHI;
 using Diligent.RHI.Null;
 using Xunit;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// The screen overlay pass: what it tells the window space overlays about their target.
 public sealed class ScreenOverlayTests

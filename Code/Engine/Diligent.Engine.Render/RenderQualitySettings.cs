@@ -1,10 +1,10 @@
+namespace Diligent.Engine.Render;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Render;
 
 /// A quality level's values: what a game's look costs on one level. The MSAA count and the
 /// antialiasing are the level's; every other field is a tier over what the scene authors, which

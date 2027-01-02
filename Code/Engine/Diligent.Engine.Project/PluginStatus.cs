@@ -1,8 +1,8 @@
+namespace Diligent.Engine.Project;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Runtime;
-
-namespace Diligent.Engine.Project;
 
 /// What became of a project's plugin entry in a host.
 public enum PluginState : byte

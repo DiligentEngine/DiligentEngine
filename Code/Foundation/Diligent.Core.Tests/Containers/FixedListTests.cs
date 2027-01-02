@@ -1,9 +1,9 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using System.Collections.Generic;
 using Xunit;
 using Small = Diligent.Core.FixedList<int, Diligent.Core.Buffer4<int>>;
-
-namespace Diligent.Core.Tests;
 
 /// The inline fixed capacity list.
 public class FixedListTests

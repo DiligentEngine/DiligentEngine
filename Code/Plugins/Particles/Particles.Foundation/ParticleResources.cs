@@ -1,7 +1,7 @@
+namespace Particles;
+
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Particles;
 
 /// Registration for the cooked particle effect.
 ///

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -7,8 +9,6 @@ using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.GUI;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Editor.App;
 
 /// What an EditorAssetCreation works over. The services are borrowed for its life; the callbacks are
 /// its own.

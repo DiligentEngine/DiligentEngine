@@ -1,3 +1,5 @@
+namespace Diligent.Profiling.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,8 +8,6 @@ using Diligent.Core;
 using Diligent.GUI;
 using Diligent.VG;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.Profiling.GUI;
 
 // The in-game overlay on the GUI: the frame time graph (the newest frames' CPU and GPU times
 // against the 60 and 30 fps budgets), the frame statistics, the top CPU scopes by their own time

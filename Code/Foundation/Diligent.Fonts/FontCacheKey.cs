@@ -1,8 +1,8 @@
+namespace Diligent.Fonts;
+
 using System;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.Fonts;
 
 /// What a cached font is looked up by: where it came from, and the size it was baked at.
 ///

@@ -1,8 +1,8 @@
+namespace Diligent.Physics.Resource;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.Physics.Resource;
 
 /// The runtime product a collider binds, which hands its geometry, and its cache when the world's
 /// backend made it, to the world as a cooked shape.

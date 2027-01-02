@@ -1,9 +1,9 @@
+namespace Diligent.Audio;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Threading;
-
-namespace Diligent.Audio;
 
 /// The runtime clip: its shape, and the ORIGINAL container bytes.
 ///

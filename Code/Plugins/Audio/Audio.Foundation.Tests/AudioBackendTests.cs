@@ -1,11 +1,10 @@
+namespace Diligent.Audio.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
 using static Diligent.Audio.Tests.AudioEngineFixture;
 using static Diligent.Core.Math;
-
-namespace Diligent.Audio.Tests;
 
 /// An output that plays nothing: every node is a number, and a voice never ends.
 internal sealed unsafe class SilentOutput : IAudioOutput

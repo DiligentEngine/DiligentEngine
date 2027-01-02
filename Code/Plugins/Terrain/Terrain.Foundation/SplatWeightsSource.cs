@@ -1,7 +1,7 @@
+namespace Terrain;
+
 using System;
 using Diligent.Core.Serialization;
-
-namespace Terrain;
 
 /// The cooked splat weights METADATA: the raster's dimensions, and nothing else.
 ///

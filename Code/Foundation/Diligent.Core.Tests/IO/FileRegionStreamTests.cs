@@ -1,3 +1,5 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using Diligent.Core.IO;
 using Xunit;
@@ -6,8 +8,6 @@ using FileStream = Diligent.Core.IO.FileStream;
 using Path = Diligent.Core.IO.Path;
 using SeekOrigin = System.IO.SeekOrigin;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Core.Tests;
 
 /// Part of a file read as a stream of its own: positions are the region's, reads stop at its end
 /// rather than the file's, and a region running past the file is refused.

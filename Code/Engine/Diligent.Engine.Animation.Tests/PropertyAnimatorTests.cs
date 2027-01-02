@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Animation.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
@@ -5,8 +7,6 @@ using Diligent.PropertyAnimation;
 using Diligent.Scenes;
 using Xunit;
 using static Diligent.Engine.Animation.Tests.Near;
-
-namespace Diligent.Engine.Animation.Tests;
 
 /// The property animator inside a scene: a clip drives a reflected property on the owning entity's
 /// component over a tick sequence, the loop modes wrap, and a track that will not resolve is

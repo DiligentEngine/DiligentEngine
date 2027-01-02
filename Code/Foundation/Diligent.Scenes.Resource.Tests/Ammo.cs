@@ -1,9 +1,8 @@
+namespace Diligent.Scenes.Resource.Tests;
+
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Scenes.Resource.Tests;
 
 /// A component holding a resource reference, so the post load bind has something to bind.
 [SerializableComponent("test.Ammo")]

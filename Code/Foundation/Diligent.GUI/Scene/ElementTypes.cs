@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using Diligent.Core.Logging;
-
-namespace Diligent.GUI;
 
 // Which element types exist, and which one GUI may create.
 //

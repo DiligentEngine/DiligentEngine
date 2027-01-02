@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
 using Diligent.Imaging;
 using Diligent.VG.SVG;
-
-namespace Diligent.GUI;
 
 // IPictureBaker: the seam the GUI asks for a vector picture through, drawn once at the size it
 // shows in device pixels and kept as a texture, so that what would tessellate its paths every

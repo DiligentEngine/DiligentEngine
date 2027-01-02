@@ -1,3 +1,5 @@
+namespace Diligent.Graphics.Gpu;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Logging;
@@ -7,8 +9,6 @@ using Diligent.RHI.DX12;
 using Diligent.RHI.Validation;
 using Diligent.RHI.Vulkan;
 using Diligent.RHI.WebGPU;
-
-namespace Diligent.Graphics.Gpu;
 
 /// Turning a GraphicsDeviceDesc into a live device on a real backend.
 ///

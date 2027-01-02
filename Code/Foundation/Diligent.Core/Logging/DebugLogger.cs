@@ -1,6 +1,6 @@
-using System.Text;
-
 namespace Diligent.Core.Logging;
+
+using System.Text;
 
 /// Writes to the platform debugger output.
 ///

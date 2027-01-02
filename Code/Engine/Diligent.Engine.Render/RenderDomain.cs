@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render;
+
 using Diligent.Engine.Domain;
 using Diligent.Geometry;
 using Diligent.Imaging.Resource;
@@ -6,8 +8,6 @@ using Diligent.Models.Resource;
 using Diligent.Shaders.Resource;
 using Diligent.Sprites.Resource;
 using Diligent.Textures.Resource;
-
-namespace Diligent.Engine.Render;
 
 /// The render domain's declaration for the engine composition: its scene content, the resource
 /// libraries it brings, and the catalog that describes its types. Built on first use, so no

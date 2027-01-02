@@ -1,7 +1,7 @@
+namespace Diligent.Shell;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Shell;
 
 /// Owns the windows of one shell run.
 ///

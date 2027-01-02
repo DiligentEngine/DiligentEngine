@@ -1,10 +1,10 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Editor.Core;
 using Diligent.Heightfield;
 using Diligent.Resource;
-
-namespace Terrain;
 
 /// One hole stroke as one undo step: the touched region of the hole PLANE before and after,
 /// written back with a version bump so the chunk meshes, the collider and the grass follow.

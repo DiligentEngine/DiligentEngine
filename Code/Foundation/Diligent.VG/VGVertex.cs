@@ -1,7 +1,7 @@
+namespace Diligent.VG;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.VG;
 
 /// The vertex vector graphics tessellate into, carrying analytical antialiasing coverage.
 ///

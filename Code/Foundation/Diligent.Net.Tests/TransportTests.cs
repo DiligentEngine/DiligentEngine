@@ -1,7 +1,7 @@
+namespace Diligent.Net.Tests;
+
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.Net.Tests;
 
 /// The loopback sim transport: deterministic latency, loss, reorder and duplication.
 public class TransportTests

@@ -1,7 +1,7 @@
+namespace Diligent.RHI.WebGPU.Tests;
+
 using System;
 using Xunit;
-
-namespace Diligent.RHI.WebGPU.Tests;
 
 /// The IBL and sky shape: render INTO per face 2D views of a cube, then sample the CUBE view
 /// and prove through a readback that the right face came back.

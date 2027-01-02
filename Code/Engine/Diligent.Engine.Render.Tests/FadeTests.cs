@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
@@ -8,8 +10,6 @@ using Diligent.Sequencing;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// A sequence's fade: its keys give the amount over the play, the play begun last holds the
 /// fade, and letting go clears it (or hands it to the play under it).

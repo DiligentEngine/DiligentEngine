@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.GUI;
+
+using System;
 
 // Action: the base of what runs on a GUI's clock (the tweens, a widget's TickAction). An abstract
 // lifecycle (Start, Stop, Update, IsDone) driven by the ActionManager, with a target, a tag, an id

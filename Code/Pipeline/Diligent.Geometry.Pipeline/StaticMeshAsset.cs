@@ -1,8 +1,8 @@
+namespace Diligent.Geometry.Pipeline;
+
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Geometry.Pipeline;
 
 /// An authored static mesh.
 ///

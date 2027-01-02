@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -12,8 +14,6 @@ using Diligent.Mcp;
 using Diligent.Resource;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene;
 
 /// The scene editor's live EDITING tools: what an agent builds a level with on an open scene or
 /// prefab page, each call one undo step through the page's command stack, the page dirty after and

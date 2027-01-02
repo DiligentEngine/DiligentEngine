@@ -1,7 +1,7 @@
+namespace Diligent.VG.Renderer;
+
 using System;
 using Diligent.RHI;
-
-namespace Diligent.VG.Renderer;
 
 /// The targets VG's quality pass draws into, which the host provides: a multisampled colour target
 /// resolved into the backbuffer, for edge antialiasing, and a stencil attachment, for complex

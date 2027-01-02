@@ -1,10 +1,10 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
-
-namespace Terrain;
 
 /// A terrain: the heightfield and splat weights it uses, the BASE layer, the paint palette, and
 /// how it all tiles.

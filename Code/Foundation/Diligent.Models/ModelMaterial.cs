@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Models;
+
+using Diligent.Core;
 
 /// A model's material as its file authored it: metal-rough PBR, or the lighting model a legacy
 /// format names (Phong, Lambert, unlit), which the import makes the matching built-in material of.

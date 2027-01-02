@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Diligent.Fonts;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Direction: right to left mirrors flex rows, a column's cross start, grid columns and a stack's
 /// start, margins staying on the sides their style names; dock stays physical, its start and end

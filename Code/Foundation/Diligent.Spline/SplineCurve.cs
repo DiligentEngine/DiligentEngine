@@ -1,3 +1,5 @@
+namespace Diligent.Spline;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -7,8 +9,6 @@ using Diligent.Core;
 // for Span and Diligent.Core for Float3 has two of them, and `using static` is no help here
 // because this type has a Length of its own that would win over an imported one.
 using Math = Diligent.Core.Math;
-
-namespace Diligent.Spline;
 
 /// An authorable 3D spline, cubic Bezier natively.
 ///

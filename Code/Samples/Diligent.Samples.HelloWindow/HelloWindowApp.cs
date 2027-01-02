@@ -1,8 +1,8 @@
+namespace Diligent.Samples.HelloWindow;
+
 using System;
 using Diligent.Graphics;
 using Diligent.Runtime.Client;
-
-namespace Diligent.Samples.HelloWindow;
 
 /// The smallest application there is: a window, a frame loop, and a cleared backbuffer.
 ///

@@ -1,3 +1,5 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -7,8 +9,6 @@ using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.Resource;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Terrain;
 
 /// What EVERY layer has, grown or placed: the mesh, how an instance stands, how it fades,
 /// what it costs.

@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// The combo box: its items, opening and closing the dropdown popup, picking an item through the
 /// dropdown, and dismissal (an outside click or Escape) through the dispatcher's popups.

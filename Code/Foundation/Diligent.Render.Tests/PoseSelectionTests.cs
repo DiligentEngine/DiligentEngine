@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Render.Tests;
+
+using Xunit;
 
 /// How a skinned instance picks its pose out of the shared palettes.
 public sealed class PoseSelectionTests

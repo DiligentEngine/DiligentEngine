@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Text;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A colour picker 300 wide at the root's top left, counting its steps and its changes and keeping
 /// the last colour it reported.

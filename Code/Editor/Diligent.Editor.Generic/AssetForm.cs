@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Generic;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Editor.Generic;
 
 /// The serialize-driven form model: assets are not reflected, their fields exist only in
 /// Serialize, so a scanning serializer runs the object's own Serialize in write mode and records

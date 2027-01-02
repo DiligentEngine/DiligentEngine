@@ -1,11 +1,11 @@
+namespace Diligent.Samples.RHI.Sample016_Readback;
+
 using System;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample016_Readback;
 
 /// Rendering to a small offscreen texture, copying it back, and printing the pixels.
 ///

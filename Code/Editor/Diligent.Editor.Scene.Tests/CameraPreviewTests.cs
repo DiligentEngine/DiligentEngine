@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using Diligent.Core;
 using Diligent.Engine.Render;
 using Diligent.Render;
 using Diligent.Scenes;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene.Tests;
 
 public class CameraPreviewTests
 {

@@ -1,3 +1,5 @@
+namespace Diligent.Samples.InputActions;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -17,8 +19,6 @@ using Imgui;
 using static CImGui.CImGuiNative;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.SystemPaths;
-
-namespace Diligent.Samples.InputActions;
 
 /// The whole input stack in one application: named actions over three device families, an
 /// exclusive menu set, the smoothing processors, the time scale, a rebind overlay persisted to

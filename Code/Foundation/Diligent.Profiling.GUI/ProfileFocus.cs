@@ -1,7 +1,7 @@
+namespace Diligent.Profiling.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Profiling.GUI;
 
 // What a profiler page looks at, held once and read by every view on it: the source, the frames
 // chosen (one or a range, from the frame strip), the name chosen (a scope or a GPU pass, from the

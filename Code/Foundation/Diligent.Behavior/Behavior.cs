@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Behavior;
+
+using System;
 
 /// Where a behaviour finds the services its host offers: the host's own, then its run's, then the
 /// application's. An interface rather than the host type itself, so a behaviour, and a test, needs

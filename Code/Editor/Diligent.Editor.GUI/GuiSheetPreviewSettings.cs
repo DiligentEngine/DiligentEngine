@@ -1,8 +1,8 @@
+namespace Diligent.Editor.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Editor.GUI;
 
 /// The settings section holding each sheet's preview markup, kept in the project's editor settings
 /// (never cooked, never an edit of the sheet).

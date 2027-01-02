@@ -1,8 +1,8 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using Diligent.RHI;
 using Diligent.RHI.Null;
-
-namespace Diligent.Render.Tests;
 
 /// A Null backend and a device off its first adapter: what the GPU resource suites allocate
 /// against, with no real adapter in the room.

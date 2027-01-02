@@ -1,9 +1,9 @@
+namespace Terrain.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Terrain.Tests;
 
 /// The splat rasters and palette blobs the material probes paint with.
 internal static class TerrainSplatFixtures

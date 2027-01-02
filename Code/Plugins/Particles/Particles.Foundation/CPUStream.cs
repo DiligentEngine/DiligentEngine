@@ -1,6 +1,6 @@
-using System;
-
 namespace Particles;
+
+using System;
 
 /// A stream in system memory: one flat array of `capacity` elements.
 ///

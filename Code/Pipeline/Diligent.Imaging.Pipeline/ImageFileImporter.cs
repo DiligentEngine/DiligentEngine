@@ -1,9 +1,9 @@
+namespace Diligent.Imaging.Pipeline;
+
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Pipeline.Importer;
-
-namespace Diligent.Imaging.Pipeline;
 
 /// Imports an image file as a RAW image plus a colour space intent, which is a different thing from
 /// a cooked texture.

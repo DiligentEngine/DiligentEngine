@@ -1,3 +1,5 @@
+namespace Diligent.Materials.Pipeline;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
@@ -6,8 +8,6 @@ using Diligent.Core.Serialization;
 using Diligent.Materials.Resource;
 using Diligent.Pipeline.Core;
 using Diligent.Shaders.Resource;
-
-namespace Diligent.Materials.Pipeline;
 
 /// Cooks the authored material into its product. A material on a built-in shader (a nil shader id)
 /// is its authored source; one on a custom shader is laid out by that shader's cooked property

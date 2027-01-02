@@ -1,6 +1,6 @@
-using System.Threading;
-
 namespace Diligent.Core;
+
+using System.Threading;
 
 /// The calling thread's name ("Main", "Worker 3"), for the profiler's lanes and anything else
 /// that shows threads. Each thread names only itself.

@@ -1,7 +1,7 @@
+namespace Diligent.Runtime.Client;
+
 using Diligent.Profiling;
 using Diligent.RHI;
-
-namespace Diligent.Runtime.Client;
 
 /// Hands a device's counts to the profiler once a frame: what the frame recorded (the
 /// differences of the device's running totals: draws, dispatches, passes, binds, bytes through

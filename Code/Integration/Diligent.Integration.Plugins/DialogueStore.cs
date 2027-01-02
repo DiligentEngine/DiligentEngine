@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Plugins;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
@@ -10,8 +12,6 @@ using Diligent.VFS;
 using Dialogue;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Integration.Plugins;
 
 /// A content database holding a cooked conversation (`talk`, parsed with the command `cue`), its
 /// cast (the keeper played by "Keeper") and a sequence that walks its binding "keeper", and

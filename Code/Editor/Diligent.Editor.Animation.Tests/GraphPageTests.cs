@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Animation.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -19,8 +21,6 @@ using CorePath = Diligent.Core.IO.Path;
 using GraphId = System.UInt64;
 using GraphStateData = Diligent.Animation.Pipeline.GraphState;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.Animation.Tests;
 
 /// The animation graph page over its markup (Data/Editor/AnimationGraphPage.xml) and a scratch
 /// project, without a host (no preview): the layers and parameters as lists, the chosen layer on the

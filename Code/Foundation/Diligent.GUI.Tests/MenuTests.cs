@@ -1,10 +1,10 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Fonts.TrueType;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Menus: opening at a position as a popup, activating an item (runs the action and closes), and
 /// dismissal (outside click / Escape) through the dispatcher's popups; separators, checkable items

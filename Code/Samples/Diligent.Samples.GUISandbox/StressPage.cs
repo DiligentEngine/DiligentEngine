@@ -1,3 +1,5 @@
+namespace Diligent.Samples.GUISandbox;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -7,8 +9,6 @@ using Diligent.Core;
 using Diligent.Fonts;
 using Diligent.GUI;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.Samples.GUISandbox;
 
 /// The Stress page: the worst case the GUI's performance work is measured on. Its markup
 /// (pages/stress.xml) holds the controls; this builds the sections into #stress-root at a load

@@ -1,11 +1,11 @@
+namespace Diligent.Samples.RHI.Sample007_Instancing;
+
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample007_Instancing;
 
 /// Per instance data, laid out to match the shader's second vertex buffer.
 ///

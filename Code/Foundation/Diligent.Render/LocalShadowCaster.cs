@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Render;
+
+using Diligent.Core;
 
 /// A spot or point light that should cast a shadow, as extraction leaves it.
 ///

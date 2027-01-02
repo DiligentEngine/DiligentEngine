@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
 using Diligent.Imaging;
 using static Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // ImageDrawable: draws an image, or a region of one (a sprite), stretched to fill the destination
 // rect, with a tint; maps to VG's DrawImage. SpriteClipDrawable plays a sprite atlas's clip. The

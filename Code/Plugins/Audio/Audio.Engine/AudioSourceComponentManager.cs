@@ -1,7 +1,7 @@
+namespace Diligent.Engine.Audio;
+
 using Diligent.Resource;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.Audio;
 
 /// The pool of audio sources.
 ///

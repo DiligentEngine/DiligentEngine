@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Texture.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -14,8 +16,6 @@ using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 using SourceUsage = Diligent.Textures.Compression.TextureUsage;
-
-namespace Diligent.Editor.Texture.Tests;
 
 /// The texture page from the image pages' markup (Data/Editor/ImagePage.xml) over a texture in a
 /// project: a preset from the bar's menu one undo step however many settings it moves; Usage

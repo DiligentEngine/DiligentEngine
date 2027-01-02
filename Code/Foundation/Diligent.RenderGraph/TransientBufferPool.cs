@@ -1,8 +1,8 @@
+namespace Diligent.RenderGraph;
+
 using System;
 using System.Collections.Generic;
 using Diligent.RHI;
-
-namespace Diligent.RenderGraph;
 
 /// Keeps GPU buffers alive between frames so the transient buffers can reuse them, as the
 /// texture pool does for targets.

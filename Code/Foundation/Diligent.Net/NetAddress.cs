@@ -1,8 +1,8 @@
+namespace Diligent.Net;
+
 using System;
 using System.Net;
 using System.Net.Sockets;
-
-namespace Diligent.Net;
 
 /// Packing and resolving for IPv4 datagram endpoints.
 ///

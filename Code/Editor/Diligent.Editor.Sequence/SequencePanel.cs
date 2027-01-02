@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Sequence;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -16,8 +18,6 @@ using Diligent.Sequencing;
 using Action = System.Action;
 using PropertyValue = Diligent.PropertyAnimation.PropertyValue;
 using SequenceData = Diligent.Sequencing.Sequence;
-
-namespace Diligent.Editor.Sequence;
 
 /// A track Track offers: a kind, and for a property track the property it animates.
 public sealed class SequenceTrackOffer

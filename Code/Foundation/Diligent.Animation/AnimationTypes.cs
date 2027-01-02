@@ -1,8 +1,8 @@
+namespace Diligent.Animation;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.Animation;
 
 public enum InterpolationMode
 {

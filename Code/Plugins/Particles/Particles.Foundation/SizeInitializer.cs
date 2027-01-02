@@ -1,7 +1,7 @@
+namespace Particles;
+
 using Diligent.Core;
 using Diligent.Core.Serialization;
-
-namespace Particles;
 
 /// Gives a particle its starting size, in world units across.
 [DisplayName("Size")]

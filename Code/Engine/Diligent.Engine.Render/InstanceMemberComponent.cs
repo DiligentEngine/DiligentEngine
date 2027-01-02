@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Render;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Render;
 
 /// An entity drawn as one instance of another entity's instanced mesh, at its own world
 /// transform and on its clip (an index into the pose pool's clips: an instanced skinning's

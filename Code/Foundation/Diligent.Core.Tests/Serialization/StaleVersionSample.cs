@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Core.Tests;
+
+using Diligent.Core.Serialization;
 
 /// A versioned type that can be made to write under an OLD version, so a test can produce the
 /// stale payload the reader has to refuse.

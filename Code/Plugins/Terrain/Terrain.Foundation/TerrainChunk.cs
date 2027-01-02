@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Terrain;
+
+using Diligent.Core;
 
 /// One terrain chunk: where it sits in the chunk grid, which block of samples it covers, and
 /// its LOCAL space bounds. The renderer and the physics apply the entity's transform.

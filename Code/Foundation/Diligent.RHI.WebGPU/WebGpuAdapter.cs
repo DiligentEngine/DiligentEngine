@@ -1,3 +1,5 @@
+namespace Diligent.RHI.WebGPU;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -5,8 +7,6 @@ using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Wgpu;
-
-namespace Diligent.RHI.WebGPU;
 
 /// One WebGPU adapter: what it is, what it can do, and the device made from it.
 ///

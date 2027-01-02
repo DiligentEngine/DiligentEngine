@@ -1,11 +1,11 @@
+namespace Diligent.RHI.Vulkan.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Evergine.Bindings.Vulkan;
 using Xunit;
-
-namespace Diligent.RHI.Vulkan.Tests;
 
 /// The rule the whole backend rests on, swept over every generated structure rather than trusted.
 ///

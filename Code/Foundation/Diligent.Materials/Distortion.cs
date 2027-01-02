@@ -1,7 +1,7 @@
+namespace Diligent.Materials;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Materials;
 
 /// How a distorting draw moves the picture behind it: shared by every kind of draw that can
 /// distort, which carries it into its instance data.

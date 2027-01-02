@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Engine.GUI;
+
+using Diligent.Core;
 
 /// Where a screen tier draws on its target: not fitted, the plain draw at the target's own size
 /// over all of it; fitted, the root lays out at DrawSize over its display scale DpiScale and draws

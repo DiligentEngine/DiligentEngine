@@ -1,10 +1,10 @@
+namespace Particles;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Particles;
 
 /// Texture sheet animation: which cell of a grid a particle shows.
 ///

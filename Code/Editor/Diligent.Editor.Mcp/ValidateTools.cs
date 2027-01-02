@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -7,8 +9,6 @@ using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.Shaders;
 using Diligent.Shaders.Pipeline;
-
-namespace Diligent.Editor.Mcp;
 
 /// gui_validate: checks the engine GUI's markup (a `.xml` document) or a sheet (`.css`) WITHOUT
 /// saving it, through the check its cook runs (the markup loader's or the CSS parser's diagnostics:

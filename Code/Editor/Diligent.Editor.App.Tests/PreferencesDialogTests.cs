@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -10,8 +12,6 @@ using Diligent.GUI;
 using Xunit;
 using KeyCode = Diligent.GUI.KeyCode;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.App.Tests;
 
 /// Preferences over its own markup (Data/Editor/Preferences.xml): its controls as the user's store
 /// has the look (what the store names wrongly, the defaults); each change of each input shown at

@@ -1,11 +1,11 @@
+namespace Dialogue;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Dialogue;
 
 /// What a step does. The runner walks a conversation's steps from the first; a step that waits (a
 /// line, a choice, a wait, and what is told to wait) stops it until it is let go.

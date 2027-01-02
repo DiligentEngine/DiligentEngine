@@ -1,10 +1,10 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Editor.Core;
 using Diligent.GUI;
-
-namespace Diligent.Editor.App;
 
 // PageActionBar: a page's bar bound to the editor's actions over THAT page. The GUI's commands keep
 // one state each for the whole window, but a page's Save, Undo or Simulate acts on and shows its own

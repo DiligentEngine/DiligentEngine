@@ -1,10 +1,10 @@
+namespace Diligent.Materials.Resource.Tests;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Resource;
 using Xunit;
-
-namespace Diligent.Materials.Resource.Tests;
 
 /// What a source targeting the built in forward shader has to declare, and what happens to
 /// one that does not.

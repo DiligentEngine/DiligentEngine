@@ -1,10 +1,9 @@
+namespace Diligent.Engine.GUI.Tests;
+
 using Diligent.Core;
 using Diligent.Render;
 using Xunit;
-
 using Math = Diligent.Core.Math;
-
-namespace Diligent.Engine.GUI.Tests;
 
 /// The GUI's arithmetic in the world on its own, with no context, no scene and no device: where a
 /// billboard shows, where a ray crosses a panel, a pointer's ray and a panel's texture size.

@@ -1,10 +1,10 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // The sheet itself: an ordered list of rules, what it indexes them by, and the cascade.
 //

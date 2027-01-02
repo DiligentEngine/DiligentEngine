@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// The text widgets beyond the ported tests: each built by its tag through its GUI table, with its
 /// role, and its reflected properties set by a sheet's CSS names; a run of typing undone as one step

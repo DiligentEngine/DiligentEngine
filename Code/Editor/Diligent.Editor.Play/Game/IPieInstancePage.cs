@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Play;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Behavior;
 using Diligent.Editor.Scene;
 using Diligent.Input;
-
-namespace Diligent.Editor.Play;
 
 /// Where a PIE instance's run behavior stands.
 public enum PieRunBehaviorState

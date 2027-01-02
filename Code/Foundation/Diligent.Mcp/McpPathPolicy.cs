@@ -1,9 +1,9 @@
+namespace Diligent.Mcp;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Json;
-
-namespace Diligent.Mcp;
 
 /// The folders a tool may read or write a file in by a path an agent gives it: the open project
 /// and the folders outside it the user approved for it, the user's data folder, the temp folder,

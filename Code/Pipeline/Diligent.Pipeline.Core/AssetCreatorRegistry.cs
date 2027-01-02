@@ -1,7 +1,7 @@
+namespace Diligent.Pipeline.Core;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Pipeline.Core;
 
 /// Every asset creator a host offers, in registration order: each pipeline domain contributes its
 /// own (PipelineRegistration.RegisterAllCreators composes them), and the editor's New menus and the

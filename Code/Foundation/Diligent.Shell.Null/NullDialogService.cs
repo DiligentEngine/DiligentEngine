@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Shell.Null;
+
+using System;
 
 /// Dialogs that cancel immediately.
 ///

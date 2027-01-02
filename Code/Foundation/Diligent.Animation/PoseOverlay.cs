@@ -1,8 +1,8 @@
+namespace Diligent.Animation;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Animation;
 
 /// How a one-shot plays: its speed, how long it takes to blend in over the pose and back out, and
 /// how many times it plays after the first (0: once; -1: until stopped).

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -9,8 +11,6 @@ using Diligent.Engine.Scenes;
 using Diligent.Resource;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
-
-namespace Diligent.Editor.Scene;
 
 // The scene page's prefab flows, which write assets and ask first before they change one: a prefab
 // made from an entity and what is under it (under "Prefabs/", named after the entity, the original

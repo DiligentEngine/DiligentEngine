@@ -1,6 +1,6 @@
-using Diligent.Core.IO;
-
 namespace Diligent.VFS;
+
+using Diligent.Core.IO;
 
 /// The minimum a filesystem has to do: hand back bytes for a logical path.
 ///

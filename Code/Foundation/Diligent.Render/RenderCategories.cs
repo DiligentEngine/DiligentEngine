@@ -1,6 +1,6 @@
-using Diligent.Materials;
-
 namespace Diligent.Render;
+
+using Diligent.Materials;
 
 /// The BUILT IN render categories, and the limits the registry works within.
 ///

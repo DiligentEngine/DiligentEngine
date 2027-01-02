@@ -1,9 +1,9 @@
+namespace Diligent.Shell.Null;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Shell.Null;
 
 /// A fully working window manager with no operating system behind it.
 ///

@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Core;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Editor.Core;
 
 /// One open document: a dock tab with its OWN command stack, the per page undo, dirty tracking, and
 /// Save. This is the HEADLESS half; concrete pages live in the UI modules and add their widget tree

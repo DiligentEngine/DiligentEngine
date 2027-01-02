@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.GUI;
-
-namespace Diligent.Editor.Scene;
 
 // The scene page's bar: Save, Undo and Redo; Select, Move, Rotate and Scale as one choice; the
 // space, its icon the space it is in; Snap, every drag snapping while it is on, with its increments

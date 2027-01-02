@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
@@ -13,8 +15,6 @@ using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using static Diligent.Core.Hashing;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene;
 
 public static class SceneThumbnailGenerators
 {

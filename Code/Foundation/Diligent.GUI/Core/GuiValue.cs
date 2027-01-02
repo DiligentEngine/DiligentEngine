@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Globalization;
-
-namespace Diligent.GUI;
 
 // Reading a loose value: whether it is a number, what it looks like as text, and coercing it to a
 // type a reflected property wants. The generated setters are written against this, so a sheet, a

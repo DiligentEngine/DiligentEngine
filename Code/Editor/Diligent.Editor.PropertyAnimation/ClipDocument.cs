@@ -1,3 +1,5 @@
+namespace Diligent.Editor.PropertyAnimation;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
@@ -6,8 +8,6 @@ using Diligent.Editor.Core;
 using Diligent.PropertyAnimation;
 using Diligent.PropertyAnimation.Pipeline;
 using Diligent.PropertyAnimation.Resource;
-
-namespace Diligent.Editor.PropertyAnimation;
 
 /// A property animation clip open for editing: the clip asset read into a clip, its own history and
 /// unsaved mark. A clip is an asset of its own, not the scene it animates in, so its edits are not

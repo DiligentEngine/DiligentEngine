@@ -1,11 +1,11 @@
+namespace Diligent.Pipeline.Importer.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Xml;
 using Diligent.Xml.Serialization;
 using Xunit;
-
-namespace Diligent.Pipeline.Importer.Tests;
 
 /// Settings added beside an importer's own (a plugin's part of an import), and the kinds of part
 /// registered beside the built-in ones.

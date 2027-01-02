@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Text;
 using Diligent.Fonts;
-
-namespace Diligent.GUI;
 
 // The editing model: a text with a caret and an anchor, edited by named commands. Offsets are code
 // units kept on grapheme boundaries, so a caret never splits an e with a combining acute or an

@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Physics;
+
 using System;
 using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Physics.Resource;
-
-namespace Diligent.Editor.Physics;
 
 /// A cooked collider's display outline, a flat triangle list, as a static mesh the thumbnail stage
 /// can draw.

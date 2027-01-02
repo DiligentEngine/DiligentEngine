@@ -1,10 +1,10 @@
+namespace Diligent.Editor.App.Tests;
+
 using System.Collections.Generic;
 using System.Text;
 using Diligent.GUI;
 using Xunit;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.App.Tests;
 
 /// A property source made of others (an inspector's: an entity's parts, a source each): each
 /// section's top-level properties under its title, their paths under its key; reads, edits and

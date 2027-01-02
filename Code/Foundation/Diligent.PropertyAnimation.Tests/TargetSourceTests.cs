@@ -1,3 +1,5 @@
+namespace Diligent.PropertyAnimation.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -6,8 +8,6 @@ using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.PropertyAnimation.Tests;
 
 /// A scene's settings block, for the settings source.
 ///

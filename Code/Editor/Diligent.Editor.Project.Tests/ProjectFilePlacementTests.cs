@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -12,10 +14,7 @@ using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
 using Diligent.Render.Pipeline;
 using Xunit;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project.Tests;
 
 /// An asset whose file names the files that go with it, one per line, as a .gltf names its buffers
 /// and images.

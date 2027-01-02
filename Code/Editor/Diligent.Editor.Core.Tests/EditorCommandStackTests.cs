@@ -1,7 +1,7 @@
+namespace Diligent.Editor.Core.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Editor.Core.Tests;
 
 /// The undo spine's semantics: execute, undo, redo; a failed execute dropped; the redo tail
 /// truncated; same typed merge; groups atomic, coalescing and lockable; the change hook; and the

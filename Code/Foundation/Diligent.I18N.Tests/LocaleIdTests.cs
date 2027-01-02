@@ -1,7 +1,7 @@
+namespace Diligent.I18N.Tests;
+
 using System;
 using Xunit;
-
-namespace Diligent.I18N.Tests;
 
 /// Locale ids: their parents, their normal form, and their shape.
 public class LocaleIdTests

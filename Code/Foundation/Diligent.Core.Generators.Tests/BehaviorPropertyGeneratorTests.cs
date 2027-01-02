@@ -1,8 +1,8 @@
+namespace Diligent.Core.Generators.Tests;
+
 using System;
 using Microsoft.CodeAnalysis;
 using Xunit;
-
-namespace Diligent.Core.Generators.Tests;
 
 /// What the behaviour property generator writes and what it refuses, over source text. That the
 /// accessors reach the fields is the behaviour suite's, whose classes are compiled with it.

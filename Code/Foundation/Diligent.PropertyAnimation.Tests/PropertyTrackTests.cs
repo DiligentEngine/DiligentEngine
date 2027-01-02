@@ -1,7 +1,7 @@
+namespace Diligent.PropertyAnimation.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.PropertyAnimation.Tests;
 
 /// Sampling the tracks.
 public class PropertyTrackTests

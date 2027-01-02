@@ -1,8 +1,8 @@
+namespace Diligent.Core;
+
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Core;
 
 /// 3x3 row-major matrix under the row-vector convention: rotation and normal matrices.
 ///

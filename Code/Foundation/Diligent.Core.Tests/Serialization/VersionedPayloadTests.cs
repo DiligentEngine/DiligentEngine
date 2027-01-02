@@ -1,3 +1,5 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -9,8 +11,7 @@ using BinaryWriter = Diligent.Core.IO.BinaryWriter;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
 using SeekOrigin = System.IO.SeekOrigin;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Core.Tests;
+using Math = Diligent.Core.Math;
 
 /// Version envelopes: the stamp that says which layout a payload was written under.
 ///

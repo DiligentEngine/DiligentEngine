@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// The node tree: ownership, reparenting, z-order, geometry, world-space conversion, hit testing,
 /// visibility, invalidation, and event listeners. Derived from eepp Scene::Node behavior.

@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // The code editor and its host's language service: the completion list at the word being typed,
 // and what the service says of the word under the pointer.

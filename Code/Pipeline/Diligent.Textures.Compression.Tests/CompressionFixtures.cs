@@ -1,3 +1,5 @@
+namespace Diligent.Textures.Compression.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -6,8 +8,6 @@ using Diligent.RHI;
 using static AstcEnc.AstcEncNative;
 using static Bc7Enc.Bc7EncNative;
 using static Bcdec.Bcdec;
-
-namespace Diligent.Textures.Compression.Tests;
 
 /// The images the cases encode and the decoders they measure against.
 ///

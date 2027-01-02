@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // The names of the widgets above the one being styled, kept while a restyle walks the tree, so a
 // rule that needs an ancestor none of them has is turned away without walking up.

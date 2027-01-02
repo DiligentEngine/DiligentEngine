@@ -1,3 +1,5 @@
+namespace Diligent.GUI.VFS.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -7,8 +9,6 @@ using Diligent.Image.IO;
 using Diligent.VFS;
 using Diligent.VG.SVG;
 using Xunit;
-
-namespace Diligent.GUI.VFS.Tests;
 
 /// A minimal in-memory filesystem: serves stored byte blobs as MemoryStreams.
 internal sealed class MemFS : IFileSystem

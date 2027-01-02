@@ -1,7 +1,7 @@
+namespace Navigation;
+
 using Diligent.Engine.Domain;
 using Diligent.Resource;
-
-namespace Navigation;
 
 /// The navigation domain the plugin adds to the engine composition: the resource library it
 /// brings (the zone's factory) and the catalog describing its authored types. Its scene managers

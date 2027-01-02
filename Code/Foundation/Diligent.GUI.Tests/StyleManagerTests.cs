@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.VG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 // StyleManager tests: a StyleSheet applied live to a widget tree, including the end-to-end showcase
 // where hovering re-resolves :hover rules and drives a CSS transition through the ActionManager.

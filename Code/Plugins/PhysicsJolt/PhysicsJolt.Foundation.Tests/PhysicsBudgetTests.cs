@@ -1,10 +1,9 @@
+namespace Diligent.Physics.Tests;
+
 using System;
 using Diligent.Core.Logging;
 using Xunit;
-
 using static Diligent.Physics.Tests.PhysicsFixture;
-
-namespace Diligent.Physics.Tests;
 
 /// What a world shares and what it says when a budget is met.
 [Collection("Physics")]

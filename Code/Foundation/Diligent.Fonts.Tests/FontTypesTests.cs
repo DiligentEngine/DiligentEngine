@@ -1,7 +1,7 @@
+namespace Diligent.Fonts.Tests;
+
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Fonts.Tests;
 
 /// The value types text layout is built out of.
 public class FontTypesTests

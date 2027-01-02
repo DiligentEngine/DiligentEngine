@@ -1,10 +1,10 @@
+namespace Diligent.Materials.Tests;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Shaders;
 using Xunit;
-
-namespace Diligent.Materials.Tests;
 
 /// Authoring a material: the uniform layout the builder lays out, and the properties it declares.
 public class MaterialBuilderTests

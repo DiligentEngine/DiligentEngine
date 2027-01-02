@@ -1,8 +1,8 @@
+namespace Diligent.Core.Tests;
+
 using System.Runtime.CompilerServices;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Core.Tests;
 
 /// Float4: the operators, the indexer, Lerp and NearlyEqual.
 public class Float4Tests

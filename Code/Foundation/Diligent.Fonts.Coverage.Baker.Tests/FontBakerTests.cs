@@ -1,9 +1,9 @@
+namespace Diligent.Fonts.Coverage.Baker.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Fonts.TrueType;
 using Xunit;
-
-namespace Diligent.Fonts.Coverage.Baker.Tests;
 
 /// Baking a real typeface into the pair a packaged game ships.
 public sealed class FontBakerTests

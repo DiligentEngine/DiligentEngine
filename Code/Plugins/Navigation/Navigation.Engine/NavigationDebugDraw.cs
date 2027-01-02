@@ -1,3 +1,5 @@
+namespace Navigation;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Render;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
-
-namespace Navigation;
 
 /// Drawing what a scene's navigation actually holds.
 ///

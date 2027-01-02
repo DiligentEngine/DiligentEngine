@@ -1,3 +1,5 @@
+namespace Diligent.Samples.WebScene.Desktop;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Logging;
@@ -7,8 +9,6 @@ using Diligent.Runtime.Desktop;
 using Diligent.Shell;
 using Diligent.Shell.SDL3;
 using Diligent.VFS;
-
-namespace Diligent.Samples.WebScene.Desktop;
 
 /// The DESKTOP entry for WebScene. The scene itself is Diligent.Samples.WebScene.App, shared
 /// verbatim with the browser entry beside it.

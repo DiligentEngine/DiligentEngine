@@ -1,8 +1,8 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Core.Tests;
 
 /// BoundingSphere.
 public class BoundingSphereTests

@@ -1,11 +1,11 @@
+namespace Diligent.GUI.Shell.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
 using Diligent.Core;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI.Shell.Tests;
 
 /// A keyboard whose modifiers a test sets; no key is ever down.
 internal sealed class MockKeyboard : Diligent.Shell.IKeyboard

@@ -1,7 +1,7 @@
+namespace Diligent.Scenes.Resource;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Scenes.Resource;
 
 /// Prefabs that contain instances of other prefabs.
 ///

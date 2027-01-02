@@ -1,13 +1,12 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Fonts;
 using Diligent.VG;
 using Xunit;
-
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI.Tests;
 
 /// Measure and arrange: a node asks for a size within constraints and its container places it; the
 /// display kinds (flex by CSS's rules, grid, stack, dock) and the out-of-flow children; sizes in

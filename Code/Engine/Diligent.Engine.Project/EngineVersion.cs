@@ -1,6 +1,6 @@
-using System.Globalization;
-
 namespace Diligent.Engine.Project;
+
+using System.Globalization;
 
 /// The engine's own version, stamped into every saved project manifest.
 ///

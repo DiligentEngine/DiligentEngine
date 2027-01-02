@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.VG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A root that counts its updates.
 internal sealed class CountingScene : SceneRoot

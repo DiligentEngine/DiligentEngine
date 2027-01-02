@@ -1,8 +1,8 @@
+namespace Diligent.RHI.Validation;
+
 using System;
 using System.Globalization;
 using Diligent.Core;
-
-namespace Diligent.RHI.Validation;
 
 /// Watches submissions: what goes in, and whether the fence bookkeeping holds up.
 public sealed class ValidatedQueue : IQueue

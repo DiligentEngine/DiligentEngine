@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Render;
 
 /// The sprites' view block, mirroring sprite.vs.hlsl's SpriteView: the view's two matrices.
 [StructLayout(LayoutKind.Sequential)]

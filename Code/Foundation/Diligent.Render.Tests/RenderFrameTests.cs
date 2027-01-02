@@ -1,3 +1,5 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -5,10 +7,7 @@ using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.RHI;
 using Xunit;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render.Tests;
 
 /// The frame driver over a NULL DEVICE: extraction, the sort, the mesh upload, the pipeline
 /// build, and the graph's declaration and execution, end to end.

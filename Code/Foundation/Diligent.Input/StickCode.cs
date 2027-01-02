@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Diligent.Input;
+
+using Diligent.Core.Reflection;
 
 /// Which gamepad stick a binding reads.
 ///

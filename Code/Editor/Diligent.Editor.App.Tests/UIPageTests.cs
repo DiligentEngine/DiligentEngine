@@ -1,9 +1,9 @@
+namespace Diligent.Editor.App.Tests;
+
 using System.Diagnostics.CodeAnalysis;
 using Diligent.Core;
 using Diligent.GUI;
 using Xunit;
-
-namespace Diligent.Editor.App.Tests;
 
 /// UIEditorPage: a page's content is a GUI node the shell docks, the same node each time it is
 /// asked; its frame hooks do nothing unless the page has work of its own.

@@ -1,10 +1,10 @@
+namespace Diligent.Materials.Tests;
+
 using System;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Materials.Tests;
 
 /// A material's colours are authored sRGB and reach the GPU decoded: the colour property types,
 /// the one upload encode, and the builtin templates that declare them.

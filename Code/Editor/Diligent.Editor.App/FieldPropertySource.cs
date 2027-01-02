@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections;
 using System.Collections.Concurrent;
@@ -15,11 +17,8 @@ using Diligent.GUI;
 using Diligent.Json;
 using Diligent.Resource;
 using Diligent.Scenes;
-
 using CoreMath = Diligent.Core.Math;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.App;
 
 /// Object `index`'s live value: a class as itself, a value type as the box the owner keeps. A write
 /// lands in that value, and for a value type the owner is what puts the box back where the value

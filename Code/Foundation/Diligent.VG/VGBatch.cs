@@ -1,10 +1,10 @@
+namespace Diligent.VG;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Diligent.Imaging;
-
-namespace Diligent.VG;
 
 /// The geometry and draw commands a context produces, for a renderer to consume.
 ///

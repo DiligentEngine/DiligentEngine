@@ -1,10 +1,10 @@
+namespace Diligent.Samples.MultiWindow;
+
 using System;
 using Diligent.Graphics;
 using Diligent.RHI;
 using Diligent.Runtime.Client;
 using Diligent.Shell;
-
-namespace Diligent.Samples.MultiWindow;
 
 /// Two OS windows sharing ONE graphics device.
 ///

@@ -1,3 +1,5 @@
+namespace Diligent.Runtime.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -5,8 +7,6 @@ using Diligent.Core.Serialization;
 using Xunit;
 using static Diligent.Xml.Serialization.XmlFormat;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
-
-namespace Diligent.Runtime.Tests;
 
 /// A plugin's settings type: what its part reads from the project's entry.
 [Serialized(1)]

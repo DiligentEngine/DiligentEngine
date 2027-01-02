@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -14,8 +16,6 @@ using Diligent.Runtime.Client;
 using Xunit;
 using Panel = Diligent.GUI.Panel;
 using Window = Diligent.GUI.Window;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The type the pages tests' assets are; only its name is stored, the instances never written.
 /// Serializable, as every content type is, which is how the editor finds one by its name.

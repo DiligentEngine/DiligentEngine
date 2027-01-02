@@ -1,3 +1,5 @@
+namespace Diligent.Textures.Pipeline.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -13,8 +15,6 @@ using Diligent.Textures.Resource;
 using Xunit;
 using static Diligent.RHI.TextureFormats;
 using SourceUsage = Diligent.Textures.Compression.TextureUsage;
-
-namespace Diligent.Textures.Pipeline.Tests;
 
 /// A DDS source through the cook: its levels pass through byte for byte when they fit, and decode
 /// and re-encode by the policy when they do not.

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Globalization;
 using System.Text;
@@ -10,8 +12,6 @@ using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.Pipeline.Core;
 using Diligent.VFS;
-
-namespace Diligent.Editor.App;
 
 /// The live editor the page tools see. The context lists the pages; the application supplies the two
 /// actions that involve a page's panel, which the context does not own.

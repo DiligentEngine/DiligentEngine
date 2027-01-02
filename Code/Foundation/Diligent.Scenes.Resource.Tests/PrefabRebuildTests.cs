@@ -1,8 +1,8 @@
+namespace Diligent.Scenes.Resource.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Scenes.Resource.Tests;
 
 /// Reverting an instance, and carrying a template edit out to every instance of it.
 ///

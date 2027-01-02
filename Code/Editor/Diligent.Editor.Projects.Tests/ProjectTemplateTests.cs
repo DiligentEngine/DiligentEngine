@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Projects.Tests;
+
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
@@ -7,8 +9,6 @@ using Diligent.Engine.Project;
 using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Projects.Tests;
 
 /// The game template the checkout carries, applied as the launcher's New Project applies an
 /// editor's: the game's name in the code and the files' names, its package id in lower case, the

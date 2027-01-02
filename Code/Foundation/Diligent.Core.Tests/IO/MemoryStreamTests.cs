@@ -1,10 +1,10 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using Diligent.Core.IO;
 using Xunit;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
 using SeekOrigin = System.IO.SeekOrigin;
-
-namespace Diligent.Core.Tests;
 
 public class MemoryStreamTests
 {

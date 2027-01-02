@@ -1,8 +1,8 @@
+namespace Terrain.Tests;
+
 using System;
 using Diligent.RHI;
 using Diligent.RHI.Null;
-
-namespace Terrain.Tests;
 
 /// A bare null device, which is all the cache tests need: they check what was created and
 /// destroyed, not what any of it draws.

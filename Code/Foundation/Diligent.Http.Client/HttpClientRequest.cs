@@ -1,8 +1,8 @@
+namespace Diligent.Http.Client;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
-
-namespace Diligent.Http.Client;
 
 /// Each piece of a streamed response's body, in order.
 ///

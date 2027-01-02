@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// A GUI's named values, apart from markup and bindings: a name followed before it is set, what
 /// counts as no change, the tween claim, and what a read hands back.

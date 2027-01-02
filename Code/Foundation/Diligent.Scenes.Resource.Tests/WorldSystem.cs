@@ -1,9 +1,8 @@
+namespace Diligent.Scenes.Resource.Tests;
+
 using System;
 using Diligent.Core.Serialization;
-
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Scenes.Resource.Tests;
 
 /// A plain system carrying settings rather than components, which is the other half of
 /// what a scene stream has to persist.

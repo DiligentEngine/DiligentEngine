@@ -1,3 +1,8 @@
+// Not Diligent.GUI.Viewport.Tests: that would make Diligent.GUI.Viewport a namespace beside the
+// Viewport class it tests.
+
+namespace Diligent.GUI.ViewportTests;
+
 using System;
 using Diligent.Core;
 using Diligent.GUI;
@@ -7,10 +12,6 @@ using Diligent.RHI;
 using Diligent.Shell.Null;
 using Xunit;
 using CoreMath = Diligent.Core.Math;
-
-// Not Diligent.GUI.Viewport.Tests: that would make Diligent.GUI.Viewport a namespace beside the
-// Viewport class it tests.
-namespace Diligent.GUI.ViewportTests;
 
 /// A null shell and device, the two VG shaders every draw needs, a host on them, and a 320 by 200
 /// viewport in the main window's root (800 by 600), hosted.

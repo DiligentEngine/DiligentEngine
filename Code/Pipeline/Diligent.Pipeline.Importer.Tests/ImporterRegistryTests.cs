@@ -1,7 +1,7 @@
+namespace Diligent.Pipeline.Importer.Tests;
+
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.Pipeline.Importer.Tests;
 
 /// Extension routing: which importer answers, and what a chooser is offered when more than one
 /// does.

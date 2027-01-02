@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Fonts;
-
-namespace Diligent.GUI;
 
 // Where a caret may stand and what a word is, over UTF-16 code unit offsets. A grapheme is what a
 // reader sees as one character: a base with the marks that combine with it, CR LF, an emoji with

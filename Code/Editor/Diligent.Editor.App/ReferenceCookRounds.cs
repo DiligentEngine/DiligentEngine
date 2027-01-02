@@ -1,7 +1,7 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Editor.App;
 
 /// The references the cook reaches one round at a time. A reference held inside a product is known
 /// only once that product is built and loaded, so each cook can reveal references no earlier one

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using Diligent.Core;
 using Diligent.Engine.Render;
@@ -5,8 +7,6 @@ using Diligent.Render;
 using Diligent.Scenes;
 using Diligent.Spline;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene;
 
 /// The LOD overlay: every mesh with more than one level draws its bounds in the colour of the level
 /// the view would pick. Draws unselected, gated by the overlay toggle.

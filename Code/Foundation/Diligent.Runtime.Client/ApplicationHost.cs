@@ -1,3 +1,5 @@
+namespace Diligent.Runtime.Client;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,8 +10,6 @@ using Diligent.Graphics;
 using Diligent.Profiling;
 using Diligent.Profiling.Capture;
 using Diligent.Shell;
-
-namespace Diligent.Runtime.Client;
 
 /// The generic host that drives exactly ONE application.
 ///

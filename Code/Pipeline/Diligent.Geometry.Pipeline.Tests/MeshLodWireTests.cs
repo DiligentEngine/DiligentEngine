@@ -1,3 +1,5 @@
+namespace Diligent.Geometry.Pipeline.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -8,8 +10,6 @@ using Diligent.Xml.Serialization;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.Math;
-
-namespace Diligent.Geometry.Pipeline.Tests;
 
 /// The level of detail chain from the stored record to the runtime mesh.
 public sealed class MeshLodWireTests

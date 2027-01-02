@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Plugins;
+
 using System;
 using Diligent.Content;
 using Diligent.Editor.App;
@@ -15,8 +17,6 @@ using Diligent.Shell;
 using Dialogue;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Integration.Plugins;
 
 /// The dialogue plugin's Editor part in an editor session. Opening a project that enables the
 /// plugin adds the dialogue file's, the cast's and the dialogue assets' pages; a cast opens in its

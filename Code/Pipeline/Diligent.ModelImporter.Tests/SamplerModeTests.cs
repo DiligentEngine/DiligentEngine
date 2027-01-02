@@ -1,8 +1,8 @@
+namespace Diligent.ModelImporter.Tests;
+
 using Diligent.Models;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.ModelImporter.Tests;
 
 /// A model's wrap modes as the renderer's.
 [Collection("ModelImporter")]

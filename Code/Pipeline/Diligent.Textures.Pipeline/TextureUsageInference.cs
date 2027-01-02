@@ -1,7 +1,7 @@
+namespace Diligent.Textures.Pipeline;
+
 using System;
 using Diligent.Textures.Compression;
-
-namespace Diligent.Textures.Pipeline;
 
 /// Guessing what a texture is FOR from the name conventions texture packs share.
 public static class TextureUsageInference

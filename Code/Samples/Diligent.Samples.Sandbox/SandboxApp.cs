@@ -1,3 +1,5 @@
+namespace Diligent.Samples.Sandbox;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -23,8 +25,6 @@ using Diligent.Textures.Pipeline;
 using Diligent.Textures.Resource;
 using Imgui;
 using Particles;
-
-namespace Diligent.Samples.Sandbox;
 
 /// The running dev harness: as much of the renderer as will fit in one scene, drawn SPLIT
 /// SCREEN through an offscreen target.

@@ -1,11 +1,11 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// Where one mesh lives on the GPU, ready to bind and draw.
 ///

@@ -1,7 +1,7 @@
+namespace Particles;
+
 using Diligent.Core.Reflection;
 using Diligent.Engine.Domain;
-
-namespace Particles;
 
 /// The particles domain the plugin adds to the engine composition: the resource libraries it
 /// brings (the effect's factory and the particle sequence track) and the catalog describing an effect's eighteen authored types.

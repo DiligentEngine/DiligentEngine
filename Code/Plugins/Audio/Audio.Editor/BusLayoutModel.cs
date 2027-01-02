@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Audio;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Audio.Pipeline;
-
-namespace Diligent.Editor.Audio;
 
 // The rules a bus layout's page edits by, apart from the page: the four fixed buses (Master, and
 // Effects, Music and UI under it), a custom bus a named slot under a fixed bus or another custom

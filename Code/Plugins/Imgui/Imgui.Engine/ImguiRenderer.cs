@@ -1,11 +1,11 @@
+namespace Imgui;
+
 using System;
 using CImGui;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Shaders;
 using static CImGui.CImGuiNative;
-
-namespace Imgui;
 
 /// A Dear ImGui renderer on the engine's own RHI, rather than one of the stock backends.
 ///

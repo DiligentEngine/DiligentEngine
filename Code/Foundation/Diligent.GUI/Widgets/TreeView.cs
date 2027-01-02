@@ -1,10 +1,10 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
 using ItemId = System.UInt64;
-
-namespace Diligent.GUI;
 
 // A virtualised tree over a model. It flattens the OPEN nodes into the items ItemView realises, so
 // a huge tree costs only the rows in view.

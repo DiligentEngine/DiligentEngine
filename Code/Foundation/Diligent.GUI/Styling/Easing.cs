@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // CSS easing functions: cubic-bezier(x1, y1, x2, y2), steps(n, position), linear, and the named
 // curves (ease, ease-in, ease-out, ease-in-out, step-start, step-end), with the families past

@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Physics;
+
+using Diligent.Core;
 
 /// A PRIMITIVE volume to sweep or overlap with.
 ///

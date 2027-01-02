@@ -1,9 +1,9 @@
-using System;
+namespace Diligent.Shaders.Pipeline;
+
+using global::System;
 using Diligent.Content;
 using Diligent.Core.IO;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Shaders.Pipeline;
 
 /// The custom shaders' New Asset creators (File > New, asset_create): a starter .hlsl in the
 /// sources folder linked to a new shader asset named like its instance, the name materials find it

@@ -1,8 +1,8 @@
+namespace Diligent.ModelImporter;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
-
-namespace Diligent.ModelImporter;
 
 /// Naming what an import creates when something of that name may already be there.
 ///

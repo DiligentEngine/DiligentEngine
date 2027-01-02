@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using GuiText = Diligent.GUI.Text;
-
-namespace Diligent.GUI;
 
 // The code editor's view over a CodeDocument (its own, or one its host shares). Each line in view
 // is shaped with the GUI's text and kept until its text changes; tabs go to tab stops in what is

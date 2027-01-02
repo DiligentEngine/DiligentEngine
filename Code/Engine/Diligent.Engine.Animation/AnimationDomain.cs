@@ -1,8 +1,8 @@
+namespace Diligent.Engine.Animation;
+
 using Diligent.Animation.Resource;
 using Diligent.Engine.Domain;
 using Diligent.PropertyAnimation.Resource;
-
-namespace Diligent.Engine.Animation;
 
 /// The animation domain's declaration for the engine composition: its scene content, the
 /// resource libraries it brings, and the catalog that describes its types. Built on first use, so

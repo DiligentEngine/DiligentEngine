@@ -1,9 +1,9 @@
+namespace Diligent.Engine.GUI.Tests;
+
 using Diligent.Engine.Domain;
 using Diligent.GUI.Resources;
 using Diligent.Resource;
 using Xunit;
-
-namespace Diligent.Engine.GUI.Tests;
 
 /// The gui domain as the engine composition reads it.
 public sealed class GuiDomainTests

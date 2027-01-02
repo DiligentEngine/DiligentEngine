@@ -1,3 +1,5 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -7,8 +9,6 @@ using Diligent.Materials;
 using Diligent.RHI;
 using Diligent.RHI.Null;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// The instanced set pool's lifecycle: eviction once a set stops being extracted, the caster
 /// opt out, and the region alignment every backend needs.

@@ -1,11 +1,11 @@
+namespace HarfBuzz.Tests;
+
 using System;
 using System.IO;
 using System.Text;
 using Xunit;
 
 using static HarfBuzz.HarfBuzzNative;
-
-namespace HarfBuzz.Tests;
 
 /// Drives the binding against the real HarfBuzz, shaping real text with a real font.
 ///

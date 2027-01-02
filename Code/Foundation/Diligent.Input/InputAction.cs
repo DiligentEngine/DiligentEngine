@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.Input;
+
+using System.Collections.Generic;
 
 /// One named thing a game asks about: "Jump", "Move", "Look".
 ///

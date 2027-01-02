@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Core;
+
+using System;
 
 /// Lifts <see cref="NoAllocAttribute"/> for one member of a type that carries it, with the reason
 /// written down.

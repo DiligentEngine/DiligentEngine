@@ -1,3 +1,5 @@
+namespace Terrain.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -9,8 +11,6 @@ using Diligent.Render;
 using Diligent.Resource;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Terrain.Tests;
 
 /// The prop brush, headless: a scripted stroke places a deterministic set of props inside
 /// its footprint, the layer's rules and the collision query reject, the eraser takes back

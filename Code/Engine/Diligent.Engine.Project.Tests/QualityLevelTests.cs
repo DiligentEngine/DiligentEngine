@@ -1,7 +1,7 @@
+namespace Diligent.Engine.Project.Tests;
+
 using System;
 using Xunit;
-
-namespace Diligent.Engine.Project.Tests;
 
 /// The quality level a game starts at: the player's saved choice while the game still lists it,
 /// else the manifest's default (a dist's is its export preset's) while listed, else the list's

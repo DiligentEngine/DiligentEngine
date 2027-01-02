@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using Diligent.Core;
 using Diligent.Editor.Camera;
 using Diligent.Render;
 using Xunit;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// A scene page's overlays drawn into a debug list of the test's own.
 public class SceneOverlaysTests

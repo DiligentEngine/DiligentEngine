@@ -1,3 +1,5 @@
+namespace Diligent.VG.Backend.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
@@ -7,8 +9,6 @@ using Diligent.RHI.Vulkan;
 using Diligent.RHI.WebGPU;
 using Diligent.Shaders;
 using Diligent.VFS;
-
-namespace Diligent.VG.Backend.Tests;
 
 /// A real device and the engine's own vector shaders.
 ///

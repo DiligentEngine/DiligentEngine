@@ -1,7 +1,7 @@
+namespace Diligent.Core.Tests;
+
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Core.Tests;
 
 /// BoundingFrustum, the highest-stakes type in the batch: an inverted plane sign culls either
 /// everything or nothing, and both look plausible until someone notices the scene is empty.

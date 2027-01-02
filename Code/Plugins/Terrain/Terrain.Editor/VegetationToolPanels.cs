@@ -1,3 +1,5 @@
+namespace Terrain;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,8 +8,6 @@ using Diligent.Editor.App;
 using Diligent.Editor.ViewportTools;
 using Diligent.GUI;
 using Diligent.Scenes;
-
-namespace Terrain;
 
 // The vegetation brushes' panels, made of the editor's tool panel kit, as the terrain's are, so
 // the footprint brushes read the same: Paint Vegetation's plane (numbered from 1 as its keys

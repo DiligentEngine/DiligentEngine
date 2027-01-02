@@ -1,10 +1,10 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using CoreMath = Diligent.Core.Math;
 using GraphId = System.UInt64;
-
-namespace Diligent.GUI;
 
 // The graph view's layout (the nodes and frames in view, made and placed) and its gestures: the
 // moves, the box, the pan, the links, a frame's resize, the keys and the menus.

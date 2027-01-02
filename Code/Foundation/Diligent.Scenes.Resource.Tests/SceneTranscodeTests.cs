@@ -1,10 +1,10 @@
+namespace Diligent.Scenes.Resource.Tests;
+
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core.Serialization;
 using Diligent.Xml.Serialization;
 using Xunit;
-
-namespace Diligent.Scenes.Resource.Tests;
 
 /// A source scene becoming the wire the player reads.
 public class SceneTranscodeTests

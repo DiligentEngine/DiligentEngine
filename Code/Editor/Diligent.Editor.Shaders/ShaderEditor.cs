@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Shaders;
+
 using System;
 using Diligent.Content;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Shaders.Pipeline;
-
-namespace Diligent.Editor.Shaders;
 
 /// Opens a shader asset in the shader page; a page asks for its services when it is made.
 public sealed class ShaderEditorPageFactory : IEditorPageFactory

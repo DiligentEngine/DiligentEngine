@@ -1,13 +1,12 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RenderGraph;
 using Diligent.RHI;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render;
 
 /// One view's whole chain: the prepass, the forward, the sky, the post stack, the overlays and
 /// the debug work.

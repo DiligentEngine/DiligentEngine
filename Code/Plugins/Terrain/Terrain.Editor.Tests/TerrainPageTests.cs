@@ -1,3 +1,5 @@
+namespace Terrain.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -12,8 +14,6 @@ using Diligent.Heightfield.Pipeline;
 using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Terrain.Tests;
 
 /// The terrain page over its markup (Data/Editor/PreviewPage.xml) and a scratch project, without
 /// a host (no preview): its rows from the asset (the terrain's, the base layer's, the paint

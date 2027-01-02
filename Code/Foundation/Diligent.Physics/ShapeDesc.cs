@@ -1,7 +1,7 @@
+namespace Diligent.Physics;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Physics;
 
 /// One shape. A body carries one or more, and more than one is a compound.
 public struct ShapeDesc

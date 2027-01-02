@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Render;
 
 /// One text or screen debug vertex: a position in pixels or in the world, a coordinate into
 /// the font's atlas, and a packed colour.

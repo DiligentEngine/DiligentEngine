@@ -1,10 +1,10 @@
+namespace CImGui.Tests;
+
 using System;
 using System.Runtime.InteropServices;
 using System.Text;
 using Xunit;
 using static CImGui.CImGuiNative;
-
-namespace CImGui.Tests;
 
 /// The cimgui binding against the real library.
 ///

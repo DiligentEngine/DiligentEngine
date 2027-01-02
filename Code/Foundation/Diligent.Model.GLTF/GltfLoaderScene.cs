@@ -1,11 +1,10 @@
+namespace Diligent.Model.GLTF;
+
 using System;
 using Cgltf;
 using Diligent.Core;
 using Diligent.Models;
-
 using static Cgltf.CgltfNative;
-
-namespace Diligent.Model.GLTF;
 
 /// Nodes, skins and animations.
 public sealed unsafe partial class GltfLoader

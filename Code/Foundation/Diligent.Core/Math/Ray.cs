@@ -1,7 +1,7 @@
+namespace Diligent.Core;
+
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Core;
 
 /// An Origin and a Direction.
 [StructLayout(LayoutKind.Sequential)]

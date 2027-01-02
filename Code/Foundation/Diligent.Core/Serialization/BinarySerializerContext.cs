@@ -1,6 +1,6 @@
-using Diligent.Core.IO;
-
 namespace Diligent.Core.Serialization;
+
+using Diligent.Core.IO;
 
 /// A context over the binary serializer, which is what a content database wants when its records
 /// are not meant to be read by a person.

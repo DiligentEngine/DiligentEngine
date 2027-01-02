@@ -1,8 +1,8 @@
+namespace Diligent.Heightfield;
+
 using System;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.Heightfield;
 
 /// The sculpt brushes: pure sample maths, which an editor tool wraps.
 ///

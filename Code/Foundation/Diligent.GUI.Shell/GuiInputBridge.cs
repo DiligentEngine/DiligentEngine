@@ -1,11 +1,11 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
 using Diligent.Shell;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // The platform input bridge.
 //

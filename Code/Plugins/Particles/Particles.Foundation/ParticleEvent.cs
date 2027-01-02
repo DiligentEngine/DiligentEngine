@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Particles;
+
+using Diligent.Core;
 
 /// What a particle was doing when it triggered a sub emitter, so the child can inherit it.
 public struct ParticleEvent

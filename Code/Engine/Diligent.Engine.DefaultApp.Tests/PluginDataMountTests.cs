@@ -1,12 +1,11 @@
+namespace Diligent.Engine.DefaultApp.Tests;
+
 using System.Collections.Generic;
 using Diligent.Runtime;
 using Diligent.VFS;
 using Xunit;
-
 using static Diligent.Core.IO.FileSystem;
 using IoPath = System.IO.Path;
-
-namespace Diligent.Engine.DefaultApp.Tests;
 
 /// The probe package's Engine part: nothing but a plugin to load.
 public sealed class DataProbePart : PluginPart

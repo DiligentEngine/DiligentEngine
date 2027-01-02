@@ -1,3 +1,5 @@
+namespace Terrain.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -7,8 +9,6 @@ using Diligent.Heightfield.Resource;
 using Diligent.Resource;
 using Diligent.VFS;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Terrain.Tests;
 
 /// A scratch mount, a content database over it, and the terrain, splat and heightfield
 /// factories: the real cook and bind path, since the point of the terrain factory is the

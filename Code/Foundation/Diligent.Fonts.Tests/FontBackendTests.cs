@@ -1,8 +1,8 @@
+namespace Diligent.Fonts.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Fonts.Tests;
 
 /// The backend seam: the registries that route a load to a format's parser and baker, and the
 /// manager that caches the result.

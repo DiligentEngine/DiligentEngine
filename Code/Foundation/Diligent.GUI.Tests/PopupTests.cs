@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Popups, the top layer: a popup stays in its owner's subtree yet draws and takes the pointer
 /// above everything, unclipped; nesting comes from the tree; a press that closes an auto popup is

@@ -1,11 +1,11 @@
+namespace Diligent.Net.Replication;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Scenes;
-
-namespace Diligent.Net.Replication;
 
 /// Server authoritative state replication.
 ///

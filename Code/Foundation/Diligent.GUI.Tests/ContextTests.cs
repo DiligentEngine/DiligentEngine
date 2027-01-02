@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// GUIContext: one GUI of several roots (windows, render targets). Its roots share the clock, the
 /// deferred edits, one bindings flush a frame, the data, the commands and keymap, and the element

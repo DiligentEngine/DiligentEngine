@@ -1,3 +1,5 @@
+namespace Diligent.Scenes.Resource;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using Diligent.Content;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Resource;
-
-namespace Diligent.Scenes.Resource;
 
 /// Loads a prefab: the PrefabDocument record's scene stream, read into a PrefabResource.
 ///

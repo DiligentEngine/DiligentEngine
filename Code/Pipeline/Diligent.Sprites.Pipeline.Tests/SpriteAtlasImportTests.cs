@@ -1,3 +1,5 @@
+namespace Diligent.Sprites.Pipeline.Tests;
+
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
@@ -11,11 +13,8 @@ using Diligent.VFS;
 using Diligent.Xml;
 using Diligent.Xml.Serialization;
 using Xunit;
-
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.IO.Path;
-
-namespace Diligent.Sprites.Pipeline.Tests;
 
 /// A sheet's property list brought in with its texture, cooked from the asset alone, and brought
 /// in again; and an atlas saved before atlases held their frames.

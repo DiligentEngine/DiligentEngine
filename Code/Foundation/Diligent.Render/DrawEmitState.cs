@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.Render;
+
+using Diligent.RHI;
 
 /// What one encoder has bound so far, so a run of draws records only what differs from the draw
 /// before it: the pipeline, each bind group with its dynamic offset, the cut-out push, the streams.

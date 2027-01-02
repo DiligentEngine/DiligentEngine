@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Globalization;
 using System.Text;
@@ -7,8 +9,6 @@ using Diligent.Mcp;
 using Xunit;
 using Panel = Diligent.GUI.Panel;
 using static Diligent.Editor.App.Tests.McpCalls;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The layout tools over the editor's dock: layout_get's tree of splits (any number of children,
 /// with their weights) and stacks, panel_dock putting one Game tab beside another (the networked

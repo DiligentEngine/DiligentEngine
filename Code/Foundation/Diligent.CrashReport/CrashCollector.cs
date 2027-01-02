@@ -1,3 +1,5 @@
+namespace Diligent.CrashReport;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -12,8 +14,6 @@ using Diligent.Http;
 using FileMode = Diligent.Core.IO.FileMode;
 using FileStream = Diligent.Core.IO.FileStream;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.CrashReport;
 
 /// Keeps the crash reports machines on the local network send, and shows them.
 ///

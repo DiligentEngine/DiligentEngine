@@ -1,8 +1,8 @@
+namespace Diligent.Pipeline.Importer;
+
 using System;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Pipeline.Importer;
 
 /// One resource an import WOULD create.
 public sealed class ImportPlanEntry : ISerializable

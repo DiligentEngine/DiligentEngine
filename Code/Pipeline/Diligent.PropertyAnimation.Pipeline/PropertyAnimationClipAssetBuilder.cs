@@ -1,9 +1,9 @@
+namespace Diligent.PropertyAnimation.Pipeline;
+
 using System;
 using Diligent.Core;
 using Diligent.Pipeline.Core;
 using Diligent.PropertyAnimation.Resource;
-
-namespace Diligent.PropertyAnimation.Pipeline;
 
 /// Cooks the authored clip into its product, written verbatim: the runtime factory is what rebuilds
 /// the evaluate ready clip from it.

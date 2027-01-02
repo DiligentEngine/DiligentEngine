@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Shell.Web;
+
+using System;
 
 /// The web shell's file dialogs, which CANCEL rather than pretend.
 ///

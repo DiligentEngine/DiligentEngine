@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Terrain;
+
+using Diligent.RHI;
 
 /// The derived GPU views for one splat raster. Both are null while it is unresolved.
 public struct SplatTextureViews

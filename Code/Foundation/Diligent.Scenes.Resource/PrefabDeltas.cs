@@ -1,8 +1,8 @@
+namespace Diligent.Scenes.Resource;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.Scenes.Resource;
 
 /// What an instance has that its template does not.
 ///

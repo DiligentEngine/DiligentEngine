@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Inspector;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-
-namespace Diligent.GUI.Inspector;
 
 // What the inspector asks of a GUI, over the core's public API alone: the tree in order, a node
 // described (its identity, states, box, reflected properties, bindings, commands and listeners),

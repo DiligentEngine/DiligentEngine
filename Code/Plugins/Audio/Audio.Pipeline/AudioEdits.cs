@@ -1,7 +1,7 @@
+namespace Diligent.Audio.Pipeline;
+
 using System;
 using static Diligent.Core.Math;
-
-namespace Diligent.Audio.Pipeline;
 
 /// The cook's destructive edits' numbers, which the import window's notes say beforehand: what the
 /// trim keeps and what the normalize scales by, counted by these for both, so what a note says is

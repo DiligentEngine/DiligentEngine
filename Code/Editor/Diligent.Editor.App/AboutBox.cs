@@ -1,10 +1,10 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Globalization;
 using System.Linq;
 using Diligent.Engine.Project;
 using Diligent.GUI;
-
-namespace Diligent.Editor.App;
 
 /// Help &gt; About: the engine's name and this build's identity (the version with its label, its build
 /// number or "local build", the build stamp), what it runs on (its configuration, the graphics API

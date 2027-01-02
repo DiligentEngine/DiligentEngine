@@ -1,11 +1,11 @@
+namespace Diligent.Render.Backend.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.RenderGraph;
 using Diligent.RHI;
 using Diligent.RHI.TestSupport;
 using Xunit;
-
-namespace Diligent.Render.Backend.Tests;
 
 /// The tone map's bind groups on a real device: a group is kept only while every input is the
 /// same view of the same texture. Auto exposure hands the tone map one of two ping pong

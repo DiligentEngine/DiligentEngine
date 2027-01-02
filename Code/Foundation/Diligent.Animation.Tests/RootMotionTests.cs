@@ -1,7 +1,7 @@
+namespace Diligent.Animation.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Animation.Tests;
 
 /// Root motion deltas from the single clip player: a looping clip's frames sum to its travel with
 /// nothing lost at the wrap, whole loops in one step and backward steps included; a turn

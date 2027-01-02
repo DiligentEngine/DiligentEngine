@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Geometry.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,8 +8,6 @@ using Diligent.Geometry;
 using Xunit;
 using static Diligent.Xml.Serialization.XmlFormat;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Geometry.Tests;
 
 /// The mesh page's stat lines and its preview material preference.
 ///

@@ -1,8 +1,8 @@
+namespace Diligent.Textures.Resource;
+
 using System;
 using System.Collections.Generic;
 using Diligent.RHI;
-
-namespace Diligent.Textures.Resource;
 
 /// Working out what a cooked payload contains, and where each piece goes.
 ///

@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.Animation.Pipeline;
+
+using System.Collections.Generic;
 
 /// One transition in the edit model; a source of -1 is Any State.
 public sealed class GraphTransition

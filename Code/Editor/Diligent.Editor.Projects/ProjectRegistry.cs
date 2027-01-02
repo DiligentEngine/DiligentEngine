@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,11 +8,8 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Engine.Project;
 using Diligent.VFS;
-
 using IoPath = System.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Project;
 
 /// The headless core of the project manager over the RecentProjects section: touch, remove, the
 /// manifest probe, the engine version relation, and the manifest backup the upgrade prompt offers.

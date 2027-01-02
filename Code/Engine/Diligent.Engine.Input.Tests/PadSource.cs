@@ -1,8 +1,8 @@
+namespace Diligent.Engine.Input.Tests;
+
 using Diligent.Input;
 using Diligent.Core;
 using Diligent.Shell;
-
-namespace Diligent.Engine.Input.Tests;
 
 /// One pad and no other device, its buttons pressed as the test says.
 public sealed class PadSource : IInputSourceProvider

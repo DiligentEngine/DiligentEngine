@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Core;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,8 +7,6 @@ using System.Text;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Editor.Core;
 
 /// One shortcut the user rebound: the action's id and the chord as a binding writes it
 /// ("ctrl-shift-z"; empty is "no shortcut", on purpose, distinct from the declaration's default).

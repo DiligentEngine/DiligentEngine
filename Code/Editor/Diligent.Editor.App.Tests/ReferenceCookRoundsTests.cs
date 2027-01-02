@@ -1,8 +1,8 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.Editor.App.Tests;
 
 /// After each cook, the references its reload revealed cook in rounds: each round asks for those
 /// that wait for the cook and were not asked for yet, and the rounds end, and start over, when one

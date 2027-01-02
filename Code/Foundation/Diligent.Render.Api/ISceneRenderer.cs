@@ -1,8 +1,8 @@
+namespace Diligent.Render;
+
 using System.Collections.Generic;
 using Diligent.RHI;
 using Diligent.Scenes;
-
-namespace Diligent.Render;
 
 /// The scene rendering coordinator.
 ///

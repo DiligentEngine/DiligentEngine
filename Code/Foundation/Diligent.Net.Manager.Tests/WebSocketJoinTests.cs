@@ -1,11 +1,11 @@
+namespace Diligent.Net.Manager.Tests;
+
 using System.Globalization;
 using System.Threading;
 using Diligent.Net.Tls;
 using Diligent.Net.Tls.MbedTls;
 using Diligent.Net.WebSocket;
 using Xunit;
-
-namespace Diligent.Net.Manager.Tests;
 
 /// Joining a host's WebSocket gateway by address: a native client given "ws://..." joins over a
 /// WebSocket instead of UDP, the session and its RPCs unchanged.

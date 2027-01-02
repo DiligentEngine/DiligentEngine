@@ -1,7 +1,7 @@
+namespace Diligent.PropertyAnimation;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.PropertyAnimation;
 
 /// Deep copies, so the editor can snapshot a whole clip per undo step: the clip is small data.
 ///

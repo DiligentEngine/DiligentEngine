@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Samples.RenderStressTest;
+
+using Diligent.Core;
 
 /// A hue to a colour, for the unique material mode.
 ///

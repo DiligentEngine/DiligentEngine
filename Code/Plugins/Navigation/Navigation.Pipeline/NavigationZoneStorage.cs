@@ -1,11 +1,11 @@
+namespace Navigation;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
-
-namespace Navigation;
 
 /// Keeping a zone's envelope and its baked navmesh in step.
 ///

@@ -1,7 +1,7 @@
+namespace Diligent.Fonts.Resource;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Fonts.Resource;
 
 /// The runtime product: one family, and every size it was baked at.
 ///

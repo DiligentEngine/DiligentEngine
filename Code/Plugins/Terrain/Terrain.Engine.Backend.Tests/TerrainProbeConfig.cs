@@ -1,8 +1,8 @@
+namespace Terrain.Tests;
+
 using Diligent.Core;
 using Diligent.Render;
 using Diligent.RHI;
-
-namespace Terrain.Tests;
 
 /// One probe's scene: the grid, the camera, and whichever parts of the splat material the
 /// case under test actually binds. Everything left null is absent, which the renderer fills

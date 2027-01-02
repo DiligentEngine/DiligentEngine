@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -13,8 +15,6 @@ using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.App.Tests;
 
 /// A script asset for the opener's cases: an Asset, so its file name IS its source name, which
 /// is how the editor finds the asset a file belongs to. The Beef set the record's source name

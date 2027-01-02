@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Core.Logging;
+
+using System;
 
 /// Per-level console colours.
 ///

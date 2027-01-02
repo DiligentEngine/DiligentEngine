@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // Separator and Spacer: the two pieces a row or a column of controls is spaced with. Each takes its
 // orientation from its parent's flex direction, so the same element is a vertical rule in a

@@ -1,11 +1,11 @@
+namespace Diligent.Scenes.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Diligent.Core.Logging;
 using Diligent.Models.Resource;
-
-namespace Diligent.Scenes.Pipeline;
 
 /// A model's scene as its prefab is being built, for a contributor to add to.
 public sealed class ModelSceneBuild

@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using Diligent.Core;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Scene;
 
 /// Reading and upserting a scene's view state in a settings store.
 public static class SceneViewPrefs

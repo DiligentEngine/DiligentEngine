@@ -1,9 +1,9 @@
+namespace Diligent.Scenes;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Scenes;
 
 /// A light, copyable reference to an entity: a pool index and a generation counter.
 ///

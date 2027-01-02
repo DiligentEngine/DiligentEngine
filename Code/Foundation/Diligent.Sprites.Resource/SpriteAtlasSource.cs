@@ -1,8 +1,8 @@
+namespace Diligent.Sprites.Resource;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Sprites.Resource;
 
 /// The cooked atlas: the sheet's texture by id, its size and scale, its frames and its clips.
 [Serialized(1)]

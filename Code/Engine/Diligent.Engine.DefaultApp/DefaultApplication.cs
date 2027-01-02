@@ -1,3 +1,5 @@
+namespace Diligent.Engine.DefaultApp;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Behavior.Resource;
@@ -32,11 +34,7 @@ using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using Diligent.Shell;
 using Diligent.VFS;
-
-
 using Math = Diligent.Core.Math;
-
-namespace Diligent.Engine.DefaultApp;
 
 /// An opinionated application base that registers the standard engine subsystems.
 ///

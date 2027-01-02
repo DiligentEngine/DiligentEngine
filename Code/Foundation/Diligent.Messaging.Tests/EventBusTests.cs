@@ -1,9 +1,9 @@
+namespace Diligent.Messaging.Tests;
+
 using System;
 using System.Text;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Messaging.Tests;
 
 /// The bus's whole contract: delivery is deferred, order is subscription order, and a cascade is
 /// bounded.

@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // A chain of compound selectors joined by combinators, and the matching that walks it.
 //

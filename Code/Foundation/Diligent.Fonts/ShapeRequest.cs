@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Fonts;
+
+using System;
 
 /// What to shape: text in a list of fonts (a character takes the first font that has its glyph;
 /// one no font has takes the first), read in a direction, as a script and a language. The shaper

@@ -1,11 +1,11 @@
+namespace Diligent.Input;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Core;
 using Diligent.Shell;
-
-namespace Diligent.Input;
 
 /// Per frame evaluation of an input map against polled devices.
 ///

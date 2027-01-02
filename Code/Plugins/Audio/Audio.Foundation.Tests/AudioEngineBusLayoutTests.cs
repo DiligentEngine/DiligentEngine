@@ -1,9 +1,8 @@
+namespace Diligent.Audio.Tests;
+
 using System;
 using Xunit;
-
 using static Diligent.Audio.Tests.AudioEngineFixture;
-
-namespace Diligent.Audio.Tests;
 
 /// The bus layout as DATA: the fixed four's tuning and effect chains, and the named buses that sit
 /// on top of them.

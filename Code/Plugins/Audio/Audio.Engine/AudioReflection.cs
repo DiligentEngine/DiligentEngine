@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Diligent.Engine.Audio;
+
+using Diligent.Core.Reflection;
 
 /// The generated catalog of this module's reflected types: a sound sequence's track and the
 /// section a clip occupies on it, which a sequence editor and an agent editing one both read.

@@ -1,7 +1,7 @@
+namespace Diligent.RHI.Validation;
+
 using System;
 using System.Globalization;
-
-namespace Diligent.RHI.Validation;
 
 /// Watches a render pass: that it is still open, that something is bound before a draw, and that
 /// the pass level state a draw depends on was actually set.

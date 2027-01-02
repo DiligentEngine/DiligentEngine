@@ -1,10 +1,10 @@
+namespace Diligent.GUI.ToolkitTests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
 using static Diligent.GUI.ToolkitTests.ToolkitFixtures;
 using GraphId = System.UInt64;
-
-namespace Diligent.GUI.ToolkitTests;
 
 /// A small dataflow graph: a Number (out "value": float, many), a Colour (out "rgb": color), and a
 /// Mix (in "a": float, in "b": float, out "result": float); each change kept.

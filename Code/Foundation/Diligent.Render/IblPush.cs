@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Render;
 
 /// The environment builds' constants, laid out exactly as the shaders read them. One struct
 /// serves every stage of the chain, each reading the fields it needs.

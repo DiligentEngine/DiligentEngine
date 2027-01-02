@@ -1,10 +1,10 @@
+namespace Diligent.Engine.Physics.Tests;
+
 using Diligent.Core;
 using Diligent.Physics;
 using Diligent.Scenes;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Physics.Tests;
 
 /// The walking capsule: moving, jumping, teleporting, and shoving what it meets.
 ///

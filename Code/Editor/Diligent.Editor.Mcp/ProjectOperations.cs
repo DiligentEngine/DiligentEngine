@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -7,8 +9,6 @@ using Diligent.Mcp;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
 using Diligent.Runtime;
-
-namespace Diligent.Editor.Mcp;
 
 /// A step of an operation: finished with its outcome filled, not finished yet, or failed or refused
 /// with the text the agent reads.

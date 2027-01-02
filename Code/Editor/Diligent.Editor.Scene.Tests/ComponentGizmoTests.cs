@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using Diligent.Animation;
 using Diligent.Core;
 using Diligent.Engine.Animation;
@@ -5,8 +7,6 @@ using Diligent.Engine.Render;
 using Diligent.Render;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// The component gizmo registry, its providers, and the built-in renderers' shapes.
 ///

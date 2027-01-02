@@ -1,7 +1,7 @@
+namespace Particles;
+
 using System.Collections.Generic;
 using Diligent.Core.Reflection;
-
-namespace Particles;
 
 /// The asset: a set of systems, each with its sub-emitter links into the others.
 ///

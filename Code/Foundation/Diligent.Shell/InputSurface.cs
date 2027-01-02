@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Shell;
+
+using Diligent.Core;
 
 /// A rectangular slice of a window that presents the SAME device interfaces as the shell,
 /// transformed into its own content space and gated by hover and focus.

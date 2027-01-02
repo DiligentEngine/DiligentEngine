@@ -1,11 +1,11 @@
+namespace Diligent.Sprites.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core;
 using Diligent.Pipeline.Core;
 using Diligent.Sprites.Resource;
-
-namespace Diligent.Sprites.Pipeline;
 
 /// Cooks an atlas from the asset alone: its frames, texture, scale and clips. It reads no file, so a
 /// sheet made in the editor cooks as an imported one does. The one exception is an atlas saved

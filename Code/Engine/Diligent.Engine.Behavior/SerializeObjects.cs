@@ -1,7 +1,7 @@
+namespace Diligent.Engine.Behavior;
+
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Engine.Behavior;
 
 /// A list of serializable OBJECTS, each describing itself.
 ///

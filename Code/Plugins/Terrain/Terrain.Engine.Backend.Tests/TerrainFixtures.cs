@@ -1,7 +1,7 @@
+namespace Terrain.Tests;
+
 using Diligent.Core;
 using Diligent.Heightfield;
-
-namespace Terrain.Tests;
 
 /// The grids the probes render.
 internal static class TerrainFixtures

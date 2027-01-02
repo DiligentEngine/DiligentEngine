@@ -1,8 +1,8 @@
+namespace Diligent.Geometry.Pipeline;
+
 using System;
 using Diligent.Core;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Geometry.Pipeline;
 
 /// Cooks a static mesh: pulls the geometry sidecar, reorders it, and writes the product.
 public sealed class StaticMeshAssetBuilder : IAssetBuilder

@@ -1,7 +1,7 @@
+namespace Diligent.VG;
+
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.VG;
 
 /// A stack of stencil clip paths, emitting the geometry that writes them.
 ///

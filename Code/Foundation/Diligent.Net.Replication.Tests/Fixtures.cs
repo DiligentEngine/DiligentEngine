@@ -1,3 +1,5 @@
+namespace Diligent.Net.Replication.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Net.Replication.Tests;
 
 /// A stand in networked component: a transform like mix of replicated and local only fields, plus
 /// a marked but UNSUPPORTED field, so layout exclusion is exercised.

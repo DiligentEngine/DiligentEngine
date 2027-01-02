@@ -1,10 +1,10 @@
-using System;
-using System.Text;
+namespace Diligent.Shaders.Pipeline.Tests;
+
+using global::System;
+using global::System.Text;
 using Diligent.Shaders.Resource;
 using Diligent.VFS;
 using Xunit;
-
-namespace Diligent.Shaders.Pipeline.Tests;
 
 /// Surface shaders: a `// surface:` line makes a shader's text a Surface() (and optionally a
 /// Vertex()) the engine wraps in its templates, as three programs (forward, depth, pick) with the

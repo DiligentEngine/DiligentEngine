@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -9,8 +11,6 @@ using Diligent.ModelImporter;
 using Diligent.Runtime.Client;
 using Diligent.Scenes.Pipeline;
 using Diligent.Scenes.Resource;
-
-namespace Diligent.Editor.Scene;
 
 /// What the scene editor gives the editor besides its pages, none of it UI: the scene and prefab
 /// document types; the export's seams (a scene's text source transcoded to the binary wire, the

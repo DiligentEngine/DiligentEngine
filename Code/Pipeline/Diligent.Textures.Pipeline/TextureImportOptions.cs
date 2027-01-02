@@ -1,11 +1,11 @@
+namespace Diligent.Textures.Pipeline;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Imaging;
 using Diligent.Pipeline.Importer;
 using Diligent.Textures.Compression;
-
-namespace Diligent.Textures.Pipeline;
 
 /// A texture import's settings, which the import window draws: what the texture is used for, its
 /// colour space, compression, wrap and mipmaps. They start as the importer chooses for the file

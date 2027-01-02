@@ -1,11 +1,10 @@
+namespace Diligent.Player.Web;
+
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core.Logging;
-
 using static Diligent.Core.SystemPaths;
-
-namespace Diligent.Player.Web;
 
 /// What the player tells the page, and the browser storage behind the user data directory: the
 /// calls into player.js, linked with --js-library.

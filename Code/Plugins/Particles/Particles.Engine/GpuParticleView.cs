@@ -1,7 +1,7 @@
+namespace Particles;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Particles;
 
 /// The particles' view block, mirroring particle.vs.hlsl's (and particletrail's) ParticleView:
 /// the view's two matrices and the depth reconstruction terms.

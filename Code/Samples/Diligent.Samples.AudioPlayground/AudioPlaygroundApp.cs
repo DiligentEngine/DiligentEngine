@@ -1,3 +1,5 @@
+namespace Diligent.Samples.AudioPlayground;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -15,8 +17,6 @@ using Diligent.Samples.Common;
 using Diligent.Scenes;
 using Diligent.Shell;
 using Imgui;
-
-namespace Diligent.Samples.AudioPlayground;
 
 /// The audio stack from a component to a speaker: a looping bed on the music bus, four spatial
 /// emitters at four pitches, a reverb zone, and one shots fired through a cue.

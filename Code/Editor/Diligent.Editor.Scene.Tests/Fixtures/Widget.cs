@@ -1,7 +1,7 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using Diligent.Core;
 using Diligent.Scenes;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// A NON serializable component with reflected fields, so a remove undo goes through the per field
 /// snapshot and a property edit through reflection.

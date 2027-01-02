@@ -1,9 +1,9 @@
+namespace Diligent.Mcp.Reflection.Tests;
+
 using System;
 using Diligent.Core.Reflection;
 using Diligent.Json;
 using Xunit;
-
-namespace Diligent.Mcp.Reflection.Tests;
 
 /// The reflection tools, driven through the real JSON-RPC path rather than by calling the
 /// handlers directly: what an agent sees is the wire format, so that is what is asserted.

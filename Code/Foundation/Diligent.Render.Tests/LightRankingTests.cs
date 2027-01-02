@@ -1,7 +1,7 @@
+namespace Diligent.Render.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// The lights a view shades past its budget: the forward and the cluster build shade the first
 /// RenderLimits.MaxLightsPerView, so a scene with more ranks them by what each brings to the view.

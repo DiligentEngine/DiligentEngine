@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Animation.Tests;
+
 using System;
 using Diligent.Animation;
 using Diligent.Animation.Resource;
@@ -7,8 +9,6 @@ using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.VFS;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Engine.Animation.Tests;
 
 /// A scratch mount, a database and the animation factories: the real resolve stack, so a
 /// component's references are measured against it rather than against a stand in.

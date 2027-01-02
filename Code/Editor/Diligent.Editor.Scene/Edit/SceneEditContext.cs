@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -8,9 +10,6 @@ using Diligent.Editor.Core;
 using Diligent.Resource;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
-
-namespace Diligent.Editor.Scene;
-
 
 /// Every edit the scene editor makes to a scene, as undoable commands over a command stack.
 ///

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Render.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -14,8 +16,6 @@ using Xunit;
 using static Diligent.Xml.Serialization.XmlFormat;
 using CorePath = Diligent.Core.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Render.Tests;
 
 /// The settings profile page: its preview takes the profile's values, on its built-in scene or on a
 /// project scene that takes a profile, and the scene each profile is previewed on is remembered.

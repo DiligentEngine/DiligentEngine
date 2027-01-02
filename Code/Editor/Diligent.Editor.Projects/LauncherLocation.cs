@@ -1,9 +1,8 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using Diligent.Core.IO;
-
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Project;
 
 /// Where an editor finds the launcher it hands back to (Close Project, a start with no project): the
 /// one that started it, else the one that ran last, else the one beside the editor's own install.

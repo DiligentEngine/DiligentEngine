@@ -1,7 +1,7 @@
+namespace Diligent.Fonts.DistanceField.Baker.Tests;
+
 using Diligent.Fonts.TrueType;
 using Xunit;
-
-namespace Diligent.Fonts.DistanceField.Baker.Tests;
 
 /// Bringing the distance-field baker up alongside the TrueType backend.
 ///

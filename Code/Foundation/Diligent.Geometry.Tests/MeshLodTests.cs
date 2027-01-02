@@ -1,8 +1,8 @@
+namespace Diligent.Geometry.Tests;
+
 using System;
 using System.Globalization;
 using Xunit;
-
-namespace Diligent.Geometry.Tests;
 
 /// The LOD chain. The selection path is exactly where malformed data arrives: a cooked mesh whose
 /// LOD table does not match its submesh count has to render coarsely rather than index past the

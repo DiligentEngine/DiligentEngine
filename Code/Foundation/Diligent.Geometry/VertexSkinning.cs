@@ -1,7 +1,7 @@
+namespace Diligent.Geometry;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Geometry;
 
 /// The parallel skinning stream: 24 bytes, locations 6 and 7.
 ///

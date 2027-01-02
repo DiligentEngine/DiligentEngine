@@ -1,7 +1,7 @@
+namespace Diligent.Audio.Tests;
+
 using System;
 using Diligent.Core.IO;
-
-namespace Diligent.Audio.Tests;
 
 /// A re-openable source over bytes already in memory, which is what a pak facing adapter does
 /// over a mounted archive.

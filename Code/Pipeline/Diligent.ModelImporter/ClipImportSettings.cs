@@ -1,7 +1,7 @@
+namespace Diligent.ModelImporter;
+
 using Diligent.Core;
 using Diligent.Core.Reflection;
-
-namespace Diligent.ModelImporter;
 
 /// One clip's own settings in an import (IFileImporter.PartSettings): whether it loops, and which
 /// of its root's motion moves the character rather than playing in place. Reflected, drawn in the

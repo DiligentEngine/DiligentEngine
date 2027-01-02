@@ -1,7 +1,7 @@
+namespace Diligent.Render.Tests;
+
 using Diligent.Materials;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// The transparent pass reads depth and never writes it.
 public sealed class TransparentPassTests

@@ -1,7 +1,7 @@
+namespace Terrain;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Terrain;
 
 /// The terrain view block, mirroring terrain.ps.hlsl's TerrainView (terrain.vs.hlsl declares its
 /// first four members by the same names, terrain_depth.vs.hlsl its first two): keep the field

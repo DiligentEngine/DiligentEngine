@@ -1,6 +1,6 @@
-using Diligent.Shell;
-
 namespace Diligent.Input.Tests;
+
+using Diligent.Shell;
 
 /// A pad whose buttons and axes a test sets directly.
 internal sealed class FakeGamepad : IGamepad

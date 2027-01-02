@@ -1,11 +1,11 @@
+namespace Diligent.Resource.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Resource.Tests;
 
 /// The two stage path: decode on a worker, finalize on the main thread.
 [Collection("Resource")]

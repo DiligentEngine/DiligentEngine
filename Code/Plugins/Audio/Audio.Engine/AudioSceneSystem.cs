@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Audio;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -9,8 +11,6 @@ using Diligent.Resource;
 using Diligent.Run;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Audio;
 
 /// The per scene audio runtime.
 ///

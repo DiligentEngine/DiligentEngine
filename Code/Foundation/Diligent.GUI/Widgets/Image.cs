@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Text;
 using Diligent.Core;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // A picture in its content box, placed as CSS places a replaced element's: `object-fit` sizes it,
 // `object-position` places it, and cover clips what overflows. Its picture is a Drawable from code

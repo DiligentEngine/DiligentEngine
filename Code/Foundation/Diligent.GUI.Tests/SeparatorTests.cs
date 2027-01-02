@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.GUI.Tests;
+
+using Xunit;
 
 /// Separator and Spacer: oriented by their parent's flex direction; a separator's line stretched
 /// across, as thick as its thickness; a spacer flexible or of a fixed size.

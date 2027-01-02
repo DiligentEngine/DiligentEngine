@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System;
 using Diligent.Editor.Core;
 using Diligent.Engine.Render;
@@ -5,8 +7,6 @@ using Diligent.Materials;
 using Diligent.Resource;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// The edit context over the engine's render components: a destroy-undo keeps a light's values, and
 /// a container edit through the inspector's mutate path is one undo step.

@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.RHI.WebGPU.Tests;
+
+using Xunit;
 
 /// A LIVE device on this machine: that one comes up at all, what it says it can do, and that
 /// the factories behind it hand back real objects.

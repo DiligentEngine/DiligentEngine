@@ -1,11 +1,11 @@
+namespace Diligent.Core.Tests;
+
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
 using Xunit;
 using ThingHandle = Diligent.Core.Handle<Diligent.Core.Tests.HandlePoolTests.Thing>;
 using ThingPool = Diligent.Core.HandlePool<Diligent.Core.Tests.HandlePoolTests.Thing, int>;
-
-namespace Diligent.Core.Tests;
 
 /// Handle and HandlePool: a handle names a pooled value until it is freed, and every copy goes
 /// stale with it; another pool's handle fails; a worn slot is retired; values never move.

@@ -1,9 +1,9 @@
+namespace Diligent.Audio.Pipeline;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Audio.Pipeline;
 
 /// The mixer, as the inspector edits it.
 [DisplayName("Audio Bus Layout")]

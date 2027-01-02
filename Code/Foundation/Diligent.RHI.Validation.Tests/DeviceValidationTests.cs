@@ -1,7 +1,7 @@
+namespace Diligent.RHI.Validation.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.RHI.Validation.Tests;
 
 /// The device's creation rules, and its resource tracking.
 [Collection("Validation")]

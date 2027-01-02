@@ -1,10 +1,10 @@
+namespace Diligent.GUI.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.VG;
 using Xunit;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI.Tests;
 
 /// The buttons beyond the ported tests: each element type built by its tag through its GUI table
 /// and its reflected properties set by a sheet's CSS names; the reflection's flags and access names

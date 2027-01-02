@@ -1,11 +1,11 @@
+namespace Diligent.Scenes.Resource.Tests;
+
 using System;
 using System.Runtime.CompilerServices;
 using Diligent.Core.Serialization;
 using Diligent.Xml;
 using Diligent.Xml.Serialization;
 using Xunit;
-
-namespace Diligent.Scenes.Resource.Tests;
 
 /// Snapshot, run, restore: what entering play in an editor is built on.
 public class SceneSnapshotTests

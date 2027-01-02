@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Shell.Tests;
+
+using Xunit;
 
 /// The latch every shell's keys and buttons keep: a press and its release in one frame read as
 /// both, a repeat of the state is no new edge, and a frame's start clears the edges but not the

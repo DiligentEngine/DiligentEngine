@@ -1,3 +1,5 @@
+namespace Diligent.Samples.WebScene;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -19,8 +21,6 @@ using Diligent.Scenes;
 using Diligent.Shell;
 using Navigation;
 using Particles;
-
-namespace Diligent.Samples.WebScene;
 
 /// The FULL RENDERER exercise scene, shared by the desktop and the browser entry.
 ///

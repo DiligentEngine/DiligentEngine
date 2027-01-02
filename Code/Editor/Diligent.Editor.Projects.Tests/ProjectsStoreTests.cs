@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Projects.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -7,8 +9,6 @@ using Xunit;
 using static Diligent.Xml.Serialization.XmlFormat;
 using CorePath = Diligent.Core.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Projects.Tests;
 
 /// The recent projects in a file of their own: taken once from the editor's store, kept after;
 /// a list with no store anywhere starts empty and is written; a file that does not read is refused,

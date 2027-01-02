@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Sequence.Tests;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Content;
@@ -11,8 +13,6 @@ using Diligent.Sequencing;
 using Diligent.Sequencing.Pipeline;
 using Xunit;
 using SequenceData = Diligent.Sequencing.Sequence;
-
-namespace Diligent.Editor.Sequence.Tests;
 
 /// The sequence panel's UI-free half: the document over a scratch project (its edits, gestures,
 /// history, unsaved mark and save, each change rebuilding the tracks it holds), and the preview

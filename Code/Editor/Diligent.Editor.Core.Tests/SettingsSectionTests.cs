@@ -1,14 +1,13 @@
+namespace Diligent.Editor.Core.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.VFS;
 using Xunit;
-
 using IoPath = System.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Core.Tests;
 
 /// A plugin's preference section: its type is registered by hand, as a plugin's load would, not by
 /// this project's registry (its own namespace keeps it out of that one).

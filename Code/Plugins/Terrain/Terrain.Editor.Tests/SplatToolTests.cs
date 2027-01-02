@@ -1,3 +1,5 @@
+namespace Terrain.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
@@ -9,8 +11,6 @@ using Diligent.Resource;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Terrain.Tests;
 
 /// The splat brush over a headless scene: a stroke stamps the chosen layer along the
 /// drag, stamps are distance spaced unless airbrushing, spacing sets the density, one

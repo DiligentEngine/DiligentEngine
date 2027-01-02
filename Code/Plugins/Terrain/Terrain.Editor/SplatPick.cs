@@ -1,7 +1,7 @@
+namespace Terrain;
+
 using Diligent.Core;
 using Diligent.Resource;
-
-namespace Terrain;
 
 /// Where the splat brush's ray met a terrain: the weights it paints, in raster UV.
 public struct SplatPick

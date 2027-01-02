@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.Render;
+
+using System.Collections.Generic;
 
 /// A per frame pool of views.
 ///

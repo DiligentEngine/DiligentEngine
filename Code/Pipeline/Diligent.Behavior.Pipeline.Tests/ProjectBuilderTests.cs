@@ -1,10 +1,10 @@
+namespace Diligent.Behavior.Pipeline.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.IO;
 using Diligent.Core.Logging;
 using Xunit;
-
-namespace Diligent.Behavior.Pipeline.Tests;
 
 /// A REAL `dotnet build`, over a project this case writes.
 ///

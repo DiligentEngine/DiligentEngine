@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,8 +7,6 @@ using Diligent.Core.IO;
 using Diligent.Json;
 using Diligent.Mcp;
 using Xunit;
-
-namespace Diligent.Editor.App.Tests;
 
 /// editor_screenshot over fake windows: the main window to a PNG, every window with "all",
 /// re-entered until the capture lands, and why it could not when it cannot.

@@ -1,3 +1,5 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Logging;
@@ -7,8 +9,6 @@ using Diligent.RHI;
 using Diligent.VG;
 using Diligent.VG.Renderer;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // The frame: the host's update (input, the GUI's clock, every pane styled and laid out), what an
 // application changes afterwards laid out before the draw, and one window drawn.

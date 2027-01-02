@@ -1,7 +1,7 @@
+namespace Diligent.Core.Logging;
+
 using System;
 using System.Runtime.CompilerServices;
-
-namespace Diligent.Core.Logging;
 
 /// The process-wide logger.
 ///

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Animation;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -14,8 +16,6 @@ using Diligent.GUI;
 using Diligent.Resource;
 using Diligent.Runtime.Client;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
-
-namespace Diligent.Editor.Animation;
 
 /// An animation clip on the GUI from its markup (Data/Editor/AnimationClipPage.xml). The preview
 /// plays the cooked clip on a skeleton (the bones, and a skinned mesh over them when one is

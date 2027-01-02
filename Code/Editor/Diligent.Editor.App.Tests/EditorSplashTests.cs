@@ -1,11 +1,11 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using Diligent.Shell;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The splash the editor shows while it starts (drawn on the CPU: its logo, its status line and
 /// its progress bar), the logo the Welcome page shows, and the window icon, all from the

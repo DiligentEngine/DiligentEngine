@@ -1,3 +1,5 @@
+namespace Diligent.Model.FBX;
+
 using System;
 using Diligent.Core.IO;
 using Diligent.Image.DDS;
@@ -5,8 +7,6 @@ using Diligent.Image.IO;
 using Diligent.Imaging;
 using Diligent.Models;
 using Ufbx;
-
-namespace Diligent.Model.FBX;
 
 /// Textures: their images, where those images actually live, and what their alpha says about
 /// blending.

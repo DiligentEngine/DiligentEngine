@@ -1,10 +1,10 @@
+namespace Diligent.Fonts.Coverage.Tests;
+
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Xunit;
 using static Diligent.Fonts.Coverage.Tests.BakedFontTests;
-
-namespace Diligent.Fonts.Coverage.Tests;
 
 /// The pre-rasterised atlas: a coverage buffer and a region per glyph.
 public class BakedFontAtlasTests

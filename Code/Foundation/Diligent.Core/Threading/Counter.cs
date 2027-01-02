@@ -1,7 +1,7 @@
+namespace Diligent.Core;
+
 using System.Collections.Generic;
 using System.Threading;
-
-namespace Diligent.Core;
 
 /// A completion counter. Jobs signal it by decrementing on completion, and may depend on it by
 /// running only once it reaches zero.

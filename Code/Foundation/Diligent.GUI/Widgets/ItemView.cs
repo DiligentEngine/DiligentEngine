@@ -1,10 +1,10 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using ItemId = System.UInt64;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // ItemView: the base of the views that show a model's rows, which are the list, the tree and the
 // table. It realises only the rows in view and pools the rest, so a model of a hundred thousand

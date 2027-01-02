@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
@@ -6,8 +8,6 @@ using Diligent.Scenes;
 using Diligent.Sequencing;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// A sequence's camera cut: a claim on the view comes before the primary camera in the camera
 /// pick, the play begun last wins, and letting go passes the view back. The camera knows nothing

@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Scene;
+
 using Diligent.Core;
 using System.Threading.Tasks;
 using Diligent.RHI;
 using Diligent.RHI.Capture;
-
-namespace Diligent.Editor.Scene;
 
 /// A page's viewport capture, the steps every capturing page takes: Request arms it, Record copies
 /// the composed colour target once the page's frame is fully drawn (from OnAfterSceneRender), and

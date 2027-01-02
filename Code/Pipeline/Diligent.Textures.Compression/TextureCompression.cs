@@ -1,3 +1,5 @@
+namespace Diligent.Textures.Compression;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -8,8 +10,6 @@ using static AstcEnc.AstcEncNative;
 using static Bc7Enc.Bc7EncNative;
 using static Diligent.Core.Math;
 using static Diligent.RHI.TextureFormats;
-
-namespace Diligent.Textures.Compression;
 
 /// The format POLICY and the encoder dispatch: given what a source is for and what the export target
 /// can decode, pick a cooked format, and encode one mip level into it.

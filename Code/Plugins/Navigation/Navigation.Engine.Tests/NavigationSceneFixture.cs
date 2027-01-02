@@ -1,3 +1,5 @@
+namespace Navigation.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -7,8 +9,6 @@ using Diligent.Resource;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Navigation.Tests;
 
 /// A scratch mount, a database and the zone factory: the real cook and resolve stack, so a
 /// scene's zone is the same product the runtime would load.

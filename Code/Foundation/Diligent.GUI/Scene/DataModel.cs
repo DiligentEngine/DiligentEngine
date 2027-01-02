@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // A GUI's named values, which markup and scripts bind to. Each name is an observable value, so a
 // binding that reads `score` follows it with no subscription; a name read before it is set is

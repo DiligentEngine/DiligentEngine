@@ -1,10 +1,10 @@
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Text;
-using Diligent.Shaders.Resource;
-
 namespace Diligent.Shaders.Pipeline;
+
+using global::System;
+using global::System.Collections.Generic;
+using global::System.Globalization;
+using global::System.Text;
+using Diligent.Shaders.Resource;
 
 /// What a check found. `Expanded`, the masks, `Block` and `Programs` are valid whenever the
 /// properties block parsed (`Expanded` and the masks are the main program's); `Errors` empty means

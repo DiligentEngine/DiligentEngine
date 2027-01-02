@@ -1,6 +1,6 @@
-using Diligent.Player.DesktopMain;
-
 namespace Diligent.Player.Desktop;
+
+using Diligent.Player.DesktopMain;
 
 /// The DESKTOP entry for the player.
 ///

@@ -1,7 +1,7 @@
+namespace Diligent.Core.IO;
+
 using System;
 using SeekOrigin = System.IO.SeekOrigin;
-
-namespace Diligent.Core.IO;
 
 /// A read-only <see cref="IStream"/> over part of a file: `size` bytes from `offset`.
 ///

@@ -1,3 +1,5 @@
+namespace Particles.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.IO;
@@ -6,8 +8,6 @@ using Diligent.Xml;
 using Diligent.Xml.Serialization;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Particles.Tests;
 
 /// Particle curves on Core's types: float curves of CurveKeys sampled by EvaluateCurve, colour
 /// curves as gradients, size over lifetime as Size with SeparateAxes and SizeY.

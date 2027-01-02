@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Shaders.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -11,8 +13,6 @@ using Diligent.Shaders.Pipeline;
 using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Shaders.Tests;
 
 /// The shader page over its markup without a host (no preview drawn): the source read and checked
 /// against the engine's library (what the shader is, its properties), a broken edit's problem with

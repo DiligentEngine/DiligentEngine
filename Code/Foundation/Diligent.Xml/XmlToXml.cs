@@ -1,6 +1,6 @@
-using System.Text;
-
 namespace Diligent.Xml;
+
+using System.Text;
 
 /// Serialising one element, without a document around it.
 ///

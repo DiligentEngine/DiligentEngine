@@ -1,3 +1,5 @@
+namespace Diligent.Scenes.Resource;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -5,10 +7,7 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.Xml.Serialization;
-
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Scenes.Resource;
 
 /// Capturing an entity subtree as a prefab PAYLOAD.
 ///

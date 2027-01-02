@@ -1,10 +1,10 @@
+namespace Diligent.Render.Backend.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.RHI.TestSupport;
 using Xunit;
-
-namespace Diligent.Render.Backend.Tests;
 
 /// The shader grid on a real device: a metre grid on the XY plane seen from 5 m draws its lines
 /// on world metres, dark between them, and the line through the origin along Y in Y's green.

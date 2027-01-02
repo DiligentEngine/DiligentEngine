@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Content;
+
+using System;
 
 /// Which instance a data stream's file belongs to. A sidecar is "&lt;name&gt;.&lt;stream&gt;.data"
 /// (text) or "&lt;name&gt;.&lt;stream&gt;.bin" (binary), and a stream name holds no dot. An

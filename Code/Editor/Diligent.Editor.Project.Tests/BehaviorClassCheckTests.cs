@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project.Tests;
+
 using System.Collections.Generic;
 using Diligent.Behavior;
 using Diligent.Behavior.Resource;
@@ -9,8 +11,6 @@ using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using Xunit;
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project.Tests;
 
 /// What a project names as behaviour classes, checked against what the game's code declares: a
 /// class it does not declare, with the nearest it does, and one of the wrong kind for its slot.

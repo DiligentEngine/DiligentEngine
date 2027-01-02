@@ -1,9 +1,8 @@
+namespace Diligent.Editor.App;
+
 using System;
 using Diligent.GUI;
-
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.App;
 
 /// What an EditorDock is given to make its panels' contents (the window's markup, say). Each makes a
 /// node; one not given, or one that makes none, is an empty panel.

@@ -1,7 +1,7 @@
+namespace Diligent.Behavior;
+
 using System;
 using Diligent.Scenes;
-
-namespace Diligent.Behavior;
 
 /// A behaviour that lives for the RUN, across scene loads: the game's own object, which loads the
 /// first level and holds whatever outlives it.

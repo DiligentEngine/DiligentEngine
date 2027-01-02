@@ -1,8 +1,8 @@
+namespace Diligent.RHI.Null;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.RHI.Null;
 
 /// A queue that completes work the instant it is submitted.
 ///

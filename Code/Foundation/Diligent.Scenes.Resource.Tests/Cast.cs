@@ -1,7 +1,7 @@
+namespace Diligent.Scenes.Resource.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Scenes.Resource.Tests;
 
 /// One row of a cast table: a slot and the entity that fills it.
 ///

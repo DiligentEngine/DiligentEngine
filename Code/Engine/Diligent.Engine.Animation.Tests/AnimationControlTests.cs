@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Animation.Tests;
+
 using System;
 using Diligent.Animation;
 using Diligent.Engine.Render;
@@ -5,8 +7,6 @@ using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using Xunit;
 using static Diligent.Engine.Animation.Tests.Near;
-
-namespace Diligent.Engine.Animation.Tests;
 
 /// The runtime control surface on the managers: the verbs a caller drives a player with, which the
 /// component data cannot reach because the player is the manager's.

@@ -1,7 +1,7 @@
+namespace Diligent.Core.Reflection;
+
 using System;
 using System.Runtime.CompilerServices;
-
-namespace Diligent.Core.Reflection;
 
 /// Reads one field of an owner, by reference so a struct owner is not copied.
 public delegate TField FieldGetter<TOwner, TField>(ref TOwner owner);

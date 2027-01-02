@@ -1,8 +1,8 @@
+namespace Diligent.Scenes.Tests;
+
 using System;
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.Scenes.Tests;
 
 /// The records a scene HOLDS but does not interpret: prefab instance state, parked prefab
 /// descriptors, and the component and settings records whose code has not arrived.

@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
-
-namespace Diligent.GUI;
 
 // One compound selector, such as `button#ok.primary:hover`, plus the combinator relating it to the
 // compound on its left.

@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Rect: eepp's Rectf behaviour (Left/Top/Right/Bottom, contains, intersect), on x/y/w/h
 /// storage.

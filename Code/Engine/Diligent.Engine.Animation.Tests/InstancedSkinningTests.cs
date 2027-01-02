@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Animation.Tests;
+
 using System;
 using System.Collections;
 using System.Reflection;
@@ -11,8 +13,6 @@ using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using Xunit;
 using static Diligent.Engine.Animation.Tests.Near;
-
-namespace Diligent.Engine.Animation.Tests;
 
 /// Instanced skinning with several clips: the pose pool holds a block of phases per clip, each
 /// clip on its own clock, and the sets it feeds learn how many poses a clip has, so an instance's

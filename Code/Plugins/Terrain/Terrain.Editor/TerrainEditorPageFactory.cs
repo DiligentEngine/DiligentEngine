@@ -1,10 +1,10 @@
+namespace Terrain;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using Diligent.Content;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
-
-namespace Terrain;
 
 /// Opens a TerrainAsset in the terrain page; a page asks for its services when it is made.
 public sealed class TerrainEditorPageFactory : IEditorPageFactory

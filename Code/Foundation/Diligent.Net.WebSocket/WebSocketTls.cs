@@ -1,6 +1,6 @@
-using Diligent.Net.Tls;
-
 namespace Diligent.Net.WebSocket;
+
+using Diligent.Net.Tls;
 
 /// What a gateway needs to speak wss://: the TLS backend and the host's certificate chain and
 /// key. A browser on an https page may only open wss://.

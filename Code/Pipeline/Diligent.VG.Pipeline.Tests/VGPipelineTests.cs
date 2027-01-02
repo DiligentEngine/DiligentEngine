@@ -1,3 +1,5 @@
+namespace Diligent.VG.Pipeline.Tests;
+
 using System;
 using System.Text;
 using Diligent.Content;
@@ -10,8 +12,6 @@ using Diligent.VG.Resource;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.IO.Path;
-
-namespace Diligent.VG.Pipeline.Tests;
 
 /// Vector images, source side: a linked `.svg` cooks when the engine reads it and fails when not,
 /// the product binds through VG.Resource's factory, the importer takes `.svg`, and another cook

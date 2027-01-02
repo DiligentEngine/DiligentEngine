@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Settings;
+
+using Diligent.Core.Serialization;
 
 /// One live section: the object, and the qualified type name it is stored under.
 ///

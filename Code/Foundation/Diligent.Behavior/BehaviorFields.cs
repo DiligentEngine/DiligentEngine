@@ -1,9 +1,9 @@
+namespace Diligent.Behavior;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Diligent.Resource;
-
-namespace Diligent.Behavior;
 
 /// A field of a behaviour, by reference.
 public delegate ref TField BehaviorFieldRef<TOwner, TField>(TOwner owner);

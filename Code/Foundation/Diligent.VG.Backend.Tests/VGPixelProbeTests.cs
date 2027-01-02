@@ -1,9 +1,9 @@
+namespace Diligent.VG.Backend.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI.TestSupport;
 using Xunit;
-
-namespace Diligent.VG.Backend.Tests;
 
 /// Deterministic vector scenes on a REAL device, read back and asserted STRUCTURALLY: the fill
 /// rules, stencil path clipping, the colour pipelines agreeing, gradient spreads, the blend

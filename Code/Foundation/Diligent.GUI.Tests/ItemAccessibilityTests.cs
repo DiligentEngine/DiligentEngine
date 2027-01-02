@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// An item view's items in the accessibility tree: each item that has a node (the rows made and a
 /// page each side, the current and the selected) is a node of its own, in item order, under an id

@@ -1,10 +1,10 @@
+namespace Terrain;
+
 using Diligent.Core;
 using Diligent.Editor.ViewportTools;
 using Diligent.Resource;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
-
-namespace Terrain;
 
 /// Where a terrain brush's ray met a terrain: the grid it hit, in heightfield local space.
 ///

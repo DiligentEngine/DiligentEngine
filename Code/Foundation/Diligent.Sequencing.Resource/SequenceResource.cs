@@ -1,9 +1,9 @@
+namespace Diligent.Sequencing.Resource;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Diligent.Sequencing.Resource;
 
 /// The runtime product: a sequence, shared and unchanged by every play of it.
 public sealed class SequenceResource

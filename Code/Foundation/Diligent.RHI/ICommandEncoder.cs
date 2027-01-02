@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.RHI;
+
+using System;
 
 /// Records GPU work: passes, barriers, copies, queries and debug labels.
 ///

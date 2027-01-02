@@ -1,3 +1,5 @@
+namespace Diligent.Editor.PropertyAnimation.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -14,8 +16,6 @@ using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 using Panel = Diligent.GUI.Panel;
-
-namespace Diligent.Editor.PropertyAnimation.Tests;
 
 /// The property animation panel over its markup (Data/Editor/PropertyAnimationPanel.xml), a scratch
 /// project's clip and a scene: the state with no clip, the clip's name and unsaved mark; an entity

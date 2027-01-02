@@ -1,10 +1,10 @@
+namespace Diligent.Samples.RHI.Sample009_Mipmaps;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample009_Mipmaps;
 
 /// A checkerboard floor receding into the distance, sampled through a full mip chain.
 ///

@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Diligent.Engine.Project;
+
+using Diligent.Core.Reflection;
 
 /// How the player's window takes the screen. Its cases are reflected: a settings editor offers them
 /// by name.

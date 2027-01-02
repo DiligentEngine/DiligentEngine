@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,10 +7,7 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Http.Client;
 using Diligent.Zip;
-
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.App;
 
 /// One file of a release downloaded into `target`: streamed to `&lt;target's parent&gt;/.&lt;target's
 /// name&gt;.download`, hashing it as it arrives, and checked against the SHA-256 the release's index

@@ -1,11 +1,11 @@
+namespace Diligent.Scenes.Resource;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Scenes.Resource;
 
 /// Turning a source scene into the wire the player reads.
 ///

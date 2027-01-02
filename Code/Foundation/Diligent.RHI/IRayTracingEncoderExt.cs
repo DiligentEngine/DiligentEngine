@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.RHI;
+
+using System;
 
 /// The ray tracing half of a command encoder, reached by CASTING the encoder to this: it answers
 /// null on a backend without ray tracing.

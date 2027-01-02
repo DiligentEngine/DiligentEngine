@@ -1,11 +1,11 @@
+namespace Diligent.Settings.Tests;
+
 using System;
 using System.Text;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Xunit;
 using static Diligent.Xml.Serialization.XmlFormat;
-
-namespace Diligent.Settings.Tests;
 
 /// A section type that moved namespace: its identity is its full name, so what was saved under
 /// the old one has to be told where it lives now, or it loads as unknown.

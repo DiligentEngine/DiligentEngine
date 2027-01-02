@@ -1,3 +1,5 @@
+namespace Diligent.Imaging.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -5,8 +7,6 @@ using Diligent.Core;
 using Diligent.Image.IO;
 using Diligent.Imaging.Resource;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Imaging.Pipeline;
 
 /// Decodes the source file into a header and a pixel stream.
 public sealed class ImageAssetBuilder : IAssetBuilder

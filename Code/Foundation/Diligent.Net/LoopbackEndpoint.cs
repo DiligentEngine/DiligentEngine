@@ -1,7 +1,7 @@
+namespace Diligent.Net;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Net;
 
 /// One side of an in memory connected pair.
 ///

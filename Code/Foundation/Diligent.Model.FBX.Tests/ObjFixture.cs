@@ -1,7 +1,7 @@
+namespace Diligent.Model.FBX.Tests;
+
 using System;
 using System.IO;
-
-namespace Diligent.Model.FBX.Tests;
 
 /// Writes a Wavefront OBJ, and its material library, to a scratch file.
 ///

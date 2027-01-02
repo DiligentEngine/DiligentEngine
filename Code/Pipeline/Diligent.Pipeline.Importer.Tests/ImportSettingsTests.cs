@@ -1,8 +1,8 @@
+namespace Diligent.Pipeline.Importer.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Pipeline.Importer.Tests;
 
 /// An importer's settings, declared by its options' reflected fields: each labelled by its
 /// [DisplayName] (else its name) and found by that label, case and spaces ignored; the base's

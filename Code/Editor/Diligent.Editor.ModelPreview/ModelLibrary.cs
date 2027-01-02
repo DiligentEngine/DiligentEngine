@@ -1,3 +1,5 @@
+namespace Diligent.Editor.ModelPreview;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5,11 +7,8 @@ using System.Text;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Models;
-
 using static Diligent.Core.Hashing;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.ModelPreview;
 
 // A model file opened for viewing without a project (the import window's model preview). The file
 // loads through the model loaders (glTF and GLB; ufbx for FBX and OBJ) into the in-memory model,

@@ -1,9 +1,9 @@
+namespace Diligent.Fonts.DistanceField;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Fonts.DistanceField;
 
 /// A multi-channel distance field atlas: RGBA8 linear pixels plus a region per glyph.
 ///

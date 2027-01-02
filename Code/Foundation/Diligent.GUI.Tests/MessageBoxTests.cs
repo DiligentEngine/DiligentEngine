@@ -1,10 +1,10 @@
+namespace Diligent.GUI.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Fonts;
 using Diligent.I18N;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// The modal window and the message box: OpenModal confines input to the dialog (background
 /// clicks are swallowed by the dispatcher's modal popup); the message box shows the right buttons

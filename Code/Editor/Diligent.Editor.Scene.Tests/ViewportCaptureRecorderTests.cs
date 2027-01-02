@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System.Diagnostics;
 using Diligent.RHI;
 using Diligent.RHI.Null;
 using Diligent.Core.IO;
 using TextureHandle = Diligent.Core.Handle<Diligent.RHI.TextureTag>;
 using Xunit;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// A viewport capture holds no frame of the page's: it reads its copy back once the frame's fence
 /// says the GPU has run it, and writes the PNG off the page's thread.

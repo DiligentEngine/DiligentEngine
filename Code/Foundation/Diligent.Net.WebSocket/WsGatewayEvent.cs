@@ -1,7 +1,7 @@
+namespace Diligent.Net.WebSocket;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Net.WebSocket;
 
 /// What a drained gateway event is.
 public enum WsGatewayEventKind : byte

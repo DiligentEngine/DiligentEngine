@@ -1,8 +1,8 @@
+namespace Diligent.Physics;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.Physics;
 
 /// A cooked shape's geometry, in no backend's terms: the truth every backend builds its shape
 /// from. A convex hull is its corner points with its faces as triangles over them; a triangle mesh

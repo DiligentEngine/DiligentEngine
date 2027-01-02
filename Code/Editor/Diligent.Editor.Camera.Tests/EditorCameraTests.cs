@@ -1,11 +1,10 @@
+namespace Diligent.Editor.Camera.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Shell;
 using Xunit;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Camera.Tests;
 
 /// Just enough for the camera's Update to read.
 public sealed class StubKeyboard : IKeyboard

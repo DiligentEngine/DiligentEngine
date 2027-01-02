@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // A bounded undo and redo stack for text editing: each entry is the whole text with its caret and
 // anchor, a snapshot rather than a delta, which keeps undo exact for any edit.

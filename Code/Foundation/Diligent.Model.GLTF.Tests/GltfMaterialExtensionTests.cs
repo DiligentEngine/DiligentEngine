@@ -1,12 +1,11 @@
+namespace Diligent.Model.GLTF.Tests;
+
 using System;
 using System.IO;
 using Diligent.Models;
 using Xunit;
-
 using static Diligent.Core.Math;
 using static Diligent.Model.GLTF.Tests.GltfFixtures;
-
-namespace Diligent.Model.GLTF.Tests;
 
 /// The material extensions, each with its own small document: colour factors read as authored
 /// sRGB, unlit, transmission, and the cubic spline keyframe layout.

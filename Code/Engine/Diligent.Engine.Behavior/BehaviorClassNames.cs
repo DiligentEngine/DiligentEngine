@@ -1,8 +1,8 @@
+namespace Diligent.Engine.Behavior;
+
 using System;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Behavior;
 
 /// How a scene, a prefab or a project names a behaviour class: by its registered full type name.
 public static class BehaviorClassNames

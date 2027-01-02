@@ -1,3 +1,5 @@
+namespace Diligent.Engine.DefaultApp;
+
 using System;
 using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
@@ -5,10 +7,7 @@ using Diligent.Engine.Project;
 using Diligent.Engine.Render;
 using Diligent.Engine.Run;
 using Diligent.Resource;
-
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Engine.DefaultApp;
 
 /// The player's quality choice, a section of the game's user settings: the chosen level's id.
 [Serialized(1)]

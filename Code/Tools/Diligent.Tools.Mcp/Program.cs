@@ -1,3 +1,5 @@
+namespace Diligent.Tools.Mcp;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.IO;
@@ -10,8 +12,6 @@ using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
 using Diligent.Pipeline.Registration;
 using Diligent.VFS;
-
-namespace Diligent.Tools.Mcp;
 
 /// The headless MCP server: newline delimited JSON-RPC over stdin and stdout, so an agent gets the
 /// engine's authoring surface with the editor CLOSED. STDOUT IS THE WIRE; every engine log goes to

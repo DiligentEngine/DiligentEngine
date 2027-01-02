@@ -1,9 +1,8 @@
+namespace Diligent.Editor.App.Tests;
+
 using System.Collections.Generic;
 using Diligent.GUI;
-
 using Xunit;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The problems list: errors first in their places' order, the count said, a row chosen going to
 /// its problem, and a code editor's diagnostics as its problems.

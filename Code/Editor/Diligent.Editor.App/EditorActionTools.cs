@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,8 +8,6 @@ using Diligent.Editor.Core;
 using Diligent.Editor.Mcp;
 using Diligent.Json;
 using Diligent.Mcp;
-
-namespace Diligent.Editor.App;
 
 /// The live editor the action tools see: the registry through the context, and the GUI's dispatcher
 /// whose modal windows an unattended call refuses (null is nothing to refuse, a headless test).

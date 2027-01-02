@@ -1,11 +1,10 @@
+namespace Diligent.Physics.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
-
 using static Diligent.Core.Math;
 using static Diligent.Physics.Tests.PhysicsFixture;
-
-namespace Diligent.Physics.Tests;
 
 /// The world simulating: gravity, the layer matrix, compounds, kinematic motion, sensors,
 /// continuous collision and mass.

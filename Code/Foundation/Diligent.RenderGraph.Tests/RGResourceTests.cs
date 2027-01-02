@@ -1,7 +1,7 @@
+namespace Diligent.RenderGraph.Tests;
+
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.RenderGraph.Tests;
 
 /// The resource's own bookkeeping.
 public class RGResourceTests

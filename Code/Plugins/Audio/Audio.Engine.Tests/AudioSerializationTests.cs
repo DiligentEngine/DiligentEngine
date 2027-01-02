@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Audio.Tests;
+
 using System;
 using Diligent.Audio;
 using Diligent.Core;
@@ -6,8 +8,6 @@ using Diligent.Core.Serialization;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using Xunit;
-
-namespace Diligent.Engine.Audio.Tests;
 
 /// What of an audio component reaches disk, and what stays behind.
 [Collection("EngineAudio")]

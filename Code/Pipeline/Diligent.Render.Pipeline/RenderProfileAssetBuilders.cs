@@ -1,9 +1,9 @@
+namespace Diligent.Render.Pipeline;
+
 using System;
 using Diligent.Core;
 using Diligent.Engine.Render;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Render.Pipeline;
 
 /// Cooks an Environment Profile to its record by a copy.
 public sealed class EnvironmentProfileAssetBuilder : IAssetBuilder

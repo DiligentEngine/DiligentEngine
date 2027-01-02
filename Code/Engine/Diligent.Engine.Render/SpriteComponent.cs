@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render;
+
 using Diligent.Materials;
 using System;
 using Diligent.Core;
@@ -9,8 +11,6 @@ using Diligent.Scenes;
 using Diligent.Sprites.Resource;
 using Diligent.Textures.Resource;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Render;
 
 /// A textured billboard drawn at the entity's world position: a whole texture sized in world units,
 /// or a named frame of a sprite atlas, sized by the atlas's pixels per unit. The pivot is the

@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Render;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Render;
 using Diligent.Resource;
 using Diligent.Textures.Resource;
-
-namespace Diligent.Engine.Render;
 
 /// The scene's environment: what lights it from all around, and what the sky looks like.
 ///

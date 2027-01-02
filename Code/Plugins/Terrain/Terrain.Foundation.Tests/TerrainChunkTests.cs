@@ -1,10 +1,10 @@
+namespace Terrain.Tests;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Heightfield;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Terrain.Tests;
 
 /// The chunk grid over a heightfield, and the level of detail chosen per chunk.
 public class TerrainChunkTests

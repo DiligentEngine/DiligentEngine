@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Fonts;
 using Diligent.Fonts.Bidi;
 using Diligent.Fonts.TrueType;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// direction: auto: each paragraph of a node's text runs as its first strong character reads, typed
 /// or translated; one with none runs as the node's boxes do. With the resolver installed and

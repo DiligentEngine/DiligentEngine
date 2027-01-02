@@ -1,10 +1,10 @@
+namespace Diligent.GUI.ToolkitTests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
 using static Diligent.GUI.ToolkitTests.ToolkitFixtures;
-
-namespace Diligent.GUI.ToolkitTests;
 
 /// A 300 px wide view at the root's corner: its strip's alpha stops on y 0 to 12, the bar on 12 to
 /// 36, its colour stops on 36 to 48; time t at x = 300 t.

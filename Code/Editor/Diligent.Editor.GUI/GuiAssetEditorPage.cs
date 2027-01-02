@@ -1,3 +1,5 @@
+namespace Diligent.Editor.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -11,8 +13,6 @@ using Diligent.GUI;
 using Diligent.GUI.Pipeline;
 using Diligent.RHI;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.GUI;
 
 /// The engine GUI's asset page: a `.xml` document or a `.css` sheet on the GUI from its markup
 /// (Data/Editor/GuiPage.xml), on the code pages' base (the source file, the shared XML or CSS

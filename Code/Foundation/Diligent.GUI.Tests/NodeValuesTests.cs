@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.GUI.Tests;
+
+using Xunit;
 
 /// Node's own small types: the weak reference a handle resolves through, the values a sheet
 /// captures before it first styles a node, a translated text's argument, and the scope that lets

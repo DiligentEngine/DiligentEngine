@@ -1,8 +1,8 @@
+namespace Diligent.RHI.WebGPU.Tests;
+
 using System;
 using Diligent.Core.Logging;
 using Xunit;
-
-namespace Diligent.RHI.WebGPU.Tests;
 
 /// A render bundle that may write depth, executed in a pass that holds depth read-only, is
 /// named with its pass: a browser's WebGPU refuses it and fails the whole submit, while native

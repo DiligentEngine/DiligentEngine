@@ -1,7 +1,7 @@
+namespace Diligent.Scenes.Tests;
+
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.Scenes.Tests;
 
 /// The declarative assembly layer: the time chain, the topological build, the observers, the
 /// manager registry and the runtime contributions.

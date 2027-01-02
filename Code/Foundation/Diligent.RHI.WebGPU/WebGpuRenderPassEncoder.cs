@@ -1,10 +1,9 @@
+namespace Diligent.RHI.WebGPU;
+
 using System;
 using Diligent.Core.Logging;
 using Wgpu;
-
 using static Wgpu.WgpuConstants;
-
-namespace Diligent.RHI.WebGPU;
 
 /// A render pass.
 public sealed unsafe class WebGpuRenderPassEncoder : IRenderPassEncoder

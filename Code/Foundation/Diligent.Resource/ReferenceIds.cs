@@ -1,8 +1,8 @@
+namespace Diligent.Resource;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Reflection;
-
-namespace Diligent.Resource;
 
 /// The resource ids a value names: every Ref&lt;T&gt; it holds, whatever T, in its fields, its
 /// nested structs and its lists' elements, read by the value's generated walk (ReferenceWalk).

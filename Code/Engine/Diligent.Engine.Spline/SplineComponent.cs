@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Spline;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Scenes;
 using Diligent.Spline;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Spline;
 
 /// An authorable curve as scene DATA, and nothing more.
 ///

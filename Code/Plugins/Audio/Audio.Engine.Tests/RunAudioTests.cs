@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Audio.Tests;
+
 using System;
 using Diligent.Audio;
 using Diligent.Audio.Resource;
@@ -10,12 +12,8 @@ using Diligent.Scenes;
 using Diligent.Settings;
 using Diligent.VFS;
 using Xunit;
-
 using static Diligent.Core.IO.FileSystem;
-
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Engine.Audio.Tests;
 
 /// Run audio: the subsystem groups what one running game plays by its run. A run's scenes nest under
 /// the run's group and its music plays into it; the run's stop fades all of it out and leaves other

@@ -1,10 +1,10 @@
+namespace Dialogue;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Engine.GUI;
 using Diligent.GUI;
 using Diligent.GUI.Resources;
-
-namespace Dialogue;
 
 /// How the stock box looks: its markup (a GUI document's) and its sheet.
 public sealed class DialogueBoxLook

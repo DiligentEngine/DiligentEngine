@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // One command model: a command has an id, a label, an icon, and enabled and checked states.
 // Buttons, menu items, shortcuts and gamepad buttons name it by id, so one disabled command greys

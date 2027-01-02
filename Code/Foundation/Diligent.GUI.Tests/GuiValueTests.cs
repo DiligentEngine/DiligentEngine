@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.GUI.Tests;
+
+using Xunit;
 
 /// Reading a loose value and coercing it to what a reflected property wants: the three Beef
 /// helpers that came out of DataModel so the generated setters would not have to wait for the

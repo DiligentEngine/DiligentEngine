@@ -1,7 +1,7 @@
+namespace Diligent.Sprites;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Sprites;
 
 /// Which frame a clip shows at a time from its start, and which of its events a stretch of play
 /// passes. Pure, so an animator, an editor's preview and a test agree.

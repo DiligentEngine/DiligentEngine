@@ -1,10 +1,10 @@
+namespace Diligent.Scenes.Resource.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Xunit;
-
-namespace Diligent.Scenes.Resource.Tests;
 
 /// Prefabs that contain instances of other prefabs.
 ///

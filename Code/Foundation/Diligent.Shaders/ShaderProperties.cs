@@ -1,10 +1,10 @@
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Text;
-using Diligent.Core;
-
 namespace Diligent.Shaders;
+
+using global::System;
+using global::System.Collections.Generic;
+using global::System.Globalization;
+using global::System.Text;
+using Diligent.Core;
 
 /// A material parameter's type as a properties block declares it.
 public enum ShaderPropertyType : byte

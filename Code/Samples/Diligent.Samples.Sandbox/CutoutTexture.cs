@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.Samples.Sandbox;
+
+using Diligent.RHI;
 
 /// A checkerboard of opaque cells and fully transparent holes, uploaded once.
 ///

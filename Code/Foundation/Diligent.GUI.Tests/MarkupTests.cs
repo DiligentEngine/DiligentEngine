@@ -1,7 +1,7 @@
+namespace Diligent.GUI.Tests;
+
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// MarkupLoader: inflate a widget tree from XML, element to widget, nesting to children, id and
 /// class to identity, claimed attributes (text) structural, and everything else applied as inline

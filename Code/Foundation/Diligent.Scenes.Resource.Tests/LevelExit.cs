@@ -1,8 +1,7 @@
-using Diligent.Core.Serialization;
-
-using static Diligent.Core.Serialization.Serializing;
-
 namespace Diligent.Scenes.Resource.Tests;
+
+using Diligent.Core.Serialization;
+using static Diligent.Core.Serialization.Serializing;
 
 /// A component naming a scene: where a level's exit leads.
 [SerializableComponent("test.LevelExit")]

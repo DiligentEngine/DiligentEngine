@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -11,10 +13,7 @@ using Diligent.Core.Logging;
 using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.Pipeline.Importer;
-
 using CoreAsset = Diligent.Pipeline.Core.Asset;
-
-namespace Diligent.Editor.App;
 
 // Importing files into the project: one import of one file or many (a drop, Import...), into one
 // group. Each file gets the importers that take its extension (one no importer takes is said and

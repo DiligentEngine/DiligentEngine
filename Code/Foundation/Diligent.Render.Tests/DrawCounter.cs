@@ -1,12 +1,11 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Shaders;
 using Xunit;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render.Tests;
 
 /// Draws scenes through a whole frame, the prepass, a sun's cascades when there is one and the
 /// forward, and answers how many draws the device saw. Not Ready where shaders cannot be compiled.

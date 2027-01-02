@@ -1,6 +1,6 @@
-using System.IO;
-
 namespace Diligent.Fonts.Coverage.Baker.Tests;
+
+using System.IO;
 
 /// Finds the Roboto the bake runs over, and reads its bytes.
 ///

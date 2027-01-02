@@ -1,7 +1,7 @@
+namespace Diligent.RHI;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.RHI;
 
 /// The central factory: every resource, pipeline and piece of command infrastructure comes from
 /// here.

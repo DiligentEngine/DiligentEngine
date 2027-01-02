@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Physics;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
@@ -5,8 +7,6 @@ using Diligent.Core.Serialization;
 using Diligent.Physics;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Physics;
 
 /// A joint on THIS entity's body.
 ///

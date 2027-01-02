@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Play;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -10,8 +12,6 @@ using Diligent.Editor.Scene;
 using Diligent.Json;
 using Diligent.Mcp;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Play;
 
 /// The play-in-editor tools the editor's MCP host serves through the scene editor's tool
 /// contribution: pie_start, pie_stop, pie_state, pie_list, pie_resolution, pie_quality,

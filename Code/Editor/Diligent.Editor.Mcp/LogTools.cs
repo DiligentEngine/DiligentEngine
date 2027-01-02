@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -7,10 +9,7 @@ using Diligent.Core.Logging;
 using Diligent.Editor.Project;
 using Diligent.Json;
 using Diligent.Mcp;
-
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Mcp;
 
 /// The diagnostics tools: log_read / log_write / known_issues. The host adds ONE EditorLogBuffer to
 /// the global logger first thing in main, so every line the engine logs (cook warnings, scene load

@@ -1,8 +1,8 @@
+namespace Diligent.VFS.Tests;
+
 using System.Collections.Generic;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.VFS.Tests;
 
 /// The stat-sweep change source: what hot reload polls.
 public class ChangeSourceTests

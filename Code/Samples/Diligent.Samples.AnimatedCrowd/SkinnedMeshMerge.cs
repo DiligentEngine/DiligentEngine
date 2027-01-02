@@ -1,8 +1,8 @@
+namespace Diligent.Samples.AnimatedCrowd;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Geometry;
-
-namespace Diligent.Samples.AnimatedCrowd;
 
 /// Merges a character's skinned parts into ONE mesh, a submesh per original part.
 ///

@@ -1,9 +1,9 @@
+namespace Diligent.Materials.Pipeline.Tests;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Materials.Resource;
 using Xunit;
-
-namespace Diligent.Materials.Pipeline.Tests;
 
 /// Reads and writes a source's packed uniform by name, for the tests.
 ///

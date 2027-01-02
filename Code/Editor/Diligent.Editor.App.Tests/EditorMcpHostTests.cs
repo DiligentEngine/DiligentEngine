@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -15,8 +17,6 @@ using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
 using Xunit;
 using EngineVersion = Diligent.Engine.Project.EngineVersion;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The MCP host over REAL loopback against a scratch project: the token file, host_info's editor
 /// state, project_info on the live project, the surface (the shared engine tools plus host_info

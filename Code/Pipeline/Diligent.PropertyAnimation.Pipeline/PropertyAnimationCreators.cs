@@ -1,8 +1,8 @@
+namespace Diligent.PropertyAnimation.Pipeline;
+
 using System;
 using Diligent.Content;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.PropertyAnimation.Pipeline;
 
 /// The property animation domain's New Asset creator: an empty clip, in the picked group or the
 /// root.

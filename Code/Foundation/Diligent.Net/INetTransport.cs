@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Net;
+
+using System;
 
 /// The swappable transport backend everything above it rides on.
 ///

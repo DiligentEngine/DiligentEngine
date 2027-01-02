@@ -1,10 +1,10 @@
+namespace Diligent.VG;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG;
 
 /// Turns polygons into triangles by ear clipping, with holes bridged into the outer contour first.
 ///

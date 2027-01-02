@@ -1,8 +1,8 @@
+namespace Navigation;
+
 using System;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Navigation;
 
 /// Registration for the navigation resource types.
 ///

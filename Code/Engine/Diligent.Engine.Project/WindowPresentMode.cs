@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Diligent.Engine.Project;
+
+using Diligent.Core.Reflection;
 
 /// How the player's window presents its frames. Its cases are reflected: a settings editor offers
 /// them by name.

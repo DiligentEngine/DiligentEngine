@@ -1,10 +1,10 @@
+namespace Diligent.Engine.GUI.Tests;
+
 using Diligent.Core;
 using Diligent.GUI;
 using Diligent.Input;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Engine.GUI.Tests;
 
 /// The input: where it goes (the root whose GUI is under the pointer, else the screens a game
 /// pushed), a press kept by its root, what the action layer hears beside an earlier claim, the keys

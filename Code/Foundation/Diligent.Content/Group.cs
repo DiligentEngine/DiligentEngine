@@ -1,8 +1,8 @@
+namespace Diligent.Content;
+
 using System;
 using System.Collections.Generic;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.Content;
 
 /// A folder in the tree: child groups and instances.
 ///

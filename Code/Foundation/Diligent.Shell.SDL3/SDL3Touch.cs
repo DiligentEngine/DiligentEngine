@@ -1,8 +1,8 @@
+namespace Diligent.Shell.SDL3;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Shell.SDL3;
 
 /// The touch points currently down.
 ///

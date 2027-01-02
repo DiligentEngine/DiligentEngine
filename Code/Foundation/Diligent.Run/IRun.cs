@@ -1,7 +1,7 @@
+namespace Diligent.Run;
+
 using System;
 using Diligent.Messaging;
-
-namespace Diligent.Run;
 
 /// What a run's lifecycle is told to: a subsystem keeping per-run state (through the run manager),
 /// and the run manager itself (from each run).

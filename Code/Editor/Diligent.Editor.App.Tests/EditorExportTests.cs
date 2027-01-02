@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -11,8 +13,6 @@ using Diligent.Editor.Project;
 using Diligent.Pipeline.Core;
 using Diligent.VFS;
 using Xunit;
-
-namespace Diligent.Editor.App.Tests;
 
 /// An asset whose cook always fails.
 [Serialized]

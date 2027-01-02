@@ -1,8 +1,8 @@
+namespace Diligent.Runtime;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Runtime;
 
 /// The kind of process enabling plugins.
 public enum HostRole : byte

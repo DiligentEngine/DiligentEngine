@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Project;
+
 using System.Collections.Generic;
 using Diligent.Behavior.Pipeline;
 using Diligent.Core.Logging;
 using Diligent.Runtime;
-
-namespace Diligent.Editor.Project;
 
 /// Where an export's player comes from when it is published for the export rather than copied:
 /// what ExportDriver asks for a platform PlayerProject publishes. The editor, the MCP host and the

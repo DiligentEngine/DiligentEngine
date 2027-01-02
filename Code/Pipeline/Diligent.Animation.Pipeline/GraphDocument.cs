@@ -1,10 +1,10 @@
+namespace Diligent.Animation.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Animation.Resource;
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.Animation.Pipeline;
 
 /// The animation graph as nested objects, what the page edits. The authored record is
 /// AnimationGraphSource, flat parallel arrays with index runs, which is the right wire and the wrong

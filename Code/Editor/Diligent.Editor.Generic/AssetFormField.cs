@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Generic;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Editor.Generic;
 
 /// One recorded value of an asset's Serialize: the label is the last Key before it (or "key[i]"
 /// inside an unkeyed array), the category the outermost enclosing array's key, empty for top-level

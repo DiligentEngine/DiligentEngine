@@ -1,3 +1,5 @@
+namespace Navigation;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
@@ -6,8 +8,6 @@ using Diligent.Editor.Core;
 using Diligent.Editor.Mcp;
 using Diligent.Editor.Scene;
 using Diligent.Runtime;
-
-namespace Navigation;
 
 /// Navigation.Editor: the Editor part of the engine's official navigation package, which only the
 /// editor loads. Load adds the Navigation preferences, the zone's gizmo and its inspector's Bake

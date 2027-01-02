@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Geometry.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -11,8 +13,6 @@ using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Geometry.Tests;
 
 /// The mesh page over the preview pages' markup (Data/Editor/PreviewPage.xml) and a scratch
 /// project, without a host (no preview): a mesh that has not cooked said so in the preview's place,

@@ -1,7 +1,7 @@
+namespace Diligent.Core;
+
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Core;
 
 /// A plane, Normal dot p + D = 0.
 [StructLayout(LayoutKind.Sequential)]

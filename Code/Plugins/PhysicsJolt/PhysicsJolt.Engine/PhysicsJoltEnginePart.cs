@@ -1,10 +1,10 @@
+namespace PhysicsJolt;
+
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Runtime.CompilerServices;
 using Diligent.Physics;
 using Diligent.Runtime;
-
-namespace PhysicsJolt;
 
 /// PhysicsJolt.Engine: the Engine part of the engine's official Jolt package, loaded by every host
 /// whose project enables it. It provides the physics.backend slot: its load registers the Jolt

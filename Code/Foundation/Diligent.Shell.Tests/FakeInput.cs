@@ -1,8 +1,8 @@
+namespace Diligent.Shell.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Shell.Tests;
 
 /// A mouse a test drives directly. Every field is public so a test reads like the state it is
 /// describing rather than a sequence of setters.

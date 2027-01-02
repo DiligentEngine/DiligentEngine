@@ -1,7 +1,7 @@
+namespace Diligent.Fonts.Tests;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Fonts.Tests;
 
 /// An atlas that is nothing but a coverage buffer, for testing the expansion to RGBA.
 public sealed class CoverageAtlas : IFontAtlas

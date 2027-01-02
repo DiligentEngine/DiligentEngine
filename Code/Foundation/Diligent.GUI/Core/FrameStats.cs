@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Text;
-
-namespace Diligent.GUI;
 
 /// Why a root asked for a frame (each true when it did, as NeedsFrame last found).
 public struct FrameReasons

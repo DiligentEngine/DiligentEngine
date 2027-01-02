@@ -1,3 +1,5 @@
+namespace Diligent.VG.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -5,8 +7,6 @@ using Diligent.Fonts;
 using Diligent.Imaging;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG.Tests;
 
 /// The drawing surface: what a call appends, and when the batch is cut.
 public class VGContextTests

@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // A button core with a ring indicator that KEEPS its check: a click on the checked one leaves it
 // checked, grouped or not, which is what makes it a radio rather than a round check box.

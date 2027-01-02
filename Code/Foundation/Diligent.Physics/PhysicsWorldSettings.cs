@@ -1,7 +1,7 @@
+namespace Diligent.Physics;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Physics;
 
 /// How a world is brought up.
 public sealed class PhysicsWorldSettings

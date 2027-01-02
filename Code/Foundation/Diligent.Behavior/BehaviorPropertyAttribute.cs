@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Behavior;
+
+using System;
 
 /// Exposes a behaviour's field as a property: one an author sets in the inspector, an override
 /// replaces and, when <see cref="Replicated"/>, a networked entity carries.

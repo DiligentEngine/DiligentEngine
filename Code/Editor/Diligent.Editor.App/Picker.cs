@@ -1,11 +1,11 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core;
 using Diligent.GUI;
-
-namespace Diligent.Editor.App;
 
 // The picker: one for paths, groups and components (an asset slot's is the asset picker,
 // AssetPickerWindow), as the kit draws it (Data/Editor/Picker.xml). A search over the rows, which

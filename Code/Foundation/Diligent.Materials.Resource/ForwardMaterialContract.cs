@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Materials.Resource;
+
+using System;
 
 /// What a source targeting the built in forward shader has to declare.
 ///

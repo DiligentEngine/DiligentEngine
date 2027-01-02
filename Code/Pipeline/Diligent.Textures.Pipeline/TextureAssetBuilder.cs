@@ -1,3 +1,5 @@
+namespace Diligent.Textures.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -13,8 +15,6 @@ using Diligent.RHI;
 using Diligent.Textures.Compression;
 using Diligent.Textures.Resource;
 using SourceUsage = Diligent.Textures.Compression.TextureUsage;
-
-namespace Diligent.Textures.Pipeline;
 
 /// Decodes a texture's source and cooks it into a record plus a pixel stream.
 public sealed class TextureAssetBuilder : IAssetBuilder

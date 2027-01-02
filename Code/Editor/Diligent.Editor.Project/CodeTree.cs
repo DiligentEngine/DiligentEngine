@@ -1,11 +1,10 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using Diligent.Engine.Project;
-
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Project;
 
 /// A folder or a file under one of the project's code folders.
 public sealed class CodeEntry

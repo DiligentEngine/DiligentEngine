@@ -1,9 +1,9 @@
+namespace Diligent.RHI.Validation;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.RHI.Validation;
 
 /// Wraps a backend so everything reached through it is watched.
 public sealed class ValidatedBackend : IBackend

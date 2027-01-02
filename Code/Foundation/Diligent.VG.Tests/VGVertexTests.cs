@@ -1,9 +1,9 @@
+namespace Diligent.VG.Tests;
+
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.VG.Tests;
 
 /// The vertex the tessellators emit.
 public class VGVertexTests

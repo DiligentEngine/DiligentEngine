@@ -1,8 +1,8 @@
+namespace Diligent.Core.Reflection;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-
-namespace Diligent.Core.Reflection;
 
 /// The types generated code describes (each with field accessors, FieldAccessors) and the types
 /// their fields hold, found by their full name and made by their default constructor: what the editor would otherwise do with

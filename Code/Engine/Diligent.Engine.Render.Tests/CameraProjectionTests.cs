@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render.Tests;
+
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Render;
@@ -6,8 +8,6 @@ using Diligent.Scenes.Resource;
 using Xunit;
 using static Diligent.Core.Math;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Render.Tests;
 
 /// A camera's projection: perspective or orthographic, built in one place, extracted at the
 /// view's aspect, stored with the scene, and read from a record written before it existed.

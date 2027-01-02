@@ -1,8 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
+using Action = Diligent.GUI.Action;
 
 /// An action that records every tick it is given, so the time scale can be read off it, and that
 /// finishes when told to.

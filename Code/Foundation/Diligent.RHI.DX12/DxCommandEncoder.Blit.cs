@@ -1,10 +1,10 @@
+namespace Diligent.RHI.DX12;
+
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.Graphics.Direct3D;
 using Windows.Win32.Graphics.Direct3D12;
 using Windows.Win32.Graphics.Dxgi.Common;
-
-namespace Diligent.RHI.DX12;
 
 /// The fullscreen draw D3D12 has no blit for, and the two operations built on it.
 internal sealed unsafe partial class DxCommandEncoder

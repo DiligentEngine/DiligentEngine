@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -10,8 +12,6 @@ using Diligent.GUI;
 using Xunit;
 using KeyCode = Diligent.GUI.KeyCode;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The asset types of the asset picker's project.
 ///

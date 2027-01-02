@@ -1,7 +1,7 @@
+namespace Diligent.Json.Tests;
+
 using System.Text;
 using Xunit;
-
-namespace Diligent.Json.Tests;
 
 /// Parsing: scalars, escapes, containers, and what a malformed document produces.
 public class JsonParseTests

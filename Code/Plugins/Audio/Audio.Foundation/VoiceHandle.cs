@@ -1,7 +1,7 @@
+namespace Diligent.Audio;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Audio;
 
 public readonly struct VoiceTag;
 

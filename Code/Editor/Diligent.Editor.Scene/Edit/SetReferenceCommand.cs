@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using Diligent.Core;
@@ -7,8 +9,6 @@ using Diligent.Editor.Core;
 using Diligent.Resource;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Editor.Scene;
 
 /// Points a component's reference-shaped field (a Ref&lt;T&gt;, whatever T) at another asset
 /// through ReferenceShape, so no T is named: what the inspector's picker and an agent's

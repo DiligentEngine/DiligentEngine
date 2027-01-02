@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -7,8 +9,6 @@ using Diligent.Editor.Project;
 using Diligent.GUI;
 using Diligent.Runtime;
 using Diligent.Shell;
-
-namespace Diligent.Editor.App;
 
 /// The launcher's Editors page, over its parts in the manager's markup
 /// (Data/Editor/ProjectManager.xml): the editors listed, each with its version, how it was listed

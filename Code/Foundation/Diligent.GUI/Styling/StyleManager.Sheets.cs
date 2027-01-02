@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
-
-namespace Diligent.GUI;
 
 // Which sheets a widget is styled by, what the sheets say about each other, and the at-rules that
 // must be settled before the first restyle.

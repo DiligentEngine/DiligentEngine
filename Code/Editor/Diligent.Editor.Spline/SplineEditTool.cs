@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Spline;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -9,10 +11,7 @@ using Diligent.Render;
 using Diligent.Scenes;
 using Diligent.Shell;
 using Diligent.Spline;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Spline;
 
 /// One undo step of the spline tool: the whole point table and the closed flag before and after,
 /// re-applied to the entity's component by guid.

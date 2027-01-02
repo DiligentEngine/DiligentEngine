@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Particles;
+
+using Diligent.Core.Reflection;
 
 /// The generated catalog of this plugin's reflected types: the effect, its systems, the emitter
 /// and its shape, the curves and ranges an inspector edits, and the modes a row offers by name.

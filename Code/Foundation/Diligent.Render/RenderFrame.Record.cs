@@ -1,13 +1,12 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Profiling;
 using Diligent.RHI;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render;
 
 /// The depth and shadow recording bodies: what each depth only pass re-emits when the graph
 /// executes.

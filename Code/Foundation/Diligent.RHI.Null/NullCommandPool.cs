@@ -1,7 +1,7 @@
+namespace Diligent.RHI.Null;
+
 using Diligent.Core;
 using Diligent.RHI;
-
-namespace Diligent.RHI.Null;
 
 /// Owns ONE encoder and hands it back to every caller.
 ///

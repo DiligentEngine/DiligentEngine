@@ -1,7 +1,7 @@
+namespace Diligent.Http;
+
 using System.Collections.Generic;
 using System.Text;
-
-namespace Diligent.Http;
 
 /// A parsed request, or one being built for the client.
 public sealed class HttpRequest

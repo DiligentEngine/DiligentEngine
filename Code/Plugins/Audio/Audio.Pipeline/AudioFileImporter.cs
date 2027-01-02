@@ -1,3 +1,5 @@
+namespace Diligent.Audio.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,8 +10,6 @@ using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Core.Reflection;
 using Diligent.Pipeline.Importer;
-
-namespace Diligent.Audio.Pipeline;
 
 /// What the importer reads of a sound before it is imported (on a worker), so the import window can
 /// say what each setting will do to it.

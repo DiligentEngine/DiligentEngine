@@ -1,11 +1,11 @@
+namespace Diligent.Settings.Tests;
+
 using System;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
 using Xunit;
 using static Diligent.Xml.Serialization.XmlFormat;
-
-namespace Diligent.Settings.Tests;
 
 /// A section kept unread is a warning, unless the reader said the file holds other programs'
 /// sections: then it is kept all the same, without one. Alone, since it listens on the global

@@ -1,7 +1,7 @@
+namespace Diligent.RHI.Validation;
+
 using System;
 using System.Globalization;
-
-namespace Diligent.RHI.Validation;
 
 /// Watches a compute pass: still open, something bound, and dispatches that do work.
 public sealed unsafe class ValidatedComputePassEncoder : IComputePassEncoder

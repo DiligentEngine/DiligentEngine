@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.Scenes;
-
-namespace Diligent.Editor.Scene;
 
 /// A settings block as bytes: the versioned payload the scene file stores it as, so a body can gate
 /// on the version in both directions.

@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using System.Collections.Generic;
 using System.Text;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// Counts model-update notifications.
 internal sealed class CountingClient : IModelClient

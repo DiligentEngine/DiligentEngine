@@ -1,3 +1,5 @@
+namespace Diligent.Net.WebSocket.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -6,8 +8,6 @@ using System.Threading;
 using Diligent.Net.Tls;
 using Diligent.Net.Tls.MbedTls;
 using Xunit;
-
-namespace Diligent.Net.WebSocket.Tests;
 
 /// The gateway over TLS: with a backend and a certificate every connection is TLS first, then
 /// the upgrade, then frames, all through the same code as ws://. A TLS client upgrades and

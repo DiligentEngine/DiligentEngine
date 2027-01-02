@@ -1,3 +1,5 @@
+namespace Dialogue.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -7,8 +9,6 @@ using Diligent.Scenes.Resource;
 using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Dialogue.Tests;
 
 /// The levels the cook checks a conversation's entities against, read from a real saved scene (the
 /// check tests use a stand-in): its entities' names come back, each level is loaded once, and a

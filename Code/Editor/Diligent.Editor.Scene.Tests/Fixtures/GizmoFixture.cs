@@ -1,7 +1,7 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// A camera ten units up the Z axis looking down it, and rays cast from it.
 internal static class GizmoFixture

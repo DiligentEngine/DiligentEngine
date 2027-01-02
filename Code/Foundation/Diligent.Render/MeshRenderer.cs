@@ -1,3 +1,5 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -10,8 +12,6 @@ using Diligent.Profiling;
 using Diligent.RHI;
 using Diligent.Shaders;
 using ShaderStage = Diligent.RHI.ShaderStage;
-
-namespace Diligent.Render;
 
 /// The renderer for the mesh categories.
 ///

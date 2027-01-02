@@ -1,8 +1,8 @@
+namespace Diligent.Render;
+
 using Diligent.Core;
 using Diligent.RenderGraph;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// The ambient the forward lit a view's scene with, which a GI hit replaces: the scene's SH sky
 /// (when its environment lighting is active; else none) scaled by its diffuse dimmer, plus the

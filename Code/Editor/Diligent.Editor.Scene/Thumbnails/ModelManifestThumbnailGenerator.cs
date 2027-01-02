@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -14,8 +16,6 @@ using Diligent.Resource;
 using Diligent.Scenes;
 using Diligent.Scenes.Pipeline;
 using Diligent.Scenes.Resource;
-
-namespace Diligent.Editor.Scene;
 
 /// A model manifest rebuilt as its node tree on a private stage, each node's mesh bound by id with
 /// its own materials, and a rigged model's animator with no clip so its skinned meshes draw in the

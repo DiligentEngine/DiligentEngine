@@ -1,7 +1,7 @@
+namespace Diligent.RHI.Vulkan;
+
 using Diligent.Core;
 using Evergine.Bindings.Vulkan;
-
-namespace Diligent.RHI.Vulkan;
 
 /// A Vulkan buffer and the memory behind it.
 public sealed unsafe class VulkanBuffer : IBuffer

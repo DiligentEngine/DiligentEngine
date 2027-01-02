@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.RHI;
+
+using System;
 
 /// What a buffer may be used for. Every use must be declared at creation: a backend bakes
 /// these into the allocation, and a use that was not asked for is not available later.

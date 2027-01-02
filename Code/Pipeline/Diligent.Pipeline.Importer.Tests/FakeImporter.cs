@@ -1,8 +1,8 @@
+namespace Diligent.Pipeline.Importer.Tests;
+
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
-
-namespace Diligent.Pipeline.Importer.Tests;
 
 /// An importer that claims one made up extension and refuses to run.
 ///

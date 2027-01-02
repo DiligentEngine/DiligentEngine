@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using Diligent.RenderGraph;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// The auto exposure inputs the tone map reads: the exposure pass's adapted luminance, and
 /// the window it is clamped into.

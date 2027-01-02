@@ -1,7 +1,7 @@
+namespace Diligent.Render.Tests;
+
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.Render.Tests;
 
 /// The passes' bind group cache keeps a group only while every view it binds is the same view of
 /// the same texture. TAA once checked only its jittered colour: on the player's first frame the

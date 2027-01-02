@@ -1,8 +1,8 @@
+namespace Diligent.Fonts.Resource;
+
 using System;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Diligent.Fonts.Resource;
 
 /// Registration for the font resource types.
 ///

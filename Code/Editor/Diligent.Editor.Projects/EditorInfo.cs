@@ -1,13 +1,12 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Globalization;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Json;
 using Diligent.Runtime;
-
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.Project;
 
 /// How far along its release an editor's version is, from its label.
 public enum EditorRelease

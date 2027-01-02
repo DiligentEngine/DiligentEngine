@@ -1,11 +1,11 @@
+namespace Diligent.Engine.Project;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using Diligent.Runtime;
 using Diligent.VFS;
 using IoPath = System.IO.Path;
-
-namespace Diligent.Engine.Project;
 
 /// An enabled plugin's content, linked into a project: its Content/ at Plugins/&lt;id&gt; in the
 /// source database's mount, and its Sources/ (when it has any) at the same path in the sources

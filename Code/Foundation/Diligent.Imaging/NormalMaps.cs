@@ -1,7 +1,7 @@
+namespace Diligent.Imaging;
+
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.Imaging;
 
 /// Procedural normal maps, for placeholders and for making a lighting problem visible while the
 /// real art does not exist yet.

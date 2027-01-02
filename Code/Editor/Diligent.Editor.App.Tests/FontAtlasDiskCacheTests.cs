@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -7,8 +9,6 @@ using Diligent.Fonts.DistanceField.Baker;
 using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The editor's startup MSDF bake cache: a real Roboto bake round-trips byte-identically through
 /// Store and TryLoad, any option change misses, a corrupt file fails closed.

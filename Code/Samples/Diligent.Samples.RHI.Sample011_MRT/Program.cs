@@ -1,10 +1,10 @@
+namespace Diligent.Samples.RHI.Sample011_MRT;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample011_MRT;
 
 /// Multiple render targets: one pass writes colour and luminance at once, a second reads both back
 /// and shows them side by side.

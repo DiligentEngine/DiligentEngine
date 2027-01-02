@@ -1,7 +1,7 @@
+namespace Diligent.RHI;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.RHI;
 
 /// Batches CPU to GPU writes through staging memory.
 ///

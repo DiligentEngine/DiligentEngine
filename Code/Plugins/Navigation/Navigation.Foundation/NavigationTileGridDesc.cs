@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Navigation;
+
+using Diligent.Core;
 
 /// The tile grid a blob was baked on, which a partial rebake needs to stay aligned to.
 public struct NavigationTileGridDesc

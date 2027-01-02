@@ -1,7 +1,7 @@
+namespace Diligent.VG.Renderer;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.VG.Renderer;
 
 /// What one slice's draws read: the projection, and the distance field parameters its fragment
 /// shader needs for screen space antialiasing.

@@ -1,3 +1,5 @@
+namespace Diligent.CrashReport;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -15,8 +17,6 @@ using FileStream = Diligent.Core.IO.FileStream;
 using Path = Diligent.Core.IO.Path;
 using MemoryStream = System.IO.MemoryStream;
 using Math = System.Math;
-
-namespace Diligent.CrashReport;
 
 /// Sends the crash watcher's reports, with their dumps, to the collector this machine names.
 ///

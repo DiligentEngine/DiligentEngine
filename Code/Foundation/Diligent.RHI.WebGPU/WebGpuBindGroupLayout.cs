@@ -1,8 +1,8 @@
+namespace Diligent.RHI.WebGPU;
+
 using System;
 using Diligent.Core;
 using Wgpu;
-
-namespace Diligent.RHI.WebGPU;
 
 /// What a bind group is allowed to contain.
 ///

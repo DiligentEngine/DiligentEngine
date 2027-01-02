@@ -1,11 +1,11 @@
+namespace Diligent.Resource.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;
 using Diligent.Core.Serialization;
 using Xunit;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
-
-namespace Diligent.Resource.Tests;
 
 /// An asset nothing loads, named by an id alone.
 internal sealed class TestDocument

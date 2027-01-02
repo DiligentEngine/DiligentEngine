@@ -1,11 +1,11 @@
+namespace Diligent.Heightfield.Resource.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Xunit;
-
-namespace Diligent.Heightfield.Resource.Tests;
 
 /// The heightfield as a cooked, referenceable resource.
 public class HeightfieldResourceTests

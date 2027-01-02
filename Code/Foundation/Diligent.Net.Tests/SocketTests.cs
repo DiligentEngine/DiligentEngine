@@ -1,11 +1,11 @@
+namespace Diligent.Net.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Net;
 using System.Threading;
 using Xunit;
-
-namespace Diligent.Net.Tests;
 
 /// The real socket backends, over loopback. These are the only tests here that touch the operating
 /// system: everything above them runs on the sim.

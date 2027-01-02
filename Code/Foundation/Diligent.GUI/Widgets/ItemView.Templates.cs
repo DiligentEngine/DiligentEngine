@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Text;
-
-namespace Diligent.GUI;
 
 // Rows built from markup templates, and the type-ahead.
 //

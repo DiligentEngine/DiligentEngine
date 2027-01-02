@@ -1,3 +1,5 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
@@ -6,8 +8,6 @@ using FileMode = Diligent.Core.IO.FileMode;
 using FileStream = Diligent.Core.IO.FileStream;
 using Path = Diligent.Core.IO.Path;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Core.Tests;
 
 public class FileSystemTests
 {

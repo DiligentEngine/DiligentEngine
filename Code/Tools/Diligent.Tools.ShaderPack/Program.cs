@@ -1,11 +1,10 @@
+namespace Diligent.Tools.ShaderPack;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using Diligent.Shaders;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Tools.ShaderPack;
 
 /// Cooks the engine shader corpus into a shader pack.
 ///

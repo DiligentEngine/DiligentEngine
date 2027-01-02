@@ -1,7 +1,7 @@
+namespace Diligent.Audio;
+
 using System;
 using System.Threading;
-
-namespace Diligent.Audio;
 
 /// A clip decoded ahead of the voice that plays it, for a streamed clip and one kept compressed.
 ///

@@ -1,6 +1,6 @@
-using Diligent.Core.Reflection;
-
 namespace Diligent.Input;
+
+using Diligent.Core.Reflection;
 
 /// The generated catalog of this module's reflected types: the binding's own codes, which an
 /// agent reads the numbers of an input map against.

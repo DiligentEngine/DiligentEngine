@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using System.Runtime.CompilerServices;
 using Diligent.Core;
-
-namespace Diligent.Render;
 
 /// The cascaded shadow maps for the directional caster, fitted per frame to the primary view's
 /// frustum.

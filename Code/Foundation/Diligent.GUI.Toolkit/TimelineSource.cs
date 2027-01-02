@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // What a dopesheet reads: channels named by paths ("Lamp.color.r"), the dopesheet folding them into
 // rows by their segments (component, property, channel), and each channel's key times. A key is

@@ -1,3 +1,5 @@
+namespace Diligent.GUI.ToolkitTests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -5,8 +7,6 @@ using Xunit;
 using static Diligent.GUI.ToolkitTests.ToolkitFixtures;
 using Curve = Diligent.Core.Curve;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI.ToolkitTests;
 
 // WHERE THE BEEF TOOK A POINTER, THE SHAPE TAKES A BOX: TestReferenceShape read and wrote its
 // reference through a `void*` to the holder's copy, which let one cast serve both TestRef<T>

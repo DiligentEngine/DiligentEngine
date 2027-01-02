@@ -1,7 +1,7 @@
+namespace Diligent.VG.Renderer;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.VG.Renderer;
 
 /// The vertex the vector graphics shader reads.
 ///

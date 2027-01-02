@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using System;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// Finding a depth stencil format the device actually has.
 public static class StencilFormatProbe

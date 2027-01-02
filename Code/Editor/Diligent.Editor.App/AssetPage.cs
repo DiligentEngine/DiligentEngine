@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
@@ -6,8 +8,6 @@ using Diligent.Editor.Core;
 using Diligent.GUI;
 using Diligent.Runtime.Client;
 using System.IO;
-
-namespace Diligent.Editor.App;
 
 // What every asset page shares, so each of the twenty libraries does not write its own: the services
 // a page asks of the editor when it is made (its markup, the asset slots' table, the type icons,

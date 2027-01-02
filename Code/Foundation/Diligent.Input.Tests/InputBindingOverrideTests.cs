@@ -1,8 +1,8 @@
+namespace Diligent.Input.Tests;
+
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Xunit;
-
-namespace Diligent.Input.Tests;
 
 /// The user rebind overlay.
 ///

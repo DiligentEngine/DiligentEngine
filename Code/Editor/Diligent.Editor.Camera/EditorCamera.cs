@@ -1,10 +1,9 @@
+namespace Diligent.Editor.Camera;
+
 using Diligent.Core;
 using Diligent.Shell;
-
 using static Diligent.Core.Math;
 using static Diligent.Core.Quaternion;
-
-namespace Diligent.Editor.Camera;
 
 /// The scene page's fly camera, one per page: a position with yaw and pitch, so the horizon stays
 /// level. Right mouse, or Tab captured, flies with WASD and QE, Shift fast; Alt with the left button

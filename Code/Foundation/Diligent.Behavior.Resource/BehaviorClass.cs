@@ -1,6 +1,6 @@
-using System.Collections.Generic;
-
 namespace Diligent.Behavior.Resource;
+
+using System.Collections.Generic;
 
 /// One tunable a behaviour class exposes, as its generated description records it: what an
 /// inspector shows and what an instance starts at before any authored override.

@@ -1,8 +1,8 @@
+namespace Diligent.Input.Tests;
+
 using Diligent.Core;
 using Diligent.Shell;
 using Xunit;
-
-namespace Diligent.Input.Tests;
 
 /// Evaluating a map against devices: edges, folding, dead zones and the set model.
 public unsafe class ActionRuntimeTests

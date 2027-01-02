@@ -1,7 +1,7 @@
+namespace Diligent.Engine.Project.Tests;
+
 using Diligent.Runtime;
 using Xunit;
-
-namespace Diligent.Engine.Project.Tests;
 
 public sealed class ProjectLayoutTests
 {

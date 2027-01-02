@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Play.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -22,8 +24,6 @@ using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Play.Tests;
 
 /// The Game tab from its markup (Data/Editor/Game.xml) on a headless host, no game running: the
 /// kit's transport (Play while stopped; Pause and Stop while it runs or waits; the state named; a

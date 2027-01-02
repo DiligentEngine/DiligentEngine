@@ -1,7 +1,7 @@
+namespace Diligent.VG;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.VG;
 
 /// A layer's drop shadow (CSS's `drop-shadow()`): a copy of what the layer drew, blurred by a
 /// Gaussian of `Blur` (a sigma, device pixels), every pixel `Color` at the layer's alpha, and

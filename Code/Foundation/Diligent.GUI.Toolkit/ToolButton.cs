@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
 using Diligent.VG;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // The tool bar. Its buttons name commands (the core's command model, as menus and shortcuts do): a
 // command's label, icon, checked state and availability reach them, so one command greys its

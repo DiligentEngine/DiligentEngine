@@ -1,8 +1,8 @@
+namespace Diligent.Xml.Serialization.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Xml.Serialization.Tests;
 
 /// A settings shape that grew: Extras was appended after files were saved without it.
 ///

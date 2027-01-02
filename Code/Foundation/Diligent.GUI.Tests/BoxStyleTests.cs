@@ -1,9 +1,9 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Diligent.VG;
 using Xunit;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI.Tests;
 
 // The box properties from sheets, per property: several box shadows, transform functions about an
 // origin, gradients with angles and stops, and a border per side; each parsed, applied to the node,

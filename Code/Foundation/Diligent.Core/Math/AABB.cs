@@ -1,7 +1,7 @@
+namespace Diligent.Core;
+
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Core;
 
 /// Axis-aligned bounding box.
 [StructLayout(LayoutKind.Sequential)]

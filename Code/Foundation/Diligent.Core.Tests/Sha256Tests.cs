@@ -1,8 +1,8 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using System.Text;
 using Xunit;
-
-namespace Diligent.Core.Tests;
 
 /// SHA-256 against the published test vectors (FIPS 180-4's examples, and the million 'a's), in
 /// one piece and fed in pieces that straddle its 64-byte blocks.

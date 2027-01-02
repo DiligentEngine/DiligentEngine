@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Particles;
+
+using Diligent.Core.Serialization;
 
 /// Populates the serializable registry with every particle module, so a cooked effect can be
 /// rebuilt from the type ids in its record.

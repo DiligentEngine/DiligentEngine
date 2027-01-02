@@ -1,3 +1,5 @@
+namespace Particles.Tests;
+
 using Diligent.Core.Serialization;
 using Diligent.Engine.Composition;
 using Diligent.Engine.Domain;
@@ -6,8 +8,6 @@ using Diligent.Pipeline.Importer;
 using Diligent.Runtime;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Particles.Tests;
 
 /// The particles plugin's parts: what a project that enables it gets from the Engine part and
 /// the Pipeline one, and what leaves with the plugin.

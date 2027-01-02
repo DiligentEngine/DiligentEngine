@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Core.Logging;
+
+using System;
 
 /// Somewhere log messages go.
 ///

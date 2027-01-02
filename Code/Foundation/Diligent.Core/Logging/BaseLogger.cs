@@ -1,7 +1,7 @@
+namespace Diligent.Core.Logging;
+
 using System;
 using System.Text;
-
-namespace Diligent.Core.Logging;
 
 /// The shared part of a logger: the level filter, the name, and the formatter.
 ///

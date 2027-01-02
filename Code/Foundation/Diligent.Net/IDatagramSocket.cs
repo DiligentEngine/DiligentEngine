@@ -1,7 +1,7 @@
+namespace Diligent.Net;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Net;
 
 /// Connectionless, unreliable datagram I/O: the substrate reliability rides on.
 ///

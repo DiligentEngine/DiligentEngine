@@ -1,9 +1,9 @@
+namespace Terrain.Tests;
+
 using Diligent.Core;
 using Diligent.RHI.Vulkan;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Terrain.Tests;
 
 /// Terrain ground truth at the pixel level on a REAL device.
 ///

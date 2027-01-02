@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Physics;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -7,8 +9,6 @@ using Diligent.Physics.Resource;
 using Diligent.Resource;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Physics;
 
 /// What a described body points into: heightfield samples and the rim of a holed heightfield. It
 /// must outlive the description, until the body is made.

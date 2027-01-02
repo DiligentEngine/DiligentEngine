@@ -1,3 +1,5 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using Diligent.Core.IO;
 using Xunit;
@@ -5,8 +7,6 @@ using BinaryReader = Diligent.Core.IO.BinaryReader;
 using BinaryWriter = Diligent.Core.IO.BinaryWriter;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
 using SeekOrigin = System.IO.SeekOrigin;
-
-namespace Diligent.Core.Tests;
 
 public class BinaryIOTests
 {

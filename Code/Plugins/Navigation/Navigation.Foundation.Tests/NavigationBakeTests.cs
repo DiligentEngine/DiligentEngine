@@ -1,11 +1,11 @@
+namespace Navigation.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Xunit;
 using static Navigation.Tests.NavigationFixture;
-
-namespace Navigation.Tests;
 
 /// The bake: what it produces, and that it produces the SAME thing every time.
 public class NavigationBakeTests

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -7,8 +9,6 @@ using Diligent.Engine.Project;
 using Diligent.Runtime;
 using Diligent.VFS;
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project;
 
 /// A project's directories and manifest, made on disk without opening it: what a new project
 /// starts as, for a host with no content databases to mount (the project manager) as much as for

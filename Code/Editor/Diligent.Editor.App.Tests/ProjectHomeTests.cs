@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -15,8 +17,6 @@ using Xunit;
 using Button = Diligent.GUI.Button;
 using CorePath = Diligent.Core.IO.Path;
 using Panel = Diligent.GUI.Panel;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The Project page over its markup (Data/Editor/ProjectHome.xml): the project's name and summary
 /// (location, engine version, the settings carrying a [SettingSummary] with an asset shown by its

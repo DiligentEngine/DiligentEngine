@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Animation.Tests;
+
 using System;
 using Diligent.Animation;
 using Diligent.Core;
@@ -8,8 +10,6 @@ using Diligent.Xml;
 using Diligent.Xml.Serialization;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Animation.Tests;
 
 /// Applying root motion: Entity mode walks and turns the entity through a moved and turned parent,
 /// or a named gameplay root; Ignore leaves it; Manual holds the world delta; Character mode walks

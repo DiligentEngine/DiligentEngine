@@ -1,3 +1,5 @@
+namespace Diligent.Samples.AnimatedCrowd;
+
 using System;
 using Diligent.Core;
 using Diligent.Graphics;
@@ -7,8 +9,6 @@ using Diligent.Runtime.Desktop;
 using Diligent.Shell;
 using Diligent.Shell.SDL3;
 using Diligent.VFS;
-
-namespace Diligent.Samples.AnimatedCrowd;
 
 /// The composition root: the shell, the graphics device, the runner.
 public static class Program

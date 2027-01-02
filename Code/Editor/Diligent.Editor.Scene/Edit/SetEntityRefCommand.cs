@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
 using Diligent.Core.IO;
@@ -6,8 +8,6 @@ using Diligent.Core.Serialization;
 using Diligent.Editor.Core;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Editor.Scene;
 
 /// Points a component's EntityRef field at another entity.
 public sealed class SetEntityRefCommand : EditorCommand

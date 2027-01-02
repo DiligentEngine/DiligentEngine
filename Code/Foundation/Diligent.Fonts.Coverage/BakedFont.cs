@@ -1,8 +1,8 @@
+namespace Diligent.Fonts.Coverage;
+
 using System;
 using System.Collections.Generic;
 using static Diligent.Fonts.TextUtil;
-
-namespace Diligent.Fonts.Coverage;
 
 /// A font whose glyph and kerning tables were baked ahead of time.
 ///

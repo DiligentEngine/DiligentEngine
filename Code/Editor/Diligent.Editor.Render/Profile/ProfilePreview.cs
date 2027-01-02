@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Render;
+
 using System;
 using Diligent.Render.Pipeline;
 using Diligent.Resource;
 using Diligent.Scenes;
-
-namespace Diligent.Editor.Render;
 
 /// A profile's values shown on a scene: the profile page's preview, on its built-in scene or on one
 /// of the project's.

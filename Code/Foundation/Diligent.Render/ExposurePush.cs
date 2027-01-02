@@ -1,7 +1,7 @@
+namespace Diligent.Render;
+
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Render;
 
 /// What the exposure measure pushes, mirroring exposure_measure.ps.hlsl's ExposurePush.
 [StructLayout(LayoutKind.Sequential)]

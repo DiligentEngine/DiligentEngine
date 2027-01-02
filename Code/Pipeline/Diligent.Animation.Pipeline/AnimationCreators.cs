@@ -1,10 +1,10 @@
+namespace Diligent.Animation.Pipeline;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Animation.Pipeline;
 
 /// The animation domain's New Asset creator: an animation graph from the default seed, under
 /// Animation/ unless a group was picked.

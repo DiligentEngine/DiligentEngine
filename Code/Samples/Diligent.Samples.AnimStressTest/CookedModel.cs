@@ -1,3 +1,5 @@
+namespace Diligent.Samples.AnimStressTest;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Animation;
@@ -12,8 +14,6 @@ using Diligent.Resource;
 using Diligent.RHI;
 using Diligent.VFS;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Samples.AnimStressTest;
 
 /// One model file, cooked at startup and bound back through the resource manager.
 ///

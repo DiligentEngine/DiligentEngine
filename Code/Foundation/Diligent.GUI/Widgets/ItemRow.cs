@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System.Collections.Generic;
 using ItemId = System.UInt64;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // One realised row of an item view, and the content a markup template makes for one.
 //

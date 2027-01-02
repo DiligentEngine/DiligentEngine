@@ -1,10 +1,10 @@
+namespace Diligent.Engine.Animation.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Scenes;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Engine.Animation.Tests;
 
 /// What a clip animates in these tests: a vector and a scalar, so a track can be pointed at
 /// either and a mismatched kind has somewhere to go wrong.

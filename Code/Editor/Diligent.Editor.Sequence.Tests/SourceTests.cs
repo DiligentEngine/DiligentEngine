@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Sequence.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -12,8 +14,7 @@ using Diligent.Sequencing;
 using Diligent.Sequencing.Pipeline;
 using Diligent.Sequencing.Resource;
 using Xunit;
-
-namespace Diligent.Editor.Sequence.Tests;
+using SequenceSource = Diligent.Editor.Sequence.SequenceSource;
 
 /// The sequence panel's source: rows by binding then track then channel, whatever the track kinds
 /// (each says what it holds), key channels and section rows side by side; key moves, section trims

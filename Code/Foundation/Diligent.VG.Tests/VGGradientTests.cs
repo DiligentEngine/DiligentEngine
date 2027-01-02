@@ -1,9 +1,9 @@
+namespace Diligent.VG.Tests;
+
 using Diligent.Core;
 using Diligent.Imaging;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG.Tests;
 
 /// Baking gradient ramps, binding them, and the cache that keeps their identities stable.
 public class VGGradientTests

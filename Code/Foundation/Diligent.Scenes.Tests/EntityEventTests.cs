@@ -1,7 +1,7 @@
+namespace Diligent.Scenes.Tests;
+
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.Scenes.Tests;
 
 /// A scene's entity events: a domain tells an entity's listeners something happened to it (a
 /// contact, an animation ending) through the scene, with no bridge between the domain and them.

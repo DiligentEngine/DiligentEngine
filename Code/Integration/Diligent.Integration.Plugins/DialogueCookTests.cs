@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Plugins;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -19,8 +21,6 @@ using Diligent.VFS;
 using Dialogue;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Integration.Plugins;
 
 /// The dialogue plugin's assets cooked through the standalone MCP host's tools, as an agent or
 /// the editor cooks them. A project enables the plugin; its dialogue files each name their cast

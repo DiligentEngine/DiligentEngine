@@ -1,11 +1,10 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.IO;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project;
 
 /// A plugin a player links: its id and the version its manifest names.
 public sealed class PlayerPlugin

@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Xml;
+
+using System;
 
 /// The rules the specification fixes about prefixes and namespace declarations.
 public static class XmlNamespaceHelper

@@ -1,7 +1,7 @@
+namespace Diligent.Engine.Animation;
+
 using System;
 using Diligent.Scenes;
-
-namespace Diligent.Engine.Animation;
 
 /// THE animation manager set for a scene.
 ///

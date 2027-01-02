@@ -1,3 +1,5 @@
+namespace Navigation.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -10,8 +12,6 @@ using Diligent.Core.Serialization;
 using Diligent.Scenes;
 using Xunit;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Navigation.Tests;
 
 /// A baked zone and an agent inside a live scene: the scene start loads the zone and registers
 /// the agent, and the tick steers it and writes the steered position back.

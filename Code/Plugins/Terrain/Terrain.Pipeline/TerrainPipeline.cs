@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Terrain;
+
+using Diligent.Core.Serialization;
 
 /// Registration for the terrain authoring types.
 public static class TerrainPipeline

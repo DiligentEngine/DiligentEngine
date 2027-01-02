@@ -1,6 +1,6 @@
-using System.Runtime.InteropServices;
-
 namespace Diligent.Render;
+
+using System.Runtime.InteropServices;
 
 /// The debug blit's constants, laid out exactly as the shader reads them.
 [StructLayout(LayoutKind.Sequential)]

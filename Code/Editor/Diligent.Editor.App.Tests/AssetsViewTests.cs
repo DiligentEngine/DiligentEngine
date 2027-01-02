@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -16,8 +18,6 @@ using CorePath = Diligent.Core.IO.Path;
 using Label = Diligent.GUI.Label;
 using SettingsStore = Diligent.Settings.Settings;
 using Thread = System.Threading.Thread;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The asset types of the browser's project. The mesh has a category and no display name; the
 /// sound a display name and no category.

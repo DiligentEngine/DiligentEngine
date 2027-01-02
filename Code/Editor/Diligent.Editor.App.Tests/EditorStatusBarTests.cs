@@ -1,9 +1,9 @@
+namespace Diligent.Editor.App.Tests;
+
 using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.GUI;
 using Xunit;
-
-namespace Diligent.Editor.App.Tests;
 
 /// EditorStatusBar over the editor's own frame (Data/Editor/Shell.xml): the message line; the job
 /// with its name, progress and count, a sweep when its length is unknown, hidden when none runs;

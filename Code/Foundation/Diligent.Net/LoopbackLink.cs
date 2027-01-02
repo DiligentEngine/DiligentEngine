@@ -1,8 +1,8 @@
+namespace Diligent.Net;
+
 using System;
 using System.Collections.Generic;
 using static Diligent.Core.Math;
-
-namespace Diligent.Net;
 
 /// A deterministic in memory link joining two endpoints, with injectable conditions.
 ///

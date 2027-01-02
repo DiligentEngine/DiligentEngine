@@ -1,8 +1,8 @@
+namespace Diligent.Shell.Web;
+
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Shell.Web;
 
 /// The browser's frame cadence, handed to requestAnimationFrame.
 ///

@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Graphics;
+
+using System;
 
 /// The shared command line backend scan.
 ///

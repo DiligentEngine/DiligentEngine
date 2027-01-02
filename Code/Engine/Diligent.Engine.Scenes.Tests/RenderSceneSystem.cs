@@ -1,6 +1,6 @@
-using Diligent.Scenes;
-
 namespace Diligent.Engine.Scenes.Tests;
+
+using Diligent.Scenes;
 
 /// The per scene system the "render" module installs, standing in for a real domain's.
 internal sealed class RenderSceneSystem : SceneSystem

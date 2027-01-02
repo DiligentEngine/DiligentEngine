@@ -1,3 +1,5 @@
+namespace Diligent.VFS.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -6,8 +8,6 @@ using Diligent.Core.IO;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.VFS.Tests;
 
 /// The native backend: every capability it claims, the write notifications, and the mapped
 /// top-level folder.

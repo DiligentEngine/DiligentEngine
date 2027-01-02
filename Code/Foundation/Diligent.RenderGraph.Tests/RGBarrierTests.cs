@@ -1,10 +1,10 @@
+namespace Diligent.RenderGraph.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.RHI;
 using Diligent.RHI.Null;
 using Xunit;
-
-namespace Diligent.RenderGraph.Tests;
 
 /// The barrier solver, driven directly: what it emits, and what it does not.
 public class RGBarrierTests

@@ -1,11 +1,11 @@
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Text;
+namespace Diligent.Shaders;
+
+using global::System;
+using global::System.Collections.Generic;
+using global::System.Globalization;
+using global::System.Text;
 using Diligent.Core;
 using Diligent.Core.IO;
-
-namespace Diligent.Shaders;
 
 /// Precompiles a whole HLSL corpus into a CookedShaderPack.
 ///

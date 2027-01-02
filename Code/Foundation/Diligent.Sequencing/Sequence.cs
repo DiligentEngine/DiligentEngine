@@ -1,11 +1,10 @@
+namespace Diligent.Sequencing;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
-
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.Sequencing;
 
 /// A named point on a sequence's timeline. A hold stops the playhead there until the play is
 /// resumed (a line of dialogue waiting for a press).

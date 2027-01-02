@@ -1,10 +1,10 @@
+namespace Terrain.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Editor.Core;
 using Diligent.Imaging;
 using Xunit;
-
-namespace Terrain.Tests;
 
 /// The splatmap thumbnail: the raw payload path, one hue per dominant slot.
 public class SplatmapThumbnailTests

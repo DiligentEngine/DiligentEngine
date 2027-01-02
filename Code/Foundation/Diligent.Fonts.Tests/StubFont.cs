@@ -1,7 +1,7 @@
+namespace Diligent.Fonts.Tests;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Fonts.Tests;
 
 /// A font with fixed answers, so the views and the utilities can be tested without a rasteriser.
 ///

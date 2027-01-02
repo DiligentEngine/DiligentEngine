@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-
-namespace Diligent.GUI;
 
 // What `transition` and `animation` declare: their lists, the shorthands expanded into their
 // longhands (transition-property, -duration, -timing-function, -delay; animation-name, -duration,

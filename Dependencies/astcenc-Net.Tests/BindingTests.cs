@@ -1,9 +1,9 @@
+namespace AstcEnc.Tests;
+
 using System.Runtime.InteropServices;
 using Xunit;
 
 using static AstcEnc.AstcEncNative;
-
-namespace AstcEnc.Tests;
 
 /// Drives the binding against the real astcenc.
 ///

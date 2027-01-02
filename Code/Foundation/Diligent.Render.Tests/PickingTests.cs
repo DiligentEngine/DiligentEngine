@@ -1,3 +1,5 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -5,10 +7,7 @@ using Diligent.Core;
 using Diligent.RHI;
 using Diligent.RHI.Null;
 using Xunit;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render.Tests;
 
 /// GPU picking, the device free half: the entity tag layout, the rect clamp, the projection crop (a
 /// pixel of the full view maps to the centre of the cropped clip space, which is why a click can

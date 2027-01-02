@@ -1,7 +1,7 @@
+namespace Diligent.Shell.SDL3;
+
 using System;
 using System.Runtime.InteropServices;
-
-namespace Diligent.Shell.SDL3;
 
 /// One NUL terminated UTF-8 string, owned for as long as SDL needs it.
 ///

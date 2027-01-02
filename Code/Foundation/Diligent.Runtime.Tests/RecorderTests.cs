@@ -1,7 +1,7 @@
+namespace Diligent.Runtime.Tests;
+
 using Diligent.Core.Serialization;
 using Xunit;
-
-namespace Diligent.Runtime.Tests;
 
 /// The extension point that lets a layer ABOVE Runtime have its registrations reversed by the
 /// same unload.

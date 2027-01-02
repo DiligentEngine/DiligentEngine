@@ -1,11 +1,11 @@
+namespace Diligent.Geometry.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core.Logging;
 using MeshOptimizer;
 using static MeshOptimizer.MeshOptimizerNative;
-
-namespace Diligent.Geometry.Pipeline;
 
 /// The cook time mesh passes: a reorder that leaves the geometry identical, and a level of detail
 /// chain generated from it.

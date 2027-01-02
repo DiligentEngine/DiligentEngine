@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Animation.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Animation;
@@ -6,8 +8,6 @@ using Diligent.Engine.Render;
 using Diligent.Scenes;
 using Xunit;
 using static Diligent.Engine.Animation.Tests.Near;
-
-namespace Diligent.Engine.Animation.Tests;
 
 /// One-shots and crossfades on the animated entities: a one-shot asked for on an animator starts
 /// over its clip, plays and ends, and its end is posted to its scene as an entity event with the

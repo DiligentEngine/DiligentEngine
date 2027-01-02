@@ -1,8 +1,8 @@
+namespace Diligent.Profiling.Tests;
+
 using System;
 using Diligent.Core;
 using Xunit;
-
-namespace Diligent.Profiling.Tests;
 
 /// The frontend instrumentation calls, and the mechanism that lets an uninstrumented build pay
 /// nothing for it.

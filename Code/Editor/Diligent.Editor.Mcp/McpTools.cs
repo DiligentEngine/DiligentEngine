@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Mcp;
+
 using System;
 using System.Globalization;
 using System.Text;
@@ -7,8 +9,6 @@ using Diligent.Core.Serialization;
 using Diligent.Json;
 using Diligent.Pipeline.Core;
 using Diligent.Scenes.Resource;
-
-namespace Diligent.Editor.Mcp;
 
 /// The small helpers every editor tool shares: argument reads, the guid spelling, the group walk,
 /// the two document type names, and the refusal an agent sees for a tool that needs a project when

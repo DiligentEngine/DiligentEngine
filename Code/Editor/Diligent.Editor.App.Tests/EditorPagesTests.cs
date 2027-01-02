@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -11,8 +13,6 @@ using Button = Diligent.GUI.Button;
 using KeyCode = Diligent.GUI.KeyCode;
 using SettingsStore = Diligent.Settings.Settings;
 using Window = Diligent.GUI.Window;
-
-namespace Diligent.Editor.App.Tests;
 
 /// EditorPages: a page docked by its asset's guid in the central stack (and brought forward when
 /// opened again), its tab's name, unsaved mark and active mark; a close run at the next frame, a

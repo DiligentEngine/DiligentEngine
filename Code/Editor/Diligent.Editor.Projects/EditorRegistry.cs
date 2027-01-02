@@ -1,14 +1,13 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using static Diligent.Xml.Serialization.XmlFormat;
-
 using CorePath = Diligent.Core.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Project;
 
 /// One editor the registry lists, as EditorRegistry.ReadListed read it.
 public sealed class ListedEditor

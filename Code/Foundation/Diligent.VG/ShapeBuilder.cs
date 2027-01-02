@@ -1,7 +1,7 @@
+namespace Diligent.VG;
+
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.VG;
 
 /// Common shapes, emitted into a path builder.
 public static class ShapeBuilder

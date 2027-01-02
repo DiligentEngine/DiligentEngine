@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Resource;
+
+using System;
 
 /// Keeps a resource loaded for whatever holds this: a hold on the handle, given back when it is
 /// disposed. For a holder that keeps a piece of a product rather than the product (a material

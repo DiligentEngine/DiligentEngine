@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Projects.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Editor.Project;
 using Xunit;
-
-namespace Diligent.Editor.Projects.Tests;
 
 /// The dotnet tool's answers as it prints them: the SDKs, the workloads and the package sources.
 public sealed class DotnetToolTests

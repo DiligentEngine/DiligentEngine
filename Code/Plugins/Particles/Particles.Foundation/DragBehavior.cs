@@ -1,9 +1,9 @@
+namespace Particles;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Math;
-
-namespace Particles;
 
 /// Bleeds speed away. Linear rather than quadratic, and FLOORED at zero so a large drag over
 /// a large step slows a particle to a stop rather than reversing it.

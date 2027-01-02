@@ -1,9 +1,9 @@
-using System.Collections.Generic;
+namespace Diligent.Shaders.Pipeline;
+
+using global::System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Pipeline.Importer;
-
-namespace Diligent.Shaders.Pipeline;
 
 /// Imports a dropped .hlsl: the file is STAGED into the project's sources tree and a shader asset,
 /// named after its stem (the name materials find it by), LINKS it, as a script and a UI document do.

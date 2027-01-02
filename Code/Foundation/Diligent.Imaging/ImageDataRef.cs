@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Imaging;
+
+using System;
 
 /// Points at pixel data someone else owns.
 ///

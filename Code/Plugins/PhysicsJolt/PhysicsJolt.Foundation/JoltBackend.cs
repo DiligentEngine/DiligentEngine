@@ -1,7 +1,7 @@
+namespace Diligent.Physics;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.Physics;
 
 /// The Jolt backend: PhysicsWorld's worlds, every feature, Jolt's cook.
 public sealed class JoltPhysicsBackend : IPhysicsBackend

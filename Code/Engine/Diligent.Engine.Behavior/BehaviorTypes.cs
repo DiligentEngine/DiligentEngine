@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Engine.Behavior;
+
+using Diligent.Core.Serialization;
 
 /// Registration for this module's serializable types: the behaviour component, its attached
 /// records and the scene's settings block.

@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.Pipeline.Cook.Tests;
+
+using Xunit;
 
 /// The collection every case here joins, which must not run beside each other.
 ///

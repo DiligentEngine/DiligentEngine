@@ -1,7 +1,7 @@
+namespace Diligent.Engine.GUI;
+
 using Diligent.Core;
 using Diligent.GUI;
-
-namespace Diligent.Engine.GUI;
 
 /// A canvas's place in its scene's root, filling it (the `canvas` element to a sheet): its
 /// document laid out at the root's size, or at the reference resolution and scaled uniformly to

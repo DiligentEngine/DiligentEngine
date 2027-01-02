@@ -1,15 +1,13 @@
+namespace Diligent.Fonts.HarfBuzz;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
 using Diligent.Core;
 using Diligent.Fonts.TrueType;
-
-using HarfBuzz;
-
-using static HarfBuzz.HarfBuzzNative;
-
-namespace Diligent.Fonts.HarfBuzz;
+using global::HarfBuzz;
+using static global::HarfBuzz.HarfBuzzNative;
 
 /// The HarfBuzz shaper.
 ///

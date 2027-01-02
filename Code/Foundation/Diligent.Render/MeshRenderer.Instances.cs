@@ -1,3 +1,5 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -6,8 +8,6 @@ using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Profiling;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// MeshRenderer: the instance table, the per frame records every mesh draw reads by slot.
 public sealed partial class MeshRenderer

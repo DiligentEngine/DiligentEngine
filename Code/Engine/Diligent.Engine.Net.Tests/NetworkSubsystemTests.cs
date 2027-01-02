@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Net.Tests;
+
 using Diligent.Net;
 using Diligent.Net.Manager;
 using Diligent.Net.Replication;
@@ -5,8 +7,6 @@ using Diligent.Run;
 using Diligent.Runtime;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Engine.Net.Tests;
 
 /// The once per context half: what the module installs, and the transport pump.
 public sealed class NetworkSubsystemTests

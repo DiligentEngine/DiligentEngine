@@ -1,8 +1,8 @@
+namespace Diligent.Net.Tls;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.Net.Tls;
 
 public enum TlsState : byte
 {

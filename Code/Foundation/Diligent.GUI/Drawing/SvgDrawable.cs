@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
 using Diligent.VG.SVG;
-
-namespace Diligent.GUI;
 
 // SvgDrawable: an SVG picture as image content (an Image widget's picture, a menu item's or a
 // button's icon), at the size it lands in device pixels, crisp at any size. Its intrinsic size is

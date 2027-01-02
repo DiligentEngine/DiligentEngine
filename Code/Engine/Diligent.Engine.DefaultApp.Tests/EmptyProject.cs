@@ -1,12 +1,11 @@
+namespace Diligent.Engine.DefaultApp.Tests;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.VFS;
-
 using static Diligent.Core.IO.FileSystem;
-
-namespace Diligent.Engine.DefaultApp.Tests;
 
 /// A database with nothing in it, and a resource manager over it.
 ///

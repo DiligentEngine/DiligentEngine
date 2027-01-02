@@ -1,11 +1,11 @@
+namespace Diligent.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Fonts;
 using Diligent.Imaging;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 /// The inline formatter's arithmetic, over layouts built by hand: where a caret stands, which
 /// offset a point takes, how a selection falls into boxes, and the face matching a run's font goes

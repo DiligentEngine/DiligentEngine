@@ -1,8 +1,8 @@
+namespace Terrain;
+
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
-
-namespace Terrain;
 
 /// The painted layer weights for a terrain.
 ///

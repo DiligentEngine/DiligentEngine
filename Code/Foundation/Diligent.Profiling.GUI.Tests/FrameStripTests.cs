@@ -1,3 +1,5 @@
+namespace Diligent.Profiling.GUI.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -7,8 +9,6 @@ using Diligent.GUI;
 using Diligent.Profiling.Tests;
 using Xunit;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.Profiling.GUI.Tests;
 
 /// The frame strip and the counters' plots on one frame axis: the axis fitting the source and
 /// following it until a zoom or a pan; a column a frame, or the frames sharing a pixel as one

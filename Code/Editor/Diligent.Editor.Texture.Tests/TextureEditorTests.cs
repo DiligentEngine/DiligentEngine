@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Texture.Tests;
+
 using System.Collections.Generic;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
@@ -8,8 +10,6 @@ using Diligent.Textures.Compression;
 using Diligent.Textures.Pipeline;
 using Xunit;
 using SourceUsage = Diligent.Textures.Compression.TextureUsage;
-
-namespace Diligent.Editor.Texture.Tests;
 
 /// The texture editor's registration, the asset's snapshot, derivations and thumbnail.
 public class TextureEditorTests

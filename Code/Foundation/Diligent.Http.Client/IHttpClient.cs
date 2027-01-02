@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Http.Client;
+
+using System;
 
 /// The game-facing HTTP client: requests go out, their responses come back by callback on the
 /// caller's thread when it pumps. The native backend (NativeHttpClient) runs each request on a

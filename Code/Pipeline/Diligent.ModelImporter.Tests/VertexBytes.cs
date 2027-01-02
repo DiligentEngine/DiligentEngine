@@ -1,9 +1,9 @@
+namespace Diligent.ModelImporter.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.ModelImporter.Tests;
 
 /// Writing a vertex stream a byte at a time.
 ///

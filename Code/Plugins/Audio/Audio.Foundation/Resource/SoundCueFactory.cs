@@ -1,10 +1,9 @@
+namespace Diligent.Audio.Resource;
+
 using System;
 using Diligent.Content;
 using Diligent.Resource;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Audio.Resource;
 
 /// Builds a cooked cue, binding each variant's clip through the manager.
 ///

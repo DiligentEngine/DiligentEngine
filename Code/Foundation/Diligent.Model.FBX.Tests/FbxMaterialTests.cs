@@ -1,11 +1,10 @@
+namespace Diligent.Model.FBX.Tests;
+
 using System.Collections.Generic;
 using System.IO;
 using Diligent.Models;
 using Xunit;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Model.FBX.Tests;
 
 /// The material mapping, through OBJ's material library.
 ///

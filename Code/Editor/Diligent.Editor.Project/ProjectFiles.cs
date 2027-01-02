@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
@@ -6,8 +8,6 @@ using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
 using Diligent.Scenes.Resource;
 using Diligent.VFS;
-
-namespace Diligent.Editor.Project;
 
 /// A project's export presets: the root of &lt;project&gt;/export_presets.xml.
 [Serialized(3)]

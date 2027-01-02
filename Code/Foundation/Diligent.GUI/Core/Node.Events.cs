@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // A node's listeners and command handlers, and the one rule they share: while they run, the lists
 // HOLD STILL. One removed from inside its own callback is marked and goes when the outermost run

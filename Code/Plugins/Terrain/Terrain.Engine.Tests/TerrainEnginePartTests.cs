@@ -1,3 +1,5 @@
+namespace Terrain.Tests;
+
 using System.Runtime.CompilerServices;
 using Diligent.Engine.Composition;
 using Diligent.Engine.Domain;
@@ -9,8 +11,6 @@ using Diligent.Runtime;
 using Diligent.Scenes;
 using PhysicsJolt;
 using Xunit;
-
-namespace Terrain.Tests;
 
 /// The terrain plugin's parts: what a project that enables it gets from the Engine part and the
 /// Pipeline one, and what leaves with the plugin.

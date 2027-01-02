@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Editor.Play;
+
+using Diligent.Core.Serialization;
 
 /// Registers play in editor's serializable types (the Game tab's resolution choice), so a settings
 /// store can rebuild them from a file.

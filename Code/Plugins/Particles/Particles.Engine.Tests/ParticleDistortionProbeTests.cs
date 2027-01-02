@@ -1,3 +1,5 @@
+namespace Particles.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -11,8 +13,6 @@ using Diligent.RHI.Vulkan;
 using Diligent.Shaders;
 using Diligent.VFS;
 using Xunit;
-
-namespace Particles.Tests;
 
 /// Distorting particles on a real device. The scene is a ground split red to the west and
 /// green to the east, seen from straight above; a particle lies a world unit over it. A probe

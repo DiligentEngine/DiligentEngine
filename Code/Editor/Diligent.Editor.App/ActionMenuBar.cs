@@ -1,10 +1,10 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Editor.Core;
 using Diligent.GUI;
-
-namespace Diligent.Editor.App;
 
 /// The menu bar GENERATED from the action registry.
 /// Every action with a MenuPath ("File/Save", "Scene/Simulate/Play") lands in the menu its first

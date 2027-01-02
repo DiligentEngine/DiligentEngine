@@ -1,9 +1,9 @@
+namespace Diligent.Fonts.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using static Diligent.Fonts.TextUtil;
-
-namespace Diligent.Fonts.Tests;
 
 /// The simplest concrete shaper there is: one glyph per codepoint, from the first font of the
 /// request, each 20 wide.

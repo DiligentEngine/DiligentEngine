@@ -1,10 +1,10 @@
+namespace Diligent.Samples.RHI.Sample029_ResolveTexture;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample029_ResolveTexture;
 
 /// Four times multisampling resolved EXPLICITLY, as a command rather than as part of ending the
 /// pass.

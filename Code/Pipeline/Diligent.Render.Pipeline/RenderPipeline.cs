@@ -1,6 +1,6 @@
-using Diligent.Core.Serialization;
-
 namespace Diligent.Render.Pipeline;
+
+using Diligent.Core.Serialization;
 
 /// Registration for the render authoring types.
 public static class RenderPipeline

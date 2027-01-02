@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -9,8 +11,6 @@ using Diligent.Shell.Null;
 using Diligent.VG.Renderer;
 using Xunit;
 using Panel = Diligent.GUI.Panel;
-
-namespace Diligent.Editor.App.Tests;
 
 /// A dock opened into a panel 800 by 600 in a root of a GUI of its own, with no host: the welcome
 /// a label of the bed's, the Assets panel's content one too, the Console given nothing.

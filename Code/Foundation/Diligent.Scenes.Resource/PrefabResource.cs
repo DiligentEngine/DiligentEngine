@@ -1,7 +1,7 @@
+namespace Diligent.Scenes.Resource;
+
 using System;
 using Diligent.Core.IO;
-
-namespace Diligent.Scenes.Resource;
 
 /// A prefab loaded for spawning: what a reference to a prefab binds to, built by PrefabFactory
 /// from the PrefabDocument record and its scene stream.

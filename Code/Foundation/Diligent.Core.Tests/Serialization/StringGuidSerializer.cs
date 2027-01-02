@@ -1,8 +1,8 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Core.Tests;
 
 /// A backend that takes Serializer's DEFAULT guid handling, which is the canonical string.
 ///

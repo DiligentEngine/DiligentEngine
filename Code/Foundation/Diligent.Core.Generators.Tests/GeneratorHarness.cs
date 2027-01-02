@@ -1,3 +1,5 @@
+namespace Diligent.Core.Generators.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
@@ -7,8 +9,6 @@ using Diligent.Core.Serialization;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
-
-namespace Diligent.Core.Generators.Tests;
 
 /// Compiles source text with a generator attached and hands back what it produced.
 ///

@@ -1,10 +1,10 @@
+namespace Diligent.Scenes.Resource.Tests;
+
 using System;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Xunit;
-
-namespace Diligent.Scenes.Resource.Tests;
 
 /// A scene written and read back.
 ///

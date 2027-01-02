@@ -1,7 +1,7 @@
+namespace Diligent.Models.IO.Tests;
+
 using System;
 using Xunit;
-
-namespace Diligent.Models.IO.Tests;
 
 /// A loader that records what it was asked and claims whichever extensions it is told to.
 public sealed class FakeLoader : IModelLoader

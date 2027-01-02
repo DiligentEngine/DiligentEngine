@@ -1,9 +1,9 @@
+namespace Diligent.VFS;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.IO;
-
-namespace Diligent.VFS;
 
 /// One mount made of a base and named layers over it, read as one tree. A plugin package's Data/
 /// is laid over the engine's data root this way, so a file the package holds is read at the same

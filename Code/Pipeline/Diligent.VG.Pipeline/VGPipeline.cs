@@ -1,11 +1,11 @@
+namespace Diligent.VG.Pipeline;
+
 using System;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
 using Diligent.VG.Resource;
-
-namespace Diligent.VG.Pipeline;
 
 /// Registration for the vector graphics authoring types, and what another cook reads a vector image
 /// through.

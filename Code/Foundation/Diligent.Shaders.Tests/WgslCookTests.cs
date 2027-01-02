@@ -1,12 +1,12 @@
-using System;
-using System.Collections.Generic;
-using System.Runtime.InteropServices;
-using System.Text;
+namespace Diligent.Shaders.Tests;
+
+using global::System;
+using global::System.Collections.Generic;
+using global::System.Runtime.InteropServices;
+using global::System.Text;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.Shaders.Tests;
 
 /// The WGSL cook driving the real naga and tint binaries.
 ///

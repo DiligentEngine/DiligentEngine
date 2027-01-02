@@ -1,7 +1,7 @@
+namespace Diligent.Core.Reflection;
+
 using System;
 using System.Runtime.CompilerServices;
-
-namespace Diligent.Core.Reflection;
 
 /// The attributes a type carries, as every project's generated code registers them
 /// (MemberAccessGenerator) for the types it writes field accessors for: what reads a type's

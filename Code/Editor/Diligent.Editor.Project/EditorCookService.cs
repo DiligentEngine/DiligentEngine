@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -10,8 +12,6 @@ using Diligent.Pipeline.Cook;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
 using Diligent.VFS;
-
-namespace Diligent.Editor.Project;
 
 /// What the most recent cook did: the plan's split (Planned is the dirty items, UpToDate,
 /// Unbuildable, Unreadable) and the build's counts. Valid when OnCookFinished fires, until the next

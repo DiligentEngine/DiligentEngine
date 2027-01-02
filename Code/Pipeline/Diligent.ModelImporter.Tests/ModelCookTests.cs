@@ -1,3 +1,5 @@
+namespace Diligent.ModelImporter.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -17,8 +19,6 @@ using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.IO.Path;
 using static Diligent.Core.Math;
-
-namespace Diligent.ModelImporter.Tests;
 
 /// The direct cook: a loaded model straight into cooked resources, and back out through the
 /// resource system.

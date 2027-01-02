@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Render;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -20,8 +22,6 @@ using Diligent.Shaders;
 using Diligent.VFS;
 using static Diligent.Core.Hashing;
 using static Diligent.Profiling.GlobalProfiler;
-
-namespace Diligent.Engine.Render;
 
 /// The application level renderer: it owns the frame, the renderer registry and the per scene
 /// snapshots, and draws what extraction produced.

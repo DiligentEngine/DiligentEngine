@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
@@ -5,8 +7,6 @@ using Diligent.Core.IO;
 using Diligent.GUI;
 using Diligent.Editor.Core;
 using Xunit;
-
-namespace Diligent.Editor.App.Tests;
 
 /// A file that is no asset as plain text: it shows what the file holds; an edit marks the page
 /// unsaved and Save writes it; Discard Changes reads it again; a line shown moves the cursor

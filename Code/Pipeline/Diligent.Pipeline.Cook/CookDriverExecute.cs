@@ -1,11 +1,11 @@
+namespace Diligent.Pipeline.Cook;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Pipeline.Cook;
 
 /// The driver's execution half, split from the planning half by concern rather than by thread.
 public sealed partial class CookDriver

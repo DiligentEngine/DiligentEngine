@@ -1,8 +1,8 @@
+namespace Diligent.Render;
+
 using System;
 using Diligent.Core;
 using Diligent.Materials;
-
-namespace Diligent.Render;
 
 /// One material property set for one mesh alone, borrowed into its draw from the owner: the draw's
 /// material in `Slot` gets an instance of its own carrying `Value`, as the material authors it (a

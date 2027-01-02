@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Physics;
+
 using System;
 using Diligent.Core;
 using Diligent.Editor.Scene;
 using Diligent.Engine.Physics;
 using Diligent.Scenes;
 using Diligent.Physics;
-
-namespace Diligent.Editor.Physics;
 
 /// A rigid body's collider, gated by Show Colliders: green for dynamic, blue for the rest, yellow
 /// for a trigger, grey when the entity is inactive.

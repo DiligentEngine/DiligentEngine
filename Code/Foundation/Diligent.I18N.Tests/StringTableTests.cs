@@ -1,3 +1,5 @@
+namespace Diligent.I18N.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
@@ -5,8 +7,6 @@ using Diligent.Core.Serialization;
 using SeekOrigin = System.IO.SeekOrigin;
 using Xunit;
 using static Diligent.Core.Serialization.Serializing;
-
-namespace Diligent.I18N.Tests;
 
 /// The string table: texts per locale, plural entries, keys and locales edited, rules and
 /// directions, and the payload's round trip.

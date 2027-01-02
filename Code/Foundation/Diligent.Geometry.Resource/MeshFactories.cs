@@ -1,9 +1,9 @@
+namespace Diligent.Geometry;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Diligent.Geometry;
 
 /// Builds a cooked mesh source into a runtime StaticMesh.
 ///

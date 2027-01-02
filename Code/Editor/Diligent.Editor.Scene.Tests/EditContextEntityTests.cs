@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// The entity verbs of SceneEditContext: create, rename, reparent, reorder, destroy, the transform
 /// and active edits, and what each does under undo and redo.

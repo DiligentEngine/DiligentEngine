@@ -1,8 +1,8 @@
+namespace Diligent.Fonts;
+
 using System;
 using System.Buffers;
 using System.Text;
-
-namespace Diligent.Fonts;
 
 /// Walking text a codepoint at a time, and fitting text into a box.
 ///

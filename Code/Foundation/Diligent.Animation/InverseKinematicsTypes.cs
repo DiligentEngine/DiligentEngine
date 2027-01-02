@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Animation;
+
+using Diligent.Core;
 
 /// What a solve did: whether the chain's end reached its target, and how far it missed (a distance
 /// for a two bone chain, an angle in radians for an aim). Valid is false when the bones do not

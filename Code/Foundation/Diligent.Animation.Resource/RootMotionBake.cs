@@ -1,9 +1,9 @@
+namespace Diligent.Animation.Resource;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.Animation.Resource;
 
 /// The root motion cook: bakes a clip's root travel into its curve and, for a root BONE, strips
 /// what was extracted from its own tracks so the pose plays in place.

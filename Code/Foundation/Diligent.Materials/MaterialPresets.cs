@@ -1,8 +1,8 @@
+namespace Diligent.Materials;
+
 using System;
 using Diligent.Core;
 using Diligent.Shaders;
-
-namespace Diligent.Materials;
 
 /// The builtin shaders a material may be drawn with (MaterialPresets.BuiltinShadings).
 public enum BuiltinShading : byte

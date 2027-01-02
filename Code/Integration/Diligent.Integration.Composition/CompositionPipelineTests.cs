@@ -1,3 +1,5 @@
+namespace Diligent.Integration.Composition;
+
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
 using Diligent.Engine.Composition;
@@ -6,8 +8,6 @@ using Diligent.Pipeline.Registration;
 using Diligent.Resource;
 using Diligent.VFS;
 using Xunit;
-
-namespace Diligent.Integration.Composition;
 
 /// The engine's resource factories joined to the pipeline's builders: a cross collection
 /// join, so it lives here rather than in an engine suite, which has no business linking the

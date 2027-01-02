@@ -1,6 +1,6 @@
-using Diligent.Core.IO;
-
 namespace Diligent.Audio;
+
+using Diligent.Core.IO;
 
 /// A RE-OPENABLE byte source for a streamed clip.
 ///

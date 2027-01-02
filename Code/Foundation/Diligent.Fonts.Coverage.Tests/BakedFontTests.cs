@@ -1,8 +1,8 @@
+namespace Diligent.Fonts.Coverage.Tests;
+
 using System.Collections.Generic;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Fonts.Coverage.Tests;
 
 /// A font whose tables were baked ahead of time, with no rasteriser behind it.
 public class BakedFontTests

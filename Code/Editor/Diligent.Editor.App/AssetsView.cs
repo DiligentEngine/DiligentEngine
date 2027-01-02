@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -10,8 +12,6 @@ using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.GUI;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Editor.App;
 
 // The Assets panel, over its markup (Data/Editor/Assets.xml) as the mock draws it: the project's
 // source content, the content database the truth. The group tree on the left (folders, Content at the

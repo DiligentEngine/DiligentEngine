@@ -1,8 +1,8 @@
+namespace Diligent.Json;
+
 using System;
 using System.Globalization;
 using System.Text;
-
-namespace Diligent.Json;
 
 /// Writes a value as JSON text: compact, or indented two spaces per level.
 internal static class JsonWriter

@@ -1,8 +1,8 @@
+namespace Diligent.Samples.NetEcho;
+
 using System;
 using System.Text;
 using Diligent.Net;
-
-namespace Diligent.Samples.NetEcho;
 
 /// The network stack end to end, with no graphics anywhere: a reliable server and client over
 /// REAL localhost sockets exchange a few lines, the server echoing each one back.

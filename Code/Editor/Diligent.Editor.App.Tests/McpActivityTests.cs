@@ -1,9 +1,9 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using Diligent.Json;
 using Diligent.Mcp;
 using Xunit;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The MCP activity: each tools/call the host reports becomes one entry (added at once, or when
 /// it starts running and closed when it answers or is abandoned), the host's own events sit

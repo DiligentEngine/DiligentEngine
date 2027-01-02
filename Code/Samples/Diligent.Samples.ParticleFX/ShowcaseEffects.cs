@@ -1,7 +1,7 @@
+namespace Diligent.Samples.ParticleFX;
+
 using Diligent.Core;
 using Particles;
-
-namespace Diligent.Samples.ParticleFX;
 
 /// Every effect the showcase runs, one builder per cell.
 ///

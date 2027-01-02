@@ -1,3 +1,5 @@
+namespace Diligent.Model.FBX;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -5,11 +7,8 @@ using Diligent.Core.IO;
 using Diligent.Models;
 using Diligent.Models.IO;
 using Ufbx;
-
 using static Diligent.Core.Math;
 using static Ufbx.UfbxNative;
-
-namespace Diligent.Model.FBX;
 
 /// Loads FBX and OBJ files through ufbx.
 ///

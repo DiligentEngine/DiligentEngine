@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Render;
+
+using Diligent.Core;
 
 /// The view-projection the sky draws its rays through.
 public static class SkyProjection

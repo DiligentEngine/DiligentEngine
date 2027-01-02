@@ -1,8 +1,8 @@
+namespace Diligent.Mcp.Tests;
+
 using System;
 using Diligent.Json;
 using Xunit;
-
-namespace Diligent.Mcp.Tests;
 
 /// Resources: static registrations, dynamic providers, and the transport loop.
 public class McpResourceTests

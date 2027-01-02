@@ -1,9 +1,9 @@
+namespace Diligent.Runtime;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
 using Diligent.Run;
-
-namespace Diligent.Runtime;
 
 /// Owns the engine's subsystems, finds them by type, and drives their lifecycle and frame phases
 /// in UpdateOrder.

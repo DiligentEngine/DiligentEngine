@@ -1,8 +1,8 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using Diligent.Core.Logging;
 using Xunit;
-
-namespace Diligent.Core.Tests;
 
 /// Level filtering, formatting and the formatter. The logger is constructed by the test rather
 /// than reached through the global, which is the point of dropping the global from the contract.

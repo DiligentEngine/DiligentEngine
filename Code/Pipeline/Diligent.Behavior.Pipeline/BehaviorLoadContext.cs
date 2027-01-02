@@ -1,10 +1,10 @@
+namespace Diligent.Behavior.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Runtime.Loader;
-
-namespace Diligent.Behavior.Pipeline;
 
 /// A collectible context for a game's own code: its assembly and what its build brings beside it
 /// (the project's own plugin parts, the third-party libraries they use).

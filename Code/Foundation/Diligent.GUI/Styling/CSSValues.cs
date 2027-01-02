@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
 using Diligent.VG;
-
-namespace Diligent.GUI;
 
 // CSS value parsers: turn declaration value strings into typed values (color / length / bool /
 // thickness). Ported from eepp's css value parsing (common subset). Number parsing is a small

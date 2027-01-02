@@ -1,8 +1,8 @@
+namespace Diligent.Render;
+
 using Diligent.Core;
 using Diligent.Materials;
 using Diligent.RHI;
-
-namespace Diligent.Render;
 
 /// One textured billboard quad.
 ///

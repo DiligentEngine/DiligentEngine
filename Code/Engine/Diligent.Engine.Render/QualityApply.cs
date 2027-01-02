@@ -1,7 +1,7 @@
+namespace Diligent.Engine.Render;
+
 using System;
 using Diligent.Render;
-
-namespace Diligent.Engine.Render;
 
 /// A quality level over what a scene asks for. An Off tier turns its effect off whatever the
 /// scene asks; no tier turns an effect on.

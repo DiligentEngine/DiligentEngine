@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 // ActionManager: owns and ticks running actions. Owned by the SceneRoot; Node.RunAction forwards
 // here.

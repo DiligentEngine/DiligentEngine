@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Editor.Project;
+
+using System;
 
 /// The names the export uses for what it ships and where: the stock player's name, the platform
 /// tags, the files staged beside a player.

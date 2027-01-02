@@ -1,9 +1,9 @@
+namespace Diligent.RHI.DX12;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
-namespace Diligent.RHI.DX12;
 
 /// The shape of one bind group, laid out as descriptor table offsets.
 ///

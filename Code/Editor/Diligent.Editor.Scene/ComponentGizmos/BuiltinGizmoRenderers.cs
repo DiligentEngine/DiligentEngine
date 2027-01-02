@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene;
+
 using System;
 using Diligent.Engine.Render;
 using Diligent.Engine.Spline;
@@ -6,8 +8,6 @@ using Diligent.Scenes;
 using Diligent.Spline;
 using static Diligent.Core.Math;
 using static Diligent.Editor.Scene.GizmoDrawHelpers;
-
-namespace Diligent.Editor.Scene;
 
 public static class BuiltinGizmoRenderers
 {

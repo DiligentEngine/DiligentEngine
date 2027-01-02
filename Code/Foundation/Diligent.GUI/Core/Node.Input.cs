@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.GUI;
+
+using Diligent.Core;
 
 // One node's step of an input route, the focus bookkeeping, and what a scroll container does with
 // an event no widget took.

@@ -1,3 +1,5 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -5,8 +7,6 @@ using Diligent.Graphics;
 using Diligent.RHI;
 using Diligent.VG;
 using Diligent.VG.Renderer;
-
-namespace Diligent.GUI;
 
 // The windows a host serves: attaching one with its root, the panes over regions of it, the
 // windows it opens itself through the application's opener, who is told what happens to them, and

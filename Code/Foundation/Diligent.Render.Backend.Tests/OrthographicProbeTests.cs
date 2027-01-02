@@ -1,3 +1,5 @@
+namespace Diligent.Render.Backend.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Geometry;
@@ -7,8 +9,6 @@ using Diligent.RHI;
 using Diligent.RHI.TestSupport;
 using Diligent.Shaders;
 using Xunit;
-
-namespace Diligent.Render.Backend.Tests;
 
 /// Ambient occlusion, TAA, SSR and SSGI under an orthographic camera, at the pixel on real
 /// devices through the whole frame chain. Each once assumed a perspective eye (a divide by view

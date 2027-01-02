@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Diligent.GUI.Tests;
+
+using Xunit;
 
 /// The reactive layer: properties that record their readers, computed values that recompute
 /// lazily, and effects that rerun when what they read changes, batched on a scheduler; no manual

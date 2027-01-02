@@ -1,7 +1,7 @@
+namespace Diligent.Input.Tests;
+
 using System.Collections.Generic;
 using Diligent.Shell;
-
-namespace Diligent.Input.Tests;
 
 /// A touch device a test moves fingers on by id.
 internal sealed class FakeTouch : ITouch

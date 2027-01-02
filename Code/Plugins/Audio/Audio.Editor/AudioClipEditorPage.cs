@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Audio;
+
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Audio;
@@ -9,8 +11,6 @@ using Diligent.Editor.Core;
 using Diligent.Engine.Audio;
 using Diligent.GUI;
 using Diligent.Runtime.Client;
-
-namespace Diligent.Editor.Audio;
 
 /// The audition page of an AudioClipAsset, on the GUI from its markup (the package's
 /// Data/Editor/AudioClipPage.xml). The clip's peak waveform (decoded from its source file, the

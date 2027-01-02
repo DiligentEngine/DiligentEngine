@@ -1,3 +1,5 @@
+namespace Diligent.Models.Resource;
+
 using System;
 using Diligent.Animation;
 using Diligent.Content;
@@ -5,8 +7,6 @@ using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.Resource;
 using Diligent.Textures.Resource;
-
-namespace Diligent.Models.Resource;
 
 /// Assembles a cooked manifest into a runtime model, resolving every leaf through the
 /// manager.

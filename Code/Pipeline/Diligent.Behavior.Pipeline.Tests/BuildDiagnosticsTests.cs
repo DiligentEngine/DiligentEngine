@@ -1,7 +1,7 @@
+namespace Diligent.Behavior.Pipeline.Tests;
+
 using System;
 using Xunit;
-
-namespace Diligent.Behavior.Pipeline.Tests;
 
 /// Reading MSBuild's verdict back out of its output.
 ///

@@ -1,7 +1,7 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using Diligent.RHI;
-
-namespace Diligent.Render.Tests;
 
 /// A recording surface that COUNTS what was emitted into it and stubs the rest.
 ///

@@ -1,9 +1,9 @@
+namespace Diligent.Fonts.Pipeline;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
-
-namespace Diligent.Fonts.Pipeline;
 
 /// A font file and how it should become a cooked font.
 [Category("Fonts")]

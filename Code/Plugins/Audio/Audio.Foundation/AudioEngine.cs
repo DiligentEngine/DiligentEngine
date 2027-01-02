@@ -1,8 +1,8 @@
+namespace Diligent.Audio;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.Audio;
 
 /// The audio engine: the mixer, over an audio backend's output (IAudioOutput).
 ///

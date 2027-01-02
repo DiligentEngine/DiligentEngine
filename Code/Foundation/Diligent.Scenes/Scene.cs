@@ -1,3 +1,5 @@
+namespace Diligent.Scenes;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -9,8 +11,6 @@ using Diligent.Messaging;
 using Diligent.Profiling;
 using Diligent.Resource;
 using Diligent.Run;
-
-namespace Diligent.Scenes;
 
 /// An isolated world of entities with a transform hierarchy and its own systems.
 ///

@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.GUI;
 
 /// CSS identifier scanning for the styling parsers: the CSS identifier grammar ([A-Za-z0-9_-],
 /// which includes '-' for kebab-case names), CSS-flavoured rather than generic. Also the ASCII

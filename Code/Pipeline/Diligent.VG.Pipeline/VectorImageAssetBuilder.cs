@@ -1,11 +1,11 @@
+namespace Diligent.VG.Pipeline;
+
 using System;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Pipeline.Core;
 using Diligent.VG.Resource;
 using Diligent.VG.SVG;
-
-namespace Diligent.VG.Pipeline;
 
 /// Cooks a vector image, loading it on the way through: the document must read as the renderer reads
 /// it, or the cook fails.

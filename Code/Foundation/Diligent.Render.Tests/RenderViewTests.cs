@@ -1,3 +1,5 @@
+namespace Diligent.Render.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -5,10 +7,7 @@ using Diligent.RHI;
 using Diligent.RHI.Null;
 using Diligent.Scenes;
 using Xunit;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render.Tests;
 
 /// A view over a snapshot: what it draws, in what order, and what it culls.
 ///

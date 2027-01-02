@@ -1,8 +1,8 @@
+namespace Diligent.Behavior.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-
-namespace Diligent.Behavior.Pipeline;
 
 /// Reads MSBuild's own diagnostic lines out of a build's output.
 ///

@@ -1,8 +1,8 @@
+namespace Diligent.Animation.Pipeline;
+
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Animation.Pipeline;
 
 /// Where one layer's nodes sit on the editor's graph canvas.
 ///

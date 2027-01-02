@@ -1,6 +1,6 @@
-using Diligent.Scenes;
-
 namespace Diligent.Engine.GUI;
+
+using Diligent.Scenes;
 
 /// The pool of GUI billboards, under the same split as the canvases: the trees are the
 /// subsystem's to build, and the billboard layer's half of each is dropped in its sweep of what no

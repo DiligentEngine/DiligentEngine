@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Messaging;
+
+using Diligent.Core;
 
 /// A published event waiting for the next drain.
 ///

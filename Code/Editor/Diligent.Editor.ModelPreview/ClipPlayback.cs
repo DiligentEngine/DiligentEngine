@@ -1,13 +1,12 @@
+namespace Diligent.Editor.ModelPreview;
+
 using System;
 using System.Runtime.CompilerServices;
 using Diligent.Animation;
 using Diligent.Engine.Animation;
 using Diligent.Models.Resource;
 using Diligent.Scenes;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.ModelPreview;
 
 // The animation bar's state, kept apart from the window (the import window's model preview).
 // ModelInstances.Instantiate puts a skeletal animation component on the root of the model it places,

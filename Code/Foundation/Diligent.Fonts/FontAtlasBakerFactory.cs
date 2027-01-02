@@ -1,8 +1,8 @@
+namespace Diligent.Fonts;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.Fonts;
 
 /// The registered bakers, dispatch to them, and the optional bake cache.
 ///

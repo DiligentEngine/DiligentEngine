@@ -1,9 +1,9 @@
+namespace Imgui.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Render;
 using Xunit;
-
-namespace Imgui.Tests;
 
 /// The geometry the interface draws with as a screen overlay: its window-pixel vertices and clip
 /// rectangles taken onto a target the window is drawn into turned (a pre-rotated swapchain).

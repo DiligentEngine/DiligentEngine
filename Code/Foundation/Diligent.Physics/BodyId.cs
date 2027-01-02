@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Physics;
+
+using System;
 
 /// A handle to a body the world made. Opaque: only the backend that made it reads its bits (Jolt
 /// keeps its index and sequence number in the low 32, so a stale handle does not address whatever

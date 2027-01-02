@@ -1,10 +1,10 @@
+namespace Diligent.Samples.RHI.Sample003_UniformBuffers;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample003_UniformBuffers;
 
 /// A rotating cube: a uniform buffer for the matrix, push constants for a tint, and a depth buffer
 /// so the far faces do not draw over the near ones.

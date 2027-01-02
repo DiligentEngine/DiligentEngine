@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Project.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
 using Xunit;
-
-namespace Diligent.Editor.Project.Tests;
 
 /// The headless project half's registry: every type it registers is instantiable, and its sections
 /// are among them.

@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 /// A 2D float rectangle stored as (X, Y, Width, Height), matching Rectangle and the VG render
 /// surface, so it converts losslessly for DrawContext. Adapts eepp's Rectf (which stores

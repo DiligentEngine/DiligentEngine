@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -16,8 +18,6 @@ using Diligent.Runtime;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
 using Diligent.Editor.Project;
 using Diligent.Settings;
-
-namespace Diligent.Editor.App;
 
 // Project Settings: the project's manifest (Project.xml) on the property grid, a window over its
 // markup (Data/Editor/ProjectSettings.xml). The rows are a bag made from ProjectSettings'

@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Heightfield.Pipeline;
+
+using System;
 
 /// Fitting an imported heightmap onto the grid.
 public static class HeightmapResample

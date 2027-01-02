@@ -1,8 +1,8 @@
+namespace Diligent.Physics.Resource;
+
 using System;
 using Diligent.Content;
 using Diligent.Resource;
-
-namespace Diligent.Physics.Resource;
 
 /// Builds a cooked surface into what a rigid body binds. Three numbers, so purely CPU.
 public sealed class PhysicalMaterialFactory : IResourceFactory

@@ -1,9 +1,9 @@
+namespace Diligent.Json;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
-
-namespace Diligent.Json;
 
 /// A JSON document node: null, bool, number, string, array or object.
 ///

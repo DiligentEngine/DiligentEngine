@@ -1,9 +1,9 @@
+namespace Diligent.Engine.Render;
+
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
-
-namespace Diligent.Engine.Render;
 
 /// The cooked Environment Profile: the environment's value fields, written by the same
 /// serializer as the scene's block. No source: a profile IS the source.

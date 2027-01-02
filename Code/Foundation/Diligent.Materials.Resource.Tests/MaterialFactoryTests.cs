@@ -1,3 +1,5 @@
+namespace Diligent.Materials.Resource.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -7,8 +9,6 @@ using Diligent.Core;
 using Diligent.Resource;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.Materials.Resource.Tests;
 
 /// Building an authored source into a runtime material, and the dependency edges the build
 /// records on the way.

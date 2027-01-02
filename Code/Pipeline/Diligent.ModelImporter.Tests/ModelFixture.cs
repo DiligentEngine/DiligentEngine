@@ -1,7 +1,7 @@
+namespace Diligent.ModelImporter.Tests;
+
 using Diligent.Core;
 using Diligent.Models;
-
-namespace Diligent.ModelImporter.Tests;
 
 /// Whole models built by hand, standing in for the files an import is dropped.
 ///

@@ -1,10 +1,10 @@
+namespace Diligent.Samples.RHI.Sample006_Blending;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample006_Blending;
 
 /// Alpha blending: an opaque background with three translucent quads over it.
 ///

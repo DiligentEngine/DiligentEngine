@@ -1,8 +1,8 @@
+namespace Diligent.Profiling.Tests;
+
 using Diligent.Core.IO;
 using Xunit;
 using SeekOrigin = System.IO.SeekOrigin;
-
-namespace Diligent.Profiling.Tests;
 
 /// A viewer's own copy of frames: the frames after it began, once their GPU passes have had time
 /// to land, with the tables they lean on; the oldest dropped when full; a source like any other,

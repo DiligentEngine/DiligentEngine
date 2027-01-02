@@ -1,9 +1,9 @@
+namespace Diligent.Runtime;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using IoPath = System.IO.Path;
-
-namespace Diligent.Runtime;
 
 /// A plugin this binary links and the package folder its files are in: the checkout's
 /// Code/Plugins/&lt;Name&gt; for an engine plugin.

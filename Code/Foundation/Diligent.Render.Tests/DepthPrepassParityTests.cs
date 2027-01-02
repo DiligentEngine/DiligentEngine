@@ -1,10 +1,9 @@
+namespace Diligent.Render.Tests;
+
 using Diligent.Core;
 using Diligent.RHI;
 using Xunit;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render.Tests;
 
 /// What the driver hands a renderer for the depth prepass, which has to agree with what it
 /// hands the same renderer for the colour pass.

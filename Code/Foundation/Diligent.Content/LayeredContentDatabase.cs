@@ -1,7 +1,7 @@
+namespace Diligent.Content;
+
 using System;
 using Diligent.Core.Serialization;
-
-namespace Diligent.Content;
 
 /// Two databases seen as one: a PRIMARY that answers first, and a FALLBACK consulted only for a
 /// record whose stored type the fall-through predicate accepts.

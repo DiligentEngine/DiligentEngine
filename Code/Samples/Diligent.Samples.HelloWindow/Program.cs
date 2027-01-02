@@ -1,3 +1,5 @@
+namespace Diligent.Samples.HelloWindow;
+
 using System;
 using Diligent.Core;
 using Diligent.Graphics;
@@ -5,8 +7,6 @@ using Diligent.Graphics.Gpu;
 using Diligent.Runtime.Desktop;
 using Diligent.Shell;
 using Diligent.Shell.SDL3;
-
-namespace Diligent.Samples.HelloWindow;
 
 /// The composition root: the shell, the graphics device, the runner.
 public static class Program

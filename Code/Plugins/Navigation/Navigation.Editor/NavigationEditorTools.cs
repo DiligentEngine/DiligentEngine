@@ -1,3 +1,5 @@
+namespace Navigation;
+
 using System;
 using System.Runtime.CompilerServices;
 using Diligent.Content;
@@ -9,8 +11,6 @@ using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.Render;
 using Diligent.Scenes;
-
-namespace Navigation;
 
 /// A zone's bake extents: the entity-oriented box of the component's half-extents. Read-only, as
 /// the extents are edited in the inspector; drawn when the zone is selected.

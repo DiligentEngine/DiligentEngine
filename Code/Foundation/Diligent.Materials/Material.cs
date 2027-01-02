@@ -1,3 +1,5 @@
+namespace Diligent.Materials;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -6,8 +8,6 @@ using System.Threading;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Shaders;
-
-namespace Diligent.Materials;
 
 /// What a material instance calls back into, which in practice is the material system.
 ///

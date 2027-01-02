@@ -1,12 +1,11 @@
+namespace Diligent.Physics.Tests;
+
 using System.Collections.Generic;
 using System.Threading;
 using Diligent.Core;
 using Xunit;
-
 using static Diligent.Core.Math;
 using static Diligent.Physics.Tests.PhysicsFixture;
-
-namespace Diligent.Physics.Tests;
 
 /// Cooked geometry: hulls and triangle meshes built offline, and the plane, which needs no cooking
 /// at all.

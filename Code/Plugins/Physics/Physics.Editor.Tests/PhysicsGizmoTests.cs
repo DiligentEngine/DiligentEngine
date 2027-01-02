@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Physics.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
@@ -8,8 +10,6 @@ using Diligent.Physics;
 using Diligent.Render;
 using Diligent.Scenes;
 using Xunit;
-
-namespace Diligent.Editor.Physics.Tests;
 
 /// The physics gizmos the scene editor draws under Show Colliders: a rigid body's shape, a
 /// compound child's, a character's capsule and a joint, from component data with no world; and

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Project;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -12,10 +14,7 @@ using Diligent.Shaders;
 using Diligent.Shaders.Resource;
 using Diligent.VFS;
 using Diligent.VFS.Pak;
-
 using IoPath = System.IO.Path;
-
-namespace Diligent.Editor.Project;
 
 /// The export driver's helpers: the cooked tree packed with the reachable filter, a scene staged as
 /// a binary product, the shader pack cooked into the dist's Data, and the small name helpers.

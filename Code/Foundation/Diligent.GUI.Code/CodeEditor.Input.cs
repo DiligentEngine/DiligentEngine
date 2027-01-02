@@ -1,8 +1,8 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 // What the code editor does with the pointer, the keys, platform text input and a right click.
 public partial class CodeEditor

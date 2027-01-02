@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Core.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -11,8 +13,6 @@ using Xunit;
 
 using static Diligent.Xml.Serialization.XmlFormat;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Core.Tests;
 
 /// The action registry on a real EditorContext: declarations bound through the subject page and the
 /// interface it publishes, the pulled enabled and checked states, Execute as the one funnel with its

@@ -1,6 +1,6 @@
-using Xunit;
-
 namespace Dialogue.Tests;
+
+using Xunit;
 
 /// A declared command's form: its literal words, arguments and optional parts, every kind, a
 /// default, how it waits, and what is not a form, refused with why.

@@ -1,3 +1,5 @@
+namespace Diligent.Model.GLTF;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -6,11 +8,8 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Models;
 using Diligent.Models.IO;
-
 using static Cgltf.CgltfNative;
 using static Diligent.Core.Math;
-
-namespace Diligent.Model.GLTF;
 
 /// Loads glTF and GLB files through cgltf.
 ///

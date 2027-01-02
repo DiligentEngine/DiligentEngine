@@ -1,8 +1,8 @@
+namespace Diligent.Core;
+
 using System;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
-
-namespace Diligent.Core;
 
 /// The OS entropy source: what a secret or an id nobody may predict is drawn from. A seeded
 /// <see cref="Random"/> is for reproducible generation, never for this.

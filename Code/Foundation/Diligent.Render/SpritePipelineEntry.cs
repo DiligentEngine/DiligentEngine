@@ -1,6 +1,6 @@
-using Diligent.RHI;
-
 namespace Diligent.Render;
+
+using Diligent.RHI;
 
 /// One entry of the sprite renderer's pipeline cache, which is keyed by target format, blend
 /// mode, whether it distorts and whether it writes encoded colour: an in scene sprite draws into

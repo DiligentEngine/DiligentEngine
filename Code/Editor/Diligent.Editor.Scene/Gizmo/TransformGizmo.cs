@@ -1,7 +1,7 @@
+namespace Diligent.Editor.Scene;
+
 using Diligent.Core;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Scene;
 
 /// The transform gizmo's geometry and interaction: hover picking, drags along an axis, on a plane,
 /// about a ring or in the view plane, and the debug drawn handles.

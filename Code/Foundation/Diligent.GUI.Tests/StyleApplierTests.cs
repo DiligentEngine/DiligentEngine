@@ -1,8 +1,8 @@
+namespace Diligent.GUI.Tests;
+
 using Diligent.Core;
 using Diligent.VG;
 using Xunit;
-
-namespace Diligent.GUI.Tests;
 
 // CSS value parsers + typed property application: parse value strings into Color/length/bool/
 // Thickness, and apply a resolved (or parsed) stylesheet onto a widget.

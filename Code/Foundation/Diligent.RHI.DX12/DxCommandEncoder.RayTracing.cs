@@ -1,8 +1,8 @@
+namespace Diligent.RHI.DX12;
+
 using System;
 using Windows.Win32.Graphics.Direct3D12;
 using Windows.Win32.Graphics.Dxgi.Common;
-
-namespace Diligent.RHI.DX12;
 
 /// The ray tracing extension: acceleration structure builds, the state object, and TraceRays.
 ///

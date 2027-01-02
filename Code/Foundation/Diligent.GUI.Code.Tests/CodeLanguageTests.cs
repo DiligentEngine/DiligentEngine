@@ -1,3 +1,5 @@
+namespace Diligent.GUI.CodeTests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -8,8 +10,6 @@ using static Diligent.GUI.CodeTests.CodeFixtures;
 using static Diligent.GUI.CodeTests.LanguageFixtures;
 using static Diligent.Xml.Serialization.XmlFormat;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
-
-namespace Diligent.GUI.CodeTests;
 
 /// A language's definition and its tokenizer: rules in contexts give runs their tokens, words name
 /// identifiers, a state carries a block comment and a long bracket from line to line; a definition

@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Behavior;
@@ -36,8 +38,6 @@ using Xunit;
 using static Diligent.Core.Math;
 using CorePath = Diligent.Core.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// The scene page on the GUI, headless: a scratch project, a runtime context with a scene
 /// subsystem and no renderer, the page's own markup. It opens its scene into a scene of its own

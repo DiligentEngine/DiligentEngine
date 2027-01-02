@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Audio.Pipeline;
+
+using System;
 
 /// The pure decisions an import makes, testable without a project behind them.
 public static class AudioImportHeuristics

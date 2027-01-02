@@ -1,6 +1,6 @@
-using Diligent.Core;
-
 namespace Diligent.Render;
+
+using Diligent.Core;
 
 /// One local light's tile in the shadow atlas: where it sits, what it looks along, and the
 /// sphere its casters are culled against.

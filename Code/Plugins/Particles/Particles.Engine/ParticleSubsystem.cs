@@ -1,3 +1,5 @@
+namespace Particles;
+
 using System.Collections.Generic;
 using Diligent.Engine.Render;
 using Diligent.Render;
@@ -6,8 +8,6 @@ using Diligent.Runtime;
 using Diligent.Engine.Scenes;
 using Diligent.Scenes;
 using Diligent.Shaders;
-
-namespace Particles;
 
 /// The application level particle broker.
 ///

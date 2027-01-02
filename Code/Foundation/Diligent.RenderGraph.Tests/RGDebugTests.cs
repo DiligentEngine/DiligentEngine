@@ -1,8 +1,8 @@
+namespace Diligent.RenderGraph.Tests;
+
 using System.Text;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.RenderGraph.Tests;
 
 /// Turning a graph into something a person can read.
 public class RGDebugTests

@@ -1,10 +1,10 @@
+namespace Diligent.Samples.RHI.Sample030_RenderBundles;
+
 using System;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.Samples.Framework;
-
-namespace Diligent.Samples.RHI.Sample030_RenderBundles;
 
 /// A triangle recorded into a RENDER BUNDLE and executed from a pass.
 ///

@@ -1,9 +1,9 @@
+namespace Particles.Tests;
+
 using Diligent.Core;
 using Diligent.Scenes;
 using Diligent.Sequencing;
 using Xunit;
-
-namespace Particles.Tests;
 
 /// A sequence plays a part's particle effect for each of a particle track's sections.
 public class ParticleSequenceTrackTests

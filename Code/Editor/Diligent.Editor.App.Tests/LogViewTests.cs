@@ -1,3 +1,5 @@
+namespace Diligent.Editor.App.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,8 +10,6 @@ using Diligent.GUI;
 using Xunit;
 using Button = Diligent.GUI.Button;
 using KeyCode = Diligent.GUI.KeyCode;
-
-namespace Diligent.Editor.App.Tests;
 
 /// The Console over its markup (Data/Editor/Console.xml): lines with their category, the levels'
 /// chips (Debug holding trace, Error holding critical) with their counts showing and hiding their

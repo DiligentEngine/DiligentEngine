@@ -1,9 +1,9 @@
-using System;
-using System.Collections.Generic;
+namespace Diligent.Shaders;
+
+using global::System;
+using global::System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.IO;
-
-namespace Diligent.Shaders;
 
 /// A compiler free store of cooked shader variants, keyed by name, stage, flags and format.
 ///

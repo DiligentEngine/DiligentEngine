@@ -1,10 +1,10 @@
+namespace Diligent.RenderGraph.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.RHI;
 using Xunit;
-
-namespace Diligent.RenderGraph.Tests;
 
 /// What validation finds in a graph, and what it leaves alone.
 public class RGValidationTests

@@ -1,12 +1,11 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render;
 
 /// The per scene, once per frame, IMMUTABLE snapshot pushed to the renderer.
 ///

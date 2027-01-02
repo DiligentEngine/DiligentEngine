@@ -1,8 +1,8 @@
+namespace Dialogue.Tests;
+
 using System;
 using System.Collections.Generic;
 using Xunit;
-
-namespace Dialogue.Tests;
 
 /// A dialogue file's text into conversations: lines, choices and ifs compiled to jumps, the
 /// built-in statements, declared commands matched by their forms, and every problem at its line.

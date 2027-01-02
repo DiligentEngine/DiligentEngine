@@ -1,3 +1,5 @@
+namespace Diligent.Editor.TestSupport;
+
 using System;
 using System.Text;
 using Diligent.Editor.App;
@@ -8,8 +10,6 @@ using Diligent.Fonts.TrueType;
 using Diligent.GUI;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-
-namespace Diligent.Editor.TestSupport;
 
 /// The editor's own sheet (the default density's) as the window makes it, from the repository's
 /// Data, for a case whose behaviour only the sheet shows (the sizes it gives, the bars it holds).

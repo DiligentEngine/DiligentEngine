@@ -1,3 +1,5 @@
+namespace Diligent.Behavior.Pipeline;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,8 +9,6 @@ using System.Runtime.CompilerServices;
 using System.Runtime.Loader;
 using System.Text.Json;
 using Diligent.Core.Logging;
-
-namespace Diligent.Behavior.Pipeline;
 
 /// A project's built code (its own plugin parts, the game's among them), LOADED AND KEPT, with its
 /// behaviour classes registered so the engine can make them.

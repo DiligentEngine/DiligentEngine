@@ -1,11 +1,11 @@
+namespace Diligent.Editor.Physics;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Physics;
 using Diligent.Render;
 using static Diligent.Core.Math;
-
-namespace Diligent.Editor.Physics;
 
 /// Wireframes for the physics shapes: what every collider bearing component draws.
 public static class ColliderShapeGizmo

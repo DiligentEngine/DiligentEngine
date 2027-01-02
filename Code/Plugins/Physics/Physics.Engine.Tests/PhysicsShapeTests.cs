@@ -1,3 +1,5 @@
+namespace Diligent.Engine.Physics.Tests;
+
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
@@ -8,8 +10,6 @@ using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using Xunit;
 using static Diligent.Core.Math;
-
-namespace Diligent.Engine.Physics.Tests;
 
 /// The shape kinds a body can take, and what they rest on.
 [Collection("EnginePhysics")]

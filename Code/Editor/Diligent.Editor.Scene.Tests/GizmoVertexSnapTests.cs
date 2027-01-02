@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Scene.Tests;
+
 using System;
 using Diligent.Core;
 using Diligent.Editor.Core;
@@ -6,8 +8,6 @@ using Diligent.Geometry;
 using Diligent.Scenes;
 using Xunit;
 using static Diligent.Editor.Scene.Tests.GizmoFixture;
-
-namespace Diligent.Editor.Scene.Tests;
 
 /// Vertex snap: a move drag puts the pivot on the vertex under the cursor, never onto the dragged
 /// entity itself, plain over no surface, one undo entry, and the toolbar's mode without V.

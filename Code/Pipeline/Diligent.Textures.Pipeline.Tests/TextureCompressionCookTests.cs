@@ -1,3 +1,5 @@
+namespace Diligent.Textures.Pipeline.Tests;
+
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Content;
@@ -8,8 +10,6 @@ using Diligent.Textures.Resource;
 using Xunit;
 using static Diligent.RHI.TextureFormats;
 using SourceUsage = Diligent.Textures.Compression.TextureUsage;
-
-namespace Diligent.Textures.Pipeline.Tests;
 
 /// The cook's block compression: which format the policy picks, and that the payload is EXACTLY the
 /// block bytes for it.

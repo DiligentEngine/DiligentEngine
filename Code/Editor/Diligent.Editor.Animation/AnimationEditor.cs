@@ -1,10 +1,10 @@
+namespace Diligent.Editor.Animation;
+
 using System;
 using Diligent.Animation.Pipeline;
 using Diligent.Content;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
-
-namespace Diligent.Editor.Animation;
 
 /// Opens an AnimationClipAsset in the clip page; a page asks for its services when it is made.
 public sealed class AnimationClipPageFactory : IEditorPageFactory

@@ -1,3 +1,5 @@
+namespace Diligent.Audio.Pipeline.Tests;
+
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Audio.Resource;
@@ -10,8 +12,6 @@ using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.IO.Path;
 using static Diligent.Core.Math;
-
-namespace Diligent.Audio.Pipeline.Tests;
 
 /// The clip cook: a container file through the builder into something the mixer can play.
 public sealed class AudioClipCookTests

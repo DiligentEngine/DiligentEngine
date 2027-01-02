@@ -1,6 +1,6 @@
-using System;
-
 namespace Diligent.Behavior;
+
+using System;
 
 /// A string field that names a behaviour class by its full type name, of `Kind`: what an editor
 /// offers as a pick of the game's classes of that kind rather than as text.

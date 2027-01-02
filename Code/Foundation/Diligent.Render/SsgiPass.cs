@@ -1,3 +1,5 @@
+namespace Diligent.Render;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -7,10 +9,7 @@ using Diligent.Core.Logging;
 using Diligent.RenderGraph;
 using Diligent.RHI;
 using Diligent.Shaders;
-
 using static Diligent.Core.Math;
-
-namespace Diligent.Render;
 
 /// Screen space global illumination: the reflections' DIFFUSE twin.
 ///

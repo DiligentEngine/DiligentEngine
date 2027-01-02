@@ -1,6 +1,6 @@
-using Diligent.Engine.Domain;
-
 namespace Terrain;
+
+using Diligent.Engine.Domain;
 
 /// The terrain domain the plugin adds to the engine composition: the resource libraries it brings
 /// (the terrain's and the splatmap's factories) and the catalog describing its authored types. Its

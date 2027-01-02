@@ -1,3 +1,5 @@
+namespace Diligent.Editor.Fonts;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
@@ -5,8 +7,6 @@ using Diligent.Fonts;
 using Diligent.Fonts.Coverage.Baker;
 using Diligent.Fonts.TrueType;
 using Diligent.Imaging;
-
-namespace Diligent.Editor.Fonts;
 
 /// The preview bake itself, off any thread: reads the source and bakes a coverage atlas (expanded
 /// to RGBA8) or a distance field one (its median decoded to alpha so it reads as glyphs rather than

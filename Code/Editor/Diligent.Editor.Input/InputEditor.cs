@@ -1,9 +1,9 @@
+namespace Diligent.Editor.Input;
+
 using System;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Input.Pipeline;
-
-namespace Diligent.Editor.Input;
 
 /// The input editor's composition: the asset serializables and its page.
 public static class InputEditor

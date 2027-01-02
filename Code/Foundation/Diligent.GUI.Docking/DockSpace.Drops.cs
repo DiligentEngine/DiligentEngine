@@ -1,9 +1,9 @@
+namespace Diligent.GUI;
+
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using CoreMath = Diligent.Core.Math;
-
-namespace Diligent.GUI;
 
 // A DockSpace's drops: what a drag carries, what a point over it means, the offer tried on a copy
 // of the layout, and the preview of where what it carries would stand.

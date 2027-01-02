@@ -1,8 +1,8 @@
+namespace Diligent.Scenes.Tests;
+
 using System;
 using System.Collections.Generic;
 using Xunit;
-
-namespace Diligent.Scenes.Tests;
 
 /// Modules a plugin contributes at RUNTIME.
 ///

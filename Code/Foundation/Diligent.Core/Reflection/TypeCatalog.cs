@@ -1,7 +1,7 @@
+namespace Diligent.Core.Reflection;
+
 using System;
 using System.Collections.Generic;
-
-namespace Diligent.Core.Reflection;
 
 /// What the program knows about its own reflected types, assembled at compile time.
 ///

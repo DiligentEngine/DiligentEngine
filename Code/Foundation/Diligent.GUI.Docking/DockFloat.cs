@@ -1,7 +1,7 @@
+namespace Diligent.GUI;
+
 using System;
 using Diligent.Core;
-
-namespace Diligent.GUI;
 
 /// Floats as windows of their own: what a DockArea asks of the host that opens them (a GuiHost's,
 /// DockHostWindows). Bounds are in screen units. The host tells the area what the user does to a

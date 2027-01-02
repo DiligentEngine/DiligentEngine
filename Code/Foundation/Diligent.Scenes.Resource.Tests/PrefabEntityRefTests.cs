@@ -1,9 +1,9 @@
+namespace Diligent.Scenes.Resource.Tests;
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Xunit;
-
-namespace Diligent.Scenes.Resource.Tests;
 
 /// The reflected remap of entity references inside a component.
 ///

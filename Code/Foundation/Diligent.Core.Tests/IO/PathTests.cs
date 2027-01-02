@@ -1,10 +1,10 @@
+namespace Diligent.Core.Tests;
+
 using System;
 using Xunit;
 
 // Spelled out, so that which Path these are about is never in doubt.
 using Path = Diligent.Core.IO.Path;
-
-namespace Diligent.Core.Tests;
 
 public class PathTests
 {
